@@ -1,6 +1,11 @@
 <div align="center">
 
-<img src="assets/brand/logo.png" alt="RepKate" height="72"/>
+<a href="https://repkate.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-lockup-dark.png">
+    <img src="assets/brand/logo-lockup.png" alt="RepKate" height="64">
+  </picture>
+</a>
 
 # RepKate
 
