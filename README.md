@@ -8,7 +8,7 @@
 
 **An agentic workflow platform for small businesses.** Type a request in plain English or Hindi. RepKate drafts a plan, you approve it, and it runs durably on a schedule, on events or on demand, with a person in the loop whenever it matters.
 
-[Website](https://repkate.com) · [Architecture](#architecture) · [Repository map](#repository-map) · [Run locally](#run-locally) · [Design decisions](#design-decisions)
+🌐 **[Landing page: repkate.com](https://repkate.com)** · [Architecture](#architecture) · [Repository map](#repository-map) · [Run locally](#run-locally) · [Design decisions](#design-decisions)
 
 ![Java 21](https://img.shields.io/badge/Java-21-orange) ![Python 3.12](https://img.shields.io/badge/Python-3.12-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6) ![Temporal](https://img.shields.io/badge/Temporal-durable%20execution-black) ![Next.js](https://img.shields.io/badge/Next.js-15-black)
 
@@ -193,7 +193,7 @@ License summaries are informational; each project's own license applies. See [`T
 
 ## Status
 
-RepKate is in active development and runs at [repkate.com](https://repkate.com). Known gaps are tracked honestly in each component's README. For example, the agent spend cap's default value is a placeholder, and only some of the 45 prebuilt agent definitions have production prompts.
+RepKate is **pre-launch** and in active development. Early access is open on the landing page at [repkate.com](https://repkate.com). Known gaps are tracked honestly in each component's README. For example, the agent spend cap's default value is a placeholder, and only some of the 45 prebuilt agent definitions have production prompts.
 
 ## Author
 
