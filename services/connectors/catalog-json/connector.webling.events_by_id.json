@@ -1,0 +1,89 @@
+{
+  "provider": "webling",
+  "display_name": "Webling",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "apikey",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "apikey"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "Webling is a Website & CMS platform. This connector enables you to integrate Webling into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.webling.events_by_id",
+  "version": "1",
+  "action": "events_by_id",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets event data by a list of event IDs and optional calendar ID to filter.",
+  "tags": [
+    "productivity",
+    "webling"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_ids": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Comma separated list of event IDs (e.g. '536,525,506,535'). When at least one ID doesn't exist the whole query return a 404 error."
+      },
+      "calendar_id": {
+        "description": "Calendar to filter the events by."
+      }
+    },
+    "required": [
+      "event_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "webling",
+    "action": "EventsById",
+    "input_map": {
+      "event_ids": "eventIds",
+      "calendar_id": "calendarId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,98 @@
+{
+  "provider": "mind_studio",
+  "display_name": "MindStudio",
+  "provider_description": "Run MindStudio workflows and get AI results.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "MindStudio is a AI / ML platform. Run MindStudio workflows and get AI results. This connector enables you to integrate MindStudio into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.mind_studio.run_workflow",
+  "version": "1",
+  "action": "run_workflow",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a workflow from your MindStudio app and start a thread.",
+  "tags": [
+    "artificial_intelligence",
+    "mind_studio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "app_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "MindStudio app ID to run."
+      },
+      "workflow": {
+        "type": "string",
+        "description": "Workflow name to run (without the .flow extension)."
+      },
+      "variables": {
+        "description": "Key-value variables passed to the app."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "URL to receive the execution result asynchronously."
+      },
+      "include_billing_cost": {
+        "type": "boolean",
+        "description": "Return the billing cost in the response."
+      }
+    },
+    "required": [
+      "app_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mind_studio",
+    "action": "run_workflow",
+    "input_map": {
+      "app_id": "appId",
+      "workflow": "workflow",
+      "variables": "variables",
+      "callback_url": "callbackUrl",
+      "include_billing_cost": "includeBillingCost"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

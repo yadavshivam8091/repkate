@@ -1,0 +1,99 @@
+{
+  "provider": "iloveapi",
+  "display_name": "iLoveAPI",
+  "provider_description": "Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_public_key",
+          "label": "Project Public Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_public_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "iLoveAPI is a Documents & E-Sign platform. Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign. This connector enables you to integrate iLoveAPI into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.iloveapi.compress_pdf",
+  "version": "1",
+  "action": "compress_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Reduce the size of a PDF file using iLoveAPI.",
+  "tags": [
+    "content_and_files",
+    "iloveapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "PDF file to compress."
+      },
+      "compression_level": {
+        "type": "string",
+        "enum": [
+          "extreme",
+          "recommended",
+          "low"
+        ],
+        "description": "Compression Level"
+      },
+      "output_filename": {
+        "type": "string",
+        "description": "Output file name without extension. Use {date}, {n} or {filename} placeholders."
+      },
+      "packaged_filename": {
+        "type": "string",
+        "description": "Name of the ZIP archive when the result contains multiple files. No extension."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "iloveapi",
+    "action": "compress_pdf",
+    "input_map": {
+      "file": "file",
+      "compression_level": "compression_level",
+      "output_filename": "output_filename",
+      "packaged_filename": "packaged_filename"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

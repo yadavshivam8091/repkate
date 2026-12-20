@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_export_shipping_bill_watch",
+  "version": "1.1.0",
+  "name": "Export Shipping Bill Status and Drawback Tracker",
+  "inputs": [
+    {
+      "name": "shipping_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Shipping bill register",
+      "description": "Needs columns: shipping_bill_number, shipping_bill_date, buyer, fob_value, status."
+    },
+    {
+      "name": "shipping_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding filed shipping bills."
+    },
+    {
+      "name": "port_code",
+      "type": "string",
+      "required": true,
+      "label": "Port you export from",
+      "description": "The customs port code your bills are filed at, for example INNSA1."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "exim_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who handles export documents",
+      "description": "WhatsApp number of your export documentation desk."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_tuesday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 2",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_bills",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the shipping bill register",
+      "purpose": "Every bill you have filed and not yet closed out, so nothing is tracked from memory after the container leaves.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.shipping_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.shipping_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_next",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_next",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Pick the oldest bill still open",
+      "purpose": "Customs answers one bill at a time, so the queue is worked oldest first — which is also the bill whose claim window closes soonest.",
+      "input": {
+        "expression": "(\n  $rows := $type(register) = 'array' ? register : register.rows;\n  $vals := $append([], $map($rows, function($r) { $exists($r.values) ? $r.values : $r }));\n  $open := $append([], $map($vals, function($v) {\n    $lowercase($string($exists($v.status) ? $v.status : \"open\")) != \"closed\" ? $v : undefined }));\n  $count($open) = 0 ? \"\" : $string($open[0].shipping_bill_number)\n)",
+        "data": {
+          "register": "{{$.steps.s_bills.output.rows}}"
+        }
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any bill still waiting on customs?",
+      "purpose": "On the weeks every bill is closed out there is nothing to look up and nobody to tell.",
+      "input": {
+        "left": "{{$.steps.s_next.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_status",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_status",
+      "capabilityRef": "browser.repkate.icegate_shipping_bill_status",
+      "name": "ICEGATE portal · Read the bill's customs status",
+      "purpose": "The manifest being filed is what makes drawback and RoDTEP claimable, and the customs portal is the only place that says whether it has been.",
+      "input": {
+        "shipping_bill_number": "{{$.steps.s_next.output.result}}",
+        "port_code": "{{$.inputs.port_code}}"
+      },
+      "next": "s_notify",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notify",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the export desk what can be claimed",
+      "purpose": "Drawback and RoDTEP are money already earned that quietly expires because nobody follows a bill past dispatch. This is that follow-up, every week.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.exim_whatsapp}}",
+        "text": "Shipping bill {{$.steps.s_next.output.result}} at {{$.inputs.port_code}}\n\nCustoms status: {{$.steps.s_status.output.status}}\nExport manifest filed: {{$.steps.s_status.output.egm_filed}}\nLet export date: {{$.steps.s_status.output.let_export_date}}\nFOB value: {{$.steps.s_status.output.fob_value}}\n\nDrawback: {{$.steps.s_status.output.drawback_amount}}\nRoDTEP: {{$.steps.s_status.output.rodtep_amount}}\n\nIf the manifest is filed, claim these two amounts now. If it is not, chase the shipping line or your clearing agent — nothing can be claimed until it is filed. Mark the bill closed in the register once the money is received."
+      },
+      "when": {
+        "ref": "steps.s_open.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "oldest_open_bill": "{{$.steps.s_next.output.result}}",
+    "bills_in_register": "{{$.steps.s_bills.output.rows}}"
+  }
+}

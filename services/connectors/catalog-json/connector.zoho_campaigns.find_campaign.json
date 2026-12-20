@@ -1,0 +1,113 @@
+{
+  "provider": "zoho_campaigns",
+  "display_name": "Zoho Campaigns",
+  "provider_description": "Zoho Campaigns is an email marketing platform for managing mailing lists, sending campaigns, tracking engagement, and automating subscriber workflows.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.{location}/oauth/v2/auth",
+        "token_url": "https://accounts.{location}/oauth/v2/token",
+        "scopes": [
+          "ZohoCampaigns.campaign.ALL",
+          "ZohoCampaigns.contact.ALL"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Zoho Campaigns is a Email platform. Zoho Campaigns is an email marketing platform for managing mailing lists, sending campaigns, tracking engagement, and automating subscriber workflows. This connector enables you to integrate Zoho Campaigns into your workflows for automation of email tasks.",
+  "capability_ref": "connector.zoho_campaigns.find_campaign",
+  "version": "1",
+  "action": "find_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Locate an existing campaign by campaign name.",
+  "tags": [
+    "zoho_campaigns"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the campaign to be found (partial matches supported)"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "all",
+          "all campaigns",
+          "drafts",
+          "scheduled",
+          "inprogress",
+          "sent",
+          "stopped",
+          "canceled",
+          "tobereviewed",
+          "reviewed",
+          "paused",
+          "intesting"
+        ],
+        "description": "Filter campaigns by status (optional)"
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort order for results (optional)"
+      },
+      "fromindex": {
+        "type": "number",
+        "description": "Starting index for pagination (optional, default: 1)"
+      },
+      "range": {
+        "type": "number",
+        "description": "Number of campaigns to retrieve (optional, default: 5)"
+      }
+    },
+    "required": [
+      "campaign_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoho_campaigns",
+    "action": "findCampaign",
+    "input_map": {
+      "campaign_name": "campaignName",
+      "status": "status",
+      "sort": "sort",
+      "fromindex": "fromindex",
+      "range": "range"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

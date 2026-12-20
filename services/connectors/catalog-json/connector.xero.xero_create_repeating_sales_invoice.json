@@ -1,0 +1,224 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_create_repeating_sales_invoice",
+  "version": "1",
+  "action": "xero_create_repeating_sales_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a repeating sales invoice (Accounts Receivable).",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "contact_id": {
+        "description": "Select a contact"
+      },
+      "schedule_period": {
+        "type": "number",
+        "description": "Integer period (e.g., 1 every week, 2 every month)."
+      },
+      "schedule_unit": {
+        "type": "string",
+        "enum": [
+          "WEEKLY",
+          "MONTHLY"
+        ],
+        "description": "Schedule Unit"
+      },
+      "due_date": {
+        "type": "number",
+        "description": "Day number used with due date type (e.g., 20, 31)."
+      },
+      "due_date_type": {
+        "description": "Due Date Type"
+      },
+      "start_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Start Date (YYYY-MM-DD)"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End Date (YYYY-MM-DD)"
+      },
+      "line_amount_types": {
+        "type": "string",
+        "enum": [
+          "Exclusive",
+          "Inclusive",
+          "NoTax"
+        ],
+        "description": "Line Amount Types"
+      },
+      "currency_code": {
+        "description": "Select a currency code"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "AUTHORISED"
+        ],
+        "description": "Status"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Reference"
+      },
+      "branding_theme_id": {
+        "description": "Select a branding theme"
+      },
+      "approved_for_sending": {
+        "type": "boolean",
+        "description": "Approved For Sending"
+      },
+      "send_copy": {
+        "type": "boolean",
+        "description": "Send Copy"
+      },
+      "mark_as_sent": {
+        "type": "boolean",
+        "description": "Mark As Sent"
+      },
+      "include_pdf": {
+        "type": "boolean",
+        "description": "Include PDF"
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Description"
+            },
+            "Quantity": {
+              "type": "number",
+              "description": "Quantity"
+            },
+            "UnitAmount": {
+              "type": "number",
+              "description": "Unit Amount"
+            },
+            "AccountCode": {
+              "type": "string",
+              "description": "Account Code"
+            },
+            "ItemCode": {
+              "type": "string",
+              "description": "Item Code"
+            },
+            "TaxType": {
+              "type": "string",
+              "description": "Tax Type"
+            },
+            "DiscountRate": {
+              "type": "number",
+              "description": "Discount %"
+            }
+          },
+          "required": [
+            "Description"
+          ]
+        },
+        "description": "Line Items"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "contact_id",
+      "schedule_period",
+      "schedule_unit",
+      "due_date",
+      "due_date_type",
+      "start_date",
+      "currency_code",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_create_repeating_sales_invoice",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "contact_id": "contact_id",
+      "schedule_period": "schedule_period",
+      "schedule_unit": "schedule_unit",
+      "due_date": "due_date",
+      "due_date_type": "due_date_type",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "line_amount_types": "line_amount_types",
+      "currency_code": "currency_code",
+      "status": "status",
+      "reference": "reference",
+      "branding_theme_id": "branding_theme_id",
+      "approved_for_sending": "approved_for_sending",
+      "send_copy": "send_copy",
+      "mark_as_sent": "mark_as_sent",
+      "include_pdf": "include_pdf",
+      "line_items": "line_items"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

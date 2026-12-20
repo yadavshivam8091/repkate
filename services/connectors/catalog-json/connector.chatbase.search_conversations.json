@@ -1,0 +1,115 @@
+{
+  "provider": "chatbase",
+  "display_name": "Chatbase",
+  "provider_description": "Build and manage AI chatbots with custom sources.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Chatbase is a AI / ML platform. Build and manage AI chatbots with custom sources. This connector enables you to integrate Chatbase into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.chatbase.search_conversations",
+  "version": "1",
+  "action": "search_conversations",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for conversations from a specific chatbot.",
+  "tags": [
+    "artificial_intelligence",
+    "chatbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chatbot_id": {
+        "description": "Chatbot"
+      },
+      "filtered_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "API",
+            "Chatbase site",
+            "Instagram",
+            "Messenger",
+            "Slack",
+            "Unspecified",
+            "WhatsApp",
+            "Widget or Iframe"
+          ]
+        },
+        "description": "Filter by one or more conversation sources."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start Date"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End Date"
+      },
+      "page": {
+        "type": "number",
+        "description": "Pagination page number (default = 1)"
+      },
+      "size": {
+        "type": "number",
+        "description": "Number of results per page (default = 10, max = 100)"
+      }
+    },
+    "required": [
+      "chatbot_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chatbase",
+    "action": "search_conversations",
+    "input_map": {
+      "chatbot_id": "chatbotId",
+      "filtered_sources": "filteredSources",
+      "start_date": "startDate",
+      "end_date": "endDate",
+      "page": "page",
+      "size": "size"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

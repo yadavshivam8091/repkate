@@ -1,0 +1,109 @@
+{
+  "provider": "personal_ai",
+  "display_name": "Personal AI",
+  "provider_description": "Manage memory storage, messaging, and documents through AI integration.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Personal AI is a AI / ML platform. Manage memory storage, messaging, and documents through AI integration. This connector enables you to integrate Personal AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.personal_ai.get_conversation",
+  "version": "1",
+  "action": "get_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve conversation history from AI assistant.",
+  "tags": [
+    "artificial_intelligence",
+    "personal_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier for the conversation channel"
+      },
+      "domain_name": {
+        "type": "string",
+        "description": "The domain identifier for the AI profile"
+      },
+      "user_name": {
+        "type": "string",
+        "description": "Name of the user requesting the conversation"
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Filter conversation by specific session ID"
+      },
+      "source_name": {
+        "type": "string",
+        "description": "Filter conversation by source application"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of messages to return"
+      },
+      "skip": {
+        "type": "number",
+        "description": "Number of messages to skip (for pagination)"
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "personal_ai",
+    "action": "get_conversation",
+    "input_map": {
+      "channel_id": "channelId",
+      "domain_name": "domainName",
+      "user_name": "userName",
+      "session_id": "sessionId",
+      "source_name": "sourceName",
+      "limit": "limit",
+      "skip": "skip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

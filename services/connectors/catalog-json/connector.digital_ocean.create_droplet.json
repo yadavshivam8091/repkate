@@ -1,0 +1,159 @@
+{
+  "provider": "digital_ocean",
+  "display_name": "DigitalOcean",
+  "provider_description": "Cloud infrastructure provider for developers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://cloud.digitalocean.com/v1/oauth/authorize",
+        "token_url": "https://cloud.digitalocean.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DigitalOcean is a Developer Tools platform. Cloud infrastructure provider for developers. This connector enables you to integrate DigitalOcean into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.digital_ocean.create_droplet",
+  "version": "1",
+  "action": "create_droplet",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Droplet or multiple Droplets.",
+  "tags": [
+    "developer_tools",
+    "digital_ocean"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "creation_mode": {
+        "type": "string",
+        "enum": [
+          "single",
+          "multiple"
+        ],
+        "description": "Create a single Droplet or multiple Droplets at once."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name for the Droplet (e.g., example.com)."
+      },
+      "names": {
+        "type": "array",
+        "items": {},
+        "description": "Names for multiple Droplets (up to 10)."
+      },
+      "region": {
+        "description": "Region to deploy the Droplet."
+      },
+      "size": {
+        "description": "Droplet size (CPU, RAM, disk)."
+      },
+      "image": {
+        "description": "Base image for the Droplet."
+      },
+      "ssh_keys": {
+        "type": "array",
+        "items": {},
+        "description": "SSH keys to embed in the Droplet."
+      },
+      "vpc_uuid": {
+        "description": "VPC network for the Droplet."
+      },
+      "backups": {
+        "type": "boolean",
+        "description": "Enable automated backups."
+      },
+      "ipv6": {
+        "type": "boolean",
+        "description": "Enable IPv6 networking."
+      },
+      "monitoring": {
+        "type": "boolean",
+        "description": "Install the DigitalOcean monitoring agent."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to apply to the Droplet."
+      },
+      "user_data": {
+        "type": "string",
+        "description": "Cloud-init script or user data (max 64 KiB)."
+      },
+      "with_droplet_agent": {
+        "type": "boolean",
+        "description": "Install agent for web console access."
+      }
+    },
+    "required": [
+      "name",
+      "names",
+      "size",
+      "image"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "digital_ocean",
+    "action": "create_droplet",
+    "input_map": {
+      "creation_mode": "creation_mode",
+      "name": "name",
+      "names": "names",
+      "region": "region",
+      "size": "size",
+      "image": "image",
+      "ssh_keys": "ssh_keys",
+      "vpc_uuid": "vpc_uuid",
+      "backups": "backups",
+      "ipv6": "ipv6",
+      "monitoring": "monitoring",
+      "tags": "tags",
+      "user_data": "user_data",
+      "with_droplet_agent": "with_droplet_agent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

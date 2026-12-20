@@ -1,0 +1,125 @@
+{
+  "provider": "what_converts",
+  "display_name": "WhatConverts",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "WhatConverts is a CRM platform. This connector enables you to integrate WhatConverts into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.what_converts.export_leads",
+  "version": "1",
+  "action": "export_leads",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves all leads from an account, handling pagination automatically.",
+  "tags": [
+    "sales_and_crm",
+    "marketing",
+    "what_converts"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "description": "The account to select a profile from."
+      },
+      "profile_id": {
+        "description": "The profile to search for leads in."
+      },
+      "from_date": {
+        "type": "string",
+        "description": "The start date for the export range in YYYY-MM-DD format."
+      },
+      "to_date": {
+        "type": "string",
+        "description": "The end date for the export range in YYYY-MM-DD format."
+      },
+      "lead_type": {
+        "type": "string",
+        "enum": [
+          "appointment",
+          "chat",
+          "email",
+          "event",
+          "other",
+          "phone_call",
+          "text_message",
+          "transaction",
+          "web_form"
+        ],
+        "description": "Filter leads by their type."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Number of leads to fetch per page (max 1000)."
+      },
+      "no_of_pages": {
+        "type": "number",
+        "description": "The number of pages to retrieve (max 100)."
+      }
+    },
+    "required": [
+      "account_id",
+      "profile_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "what_converts",
+    "action": "export_leads",
+    "input_map": {
+      "account_id": "account_id",
+      "profile_id": "profile_id",
+      "from_date": "from_date",
+      "to_date": "to_date",
+      "lead_type": "lead_type",
+      "per_page": "per_page",
+      "no_of_pages": "no_of_pages"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

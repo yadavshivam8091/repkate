@@ -1,0 +1,95 @@
+{
+  "provider": "openmic_ai",
+  "display_name": "OpenMic AI",
+  "provider_description": "An AI-powered platform that automates phone calls using advanced language models.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "openmic_ai_api_key",
+          "label": "Openmic AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "openmic_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenMic AI is a AI / ML platform. An AI-powered platform that automates phone calls using advanced language models. This connector enables you to integrate OpenMic AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openmic_ai.get_bots",
+  "version": "1",
+  "action": "get_bots",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve all bots with optional filtering and pagination",
+  "tags": [
+    "communication",
+    "openmic_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Filter by bot name (partial match)"
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Filter bots created after this date (ISO 8601 format)"
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Filter bots created before this date (ISO 8601 format)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of bots to return (1-100)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of bots to skip for pagination"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openmic_ai",
+    "action": "getBots",
+    "input_map": {
+      "name": "name",
+      "created_after": "createdAfter",
+      "created_before": "createdBefore",
+      "limit": "limit",
+      "offset": "offset"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

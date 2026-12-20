@@ -1,0 +1,122 @@
+{
+  "provider": "descript",
+  "display_name": "Descript",
+  "provider_description": "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Descript is a Video & Media platform. AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish. This connector enables you to integrate Descript into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.descript.agent_edit",
+  "version": "1",
+  "action": "agent_edit",
+  "type": "action",
+  "category": "connector",
+  "description": "Use Descript's AI agent \"Underlord\" to edit an existing project or create a new one with a natural language prompt.",
+  "tags": [
+    "content_and_files",
+    "descript"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "existing",
+          "new"
+        ],
+        "description": "Choose whether to edit an existing project or create a brand new one."
+      },
+      "project_id": {
+        "description": "Select the project for the agent to edit."
+      },
+      "project_name": {
+        "type": "string",
+        "description": "Name for the new project (only used when creating a new project)."
+      },
+      "team_access": {
+        "type": "string",
+        "enum": [
+          "none",
+          "view",
+          "comment",
+          "edit"
+        ],
+        "description": "Access level for team members on the new project. Only applies when creating a new project."
+      },
+      "composition_id": {
+        "description": "Select the composition (timeline) within the project. If omitted, the agent chooses automatically."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Natural language instruction for Underlord. Examples: \"Add studio sound to every clip\", \"Remove all filler words\", \"Create a 30-second highlight reel with the best moments\". Be specific — frame edits as a single one-shot instruction."
+      },
+      "model": {
+        "type": "string",
+        "description": "AI model to use for editing. Leave blank to use the Descript default."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional webhook URL. When the job finishes or fails, Descript will POST the job status to this URL (same payload as Get Job Status)."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "descript",
+    "action": "agent_edit",
+    "input_map": {
+      "mode": "mode",
+      "project_id": "project_id",
+      "project_name": "project_name",
+      "team_access": "team_access",
+      "composition_id": "composition_id",
+      "prompt": "prompt",
+      "model": "model",
+      "callback_url": "callback_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

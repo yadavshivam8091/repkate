@@ -1,0 +1,154 @@
+{
+  "provider": "pdf_co",
+  "display_name": "PDF.co",
+  "provider_description": "Automate PDF conversion, editing, extraction",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "PDF.co is a Documents & E-Sign platform. Automate PDF conversion, editing, extraction. This connector enables you to integrate PDF.co into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.pdf_co.add_barcode_to_pdf",
+  "version": "1",
+  "action": "add_barcode_to_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate a barcode image and add it to a specific location on a PDF.",
+  "tags": [
+    "productivity",
+    "content_and_files",
+    "pdf_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_pdf_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL of the PDF file to add the barcode to."
+      },
+      "barcode_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text or data to encode in the barcode."
+      },
+      "barcode_type": {
+        "type": "string",
+        "enum": [
+          "QRCode",
+          "DataMatrix",
+          "Code128",
+          "Code39",
+          "PDF417",
+          "EAN13",
+          "UPCA"
+        ],
+        "description": "Select the type of barcode to generate."
+      },
+      "x": {
+        "type": "number",
+        "description": "X coordinate (from top-left corner) to place the barcode."
+      },
+      "y": {
+        "type": "number",
+        "description": "Y coordinate (from top-left corner) to place the barcode."
+      },
+      "width": {
+        "type": "number",
+        "description": "Optional width for the barcode image on the PDF (in points). Aspect ratio is kept by default."
+      },
+      "height": {
+        "type": "number",
+        "description": "Optional height for the barcode image on the PDF (in points). Aspect ratio is kept by default."
+      },
+      "pages": {
+        "type": "string",
+        "description": "Comma-separated page numbers or ranges to add the barcode (e.g., \"0,2,5-10\"). Leave empty for all pages."
+      },
+      "file_name": {
+        "type": "string",
+        "description": "Desired name for the output PDF file (e.g., \"result.pdf\")."
+      },
+      "expiration": {
+        "type": "number",
+        "description": "Set the expiration time for the output link in minutes (default is 60 i.e 60 minutes or 1 hour)."
+      },
+      "pdf_password": {
+        "type": "string",
+        "description": "Password if the source PDF is protected."
+      },
+      "http_username": {
+        "type": "string",
+        "description": "HTTP auth username if required to access source url."
+      },
+      "http_password": {
+        "type": "string",
+        "description": "HTTP auth password if required to access source url."
+      }
+    },
+    "required": [
+      "source_pdf_url",
+      "barcode_value",
+      "barcode_type",
+      "x",
+      "y"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf_co",
+    "action": "add_barcode_to_pdf",
+    "input_map": {
+      "source_pdf_url": "sourcePdfUrl",
+      "barcode_value": "barcodeValue",
+      "barcode_type": "barcodeType",
+      "x": "x",
+      "y": "y",
+      "width": "width",
+      "height": "height",
+      "pages": "pages",
+      "file_name": "fileName",
+      "expiration": "expiration",
+      "pdf_password": "pdfPassword",
+      "http_username": "httpUsername",
+      "http_password": "httpPassword"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

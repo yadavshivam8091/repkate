@@ -1,0 +1,167 @@
+name: ${COMPOSE_PROJECT_NAME:-replikate-qa}
+
+networks:
+  replikate_qa:
+    name: replikate_qa
+
+volumes:
+  replikate_qa_postgres_data:
+  replikate_qa_valkey_data:
+  replikate_qa_minio_data:
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - replikate_qa_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - replikate_qa
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes"]
+    volumes:
+      - replikate_qa_valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - replikate_qa
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+    volumes:
+      - replikate_qa_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - replikate_qa
+
+  connector-service:
+    image: ${CONNECTOR_SERVICE_IMAGE:?CONNECTOR_SERVICE_IMAGE is required}
+    restart: unless-stopped
+    environment:
+      PORT: 8081
+      BACKEND_URL: ${CONNECTOR_BACKEND_URL:?CONNECTOR_BACKEND_URL is required}
+      # Required here, not optional: /v1 carries provider credentials, and the
+      # service only enforces auth when this is set.
+      CONNECTOR_SERVICE_TOKEN: ${CONNECTOR_SERVICE_TOKEN:?CONNECTOR_SERVICE_TOKEN is required}
+      SERVICE_TOKEN: ${RUNTIME_API_TOKEN:?RUNTIME_API_TOKEN is required}
+      CAPABILITY_CACHE_TTL_MS: ${CAPABILITY_CACHE_TTL_MS:-300000}
+      MAX_CONCURRENT_PER_CAPABILITY: ${MAX_CONCURRENT_PER_CAPABILITY:-50}
+    # No published port: reachable only from inside the compose network.
+    networks:
+      - replikate_qa
+
+  temporal:
+    image: temporalio/auto-setup:${TEMPORAL_VERSION:-1.29.7}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Run state lives in the existing postgres; auto-setup creates its own
+      # `temporal` and `temporal_visibility` databases on first boot.
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PWD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    healthcheck:
+      # Service name, not loopback: the frontend binds the container IP only.
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - replikate_qa
+
+  temporal-init:
+    image: temporalio/auto-setup:${TEMPORAL_VERSION:-1.29.7}
+    depends_on:
+      temporal:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    # The poller's per-tenant fairness query filters on AccountId; without this
+    # custom search attribute that visibility query fails at runtime.
+    command:
+      - >
+        temporal operator search-attribute create
+        --address temporal:7233
+        --namespace "$${TEMPORAL_NAMESPACE}"
+        --name AccountId --type Keyword || true
+    environment:
+      TEMPORAL_NAMESPACE: ${TEMPORAL_NAMESPACE:-default}
+    networks:
+      - replikate_qa
+
+  execution-engine:
+    image: ${EXECUTION_ENGINE_IMAGE:?EXECUTION_ENGINE_IMAGE is required}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+      temporal-init:
+        condition: service_completed_successfully
+    environment:
+      SPRING_PROFILES_ACTIVE: qa
+      # engine | poller | both — one process in QA, split in prod.
+      REPKATE_ROLE: ${EXECUTION_ENGINE_ROLE:-both}
+      HEALTH_PORT: 8080
+      TEMPORAL_NAMESPACE: ${TEMPORAL_NAMESPACE:-default}
+      TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE:-workflow}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}
+      DATABASE_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      # The backend is not a compose service in QA; it sits behind API_UPSTREAM.
+      BACKEND_URL: ${ENGINE_BACKEND_URL:?ENGINE_BACKEND_URL is required}
+      AGENT_SERVICE_URL: ${ENGINE_AGENT_SERVICE_URL:?ENGINE_AGENT_SERVICE_URL is required}
+      SERVICE_TOKEN: ${RUNTIME_API_TOKEN:?RUNTIME_API_TOKEN is required}
+    tmpfs:
+      # exec: gRPC unpacks its native epoll transport here and falls back to
+      # slower NIO if /tmp is noexec.
+      - /tmp:size=${EXECUTION_ENGINE_TMPFS_SIZE:-128m},mode=1777,exec
+    # No published port: the probes are reachable from inside the network.
+    networks:
+      - replikate_qa
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT:-8080}
+      WEB_UPSTREAM: ${WEB_UPSTREAM:?WEB_UPSTREAM is required}
+      API_UPSTREAM: ${API_UPSTREAM:?API_UPSTREAM is required}
+      AI_UPSTREAM: ${AI_UPSTREAM:?AI_UPSTREAM is required}
+      VOICE_UPSTREAM: ${VOICE_UPSTREAM:?VOICE_UPSTREAM is required}
+      CADDY_ADMIN: ${CADDY_ADMIN:-off}
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    volumes:
+      - ./caddy/Caddyfile.qa:/etc/caddy/Caddyfile:ro
+    networks:
+      - replikate_qa

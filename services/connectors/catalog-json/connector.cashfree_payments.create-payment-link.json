@@ -1,0 +1,230 @@
+{
+  "provider": "cashfree_payments",
+  "display_name": "Cashfree Payments",
+  "provider_description": "Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Cashfree Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "Cashfree Client Secret",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Cashfree Payments is a Payments platform. Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams. This connector enables you to integrate Cashfree Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.cashfree_payments.create-payment-link",
+  "version": "1",
+  "action": "create-payment-link",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a payment link in Cashfree Payment Gateway",
+  "tags": [
+    "cashfree_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "sandbox",
+          "production"
+        ],
+        "description": "Choose the environment for API calls"
+      },
+      "link_amount": {
+        "type": "number",
+        "description": "Amount to be collected using this link. Provide up to two decimals for paise"
+      },
+      "link_currency": {
+        "type": "string",
+        "enum": [
+          "INR",
+          "USD",
+          "EUR",
+          "GBP"
+        ],
+        "description": "Currency for the payment link"
+      },
+      "link_purpose": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A brief description for which payment must be collected (max 500 characters)"
+      },
+      "customer_phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Customer phone number (required)"
+      },
+      "customer_email": {
+        "type": "string",
+        "description": "Customer email address"
+      },
+      "customer_name": {
+        "type": "string",
+        "description": "Customer name"
+      },
+      "customer_bank_account_number": {
+        "type": "string",
+        "description": "Customer bank account number"
+      },
+      "customer_bank_ifsc": {
+        "type": "string",
+        "description": "Customer bank IFSC code"
+      },
+      "customer_bank_code": {
+        "type": "number",
+        "enum": [
+          3003,
+          3005,
+          3006,
+          3010,
+          3012,
+          3016,
+          3019,
+          3020,
+          3021,
+          3022,
+          3023,
+          3024,
+          3026,
+          3027,
+          3028,
+          3029,
+          3030,
+          3031,
+          3032,
+          3033,
+          7001
+        ],
+        "description": "Customer bank code for net banking"
+      },
+      "link_id": {
+        "type": "string",
+        "description": "Unique identifier for the link. Alphanumeric, \"-\" and \"_\" only (max 50 characters). Auto-generated if not provided"
+      },
+      "link_partial_payments": {
+        "type": "boolean",
+        "description": "Allow customers to make partial payments for the link"
+      },
+      "link_minimum_partial_amount": {
+        "type": "number",
+        "description": "Minimum amount in first installment (required if partial payments enabled)"
+      },
+      "link_expiry_time": {
+        "type": "string",
+        "description": "ISO 8601 format. Example: 2021-07-02T10:20:12+05:30. Default is 30 days"
+      },
+      "send_sms": {
+        "type": "boolean",
+        "description": "Send SMS notification to customer phone"
+      },
+      "send_email": {
+        "type": "boolean",
+        "description": "Send email notification to customer email"
+      },
+      "link_auto_reminders": {
+        "type": "boolean",
+        "description": "Send automatic reminders to customers for payment collection"
+      },
+      "notify_url": {
+        "type": "string",
+        "description": "HTTPS URL for server-to-server notifications"
+      },
+      "return_url": {
+        "type": "string",
+        "description": "URL to redirect user after payment completion (max 250 characters)"
+      },
+      "upi_intent": {
+        "type": "boolean",
+        "description": "Directly open UPI Intent flow on mobile devices"
+      },
+      "payment_methods": {
+        "type": "string",
+        "description": "Comma-separated values: cc,dc,ccc,ppc,nb,upi,paypal,app. Leave blank for all methods"
+      },
+      "link_notes": {
+        "type": "string",
+        "description": "Key-value pairs as JSON. Maximum 5 key-value pairs. Example: {\"key_1\":\"value_1\",\"key_2\":\"value_2\"}"
+      },
+      "order_splits": {
+        "type": "string",
+        "description": "JSON array for Easy Split. Example: [{\"vendor_id\":\"vendor1\",\"amount\":100}]"
+      }
+    },
+    "required": [
+      "link_amount",
+      "link_purpose",
+      "customer_phone"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cashfree_payments",
+    "action": "create-payment-link",
+    "input_map": {
+      "environment": "environment",
+      "link_amount": "linkAmount",
+      "link_currency": "linkCurrency",
+      "link_purpose": "linkPurpose",
+      "customer_phone": "customerPhone",
+      "customer_email": "customerEmail",
+      "customer_name": "customerName",
+      "customer_bank_account_number": "customerBankAccountNumber",
+      "customer_bank_ifsc": "customerBankIfsc",
+      "customer_bank_code": "customerBankCode",
+      "link_id": "linkId",
+      "link_partial_payments": "linkPartialPayments",
+      "link_minimum_partial_amount": "linkMinimumPartialAmount",
+      "link_expiry_time": "linkExpiryTime",
+      "send_sms": "sendSms",
+      "send_email": "sendEmail",
+      "link_auto_reminders": "linkAutoReminders",
+      "notify_url": "notifyUrl",
+      "return_url": "returnUrl",
+      "upi_intent": "upiIntent",
+      "payment_methods": "paymentMethods",
+      "link_notes": "linkNotes",
+      "order_splits": "orderSplits"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,80 @@
+{
+  "provider": "reconciliation",
+  "display_name": "Reconciliation Agent",
+  "provider_description": "Matches payments, bills and purchase orders.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Matches payments, bills and purchase orders.",
+  "capability_ref": "agent.reconciliation.match_payments",
+  "version": "1",
+  "action": "match_payments",
+  "type": "action",
+  "category": "agent",
+  "description": "Match incoming payments to open invoices.",
+  "tags": [
+    "agent",
+    "reconciliation",
+    "match",
+    "payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payments": {
+        "type": "array",
+        "description": "Bank or gateway credits"
+      },
+      "invoices": {
+        "type": "array",
+        "description": "Open invoices"
+      }
+    },
+    "required": [
+      "payments",
+      "invoices"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "matched": {
+        "type": "array",
+        "description": "Payment/invoice pairs"
+      },
+      "unmatched_payments": {
+        "type": "array",
+        "description": ""
+      },
+      "unmatched_invoices": {
+        "type": "array",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "reconciliation",
+    "action": "match_payments",
+    "input_map": {
+      "payments": "payments",
+      "invoices": "invoices"
+    },
+    "output_map": {
+      "matched": "matched",
+      "unmatched_payments": "unmatched_payments",
+      "unmatched_invoices": "unmatched_invoices"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,93 @@
+{
+  "provider": "validatedmails",
+  "display_name": "ValidatedMails",
+  "provider_description": "ValidatedMails validates email addresses in real time and returns status, score, and domain-level deliverability signals.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "ValidatedMails is a Email platform. ValidatedMails validates email addresses in real time and returns status, score, and domain-level deliverability signals. This connector enables you to integrate ValidatedMails into your workflows for automation of email tasks.",
+  "capability_ref": "connector.validatedmails.validate_email",
+  "version": "1",
+  "action": "validate_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Validate a single email address using the ValidatedMails API.",
+  "tags": [
+    "communication",
+    "validatedmails"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address to validate."
+      },
+      "dns_timeout_ms": {
+        "type": "number",
+        "description": "DNS timeout in milliseconds. Value is clamped between 200 and 5000."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "POST",
+          "GET"
+        ],
+        "description": "HTTP method used for validation request."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "validatedmails",
+    "action": "validateEmail",
+    "input_map": {
+      "email": "email",
+      "dns_timeout_ms": "dnsTimeoutMs",
+      "mode": "mode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

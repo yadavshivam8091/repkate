@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_accreditation_data_pack",
+  "version": "1.2.0",
+  "name": "Accreditation Data Pack Gap Chase",
+  "inputs": [
+    {
+      "name": "datapoint_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Data point spreadsheet",
+      "description": "The sheet holding the figures the regulator asks for. Needs columns: metric, value, owner, owner_phone, as_on."
+    },
+    {
+      "name": "datapoint_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab the departments fill in."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "owner_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the department",
+      "description": "The approved WhatsApp message asking for a figure. It is filled in with: metric, status."
+    },
+    {
+      "name": "coordinator_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Accreditation coordinator",
+      "description": "WhatsApp number of whoever owns the submission."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_points",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the accreditation data points",
+      "purpose": "Pulls every figure the submission needs, together with the department that owns it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.datapoint_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.datapoint_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_gaps",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gaps",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which figures are missing or out of date",
+      "purpose": "Picks out the points with nothing filled in, and the ones whose figure has not been refreshed in four months, and pairs each with the department that owes it.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $staleAfter := 120;\n  $rows := $type(points) = 'array' ? points : [];\n  $append([], $map($rows, function($p) {(\n    $r := $exists($p.values) ? $p.values : $p;\n    $val := $exists($r.value) ? $trim($string($r.value)) : '';\n    $on := $exists($r.as_on) ? $trim($string($r.as_on)) : '';\n    $age := $on = '' ? -1 : $floor(($today - $toMillis($on)) / 86400000);\n    $val = '' or $age < 0 or $age > $staleAfter\n      ? {\n          'to': $string($r.owner_phone),\n          'fields': {\n            'metric': $string($r.metric),\n            'status': $val = '' ? 'missing' : 'out of date'\n          },\n          'metric': $string($r.metric),\n          'owner': $exists($r.owner) ? $string($r.owner) : 'unassigned',\n          'missing': $val = '',\n          'days_old': $age\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "points": "{{$.steps.s_points.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything still missing?",
+      "purpose": "Stops here on the weeks every figure is present and current, so nobody is nudged for nothing.",
+      "input": {
+        "left": "{{$.steps.s_gaps.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_ask",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_ask",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Ask each department for its own figures",
+      "purpose": "Every head of department is asked only for the points they own, instead of one all-departments email that comes back in six different formats.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.owner_template_id}}",
+        "recipients": "{{$.steps.s_gaps.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out how ready the pack is",
+      "purpose": "How much of the submission is still outstanding and which departments are holding it up. Counted from the gaps themselves, so the number you quote to the committee is the number in the sheet.",
+      "input": {
+        "expression": "(\n  $gaps := $type(gaps) = 'array' ? gaps : [];\n  $all := $type(points) = 'array' ? points : [];\n  $n := $count($gaps);\n  $total := $count($all);\n  $b := $count($gaps[missing = true]);\n  $owners := $append([], $distinct($gaps.owner));\n  $byOwner := $sort($append([], $map($owners, function($o) { { \"owner\": $o, \"n\": $count($gaps[owner = $o]) } })), function($x, $y) { $x.n < $y.n });\n  $lines := $join($map($byOwner[[0..2]], function($o) { \"- \" & $o.owner & \" — \" & $string($o.n) & ($o.n = 1 ? \" figure\" : \" figures\") }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Every figure the accreditation pack needs is filled in and current.\"\n      : ($n = 1 ? \"1 figure is\" : $string($n) & \" figures are\") & \" still outstanding\"\n        & ($total > 0 ? \" out of \" & $string($total) & \" in the pack\" : \"\") & \".\"\n        & \"\\n\"\n        & ($b = 0\n            ? \"All of them have a figure on record that has gone out of date.\"\n            : ($b = 1 ? \"1 of them has\" : $string($b) & \" of them have\") & \" never been filled in at all.\")\n        & \"\\n\\nHolding up the most:\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "gaps": "{{$.steps.s_gaps.output.result}}",
+          "points": "{{$.steps.s_points.output.rows}}"
+        }
+      },
+      "next": "s_coordinator",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_coordinator",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the coordinator the readiness note",
+      "purpose": "The person who owns the submission sees the true state of the pack weeks before the deadline instead of days.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.coordinator_whatsapp}}",
+        "text": "Accreditation data pack - this week's check.\n\n{{$.steps.s_summary.output.summary}}\n\nThe departments holding these figures have just been asked for them on WhatsApp. Reply here if you want any of them followed up personally."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "gaps": "{{$.steps.s_gaps.output.result}}"
+  }
+}

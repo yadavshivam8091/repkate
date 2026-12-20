@@ -1,0 +1,125 @@
+{
+  "provider": "copper",
+  "display_name": "Copper",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Copper is a CRM platform. This connector enables you to integrate Copper into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.copper.search_for_an_activity",
+  "version": "1",
+  "action": "search_for_an_activity",
+  "type": "action",
+  "category": "connector",
+  "description": "Find an existing activity by type/criteria.",
+  "tags": [
+    "sales_and_crm",
+    "productivity",
+    "copper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity": {
+        "type": "string",
+        "enum": [
+          "person",
+          "company",
+          "lead",
+          "opportunity",
+          "project",
+          "task"
+        ],
+        "description": "Select parent entity"
+      },
+      "entity_item_id": {
+        "description": "Select Resource"
+      },
+      "activity_types": {
+        "type": "array",
+        "items": {},
+        "description": "Select activity Type"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Default 50. Max 200."
+      },
+      "page_number": {
+        "type": "number",
+        "description": "Page Number"
+      },
+      "minimum_activity_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 11:40. The timestamp of the earliest activity date."
+      },
+      "maximum_activity_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the latest activity date."
+      },
+      "full_result": {
+        "type": "boolean",
+        "description": "(Optional) If set, search performance improves but duplicate activity logs may be returned"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "copper",
+    "action": "searchForAnActivity",
+    "input_map": {
+      "entity": "entity",
+      "entity_item_id": "entityItemId",
+      "activity_types": "activity_types",
+      "page_size": "page_size",
+      "page_number": "page_number",
+      "minimum_activity_date": "minimum_activity_date",
+      "maximum_activity_date": "maximum_activity_date",
+      "full_result": "full_result"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

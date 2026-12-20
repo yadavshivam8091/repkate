@@ -1,0 +1,769 @@
+<title>Autonoma — Workflow Setup</title>
+<style>
+  :root{
+    --primary:#6366f1; --primary-2:#7c5cff; --primary-ink:#4f46e5;
+    --primary-wash:#eef0ff; --primary-wash2:#dfe1ff;
+    --bg:#ffffff; --side:#fbfbfd; --panel:#f6f7f9;
+    --ink:#191c2b; --muted:#5c6373; --faint:#6b7280;
+    --line:#ececf1; --line2:#e3e5ec; --line-soft:#f2f3f6;
+    --ok:#0f7a37; --okw:#e9fbef; --warn:#8a5500; --warnw:#fff5e3;
+    --err:#c62828; --errw:#fdeeee; --violet:#5b34cc; --violetw:#f0eaff;
+    --radius:13px;
+    --shadow:0 1px 2px rgba(20,22,40,.04),0 6px 18px -10px rgba(20,22,40,.16);
+    --shadow-lg:0 14px 44px -14px rgba(20,22,40,.28);
+    --font:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"SFMono-Regular","SF Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--panel);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .app{display:flex;height:100vh;overflow:hidden}
+  button{font-family:var(--font)}
+  .hide{display:none!important}
+  .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#dadce4;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+  button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    .spin,.badge-live .rec,.run-foot .dot,.edge.flow,.typing i{animation:none!important}
+  }
+
+  /* ============ SIDEBAR ============ */
+  .side{flex:0 0 230px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px}
+  .logo{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .logo .mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-2));display:grid;place-items:center;box-shadow:0 4px 10px -3px rgba(99,102,241,.5)}
+  .nav{display:flex;flex-direction:column;gap:2px;margin-top:4px;list-style:none;padding:0}
+  .nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:550;font-size:13.5px;cursor:pointer}
+  .nav a:hover{background:#eef0f4;color:var(--ink)}
+  .nav a[aria-current=page]{background:var(--primary-wash);color:var(--primary-ink);font-weight:650}
+  .nav a svg{width:17px;height:17px;flex:0 0 17px}
+  .nav .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:700;padding:14px 10px 5px}
+  .side .grow{flex:1}
+  .usercard{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:11px;border:1px solid var(--line);background:#fff;cursor:pointer;text-align:left}
+  .usercard .ava{width:30px;height:30px;border-radius:8px;background:var(--primary-wash2);color:var(--primary-ink);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .usercard .nm{font-weight:650;font-size:12.5px}.usercard .em{font-size:11.5px;color:var(--faint)}
+
+  /* ============ MAIN ============ */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+  .topbar{display:flex;align-items:center;gap:14px;height:58px;flex:0 0 58px;padding:0 18px;border-bottom:1px solid var(--line)}
+  .tb-back{display:flex;align-items:center;gap:7px;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;background:none;border:0;padding:6px 4px}
+  .tb-title{font-weight:680;letter-spacing:-.01em;font-size:15px;display:flex;align-items:center;gap:9px;margin:0}
+  .tag{font:600 11px/1 var(--font);padding:3px 8px;border-radius:20px;background:var(--violetw);color:var(--violet)}
+  .tag.gst{background:var(--primary-wash);color:var(--primary-ink)}
+  .grow{flex:1}
+  .search{display:flex;align-items:center;gap:8px;background:var(--line-soft);border:1px solid var(--line);border-radius:9px;padding:7px 11px;width:230px;color:var(--faint);font-size:13px}
+  .search input{border:0;background:none;outline:0;font:500 13px/1 var(--font);flex:1;color:var(--ink)}
+  .seg{display:flex;background:var(--line-soft);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;font:650 12.5px/1 var(--font);color:var(--muted);padding:8px 15px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .seg .pip{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+  .seg button.on[data-mode="build"] .pip{background:var(--primary)}
+  .seg button.on[data-mode="run"] .pip{background:var(--warn)}
+  .ibtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+  .ibtn:hover{background:var(--panel)}
+  .save{border:1px solid var(--line2);background:#fff;color:var(--ink);font:650 12.5px/1 var(--font);padding:9px 14px;border-radius:9px;cursor:pointer}
+  .activate{border:0;background:var(--primary);color:#fff;font:650 12.5px/1 var(--font);padding:10px 16px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .activate:hover{background:var(--primary-ink)}
+
+  .work{flex:1;display:flex;min-height:0}
+  .work.runmode .rail,.work.runmode .chat{display:none}
+
+  /* ---- setup progress rail ---- */
+  .rail{flex:0 0 222px;border-right:1px solid var(--line);padding:18px 16px;background:var(--side);overflow-y:auto}
+  .rail h2{margin:0 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);font-weight:700}
+  .rail .prog-meta{font-size:12px;color:var(--muted);margin-bottom:9px}
+  .pbar{height:6px;background:var(--line2);border-radius:6px;overflow:hidden;margin-bottom:18px}
+  .pbar i{display:block;height:100%;width:64%;background:linear-gradient(90deg,var(--primary),var(--primary-2));border-radius:6px}
+  .steps-rail{display:flex;flex-direction:column;gap:2px}
+  .srow{display:flex;gap:11px;padding:9px 9px;border-radius:10px;cursor:pointer;width:100%;text-align:left;background:none;border:0;border:1px solid transparent}
+  .srow:hover{background:#eef0f4}
+  .srow.on{background:#fff;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .srow .dot{width:20px;height:20px;border-radius:50%;flex:0 0 20px;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+  .srow.done .dot{background:var(--ok);color:#fff}
+  .srow.active .dot{background:var(--primary);color:#fff;box-shadow:0 0 0 4px var(--primary-wash)}
+  .srow.todo .dot{background:#fff;border:1.5px solid var(--line2);color:var(--faint)}
+  .srow .t{font-weight:600;font-size:13px}
+  .srow .d{font-size:12px;color:var(--faint)}
+  .srow.active .t{color:var(--primary-ink)}
+  .rail-tip{margin-top:16px;border:1px dashed var(--line2);border-radius:11px;padding:11px;font-size:12px;color:var(--muted);background:#fff}
+  .rail-tip b{color:var(--ink)}
+
+  /* ============ CHAT ============ */
+  .chat{flex:0 0 clamp(380px,38vw,520px);display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0;background:var(--bg)}
+  .chat-scroll{flex:1;overflow-y:auto;padding:20px 20px 6px}
+  .day{text-align:center;font-size:11.5px;color:var(--faint);margin:0 0 16px}
+  .msg{display:flex;gap:11px;margin-bottom:17px}
+  .msg .ava{width:28px;height:28px;border-radius:8px;flex:0 0 28px;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .msg.bot .ava{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
+  .msg.user{flex-direction:row-reverse}
+  .msg.user .ava{background:var(--primary-wash2);color:var(--primary-ink)}
+  .col{min-width:0;max-width:86%}
+  .who{font-weight:650;font-size:12.5px;margin-bottom:4px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .who .ai{font:600 10px/1 var(--font);background:var(--primary-wash);color:var(--primary-ink);padding:3px 6px;border-radius:20px;letter-spacing:.02em}
+  .msg.user .who{justify-content:flex-end}
+  .body{font-size:13.5px;color:#2b2f40}
+  .body p{margin:0 0 7px}.body p:last-child{margin:0}
+  .msg.user .body{background:var(--primary-wash);border:1px solid var(--primary-wash2);padding:10px 13px;border-radius:12px;border-top-right-radius:4px;color:var(--primary-ink)}
+  .skill-chip{display:inline-flex;align-items:center;gap:5px;background:var(--primary-wash);color:var(--primary-ink);border:1px solid var(--primary-wash2);border-radius:7px;padding:1px 7px 1px 4px;font-weight:600;font-size:12.5px;vertical-align:baseline;margin:0 1px}
+  .lg{width:16px;height:16px;border-radius:5px;background:var(--line-soft);display:grid;place-items:center;flex:0 0 16px}
+  .lg svg{width:11px;height:11px;display:block}
+
+  .typing{display:inline-flex;gap:4px;padding:9px 12px;background:var(--line-soft);border-radius:12px;border-top-left-radius:4px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:bounce 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  /* quick replies */
+  .quick{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 2px}
+  .qchip{border:1px solid var(--line2);background:#fff;border-radius:20px;padding:7px 13px;font-weight:600;font-size:12.5px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+  .qchip:hover{border-color:var(--primary);background:var(--primary-wash);color:var(--primary-ink)}
+
+  /* configuring workflow card */
+  .cfg{border:1px solid var(--line2);border-radius:13px;background:#fff;box-shadow:var(--shadow);overflow:hidden;margin:10px 0 2px}
+  .cfg-h{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line-soft);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .cfg-h .pc{margin-left:auto;font:600 11px/1 var(--font);color:var(--muted);text-transform:none;letter-spacing:0}
+  .cfg-row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line-soft)}
+  .cfg-row:last-child{border-bottom:0}
+  .cfg-row .s{width:18px;height:18px;border-radius:50%;flex:0 0 18px;display:grid;place-items:center}
+  .cfg-row.done .s{background:var(--okw);color:var(--ok)}
+  .cfg-row.run .s{background:var(--primary-wash);color:var(--primary)}
+  .cfg-row.wait .s{background:var(--line-soft);color:var(--faint);font-size:11px;font-weight:700}
+  .cfg-row .s svg{width:11px;height:11px}
+  .cfg-row .nm{font-weight:600;font-size:13px;flex:1}
+  .cfg-row .meta{font:500 11px/1 var(--mono);color:var(--faint)}
+  .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+  /* HITL gate */
+  .gate{border:1px solid var(--line2);border-radius:13px;background:#fff;box-shadow:var(--shadow);padding:13px;margin:10px 0 2px}
+  .gate .gh{display:flex;align-items:center;gap:8px;font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.04em;color:var(--warn);margin-bottom:10px}
+  .gate .gh .k{background:var(--warnw);padding:3px 8px;border-radius:20px;font-family:var(--mono)}
+  .gate.confirm .gh{color:var(--primary-ink)}.gate.confirm .gh .k{background:var(--primary-wash)}
+  .gate.select .gh{color:var(--violet)}.gate.select .gh .k{background:var(--violetw)}
+  .gate .prov{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .gate .prov .lg{width:34px;height:34px;border-radius:9px}.gate .prov .lg svg{width:19px;height:19px}
+  .gate .prov .tt{font-weight:650;font-size:13.5px}.gate .prov .ds{font-size:12px;color:var(--faint)}
+  .gate .q{font-weight:600;font-size:13.5px;margin-bottom:11px}
+  .opts{display:flex;flex-direction:column;gap:7px;margin-bottom:4px}
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;cursor:pointer;background:#fff;text-align:left;width:100%}
+  .opt:hover{border-color:var(--primary);background:var(--primary-wash)}
+  .opt .r{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:0 0 16px}
+  .opt.sel .r{border-color:var(--primary);background:radial-gradient(var(--primary) 40%,#fff 45%)}
+  .opt .ol{font-weight:600;font-size:13px}.opt .od{font-size:11.5px;color:var(--faint)}
+  .ga{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .btn{border:1px solid var(--line2);background:#fff;color:var(--ink);font:650 13px/1 var(--font);padding:10px 15px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{background:var(--panel)}
+  .btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}.btn.pri:hover{background:var(--primary-ink)}
+  .btn.ghost{border-color:transparent;color:var(--muted)}
+
+  /* ============ COMPOSER ============ */
+  .composer-wrap{flex:0 0 auto;padding:10px 16px 15px;border-top:1px solid var(--line);position:relative;background:var(--bg)}
+  .ctabs{display:flex;gap:3px;margin-bottom:9px}
+  .ctabs button{border:0;background:transparent;color:var(--muted);font:650 12px/1 var(--font);padding:7px 11px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .ctabs button.on{background:var(--primary-wash);color:var(--primary-ink)}
+  .ctabs button:hover:not(.on){background:var(--line-soft)}
+  .composer{border:1.5px solid var(--line2);border-radius:14px;background:#fff;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+  .composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-wash)}
+  .editor{min-height:42px;max-height:150px;overflow-y:auto;padding:12px 13px 6px;font-size:14px;outline:0;line-height:1.55}
+  .editor:empty:before{content:attr(data-ph);color:var(--faint)}
+  .editor .tok{display:inline-flex;align-items:center;gap:5px;background:var(--primary-wash);color:var(--primary-ink);border:1px solid var(--primary-wash2);border-radius:7px;padding:1px 4px 1px 4px;font-weight:600;font-size:13px;margin:0 2px;white-space:nowrap}
+  .editor .tok.warn{background:var(--warnw);border-color:#f1d49a;color:#8a5500}
+  .editor .tok .x{cursor:pointer;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;border:0;background:none;color:inherit;font-weight:800;font-size:13px}
+  .editor .tok .x:hover{background:rgba(0,0,0,.06)}
+  .cbar{display:flex;align-items:center;gap:7px;padding:5px 8px 8px 11px}
+  .cbar .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:6px 10px;font:650 12px/1 var(--font);color:var(--muted);cursor:pointer;background:#fff}
+  .cbar .pill:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-wash)}
+  .cbar .pill svg{width:13px;height:13px}
+  .cbar .grow{flex:1}
+  .ctool{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+  .ctool:hover{background:var(--panel)}
+  .send{width:33px;height:33px;border-radius:9px;border:0;background:var(--primary);color:#fff;display:grid;place-items:center;cursor:pointer}.send:hover{background:var(--primary-ink)}
+  .hint{font-size:11.5px;color:var(--faint);margin:7px 2px 0;display:flex;align-items:center;gap:6px}
+  .hint svg{width:12px;height:12px;color:var(--primary)}
+
+  /* fin connector picker popover */
+  .picker{position:absolute;left:16px;right:16px;bottom:96px;background:#fff;border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;display:none;z-index:40}
+  .picker.on{display:block}
+  .pk-head{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line-soft);color:var(--faint)}
+  .pk-head input{border:0;outline:0;font:550 13px/1 var(--font);flex:1;color:var(--ink)}
+  .pk-list{max-height:300px;overflow-y:auto;padding:6px}
+  .pk-grp{font:700 10.5px/1 var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:9px 10px 5px}
+  .pk-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;cursor:pointer;width:100%;text-align:left;background:none;border:0}
+  .pk-item.active,.pk-item:hover{background:var(--primary-wash)}
+  .pk-item[aria-disabled=true]{opacity:.6}
+  .pk-item .lg{width:32px;height:32px;border-radius:9px;flex:0 0 32px}.pk-item .lg svg{width:18px;height:18px}
+  .pk-item .m{flex:1;min-width:0}
+  .pk-item .nm{font-weight:650;font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .pk-item .ds{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk-item .rf{font:500 10.5px/1 var(--mono);color:var(--faint)}
+  .badge{font:650 10.5px/1 var(--font);padding:3px 7px;border-radius:20px}
+  .badge.ok{background:var(--okw);color:var(--ok)}.badge.need{background:var(--warnw);color:var(--warn)}
+  .pk-foot{border-top:1px solid var(--line-soft);padding:5px}
+  .pk-new{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--primary-ink);width:100%;text-align:left;background:none;border:0}
+  .pk-new:hover{background:var(--primary-wash)}
+  .pk-new .lg{width:32px;height:32px;border-radius:9px;background:var(--primary-wash2);color:var(--primary-ink);font-size:17px;font-weight:600}
+  .pk-empty{padding:20px;text-align:center;color:var(--faint);font-size:12.5px}
+
+  /* ============ CANVAS (right) ============ */
+  .canvas{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--panel)}
+  .cv-head{display:flex;align-items:center;gap:10px;height:48px;flex:0 0 48px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+  .vtabs{display:flex;gap:2px;background:var(--line-soft);border-radius:9px;padding:3px}
+  .vtabs button{border:0;background:transparent;color:var(--muted);font:650 12px/1 var(--font);padding:7px 12px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .vtabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .cv-meta{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:8px}
+  .cv-meta .pillmeta{background:var(--line-soft);border-radius:6px;padding:2px 7px;font-family:var(--mono);font-size:11px}
+  .cv-body{flex:1;position:relative;overflow:auto}
+
+  /* graph */
+  .graph{padding:30px 24px;min-height:100%;background-image:radial-gradient(#e2e3ea 1.1px,transparent 1.1px);background-size:22px 22px}
+  .gcol{max-width:460px;margin:0 auto;display:flex;flex-direction:column}
+  .node{background:#fff;border:1px solid var(--line2);border-radius:13px;padding:12px 13px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;width:100%;text-align:left}
+  .node:hover{border-color:var(--primary-wash2)}
+  .node.sel{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-wash),var(--shadow)}
+  .node.run{border-color:var(--primary)}
+  .node .nt{display:flex;align-items:center;gap:11px}
+  .node .ix{width:26px;height:26px;border-radius:8px;flex:0 0 26px;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--line-soft);color:var(--muted)}
+  .node.done .ix{background:var(--okw);color:var(--ok)}.node.run .ix{background:var(--primary-wash);color:var(--primary)}.node.gate .ix{background:var(--warnw);color:var(--warn)}
+  .node .nm{font-weight:650;font-size:13.5px}
+  .node .tl{font:500 11px/1 var(--mono);color:var(--faint);margin-top:3px}
+  .st{font:650 10.5px/1 var(--font);padding:3px 8px;border-radius:20px;margin-left:auto;white-space:nowrap}
+  .st.done{background:var(--okw);color:var(--ok)}.st.run{background:var(--primary-wash);color:var(--primary)}.st.queued{background:var(--line-soft);color:var(--muted)}.st.gate{background:var(--warnw);color:var(--warn)}
+  .subs{margin:9px 0 1px;padding-left:37px;display:flex;flex-direction:column;gap:6px}
+  .sub{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .sub .d{width:5px;height:5px;border-radius:50%;background:var(--faint);flex:0 0 5px}
+  .sub .l{font-weight:550;color:#41475a}
+  .sub .ref{font:500 10.5px/1 var(--mono);color:var(--faint);margin-left:auto;background:var(--line-soft);padding:2px 6px;border-radius:5px}
+  /* inline "Use connector" slot (fin pattern) */
+  .use-slot{display:inline-flex;align-items:center;gap:7px;border:1.5px dashed var(--line2);border-radius:8px;padding:5px 10px;color:var(--faint);font-weight:600;font-size:12px;cursor:pointer;background:#fff}
+  .use-slot:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-wash)}
+  .use-slot .u{color:var(--ink);font-weight:700}
+  .use-filled{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary-wash2);background:var(--primary-wash);color:var(--primary-ink);border-radius:8px;padding:4px 8px 4px 5px;font-weight:600;font-size:12px}
+  .edge{width:2px;height:18px;background:var(--line2);margin:0 auto}
+  .edge.flow{background:repeating-linear-gradient(var(--primary) 0 5px,transparent 5px 9px);animation:dash .6s linear infinite}
+  @keyframes dash{to{background-position:0 9px}}
+  .gadd{margin:18px auto 0;display:flex;align-items:center;gap:8px;border:1.5px dashed var(--line2);border-radius:11px;padding:10px 14px;color:var(--muted);font-weight:600;font-size:12.5px;cursor:pointer;background:#fff}
+  .gadd:hover{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-wash)}
+
+  /* procedure view (fin) */
+  .proc{padding:24px 26px;max-width:620px;margin:0 auto}
+  .proc h3{margin:0 0 3px;font-size:18px;letter-spacing:-.01em}
+  .proc .aud{font-size:12.5px;color:var(--faint);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .proc ol{margin:0;padding:0;list-style:none;counter-reset:p}
+  .proc li{counter-increment:p;display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:14px;line-height:1.6;color:#2b2f40}
+  .proc li:before{content:counter(p) ".";color:var(--faint);font-weight:600;font-variant-numeric:tabular-nums}
+  .call-chip{display:inline-flex;align-items:center;gap:6px;background:var(--okw);color:var(--ok);border:1px solid #bfe6cb;border-radius:7px;padding:1px 8px 1px 5px;font-weight:650;font-size:12.5px;white-space:nowrap}
+  .call-chip .lg{width:15px;height:15px}.call-chip .lg svg{width:11px;height:11px}
+  .gate-chip{display:inline-flex;align-items:center;gap:5px;background:var(--warnw);color:var(--warn);border:1px solid #f1d49a;border-radius:7px;padding:1px 8px;font-weight:650;font-size:12.5px}
+
+  /* json */
+  .jsonv{height:100%}
+  .jsonv pre{margin:0;padding:20px 22px;font:500 12px/1.65 var(--mono);color:#3a3f52;white-space:pre;overflow:auto;height:100%}
+  .jsonv .k{color:var(--primary-ink)}.jsonv .s{color:#1f7a44}.jsonv .n{color:#9a6209}
+
+  /* ============ RUN / LIVE ============ */
+  .run{display:none;height:100%;flex-direction:column}
+  .run.on{display:flex}
+  .run-top{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+  .badge-live{display:flex;align-items:center;gap:7px;font:650 11px/1 var(--font);color:var(--warn);background:var(--warnw);padding:6px 11px;border-radius:20px}
+  .badge-live .rec{width:7px;height:7px;border-radius:50%;background:var(--warn);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  .run-grid{flex:1;display:flex;min-height:0}
+  .run-steps{flex:0 0 184px;border-right:1px solid var(--line);padding:14px 13px;overflow-y:auto;background:var(--side)}
+  .run-steps h3{margin:0 0 10px;font:700 11px/1 var(--font);text-transform:uppercase;letter-spacing:.07em;color:var(--faint)}
+  .rstep{display:flex;gap:10px;padding:8px 8px;border-radius:9px;font-size:12.5px}
+  .rstep.cur{background:var(--primary-wash)}
+  .rstep .rd{width:16px;height:16px;border-radius:50%;flex:0 0 16px;display:grid;place-items:center;margin-top:1px}
+  .rstep.done .rd{background:var(--ok);color:#fff}.rstep.cur .rd{background:var(--primary);color:#fff}.rstep.todo .rd{background:#fff;border:1.5px solid var(--line2)}
+  .rstep .rt{font-weight:600}.rstep.cur .rt{color:var(--primary-ink)}
+  .rstep .rdd{font-size:11.5px;color:var(--faint)}
+  .run-stage{flex:1;min-width:440px;display:flex;flex-direction:column;padding:14px}
+  .stage-cap{font:600 12px/1 var(--font);color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .browser{flex:1;border:1px solid var(--line2);border-radius:13px;overflow:hidden;display:flex;flex-direction:column;background:#fff;box-shadow:var(--shadow)}
+  .br-bar{height:36px;background:#f3f4f7;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px}
+  .br-bar i{width:9px;height:9px;border-radius:50%;background:#d6d8e0}
+  .br-url{flex:1;background:#fff;border:1px solid var(--line2);border-radius:7px;height:23px;display:flex;align-items:center;gap:6px;padding:0 9px;font:500 11px/1 var(--mono);color:var(--muted);margin-left:6px}
+  .br-url .ro{margin-left:auto;font:600 9.5px/1 var(--font);background:var(--line-soft);color:var(--faint);padding:2px 6px;border-radius:5px;letter-spacing:.03em}
+  .br-view{flex:1;background:#fff;position:relative;overflow:auto}
+  .br-gov{height:44px;background:#2d4a8a;display:flex;align-items:center;padding:0 16px;color:#fff;font-weight:600;font-size:13px;gap:8px}
+  .br-tbl{padding:14px 16px}
+  .br-tbl table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .br-tbl th{background:#eef1f7;text-align:left;padding:7px 8px;border:1px solid #dde2ee;font-weight:650;color:#33415c}
+  .br-tbl td{padding:6px 8px;border:1px solid #e7eaf2;color:#475068}
+  .cursor{position:absolute;width:16px;height:16px;left:55%;top:50%;pointer-events:none}
+  .run-foot{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 4px 0;color:var(--muted);font-size:12.5px}
+  .run-foot .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);animation:pulse 1.2s infinite}
+  .run-foot .sp{flex:1}
+  .run-foot .stop{border:1px solid #f0c2c2;background:#fff;color:var(--err);font:650 12px/1 var(--font);padding:8px 13px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:6px}
+
+  /* OTP action panel */
+  .action{flex:0 0 264px;border-left:1px solid var(--line);background:var(--bg);padding:16px 15px;overflow-y:auto}
+  .action h3{margin:0 0 3px;font:700 12px/1 var(--font);text-transform:uppercase;letter-spacing:.04em;color:var(--warn);display:flex;align-items:center;gap:7px}
+  .action .sub2{font-size:12.5px;color:var(--muted);margin:9px 0 14px}
+  .action .ttl{font-weight:680;font-size:15px;margin:4px 0 2px;display:flex;align-items:center;gap:8px}
+  .action .timer{margin-left:auto;font:600 11px/1 var(--mono);color:var(--warn);background:var(--warnw);padding:3px 7px;border-radius:6px}
+  .action fieldset{border:0;margin:0;padding:0}
+  .action legend{font-size:12.5px;color:var(--muted);padding:0}
+  .otp{display:flex;gap:7px;margin:13px 0}
+  .otp input{width:38px;height:46px;border:1.5px solid var(--line2);border-radius:9px;text-align:center;font:700 18px/1 var(--font);color:var(--ink)}
+  .otp input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-wash)}
+  .action .resume{width:100%;border:0;background:var(--primary);color:#fff;font:680 13.5px/1 var(--font);padding:12px;border-radius:10px;cursor:pointer;margin-top:4px}
+  .action .resume:hover{background:var(--primary-ink)}
+  .action .skip{width:100%;text-align:center;color:var(--muted);font-size:12px;margin-top:10px;cursor:pointer;background:0;border:0}
+  .wa{margin-top:16px;border:1px solid #bfe6cb;background:#f0faf1;border-radius:11px;padding:11px}
+  .wa .wt{display:flex;align-items:center;gap:8px;font-weight:650;font-size:12.5px;color:#157a37}
+  .wa .wd{font-size:12px;color:#3f6b46;margin-top:4px}
+
+  @media (max-width:1360px){
+    .side{flex-basis:64px}.side .logo span:last-child,.nav a span,.nav .lbl,.usercard .nm,.usercard .em,.usercard svg{display:none}
+    .nav a{justify-content:center}.search{display:none}
+  }
+</style>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side" aria-label="Primary">
+    <div class="logo"><span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l12 8-12 8z"/></svg></span><span>Autonoma</span></div>
+    <nav class="nav" aria-label="Main">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg><span>Templates</span></a>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M6 8.4V12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8.4M12 14v1.4"/></svg><span>Workflows</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg><span>Runs</span></a>
+      <div class="lbl">Account</div>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.5-2.3 1a7 7 0 0 0-1.7-1l-.3-2.5h-4l-.3 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.5 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.5 2.3-1a7 7 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.5-2-1.5a7 7 0 0 0 .1-1z"/></svg><span>Settings</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg><span>Billing</span></a>
+    </nav>
+    <div class="grow"></div>
+    <button class="usercard"><span class="ava">RK</span><span style="flex:1"><span class="nm" style="display:block">Rajesh Kumar</span><span class="em">rajesh@shopfast.in</span></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <h1 class="vh">New Workflow — GST Return setup</h1>
+    <div class="topbar">
+      <button class="tb-back" aria-label="Back to canvas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to canvas</button>
+      <p class="tb-title">New Workflow — GST Return <span class="tag gst">GST &amp; Tax</span></p>
+      <div class="grow"></div>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="Search…" aria-label="Search"></div>
+      <div class="seg" id="modeSeg" role="tablist" aria-label="Build or run">
+        <button class="on" data-mode="build" role="tab" aria-selected="true"><span class="pip"></span>Build</button>
+        <button data-mode="run" role="tab" aria-selected="false"><span class="pip"></span>Test run</button>
+      </div>
+      <button class="ibtn" aria-label="Version history"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 4v4h4M12 8v4l3 2"/></svg></button>
+      <button class="save">Save draft</button>
+      <button class="activate"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>Activate</button>
+    </div>
+
+    <div class="work" id="work">
+      <!-- setup progress rail -->
+      <div class="rail" role="region" aria-label="Setup progress">
+        <h2>Setup progress</h2>
+        <div class="prog-meta">Step 3 of 5 · 64% complete</div>
+        <div class="pbar"><i></i></div>
+        <div class="steps-rail" id="railSteps">
+          <button class="srow done"><span class="dot">✓</span><span><span class="t" style="display:block">Choose workflow type</span><span class="d">GST return filing</span></span></button>
+          <button class="srow done"><span class="dot">✓</span><span><span class="t" style="display:block">Name your workflow</span><span class="d">GST Return — Monthly</span></span></button>
+          <button class="srow active on"><span class="dot">3</span><span><span class="t" style="display:block">Configure steps</span><span class="d">5 steps · 1 needs connect</span></span></button>
+          <button class="srow todo"><span class="dot">4</span><span><span class="t" style="display:block">Set schedule</span><span class="d">Monthly · 11th</span></span></button>
+          <button class="srow todo"><span class="dot">5</span><span><span class="t" style="display:block">Test &amp; activate</span><span class="d">Dry run before go-live</span></span></button>
+        </div>
+        <div class="rail-tip">💡 <b>Priya</b> auto-detects steps from what you type. You can also add connectors right on the graph →</div>
+      </div>
+
+      <!-- ============ CHAT ============ -->
+      <div class="chat" role="region" aria-label="Setup chat with Priya">
+        <div class="chat-scroll" id="chatScroll">
+          <div class="day">Today · Setup chat</div>
+
+          <div class="msg bot">
+            <div class="ava" aria-hidden="true">P</div>
+            <div class="col">
+              <div class="who">Priya <span class="ai">AI · setup assistant</span></div>
+              <div class="body"><p>Hi Rajesh 👋 I'll build this workflow with you step by step. What would you like to automate first?</p></div>
+              <div class="quick">
+                <button class="qchip">📥 Download GSTR-2B</button>
+                <button class="qchip">🏦 Bank statement</button>
+                <button class="qchip">📄 EPF challan</button>
+                <button class="qchip">✦ Custom…</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg user">
+            <div class="ava" aria-hidden="true">RK</div>
+            <div class="col">
+              <div class="who">You</div>
+              <div class="body">File my GSTR-3B every month and message me on WhatsApp when it's filed.</div>
+            </div>
+          </div>
+
+          <div class="msg bot">
+            <div class="ava" aria-hidden="true">P</div>
+            <div class="col">
+              <div class="who">Priya <span class="ai">AI</span></div>
+              <div class="body"><p>Perfect — a common monthly flow. I've configured 5 steps. The notification needs
+                <span class="skill-chip"><span class="lg" data-prov="whatsapp"></span>WhatsApp Send Message</span> connected.</p></div>
+              <div class="cfg">
+                <div class="cfg-h">Configuring workflow <span class="pc">4 of 5 steps configured</span></div>
+                <div class="cfg-row done"><span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><span class="nm">Log in to GST Portal</span><span class="meta">portal · OTP</span></div>
+                <div class="cfg-row done"><span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><span class="nm">Fetch GSTR-2B</span><span class="meta">extraction</span></div>
+                <div class="cfg-row run"><span class="s"><svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.5"/></svg></span><span class="nm">Prepare &amp; file GSTR-3B</span><span class="meta">artifact</span></div>
+                <div class="cfg-row wait"><span class="s">4</span><span class="nm">Your approval before payment</span><span class="meta">human · confirm</span></div>
+                <div class="cfg-row wait"><span class="s">5</span><span class="nm">Notify on WhatsApp</span><span class="meta">connector</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HITL connect_ref gate -->
+          <div class="msg bot">
+            <div class="ava" aria-hidden="true">P</div>
+            <div class="col">
+              <div class="who">Priya <span class="ai">AI</span></div>
+              <div class="gate" title="HITL kind: connect_ref → guided-login deep link, then readiness re-check resumes the run">
+                <div class="gh"><span class="k">action needed · connect_ref</span></div>
+                <div class="prov">
+                  <span class="lg" data-prov="whatsapp"></span>
+                  <div><div class="tt">Connect WhatsApp Business</div><div class="ds">Needed for the final notification step</div></div>
+                </div>
+                <div class="ga">
+                  <button class="btn pri">Connect →</button>
+                  <button class="btn ghost">Remove this step</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HITL select gate -->
+          <div class="msg bot">
+            <div class="ava" aria-hidden="true">P</div>
+            <div class="col">
+              <div class="who">Priya <span class="ai">AI</span></div>
+              <div class="gate select" title="HITL kind: select → options list, answer maps to continue">
+                <div class="gh"><span class="k">choose · select</span></div>
+                <div class="q">Which GSTIN should I file for?</div>
+                <div class="opts">
+                  <button class="opt sel"><span class="r"></span><span><span class="ol" style="display:block">27ABCDE1234F1Z5</span><span class="od">Maharashtra · ShopFast Retail Pvt Ltd</span></span></button>
+                  <button class="opt"><span class="r"></span><span><span class="ol" style="display:block">29ABCDE1234F1Z2</span><span class="od">Karnataka · ShopFast Logistics</span></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HITL confirm gate (s4) -->
+          <div class="msg bot">
+            <div class="ava" aria-hidden="true">P</div>
+            <div class="col">
+              <div class="who">Priya <span class="ai">AI</span></div>
+              <div class="gate confirm" title="HITL kind: confirm → yes/no, used for the 'approval before payment' step">
+                <div class="gh"><span class="k">approve · confirm</span></div>
+                <div class="q">Pay ₹1,84,200 GST liability after filing GSTR-3B?</div>
+                <div class="ga">
+                  <button class="btn pri">Yes, pay &amp; continue</button>
+                  <button class="btn">Hold for review</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- composer -->
+        <div class="composer-wrap">
+          <!-- fin-style connector picker -->
+          <div class="picker" id="picker" role="listbox" aria-label="Connectors and actions">
+            <div class="pk-head">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+              <input id="pkInput" placeholder="Use… search connectors, portals &amp; actions" autocomplete="off" aria-label="Search connectors and actions" aria-controls="pkList">
+            </div>
+            <div class="pk-list" id="pkList"></div>
+            <div class="pk-foot"><button class="pk-new"><span class="lg">+</span>Create new connector</button></div>
+          </div>
+
+          <div class="ctabs" id="ctabs" role="tablist" aria-label="Composer mode">
+            <button class="on" data-t="msg" role="tab" aria-selected="true">💬 Message</button>
+            <button data-t="tpl" role="tab" aria-selected="false">▦ Template</button>
+            <button data-t="voice" role="tab" aria-selected="false">🎙 Voice</button>
+            <button data-t="video" role="tab" aria-selected="false">🎬 Video</button>
+          </div>
+
+          <div class="composer">
+            <div class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message Priya" data-ph="Ask Priya to add steps, or type 'Use …' to insert a skill"></div>
+            <div class="cbar">
+              <button class="pill" id="addSkill" aria-haspopup="listbox" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add skill
+              </button>
+              <span class="grow"></span>
+              <button class="ctool" aria-label="Attach file">＋</button>
+              <button class="send" aria-label="Send message"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 3L4 14h7l-1 7 9-11h-7z"/></svg>Priya auto-detects configuration from your description · type <b style="color:var(--ink)">Use</b> or click Add skill to insert a connector</div>
+        </div>
+      </div>
+
+      <!-- ============ CANVAS ============ -->
+      <div class="canvas" role="region" aria-label="Workflow canvas">
+        <div class="cv-head">
+          <div class="vtabs" id="vtabs" role="tablist" aria-label="Canvas view">
+            <button class="on" data-v="graph" role="tab" aria-selected="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4h11"/></svg>Graph</button>
+            <button data-v="proc" role="tab" aria-selected="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M4 6h.01M4 12h.01M4 18h.01"/></svg>Procedure</button>
+            <button data-v="json" role="tab" aria-selected="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4l-2 3 2 3v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4l2 3-2 3v4a2 2 0 0 1-2 2h-1"/></svg>JSON</button>
+          </div>
+          <div class="grow" style="flex:1"></div>
+          <div class="cv-meta">5 steps · 3 requirements <span class="pillmeta">panel: workflow_graph · build · v1</span></div>
+        </div>
+
+        <div class="cv-body">
+          <!-- GRAPH (build mode) -->
+          <div class="graph" id="graphView"><div class="gcol" id="gcol"></div></div>
+
+          <!-- PROCEDURE (fin) -->
+          <div class="proc hide" id="procView">
+            <h3>GST Return — Monthly</h3>
+            <div class="aud">Runs monthly on the 11th · for ShopFast Retail Pvt Ltd</div>
+            <ol id="procList"></ol>
+          </div>
+
+          <!-- JSON -->
+          <div class="jsonv hide" id="jsonView"><pre id="jsonPre"></pre></div>
+
+          <!-- RUN / LIVE (run mode) -->
+          <div class="run" id="runView">
+            <div class="run-top"><span class="badge-live"><span class="rec"></span>Live</span><span style="font-size:12.5px;color:var(--muted)">Test run · GST Return — Monthly · <span style="font-family:var(--mono)">run_live · run</span></span></div>
+            <div class="run-grid">
+              <div class="run-steps"><h3>Run steps</h3>
+                <div class="rstep done"><span class="rd"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="rt">Open browser</div><div class="rdd">2s</div></div></div>
+                <div class="rstep done"><span class="rd"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="rt">Navigate to GST Portal</div><div class="rdd">4s</div></div></div>
+                <div class="rstep cur"><span class="rd"></span><div><div class="rt">Log in with OTP</div><div class="rdd">waiting for you…</div></div></div>
+                <div class="rstep todo"><span class="rd"></span><div><div class="rt">Prepare GSTR-3B</div><div class="rdd">pending</div></div></div>
+                <div class="rstep todo"><span class="rd"></span><div><div class="rt">Notify on WhatsApp</div><div class="rdd">pending</div></div></div>
+              </div>
+              <div class="run-stage">
+                <div class="stage-cap">Live Browser <span style="color:var(--faint);font-weight:500">· correlated to “Log in with OTP”</span></div>
+                <div class="browser">
+                  <div class="br-bar"><i></i><i></i><i></i><div class="br-url">gst.gov.in/login<span class="ro">READ-ONLY</span></div></div>
+                  <div class="br-view">
+                    <div class="br-gov">🏛 Goods &amp; Services Tax — Returns</div>
+                    <div class="br-tbl">
+                      <table><thead><tr><th>Document Type</th><th>Number</th><th>Date</th><th>Taxable Value</th></tr></thead>
+                      <tbody>
+                        <tr><td>Invoice</td><td>INV-2026-0420</td><td>11/06/2026</td><td>₹2,80,000</td></tr>
+                        <tr><td>Invoice</td><td>INV-2026-0421</td><td>11/06/2026</td><td>₹3,80,000</td></tr>
+                        <tr><td>Credit Note</td><td>CN-2026-009</td><td>10/06/2026</td><td>₹52,500</td></tr>
+                        <tr><td>Invoice</td><td>INV-2026-0422</td><td>10/06/2026</td><td>₹1,90,000</td></tr>
+                      </tbody></table>
+                    </div>
+                    <svg class="cursor" viewBox="0 0 24 24" fill="#191c2b" aria-hidden="true"><path d="M4 2l16 7-7 2 4 8-3 1-4-8-6 5z"/></svg>
+                  </div>
+                </div>
+                <div class="run-foot"><span class="dot"></span>Step 3 of 5 · waiting for OTP · 00:42 elapsed<span class="sp"></span><button class="stop" title="Delete = cancel → RUN_CANCELLED">■ Stop run</button></div>
+              </div>
+              <!-- collect_input (OTP takeover) -->
+              <div class="action" role="status" aria-live="polite">
+                <h3><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Action Required</h3>
+                <div class="sub2">Autonoma needs your input to continue.</div>
+                <div class="ttl">Enter OTP <span class="timer" aria-hidden="true">01:41</span></div>
+                <fieldset>
+                  <legend>A 6-digit OTP was sent to ••••7842.</legend>
+                  <div class="otp" id="otp">
+                    <input inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1" value="4">
+                    <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="OTP digit 2" value="9">
+                    <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="OTP digit 3" value="2">
+                    <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="OTP digit 4">
+                    <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="OTP digit 5">
+                    <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="OTP digit 6">
+                  </div>
+                </fieldset>
+                <button class="resume">Submit &amp; resume</button>
+                <button class="skip">Skip this step</button>
+                <div class="wa">
+                  <div class="wt"><svg width="14" height="14" viewBox="0 0 24 24" fill="#157a37" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="#157a37" stroke-width="3" fill="none"/></svg> Not receiving OTP?</div>
+                  <div class="wd">Reply to the OTP request on WhatsApp and the run resumes automatically.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---- provider brand marks (inline SVG, neutral tile) ---- */
+const PROV={
+  whatsapp:'<svg viewBox="0 0 24 24" fill="#25d366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5 0a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.4a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4 5 5 0 0 0 3 .6 2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>',
+  gmail:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ea4335" d="M3 6.5 12 13l9-6.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path fill="#c5221f" d="M3 6.5V18a2 2 0 0 0 2 2h2V9.8z"/><path fill="#c5221f" d="M21 6.5V18a2 2 0 0 1-2 2h-2V9.8z" opacity=".85"/></svg>',
+  gst:'<svg viewBox="0 0 24 24" fill="none" stroke="#2d4a8a" stroke-width="2" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M19 10v8M10 10v8M14 10v8M3 20h18"/></svg>',
+  slack:'<svg viewBox="0 0 24 24" fill="none" stroke="#611f69" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v9M15 11v9M4 15h9M11 9h9"/></svg>',
+  gsheets:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="#0f9d58"/><path d="M8 9h8M8 13h8M8 17h8M12 8v10" stroke="#fff" stroke-width="1.4"/></svg>',
+  razorpay:'<svg viewBox="0 0 24 24" fill="none" stroke="#0b3a82" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>',
+  tally:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="#c8202f"/><path d="M8 8h8M12 8v9" stroke="#fff" stroke-width="2"/></svg>',
+  drive:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1a73e8" d="M9 3h6l6 11h-6z"/><path fill="#0f9d58" d="M3 20l3-5h12l-3 5z"/><path fill="#fbbc04" d="M9 3 3 14l3 6 6-11z" opacity=".9"/></svg>',
+};
+document.querySelectorAll('[data-prov]').forEach(el=>el.innerHTML=PROV[el.dataset.prov]||'');
+
+/* capabilities catalog (GET /api/v1/capabilities) */
+const CAPS=[
+  {id:"cap_wa01",ref:"connector_ref:whatsapp:send_message",kind:"connector",label:"WhatsApp Send Message",desc:"Send a WhatsApp message",prov:"whatsapp",status:"connected"},
+  {id:"cap_gm01",ref:"connector_ref:gmail:send_email",kind:"connector",label:"Gmail Send Email",desc:"Send an email via Gmail",prov:"gmail",status:"connected"},
+  {id:"cap_sl01",ref:"connector_ref:slack:post_message",kind:"connector",label:"Slack Notify",desc:"Post to a Slack channel",prov:"slack",status:"needs_connect"},
+  {id:"cap_sh01",ref:"connector_ref:gsheets:read_rows",kind:"connector",label:"Read Google Sheet",desc:"Read rows from a spreadsheet",prov:"gsheets",status:"connected"},
+  {id:"cap_rz01",ref:"connector_ref:razorpay:create_payment",kind:"connector",label:"Razorpay Payment Link",desc:"Create a payment link",prov:"razorpay",status:"needs_connect"},
+  {id:"cap_dr01",ref:"connector_ref:drive:upload",kind:"connector",label:"Upload to Drive",desc:"Save a file to Google Drive",prov:"drive",status:"connected"},
+  {id:"cap_gst1",ref:"portal_ref:gst:file_gstr3b",kind:"portal",label:"File GSTR-3B",desc:"Submit GSTR-3B on the GST portal",prov:"gst",status:"connected"},
+  {id:"cap_gst2",ref:"portal_ref:gst:gstr2b",kind:"portal",label:"Fetch GSTR-2B",desc:"Download the GSTR-2B statement",prov:"gst",status:"connected"},
+  {id:"cap_tl01",ref:"connector_ref:tally:sync",kind:"connector",label:"Tally Data Sync",desc:"Push entries into Tally",prov:"tally",status:"connected"},
+];
+const KIND_LABEL={connector:"Data connectors",portal:"Portals",agent:"Agent actions"};
+function provTile(prov){return `<span class="lg">${PROV[prov]||''}</span>`}
+
+/* workflow_json (shared document) */
+const WF={schemaVersion:"workflow.v1",workflowId:"wf_8492",version:3,parentVersionId:"wfv_2",contentSha256:"9f3a…",name:"GST Return — Monthly",
+  steps:[
+    {id:"s1",name:"Log in to GST Portal",kind:"portal",disp:"portal · GST Portal",status:"done",instruction:"Open the GST portal and sign in (OTP).",call:{ref:"portal_ref:gst:login",label:"GST Portal Login",prov:"gst"},subs:[]},
+    {id:"s2",name:"Fetch GSTR-2B",kind:"extraction",disp:"extraction",status:"done",instruction:"Download last month’s GSTR-2B statement.",call:{ref:"portal_ref:gst:gstr2b",label:"Fetch GSTR-2B",prov:"gst"},subs:[{l:"Download statement",ref:"portal_ref:gst:gstr2b"}]},
+    {id:"s3",name:"Prepare & file GSTR-3B",kind:"artifact",disp:"artifact",status:"run",instruction:"Reconcile ITC, compute liability, prepare and file GSTR-3B.",call:{ref:"portal_ref:gst:file_gstr3b",label:"File GSTR-3B",prov:"gst"},subs:[{l:"Reconcile ITC",ref:"agent_ref:reconcile"},{l:"Compute liability",ref:"agent_ref:compute"}]},
+    {id:"s4",name:"Your approval before payment",kind:"human_gate",disp:"human · confirm",status:"gate",instruction:"Pause and ask Rajesh to approve before paying the liability.",gate:"confirm",subs:[]},
+    {id:"s5",name:"Notify on WhatsApp",kind:"connector",disp:"connector",status:"queued",instruction:"Message Rajesh on WhatsApp that the return is filed.",call:{ref:"connector_ref:whatsapp:send_message",label:"WhatsApp Send Message",prov:"whatsapp"},subs:[{l:"Send message",ref:"connector_ref:whatsapp:send_message"}]},
+  ],
+  requirements:[{ref:"profile_ref:gst",kind:"profile"},{ref:"credential_ref:whatsapp",kind:"credential"},{ref:"input:gstin",kind:"input"}]};
+const STT={done:"Done",run:"Running",queued:"Queued",gate:"Approval"};
+
+/* ----- render graph (with inline 'Use connector' slot) ----- */
+function graph(){
+  const c=document.getElementById('gcol');c.innerHTML='';
+  WF.steps.forEach((s,i)=>{
+    const n=document.createElement('button');n.className='node '+s.status;n.dataset.id=s.id;
+    const subsHtml = s.subs.length
+      ? `<div class="subs">${s.subs.map(ss=>`<div class="sub"><span class="d"></span><span class="l">${ss.l}</span><span class="ref">${ss.ref}</span></div>`).join('')}</div>`
+      : (s.kind!=='human_gate' ? `<div class="subs"><button class="use-slot" data-step="${s.id}"><span class="u">Use</span> Select connector…</button></div>` : '');
+    n.innerHTML=`<div class="nt"><div class="ix">${s.status==='done'?'✓':i+1}</div>
+      <div style="flex:1"><div class="nm">${s.name}</div><div class="tl">${s.disp}</div></div>
+      <div class="st ${s.status}">${STT[s.status]}</div></div>${subsHtml}`;
+    n.addEventListener('click',e=>{if(e.target.closest('.use-slot'))return;
+      document.querySelectorAll('.node').forEach(x=>x.classList.remove('sel'));n.classList.add('sel');});
+    c.appendChild(n);
+    if(i<WF.steps.length-1){const e=document.createElement('div');e.className='edge'+(s.status==='done'||s.status==='run'?' flow':'');c.appendChild(e);}
+  });
+  const add=document.createElement('button');add.className='gadd';
+  add.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add step`;
+  add.onclick=()=>openPicker(null);c.appendChild(add);
+  c.querySelectorAll('.use-slot').forEach(b=>b.onclick=()=>openPicker(b.dataset.step));
+}
+graph();
+
+/* ----- procedure view (fin) ----- */
+function proc(){
+  document.getElementById('procList').innerHTML=WF.steps.map(s=>{
+    const inline = s.call
+      ? `<span class="call-chip">${provTile(s.call.prov)}Call: ${s.call.label}</span>`
+      : (s.gate?`<span class="gate-chip">Gate · ${s.gate}</span>`:'');
+    return `<li><span>${s.instruction} ${inline}</span></li>`;
+  }).join('');
+}
+proc();
+
+/* ----- json ----- */
+document.getElementById('jsonPre').innerHTML=JSON.stringify(WF,null,2)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/"([^"]+)":/g,'<span class="k">"$1"</span>:')
+  .replace(/: "([^"]*)"/g,': <span class="s">"$1"</span>')
+  .replace(/: (\d+)/g,': <span class="n">$1</span>');
+
+/* ----- view tabs ----- */
+const VIEWS={graph:'graphView',proc:'procView',json:'jsonView'};
+function showView(v){
+  document.querySelectorAll('#vtabs button').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
+  Object.entries(VIEWS).forEach(([k,id])=>document.getElementById(id).classList.toggle('hide',k!==v));
+}
+document.getElementById('vtabs').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v);};
+
+/* ----- build / run flip (registry-style) ----- */
+document.getElementById('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const run=b.dataset.mode==='run';
+  document.querySelectorAll('#modeSeg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});
+  document.getElementById('work').classList.toggle('runmode',run);
+  document.querySelector('.cv-head').classList.toggle('hide',run);
+  document.getElementById('runView').classList.toggle('on',run);
+  if(run){['graphView','procView','jsonView'].forEach(id=>document.getElementById(id).classList.add('hide'));}
+  else{showView('graph');}   /* reconcile: always return to a valid build view (fixes blank-canvas) */
+};
+
+/* ----- composer tabs ----- */
+document.getElementById('ctabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#ctabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b);});};
+
+/* ----- fin-style skill picker ----- */
+const picker=document.getElementById('picker'),pkInput=document.getElementById('pkInput'),pkList=document.getElementById('pkList'),addSkill=document.getElementById('addSkill');
+let act=0,matches=CAPS.slice(),boundStep=null;
+function paint(){
+  if(!matches.length){pkList.innerHTML='<div class="pk-empty">No matches. Create a new connector below.</div>';return;}
+  const groups={};matches.forEach(c=>{(groups[c.kind]=groups[c.kind]||[]).push(c);});
+  let i=0,html='';
+  Object.keys(groups).forEach(k=>{html+=`<div class="pk-grp">${KIND_LABEL[k]||k}</div>`;
+    groups[k].forEach(c=>{const idx=i++;const need=c.status!=='connected';
+      html+=`<button class="pk-item ${idx===act?'active':''}" role="option" aria-selected="${idx===act}" ${need?'aria-disabled="true"':''} data-i="${idx}">
+        ${provTile(c.prov)}<div class="m"><div class="nm">${c.label} ${need?'<span class="badge need">Connect →</span>':'<span class="badge ok">Connected</span>'}</div>
+        <div class="ds">${c.desc}</div></div><div class="rf">${c.ref.split(':').slice(0,2).join(':')}…</div></button>`;});});
+  pkList.innerHTML=html;
+  [...pkList.querySelectorAll('.pk-item')].forEach((el,k)=>{el._cap=matches[k];el.onclick=()=>choose(matches[k]);});
+}
+function filter(q){q=(q||'').toLowerCase().replace(/^use\s+/,'');
+  matches=CAPS.map(c=>({c,s:!q?1:c.label.toLowerCase().startsWith(q)?-1:(c.label+c.ref+c.desc).toLowerCase().includes(q)?1:0})).filter(x=>x.s).sort((a,b)=>a.s-b.s).map(x=>x.c);
+  act=0;paint();}
+function openPicker(step){boundStep=step||null;picker.classList.add('on');addSkill.setAttribute('aria-expanded','true');pkInput.value='';filter('');pkInput.focus();}
+function closePicker(){picker.classList.remove('on');addSkill.setAttribute('aria-expanded','false');}
+function choose(cap){
+  if(cap.status!=='connected'){flash('Connect → would open the guided-login flow, then re-check readiness and resume.');}
+  if(boundStep){ // fill an inline step slot (fin "Use" gesture)
+    const slot=document.querySelector(`.use-slot[data-step="${boundStep}"]`);
+    if(slot){slot.outerHTML=`<span class="use-filled">${provTile(cap.prov)}${cap.label}</span>`;}
+  }else{ insertToken(cap); }
+  closePicker();
+}
+function insertToken(cap){
+  const ed=document.getElementById('editor');
+  // strip a trailing "Use …" / matched query word
+  ed.innerHTML=ed.innerHTML.replace(/(use\s+)?[\w-]*\s*$/i,m=>/<\/?[a-z]/i.test(m)?m:'');
+  const warn=cap.status!=='connected';
+  const tok=document.createElement('span');tok.className='tok'+(warn?' warn':'');tok.contentEditable='false';tok.dataset.ref=cap.ref;
+  tok.innerHTML=`${provTile(cap.prov)}${cap.label}<button class="x" aria-label="Remove ${cap.label}">×</button>`;
+  tok.querySelector('.x').onclick=()=>tok.remove();
+  ed.appendChild(tok);ed.appendChild(document.createTextNode(' '));ed.focus();
+}
+let flashTimer;function flash(msg){const h=document.querySelector('.hint');h.dataset.o=h.dataset.o||h.textContent;h.textContent=msg;clearTimeout(flashTimer);flashTimer=setTimeout(()=>h.textContent=h.dataset.o,3500);}
+addSkill.onclick=()=>openPicker(null);
+document.querySelector('.pk-new').onclick=()=>{flash('Create new connector would open the connector builder.');closePicker();};
+pkInput.oninput=()=>filter(pkInput.value);
+/* keyboard works whether focus is in the picker input OR the editor */
+function pickerKeys(e){
+  if(!picker.classList.contains('on'))return;
+  if(e.key==='ArrowDown'){e.preventDefault();act=(act+1)%matches.length;paint();}
+  else if(e.key==='ArrowUp'){e.preventDefault();act=(act-1+matches.length)%matches.length;paint();}
+  else if(e.key==='Enter'&&matches.length){e.preventDefault();choose(matches[act]);}
+  else if(e.key==='Escape'){closePicker();document.getElementById('editor').focus();}
+}
+pkInput.addEventListener('keydown',pickerKeys);
+/* ambient: type "Use …" or a 3+ char connector name → open + filter (debounced) */
+const editor=document.getElementById('editor');let amb;
+editor.addEventListener('keydown',e=>{if(picker.classList.contains('on'))pickerKeys(e);});
+editor.addEventListener('input',()=>{clearTimeout(amb);amb=setTimeout(()=>{
+  const t=editor.textContent.trim();const m=t.match(/use\s+([\w-]*)$/i);const last=(t.split(/\s+/).pop()||'');
+  const q=m?m[1]:last;
+  const hit=m||(q.length>=3&&CAPS.some(c=>c.label.toLowerCase().includes(q.toLowerCase())||c.ref.includes(q.toLowerCase())));
+  if(hit){if(!picker.classList.contains('on')){boundStep=null;picker.classList.add('on');addSkill.setAttribute('aria-expanded','true');}pkInput.value=q;filter(q);}
+  else if(picker.classList.contains('on')&&document.activeElement!==pkInput){closePicker();}
+},120);});
+document.addEventListener('click',e=>{if(!e.target.closest('.composer-wrap')&&!e.target.closest('.use-slot')&&!e.target.closest('.gadd'))closePicker();});
+
+/* ----- OTP auto-advance ----- */
+const otp=document.getElementById('otp');
+otp.addEventListener('input',e=>{const i=[...otp.children].indexOf(e.target);if(e.target.value&&i<5)otp.children[i+1].focus();});
+otp.addEventListener('keydown',e=>{const i=[...otp.children].indexOf(e.target);if(e.key==='Backspace'&&!e.target.value&&i>0)otp.children[i-1].focus();});
+
+/* ----- quick replies + rail ----- */
+document.querySelectorAll('.qchip').forEach(q=>q.onclick=()=>{editor.textContent=q.textContent.replace(/^[^\w]+/,'').trim();editor.focus();});
+document.getElementById('railSteps').onclick=e=>{const r=e.target.closest('.srow');if(!r)return;
+  document.querySelectorAll('.srow').forEach(x=>x.classList.remove('on'));r.classList.add('on');};
+/* select/confirm gate cosmetic */
+document.querySelectorAll('.opts').forEach(g=>g.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;
+  g.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');});
+</script>

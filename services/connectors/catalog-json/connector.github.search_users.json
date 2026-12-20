@@ -1,0 +1,147 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.search_users",
+  "version": "1",
+  "action": "search_users",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches GitHub users and organizations.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User search query, e.g. \"tom repos:>10 location:london\"."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Results per page (max 100)."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page"
+      }
+    },
+    "required": [
+      "q"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "total_count": {
+        "type": "number",
+        "description": "Total Count"
+      },
+      "incomplete_results": {
+        "type": "boolean",
+        "description": "Incomplete Results"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "login": {
+              "description": "Username"
+            },
+            "id": {
+              "type": "number",
+              "description": "User ID"
+            },
+            "html_url": {
+              "type": "string",
+              "description": "Profile URL"
+            },
+            "avatar_url": {
+              "description": "Avatar"
+            },
+            "type": {
+              "description": "Type"
+            }
+          }
+        },
+        "description": "Items"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "search_users",
+    "input_map": {
+      "q": "q",
+      "per_page": "per_page",
+      "page": "page"
+    },
+    "output_map": {
+      "total_count": "total_count",
+      "incomplete_results": "incomplete_results",
+      "items": "items"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

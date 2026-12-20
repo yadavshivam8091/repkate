@@ -1,0 +1,170 @@
+{
+  "provider": "lokalise",
+  "display_name": "Lokalise",
+  "provider_description": "Lokalise is a collaborative translation platform.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Lokalise is a Forms & Surveys platform. Lokalise is a collaborative translation platform. This connector enables you to integrate Lokalise into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.lokalise.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new task in your Lokalise project",
+  "tags": [
+    "developer_tools",
+    "lokalise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select the Lokalise project"
+      },
+      "task_title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the task"
+      },
+      "description": {
+        "type": "string",
+        "description": "Brief task description. Used as instructions for AI in automatic_translation and lqa_by_ai task types"
+      },
+      "task_type": {
+        "type": "string",
+        "enum": [
+          "translation",
+          "automatic_translation",
+          "lqa_by_ai",
+          "review"
+        ],
+        "description": "Type of the task"
+      },
+      "keys": {
+        "type": "array",
+        "items": {},
+        "description": "Comma-separated list of key IDs to include in the task (required unless parent_task_id is specified)"
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "languageIso": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Language ISO code (e.g., \"fr\", \"de\")"
+            }
+          },
+          "required": [
+            "languageIso"
+          ]
+        },
+        "description": "Comma-separated language ISO codes for the task (e.g., \"fr,de,es\")"
+      },
+      "source_language_iso": {
+        "type": "string",
+        "description": "Source language code for the task"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Due date in format: Y-m-d H:i:s (e.g., \"2024-12-31 23:59:59\")"
+      },
+      "auto_close_languages": {
+        "type": "boolean",
+        "description": "Whether languages should be closed automatically upon completion. Default is true"
+      },
+      "auto_close_task": {
+        "type": "boolean",
+        "description": "Whether the task should be automatically closed upon all language completion. Default is true"
+      },
+      "closing_tags": {
+        "type": "array",
+        "items": {},
+        "description": "Comma-separated tags to be added to keys when task is closed"
+      },
+      "do_lock_translations": {
+        "type": "boolean",
+        "description": "If set to true, will lock translations for non-assigned project members"
+      },
+      "mark_verified": {
+        "type": "boolean",
+        "description": "Mark translations as verified. Only for automatic_translation tasks. Default is true"
+      },
+      "save_ai_translation_to_tm": {
+        "type": "boolean",
+        "description": "Save AI translations to Translation Memory. Only for automatic_translation tasks"
+      },
+      "apply_ai_tm100_matches": {
+        "type": "boolean",
+        "description": "Apply 100% translation memory matches. Only for automatic_translation tasks"
+      }
+    },
+    "required": [
+      "project_id",
+      "task_title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lokalise",
+    "action": "createTask",
+    "input_map": {
+      "project_id": "projectId",
+      "task_title": "taskTitle",
+      "description": "description",
+      "task_type": "taskType",
+      "keys": "keys",
+      "languages": "languages",
+      "source_language_iso": "sourceLanguageIso",
+      "due_date": "dueDate",
+      "auto_close_languages": "autoCloseLanguages",
+      "auto_close_task": "autoCloseTask",
+      "closing_tags": "closingTags",
+      "do_lock_translations": "doLockTranslations",
+      "mark_verified": "markVerified",
+      "save_ai_translation_to_tm": "saveAiTranslationToTm",
+      "apply_ai_tm100_matches": "applyAiTm100Matches"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

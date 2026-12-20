@@ -1,0 +1,151 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.update_table",
+  "version": "1",
+  "action": "update_table",
+  "type": "action",
+  "category": "connector",
+  "description": "Rename or re-describe a table.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Optional new name for the table."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional new description for the table."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Table ID"
+      },
+      "name": {
+        "description": "Table Name"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "primary_field_id": {
+        "description": "Primary Field ID"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Field ID"
+            },
+            "name": {
+              "description": "Field Name"
+            },
+            "type": {
+              "description": "Field Type"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "options": {
+              "description": "Options"
+            }
+          }
+        },
+        "description": "Fields"
+      },
+      "views": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "View ID"
+            },
+            "name": {
+              "description": "View Name"
+            },
+            "type": {
+              "description": "View Type"
+            }
+          }
+        },
+        "description": "Views"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "update_table",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "name": "name",
+      "description": "description"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "description": "description",
+      "primary_field_id": "primaryFieldId",
+      "fields": "fields",
+      "views": "views"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

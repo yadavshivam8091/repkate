@@ -1,0 +1,119 @@
+{
+  "provider": "contiguity",
+  "display_name": "Contiguity",
+  "provider_description": "Communications for what you're building",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Contiguity is a Communication platform. Communications for what you're building. This connector enables you to integrate Contiguity into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.contiguity.send_imessage",
+  "version": "1",
+  "action": "send_imessage",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an iMessage",
+  "tags": [
+    "marketing",
+    "contiguity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient phone number in E.164 format"
+      },
+      "from": {
+        "type": "string",
+        "description": "Your leased iMessage number."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "iMessage content"
+      },
+      "fallback": {
+        "type": "boolean",
+        "description": "Fallback to SMS/RCS when iMessage fails or unsupported"
+      },
+      "fallback_when": {
+        "description": "Conditions that trigger SMS/RCS fallback"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "HTTPS URL with file extension"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "description": "File URLs (max 10, 50MB total, HTTPS required)"
+      }
+    },
+    "required": [
+      "to",
+      "message",
+      "fallback_when"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contiguity",
+    "action": "send_imessage",
+    "input_map": {
+      "to": "to",
+      "from": "from",
+      "message": "message",
+      "fallback": "fallback",
+      "fallback_when": "fallback_when",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.list_lists",
+  "version": "1",
+  "action": "list_lists",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all your saved lists of people or companies. Supports pagination, filtering by type, and searching by title.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor for pagination (from previous response)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of lists per page (max 100)"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "people",
+          "company"
+        ],
+        "description": "Filter lists by type"
+      },
+      "search": {
+        "type": "string",
+        "description": "Search lists by title"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "list_lists",
+    "input_map": {
+      "cursor": "cursor",
+      "limit": "limit",
+      "type": "type",
+      "search": "search"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

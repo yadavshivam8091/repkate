@@ -1,0 +1,122 @@
+{
+  "provider": "circle",
+  "display_name": "Circle",
+  "provider_description": "Circle.so is a platform for creating and managing communities.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Circle is a Communication platform. Circle.so is a platform for creating and managing communities. This connector enables you to integrate Circle into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.circle.create_post",
+  "version": "1",
+  "action": "create_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new post in a specific space.",
+  "tags": [
+    "circle"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Space"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the post."
+      },
+      "text_body": {
+        "type": "string",
+        "description": "Simple plain text content for the post. Used if 'Tiptap Body JSON' is not provided."
+      },
+      "tiptap_body_json": {
+        "description": "Full TipTap JSON object for the post body. If provided, 'Post Body (Plain Text)' is ignored."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "scheduled"
+        ],
+        "description": "The status of the post."
+      },
+      "published_at": {
+        "type": "string",
+        "description": "If status is 'scheduled', provide the future date and time for publishing."
+      },
+      "is_comments_enabled": {
+        "type": "boolean",
+        "description": "Allow comments on this post?"
+      },
+      "skip_notifications": {
+        "type": "boolean",
+        "description": "Prevent notifications from being sent for this post?"
+      },
+      "user_email": {
+        "type": "string",
+        "description": "Email of an existing community member to create this post as. If empty, posts as the authenticated admin."
+      }
+    },
+    "required": [
+      "space_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "circle",
+    "action": "create_post",
+    "input_map": {
+      "space_id": "space_id",
+      "name": "name",
+      "text_body": "text_body",
+      "tiptap_body_json": "tiptap_body_json",
+      "status": "status",
+      "published_at": "published_at",
+      "is_comments_enabled": "is_comments_enabled",
+      "skip_notifications": "skip_notifications",
+      "user_email": "user_email"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

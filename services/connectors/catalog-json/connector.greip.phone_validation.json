@@ -1,0 +1,116 @@
+{
+  "provider": "greip",
+  "display_name": "Greip",
+  "provider_description": "Detect and prevent fraud in your website or app with Greip's Fraud Prevention API. Protect your business from financial losses and gain better insights into your users.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "Greip is a Website & CMS platform. Detect and prevent fraud in your website or app with Greip's Fraud Prevention API. Protect your business from financial losses and gain better insights into your users. This connector enables you to integrate Greip into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.greip.phone_validation",
+  "version": "1",
+  "action": "phone_validation",
+  "type": "action",
+  "category": "connector",
+  "description": "Validate phone numbers by checking syntax and assessing validity and operational status",
+  "tags": [
+    "developer_tools",
+    "greip"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number to validate (e.g., +12121234567, 0012121234567, 12121234567, or 2121234567)"
+      },
+      "country_code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ISO 3166-1 alpha-2 country code (e.g., US, GB, FR)"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "JSON",
+          "XML",
+          "CSV",
+          "Newline"
+        ],
+        "description": "Format of the response"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "live",
+          "test"
+        ],
+        "description": "Environment mode for testing or production"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "Identify requests from specific users for monitoring (e.g., email, phone, user ID)"
+      },
+      "callback": {
+        "type": "string",
+        "description": "Function name for JSONP response format"
+      }
+    },
+    "required": [
+      "phone",
+      "country_code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "greip",
+    "action": "phone_validation",
+    "input_map": {
+      "phone": "phone",
+      "country_code": "countryCode",
+      "format": "format",
+      "mode": "mode",
+      "user_id": "userID",
+      "callback": "callback"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

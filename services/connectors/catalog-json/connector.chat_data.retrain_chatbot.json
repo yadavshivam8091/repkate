@@ -1,0 +1,192 @@
+{
+  "provider": "chat_data",
+  "display_name": "Chat Data",
+  "provider_description": "Build AI-chatbots with support for live chat escalation, knowledge bases, or custom backend endpoints.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Chat Data is a AI / ML platform. Build AI-chatbots with support for live chat escalation, knowledge bases, or custom backend endpoints. This connector enables you to integrate Chat Data into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.chat_data.retrain_chatbot",
+  "version": "1",
+  "action": "retrain_chatbot",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrain an existing chatbot with new data or remove existing data (custom-data-upload model only)",
+  "tags": [
+    "chat_data"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chatbot_id": {
+        "description": "Select the chatbot to retrain"
+      },
+      "source_text": {
+        "type": "string",
+        "description": "New text data for training the chatbot"
+      },
+      "urls_to_scrape": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Website URL starting with http:// or https://"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "description": "List of URLs to extract content from (existing URLs will be recrawled)"
+      },
+      "cookies": {
+        "type": "string",
+        "description": "Cookies for authorization (semicolon-separated: \"cookie1=value1; cookie2=value2\")"
+      },
+      "extract_main_content": {
+        "type": "boolean",
+        "description": "Automatically remove headers, footers, nav, sidebar, and ads"
+      },
+      "include_only_tags": {
+        "type": "string",
+        "description": "CSS selectors to exclusively extract (comma-separated)"
+      },
+      "exclude_tags": {
+        "type": "string",
+        "description": "CSS selectors to exclude from scraping (comma-separated)"
+      },
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique ID for tracking the product"
+            },
+            "information": {
+              "description": "Structured product data in key-value format"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "description": "List of products for training (existing products with same ID will be overwritten)"
+      },
+      "q_and_as": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The question on a specific topic"
+            },
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The answer to the question"
+            }
+          },
+          "required": [
+            "question",
+            "answer"
+          ]
+        },
+        "description": "List of questions and answers for the chatbot to learn"
+      },
+      "deletes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "website",
+                "q&a",
+                "product",
+                "text",
+                "file"
+              ],
+              "description": "The type of knowledge chunk to delete"
+            },
+            "url": {
+              "type": "string",
+              "description": "The URL to delete (required if type is website)"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "description": "List of knowledge sources to remove from the chatbot"
+      }
+    },
+    "required": [
+      "chatbot_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chat_data",
+    "action": "retrain_chatbot",
+    "input_map": {
+      "chatbot_id": "chatbotId",
+      "source_text": "sourceText",
+      "urls_to_scrape": "urlsToScrape",
+      "cookies": "cookies",
+      "extract_main_content": "extractMainContent",
+      "include_only_tags": "includeOnlyTags",
+      "exclude_tags": "excludeTags",
+      "products": "products",
+      "q_and_as": "qAndAs",
+      "deletes": "deletes"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

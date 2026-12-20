@@ -1,0 +1,110 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.declare_registration_folder_servicedone",
+  "version": "1",
+  "action": "declare_registration_folder_servicedone",
+  "type": "action",
+  "category": "connector",
+  "description": "Passe le dossier dans l'état 'service fait déclaré' s'il est dans l'état 'sortie de formation' ou dans l'état 'en formation'. Si depuis l'état 'en formation', le passage à l'état intermédiaire 'sortie de formation' se fera automatiquement.",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "external_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner la propriété {externalId} du dossier de formation"
+      },
+      "absence_duration": {
+        "type": "number",
+        "description": "La durée d'une éventuelle absence en heures. 0 si aucune absence."
+      },
+      "force_majeure_absence": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Si absence pour raison de force majeure, 'Oui', sinon 'Non'"
+      },
+      "training_duration": {
+        "type": "number",
+        "description": "Précise la durée totale de la formation afin de calculer le % d'absence. Si rien n'est précisé, récupère la durée dans le trainingActionInfo/duration"
+      },
+      "code": {
+        "description": "Sélectionner la raison de sortie de formation"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date du sortie de formation au format YYYY-MM-DD. Par défaut, date du jour. Si la date a déjà été indiquée au moment du terminate, il n'est pas nécessaire de la repréciser"
+      }
+    },
+    "required": [
+      "external_id",
+      "code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "declareRegistrationFolderServicedone",
+    "input_map": {
+      "external_id": "externalId",
+      "absence_duration": "absenceDuration",
+      "force_majeure_absence": "forceMajeureAbsence",
+      "training_duration": "trainingDuration",
+      "code": "code",
+      "date": "date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,98 @@
+{
+  "provider": "sofya",
+  "display_name": "Sofya",
+  "provider_description": "Web tools for AI agents: search the web, fetch pages as clean markdown, extract structured data with AI, and run deep multi-source research.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Sofya is a AI / ML platform. Web tools for AI agents: search the web, fetch pages as clean markdown, extract structured data with AI, and run deep multi-source research. This connector enables you to integrate Sofya into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.sofya.research",
+  "version": "1",
+  "action": "research",
+  "type": "action",
+  "category": "connector",
+  "description": "Research any topic — searches up to 30 sources and synthesizes a cited report.",
+  "tags": [
+    "artificial_intelligence",
+    "sofya"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The research question or topic."
+      },
+      "topic": {
+        "type": "string",
+        "enum": [
+          "general",
+          "news"
+        ],
+        "description": "Use \"news\" to prioritize recent news articles."
+      },
+      "max_sources": {
+        "type": "number",
+        "description": "Maximum number of sources to use (5-30)."
+      },
+      "freshness": {
+        "type": "string",
+        "description": "Filter by recency: \"day\", \"week\", \"month\", \"year\", or a range \"YYYY-MM-DD:YYYY-MM-DD\"."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sofya",
+    "action": "research",
+    "input_map": {
+      "query": "query",
+      "topic": "topic",
+      "max_sources": "max_sources",
+      "freshness": "freshness"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

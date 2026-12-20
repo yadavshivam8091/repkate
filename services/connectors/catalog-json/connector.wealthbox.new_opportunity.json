@@ -1,0 +1,116 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.new_opportunity",
+  "version": "1",
+  "action": "new_opportunity",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new opportunity is created",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "Contact",
+          "Project"
+        ],
+        "description": "Only trigger for opportunities linked to this type of resource (optional)"
+      },
+      "resource_record": {
+        "description": "Select the specific resource to filter opportunities by"
+      },
+      "stage": {
+        "description": "Only trigger for opportunities in this stage (optional)"
+      },
+      "manager": {
+        "description": "Only trigger for opportunities managed by this user (optional)"
+      },
+      "include_closed": {
+        "type": "boolean",
+        "description": "Include won and lost opportunities in results"
+      },
+      "min_probability": {
+        "type": "number",
+        "description": "Only trigger for opportunities with probability at or above this percentage (0-100)"
+      },
+      "max_probability": {
+        "type": "number",
+        "description": "Only trigger for opportunities with probability at or below this percentage (0-100)"
+      },
+      "target_close_after": {
+        "type": "string",
+        "description": "Only trigger for opportunities with target close date on or after this date/time"
+      },
+      "target_close_before": {
+        "type": "string",
+        "description": "Only trigger for opportunities with target close date on or before this date/time"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "new_opportunity",
+    "input_map": {
+      "resource_type": "resource_type",
+      "resource_record": "resource_record",
+      "stage": "stage",
+      "manager": "manager",
+      "include_closed": "include_closed",
+      "min_probability": "min_probability",
+      "max_probability": "max_probability",
+      "target_close_after": "target_close_after",
+      "target_close_before": "target_close_before"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

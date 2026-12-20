@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_ndr_delivery_recovery",
+  "version": "1.1.0",
+  "name": "Shiprocket Failed Delivery Recovery",
+  "inputs": [
+    {
+      "name": "return_after_attempts",
+      "type": "number",
+      "required": true,
+      "default": 3,
+      "label": "Send it back after this many failed attempts",
+      "description": "Up to this many attempts the parcel gets another try. On this attempt it goes back to you instead, because a fourth trip costs more than the order is worth."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "twice_daily",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10,16 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_ndr",
+      "capabilityRef": "connector.shiprocket.list_ndr",
+      "name": "Shiprocket · Read the deliveries that failed",
+      "purpose": "Every parcel the courier could not hand over, with the reason it gave and how many times it has tried. Left alone this list decides itself: the courier gives up after its own attempt limit and sends everything back.",
+      "input": {
+        "per_page": 200
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything failed to deliver?",
+      "purpose": "On a clean run nobody is asked anything. An approval request that arrives twice a day with nothing in it is one people start approving without reading.",
+      "input": {
+        "left": "{{$.steps.s_ndr.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_plan",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_plan",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which to try again and which to send back",
+      "purpose": "Applies your attempt limit to every parcel the same way. This has to be a rule rather than a judgement, because each line either books another delivery run or ends the sale and starts a return.",
+      "input": {
+        "expression": "(\n  $rows := $type(ndr) = 'array' ? ndr : ($exists(ndr.data) ? ndr.data : ($exists(ndr.ndr) ? ndr.ndr : []));\n  $limit := $number(return_after);\n  $append([], $map($rows, function($n) {(\n    $att := $exists($n.attempts) ? $number($n.attempts) : 1;\n    $why := $string($exists($n.ndr_reason) ? $n.ndr_reason : ($exists($n.reason) ? $n.reason : \"no reason given\"));\n    {\n      \"shipment_id\": $string($exists($n.shipment_id) ? $n.shipment_id : ($exists($n.awb) ? $n.awb : \"\")),\n      \"action\": $att >= $limit ? \"rto\" : \"reattempt\",\n      \"comments\": \"Attempt \" & $string($att) & \" of \" & $string($limit) & \". Courier reason: \" & $why & \".\"\n    }\n  )}))\n)",
+        "data": {
+          "ndr": "{{$.steps.s_ndr.output.result}}",
+          "return_after": "{{$.inputs.return_after_attempts}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the reattempts and returns",
+      "purpose": "Every line here spends money. A reattempt buys another delivery run, and sending a parcel back costs the return freight and ends the sale, so somebody should see the list before the courier is told.",
+      "input": {
+        "title": "Approve today's failed-delivery actions?",
+        "detail": "Below is every parcel the courier could not deliver, and what will be sent back to it: one more attempt, or a return to you where the attempt limit is reached. Approve to send these instructions to the courier. Reject to leave them alone and handle the list yourself.",
+        "context": {
+          "plan": "{{$.steps.s_plan.output.result}}",
+          "failed_deliveries": "{{$.steps.s_ndr.output.result}}"
+        }
+      },
+      "next": "s_process",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_process",
+      "capabilityRef": "connector.shiprocket.process_ndr_bulk",
+      "name": "Shiprocket · Tell the courier what to do with each parcel",
+      "purpose": "A failed delivery nobody answers becomes a return by default. Sending the instruction back the same day is what turns most of these into deliveries instead.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "shipments": "{{$.steps.s_plan.output.result}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "failed_deliveries": "{{$.steps.s_ndr.output.result}}"
+  }
+}

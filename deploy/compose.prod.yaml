@@ -1,0 +1,99 @@
+name: ${COMPOSE_PROJECT_NAME:-replikate-prod}
+
+networks:
+  replikate_prod:
+    name: replikate_prod
+
+# Engine and poller are the same image with a different REPKATE_ROLE, so they
+# scale apart while sharing one config block.
+# Secrets arrive as BUNDLES (see secrets/templates and docs/secrets.md); each
+# service lists only the ones it needs, so the connector — which runs hundreds
+# of third-party pieces — never receives a database credential.
+#
+# ${SECRETS_DIR} is tmpfs, populated by scripts/secrets-decrypt.sh at deploy.
+# Non-secret config stays in `environment:` and keeps its :?required guards;
+# missing SECRETS are caught by the application's own startup validation, which
+# refuses to boot outside APP_ENV=local.
+x-execution-common: &execution-common
+  image: ${EXECUTION_ENGINE_IMAGE:?EXECUTION_ENGINE_IMAGE is required}
+  restart: unless-stopped
+  env_file: &execution-secrets
+    - path: ${SECRETS_DIR:-/run/replikate/secrets}/db-app.env
+      required: true
+    - path: ${SECRETS_DIR:-/run/replikate/secrets}/svc-tokens.env
+      required: true
+    - path: ${SECRETS_DIR:-/run/replikate/secrets}/queue.env
+      required: true
+    - path: ${SECRETS_DIR:-/run/replikate/secrets}/observability.env
+      required: false
+  environment: &execution-env
+    SPRING_PROFILES_ACTIVE: prod
+    HEALTH_PORT: 8080
+    # Temporal and postgres are managed services in prod, not compose services.
+    TEMPORAL_ADDRESS: ${TEMPORAL_ADDRESS:?TEMPORAL_ADDRESS is required}
+    TEMPORAL_NAMESPACE: ${TEMPORAL_NAMESPACE:?TEMPORAL_NAMESPACE is required}
+    TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE:-workflow}
+    CONNECTOR_SERVICE_URL: ${ENGINE_CONNECTOR_SERVICE_URL:-http://connector-service:8081}
+    BACKEND_URL: ${ENGINE_BACKEND_URL:?ENGINE_BACKEND_URL is required}
+    AGENT_SERVICE_URL: ${ENGINE_AGENT_SERVICE_URL:?ENGINE_AGENT_SERVICE_URL is required}
+  tmpfs:
+    # exec: gRPC unpacks its native epoll transport here and falls back to
+    # slower NIO if /tmp is noexec.
+    - /tmp:size=${EXECUTION_ENGINE_TMPFS_SIZE:-128m},mode=1777,exec
+  networks:
+    - replikate_prod
+
+services:
+  connector-service:
+    image: ${CONNECTOR_SERVICE_IMAGE:?CONNECTOR_SERVICE_IMAGE is required}
+    restart: unless-stopped
+    # Two bundles only. This service executes ~750 third-party piece packages,
+    # so it gets service tokens and telemetry — never db-app, never crypto.
+    env_file:
+      - path: ${SECRETS_DIR:-/run/replikate/secrets}/svc-tokens.env
+        required: true
+      - path: ${SECRETS_DIR:-/run/replikate/secrets}/observability.env
+        required: false
+    environment:
+      PORT: 8081
+      BACKEND_URL: ${CONNECTOR_BACKEND_URL:?CONNECTOR_BACKEND_URL is required}
+      CAPABILITY_CACHE_TTL_MS: ${CAPABILITY_CACHE_TTL_MS:-300000}
+      MAX_CONCURRENT_PER_CAPABILITY: ${MAX_CONCURRENT_PER_CAPABILITY:-50}
+    # Deliberately unpublished — internal callers only, never the public gateway.
+    networks:
+      - replikate_prod
+
+  execution-engine:
+    <<: *execution-common
+    environment:
+      <<: *execution-env
+      REPKATE_ROLE: engine
+    deploy:
+      replicas: ${EXECUTION_ENGINE_REPLICAS:-2}
+
+  execution-poller:
+    <<: *execution-common
+    environment:
+      <<: *execution-env
+      REPKATE_ROLE: poller
+    # Safe to scale: claims use FOR UPDATE SKIP LOCKED, so replicas take
+    # disjoint sources rather than contending.
+    deploy:
+      replicas: ${EXECUTION_POLLER_REPLICAS:-1}
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT:-8080}
+      WEB_UPSTREAM: ${WEB_UPSTREAM:?WEB_UPSTREAM is required}
+      API_UPSTREAM: ${API_UPSTREAM:?API_UPSTREAM is required}
+      AI_UPSTREAM: ${AI_UPSTREAM:?AI_UPSTREAM is required}
+      VOICE_UPSTREAM: ${VOICE_UPSTREAM:?VOICE_UPSTREAM is required}
+      CADDY_ADMIN: ${CADDY_ADMIN:-off}
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    volumes:
+      - ./caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+    networks:
+      - replikate_prod

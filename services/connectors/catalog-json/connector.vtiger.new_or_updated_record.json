@@ -1,0 +1,115 @@
+{
+  "provider": "vtiger",
+  "display_name": "Vtiger",
+  "provider_description": "CRM software for sales, marketing, and support teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "VTiger Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Access Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Vtiger is a CRM platform. CRM software for sales, marketing, and support teams. This connector enables you to integrate Vtiger into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.vtiger.new_or_updated_record",
+  "version": "1",
+  "action": "new_or_updated_record",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new record is introduced or a record is updated.",
+  "tags": [
+    "sales_and_crm",
+    "vtiger"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "element_type": {
+        "description": "The module / element type"
+      },
+      "watch_by": {
+        "type": "string",
+        "enum": [
+          "createdtime",
+          "modifiedtime"
+        ],
+        "description": "Column to watch for trigger"
+      },
+      "sync_type": {
+        "type": "string",
+        "enum": [
+          "application",
+          "userandgroup",
+          "user"
+        ],
+        "description": "Records visibility scope for sync"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Enter the maximum number of records to return."
+      }
+    },
+    "required": [
+      "element_type",
+      "watch_by"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vtiger",
+    "action": "new_or_updated_record",
+    "input_map": {
+      "element_type": "elementType",
+      "watch_by": "watchBy",
+      "sync_type": "syncType",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

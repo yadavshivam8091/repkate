@@ -1,0 +1,199 @@
+{
+  "provider": "slack",
+  "display_name": "Slack",
+  "provider_description": "Channel-based messaging platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://slack.com/oauth/v2/authorize?user_scope=search:read,users.profile:write,reactions:read,reactions:write,im:history,stars:read,channels:write,groups:write,im:write,mpim:write,channels:write.invites,groups:write.invites,channels:history,groups:history,chat:write,users:read,usergroups:write",
+        "token_url": "https://slack.com/api/oauth.v2.access",
+        "scopes": [
+          "channels:read",
+          "channels:manage",
+          "channels:history",
+          "chat:write",
+          "groups:read",
+          "groups:write",
+          "groups:history",
+          "reactions:read",
+          "mpim:read",
+          "mpim:write",
+          "mpim:history",
+          "im:write",
+          "im:read",
+          "im:history",
+          "users:read",
+          "files:write",
+          "files:read",
+          "users:read.email",
+          "reactions:write",
+          "usergroups:read",
+          "usergroups:write",
+          "chat:write.customize",
+          "links:read",
+          "links:write",
+          "emoji:read",
+          "users.profile:read",
+          "channels:write.invites",
+          "groups:write.invites",
+          "channels:join",
+          "conversations.connect:write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "user_token",
+          "label": "User Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Slack is a Communication platform. Channel-based messaging platform. This connector enables you to integrate Slack into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.slack.slack-find-user-by-handle",
+  "version": "1",
+  "action": "slack-find-user-by-handle",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a user by matching against their Slack handle.",
+  "tags": [
+    "communication",
+    "slack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User handle (display name), without the leading @"
+      }
+    },
+    "required": [
+      "handle"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "User ID"
+      },
+      "name": {
+        "description": "Username"
+      },
+      "real_name": {
+        "description": "Real Name"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "Deleted"
+      },
+      "is_admin": {
+        "type": "boolean",
+        "description": "Is Admin"
+      },
+      "is_owner": {
+        "type": "boolean",
+        "description": "Is Owner"
+      },
+      "is_bot": {
+        "type": "boolean",
+        "description": "Is Bot"
+      },
+      "is_restricted": {
+        "type": "boolean",
+        "description": "Is Restricted"
+      },
+      "tz": {
+        "description": "Timezone"
+      },
+      "profile": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          },
+          "real_name": {
+            "description": "Real Name"
+          },
+          "display_name": {
+            "description": "Display Name"
+          },
+          "title": {
+            "description": "Title"
+          },
+          "phone": {
+            "description": "Phone"
+          },
+          "image_192": {
+            "description": "Avatar"
+          },
+          "status_text": {
+            "description": "Status Text"
+          },
+          "status_emoji": {
+            "description": "Status Emoji"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "last_name": {
+            "description": "Last Name"
+          }
+        },
+        "description": "Profile"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slack",
+    "action": "slack-find-user-by-handle",
+    "input_map": {
+      "handle": "handle"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "real_name": "real_name",
+      "deleted": "deleted",
+      "is_admin": "is_admin",
+      "is_owner": "is_owner",
+      "is_bot": "is_bot",
+      "is_restricted": "is_restricted",
+      "tz": "tz",
+      "profile": "profile"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

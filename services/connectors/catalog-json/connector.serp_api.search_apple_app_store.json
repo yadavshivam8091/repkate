@@ -1,0 +1,209 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_apple_app_store",
+  "version": "1",
+  "action": "search_apple_app_store",
+  "type": "action",
+  "category": "connector",
+  "description": "Search the iOS Apple App Store for apps matching a term.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "term": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The app or keyword to search for, e.g. \"meditation\"."
+      },
+      "num_results": {
+        "type": "number",
+        "description": "Number of results to return. Optional."
+      },
+      "country": {
+        "type": "string",
+        "description": "Two-letter App Store country/storefront code, e.g. \"us\", \"gb\". Optional."
+      },
+      "lang": {
+        "type": "string",
+        "description": "Language code for results, e.g. \"en-us\". Optional."
+      }
+    },
+    "required": [
+      "term"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "search_information": {
+            "type": "object",
+            "properties": {
+              "results_count": {
+                "type": "number",
+                "description": "Results Count"
+              }
+            },
+            "description": "Search Information"
+          },
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "id": {
+                  "description": "App ID"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "App Store Link"
+                },
+                "bundle_id": {
+                  "description": "Bundle ID"
+                },
+                "version": {
+                  "description": "Version"
+                },
+                "description": {
+                  "description": "Description"
+                },
+                "age_rating": {
+                  "description": "Age Rating"
+                },
+                "release_date": {
+                  "description": "Release Date"
+                },
+                "seller_link": {
+                  "type": "string",
+                  "description": "Seller Link"
+                },
+                "price": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "description": "Price Type"
+                    }
+                  },
+                  "description": "Price"
+                },
+                "rating": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "description": "Rating Type"
+                      },
+                      "rating": {
+                        "type": "number",
+                        "description": "Rating"
+                      },
+                      "count": {
+                        "type": "number",
+                        "description": "Rating Count"
+                      }
+                    }
+                  },
+                  "description": "Ratings"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "description": "Genre Name"
+                      }
+                    }
+                  },
+                  "description": "Genres"
+                },
+                "developer": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "description": "Developer Name"
+                    },
+                    "id": {
+                      "description": "Developer ID"
+                    },
+                    "link": {
+                      "type": "string",
+                      "description": "Developer Link"
+                    }
+                  },
+                  "description": "Developer"
+                }
+              }
+            },
+            "description": "Apps"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_apple_app_store",
+    "input_map": {
+      "term": "term",
+      "num_results": "num_results",
+      "country": "country",
+      "lang": "lang"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

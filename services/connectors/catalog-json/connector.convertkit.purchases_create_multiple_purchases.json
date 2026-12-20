@@ -1,0 +1,172 @@
+{
+  "provider": "convertkit",
+  "display_name": "ConvertKit",
+  "provider_description": "Email marketing for creators",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "ConvertKit is a Email platform. Email marketing for creators. This connector enables you to integrate ConvertKit into your workflows for automation of email tasks.",
+  "capability_ref": "connector.convertkit.purchases_create_multiple_purchases",
+  "version": "1",
+  "action": "purchases_create_multiple_purchases",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates multiple purchases",
+  "tags": [
+    "marketing",
+    "convertkit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "transaction_id": {
+        "type": "number",
+        "description": "The transaction ID"
+      },
+      "transaction_time": {
+        "type": "string",
+        "description": "The transaction time"
+      },
+      "email_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the subscriber"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "The first name of the subscriber"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "pending",
+          "failed"
+        ],
+        "description": "The status of the purchase"
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "USD",
+          "JPY",
+          "GBP",
+          "EUR",
+          "CAD",
+          "AUD",
+          "NZD",
+          "CHF",
+          "HKD",
+          "SGD",
+          "SEK",
+          "DKK",
+          "PLN",
+          "NOK",
+          "HUF",
+          "CZK",
+          "ILS",
+          "MXN",
+          "MYR",
+          "BRL",
+          "PHP",
+          "TWD",
+          "THB",
+          "TRY",
+          "RUB",
+          "INR",
+          "KRW",
+          "AED",
+          "SAR",
+          "ZAR"
+        ],
+        "description": "The currency of the purchase"
+      },
+      "subtotal": {
+        "type": "number",
+        "description": "The subtotal"
+      },
+      "shipping": {
+        "type": "number",
+        "description": "The shipping"
+      },
+      "discount": {
+        "type": "number",
+        "description": "The discount"
+      },
+      "tax": {
+        "type": "number",
+        "description": "The tax"
+      },
+      "total": {
+        "type": "number",
+        "description": "The total"
+      },
+      "multiple_products": {
+        "description": "The products"
+      }
+    },
+    "required": [
+      "transaction_id",
+      "email_address",
+      "currency"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "convertkit",
+    "action": "purchases_create_multiple_purchases",
+    "input_map": {
+      "transaction_id": "transactionId",
+      "transaction_time": "transactionTime",
+      "email_address": "emailAddress",
+      "first_name": "firstName",
+      "status": "status",
+      "currency": "currency",
+      "subtotal": "subtotal",
+      "shipping": "shipping",
+      "discount": "discount",
+      "tax": "tax",
+      "total": "total",
+      "multiple_products": "multipleProducts"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

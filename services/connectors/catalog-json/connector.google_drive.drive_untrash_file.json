@@ -1,0 +1,119 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_untrash_file",
+  "version": "1",
+  "action": "drive_untrash_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Restore a trashed Drive file by ID back to its original location.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the trashed file to restore. Resolve it via drive_search_files or drive_get_file."
+      }
+    },
+    "required": [
+      "file_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "File ID"
+      },
+      "name": {
+        "description": "File Name"
+      },
+      "trashed": {
+        "type": "boolean",
+        "description": "Trashed"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "modified_time": {
+        "type": "string",
+        "description": "Modified Time"
+      },
+      "web_view_link": {
+        "type": "string",
+        "description": "View Link"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_untrash_file",
+    "input_map": {
+      "file_id": "file_id"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "trashed": "trashed",
+      "created_time": "createdTime",
+      "modified_time": "modifiedTime",
+      "web_view_link": "webViewLink"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

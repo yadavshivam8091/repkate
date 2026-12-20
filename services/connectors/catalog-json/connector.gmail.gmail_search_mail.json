@@ -1,0 +1,227 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.gmail_search_mail",
+  "version": "1",
+  "action": "gmail_search_mail",
+  "type": "action",
+  "category": "connector",
+  "description": "Find emails using advanced search criteria. If no filters are provided, the latest emails are returned.",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "Optional filteration, leave empty to filter based on the email sender"
+      },
+      "to": {
+        "type": "string",
+        "description": "Optional filteration, leave empty to filter based on the email recipient"
+      },
+      "subject": {
+        "type": "string",
+        "description": "The email subject"
+      },
+      "content": {
+        "type": "string",
+        "description": "Search for specific text within email body"
+      },
+      "has_attachment": {
+        "type": "boolean",
+        "description": "Only find emails with attachments"
+      },
+      "attachment_name": {
+        "type": "string",
+        "description": "Search for emails with specific attachment filename"
+      },
+      "label": {
+        "description": "Optional filteration, leave unselected to filter based on the email label"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "social",
+          "promotions",
+          "updates",
+          "forums",
+          "reservations",
+          "purchases"
+        ],
+        "description": "Optional filteration, leave unselected to filter based on the email category"
+      },
+      "after_date": {
+        "type": "string",
+        "description": "Find emails sent after this date"
+      },
+      "before_date": {
+        "type": "string",
+        "description": "Find emails sent before this date"
+      },
+      "include_spam_trash": {
+        "type": "boolean",
+        "description": "Include emails from Spam and Trash folders in search results"
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of emails to return (1-500)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean",
+        "description": "Found"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "description": "Subject"
+            },
+            "fromName": {
+              "description": "From Name"
+            },
+            "fromAddress": {
+              "type": "string",
+              "description": "From Address"
+            },
+            "toAddress": {
+              "type": "string",
+              "description": "To Address"
+            },
+            "date": {
+              "type": "string",
+              "description": "Date"
+            },
+            "text": {
+              "description": "Text Body"
+            },
+            "id": {
+              "description": "Message ID"
+            },
+            "messageId": {
+              "description": "RFC Message-ID"
+            },
+            "replyToAddress": {
+              "type": "string",
+              "description": "Reply-To Address"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fileName": {
+                    "description": "File Name"
+                  },
+                  "mimeType": {
+                    "description": "MIME Type"
+                  },
+                  "size": {
+                    "description": "Size"
+                  },
+                  "data": {
+                    "type": "string",
+                    "description": "Download URL"
+                  }
+                }
+              },
+              "description": "Attachments"
+            }
+          }
+        },
+        "description": "Messages"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "gmail_search_mail",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "subject": "subject",
+      "content": "content",
+      "has_attachment": "has_attachment",
+      "attachment_name": "attachment_name",
+      "label": "label",
+      "category": "category",
+      "after_date": "after_date",
+      "before_date": "before_date",
+      "include_spam_trash": "include_spam_trash",
+      "max_results": "max_results"
+    },
+    "output_map": {
+      "found": "found",
+      "count": "count",
+      "messages": "messages"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

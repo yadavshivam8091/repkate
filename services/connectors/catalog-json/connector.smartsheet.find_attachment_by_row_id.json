@@ -1,0 +1,140 @@
+{
+  "provider": "smartsheet",
+  "display_name": "Smartsheet",
+  "provider_description": "Dynamic work execution platform for teams to plan, capture, manage, automate, and report on work at scale.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Smartsheet is a Forms & Surveys platform. Dynamic work execution platform for teams to plan, capture, manage, automate, and report on work at scale. This connector enables you to integrate Smartsheet into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.smartsheet.find_attachment_by_row_id",
+  "version": "1",
+  "action": "find_attachment_by_row_id",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all attachments for a specific row in a Smartsheet, including row and discussion-level attachments with comprehensive pagination and filtering options",
+  "tags": [
+    "productivity",
+    "smartsheet"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sheet_id": {
+        "description": "Select a sheet"
+      },
+      "row_id": {
+        "description": "Row"
+      },
+      "include_all": {
+        "type": "boolean",
+        "description": "If true, include all results without pagination (overrides page and page size)"
+      },
+      "page": {
+        "type": "number",
+        "description": "Which page to return (defaults to 1, ignored if \"Include All Results\" is true)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Maximum number of items to return per page (defaults to 100, max 10000, ignored if \"Include All Results\" is true)"
+      },
+      "attachment_type_filter": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "FILE",
+            "LINK",
+            "BOX_COM",
+            "DROPBOX",
+            "EGNYTE",
+            "EVERNOTE",
+            "GOOGLE_DRIVE",
+            "ONEDRIVE",
+            "TRELLO"
+          ]
+        },
+        "description": "Only return attachments of specific types (leave empty for all types)"
+      },
+      "parent_type_filter": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "ROW",
+            "COMMENT",
+            "SHEET",
+            "PROOF"
+          ]
+        },
+        "description": "Only return attachments from specific parent types (leave empty for all)"
+      },
+      "min_file_size_kb": {
+        "type": "number",
+        "description": "Only return files with size greater than or equal to this value (applies to FILE type only)"
+      },
+      "max_file_size_kb": {
+        "type": "number",
+        "description": "Only return files with size less than or equal to this value (applies to FILE type only)"
+      }
+    },
+    "required": [
+      "sheet_id",
+      "row_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smartsheet",
+    "action": "find_attachment_by_row_id",
+    "input_map": {
+      "sheet_id": "sheet_id",
+      "row_id": "row_id",
+      "include_all": "include_all",
+      "page": "page",
+      "page_size": "page_size",
+      "attachment_type_filter": "attachment_type_filter",
+      "parent_type_filter": "parent_type_filter",
+      "min_file_size_kb": "min_file_size_kb",
+      "max_file_size_kb": "max_file_size_kb"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

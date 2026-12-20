@@ -1,0 +1,85 @@
+{
+  "provider": "microsoft_sharepoint",
+  "display_name": "Microsoft SharePoint",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "Sites.Read.All",
+          "Sites.ReadWrite.All",
+          "Sites.Manage.All",
+          "Files.ReadWrite.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft SharePoint is a Storage & File Management platform. This connector enables you to integrate Microsoft SharePoint into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_sharepoint.microsoft_sharepoint_publish_page",
+  "version": "1",
+  "action": "microsoft_sharepoint_publish_page",
+  "type": "action",
+  "category": "connector",
+  "description": "Publishes a SharePoint page, making it available to all users. If the page is checked out, it will be automatically checked in. Note: Pages with active approval flows will not publish until approval is complete.",
+  "tags": [
+    "content_and_files",
+    "microsoft_sharepoint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Site"
+      },
+      "page_id": {
+        "description": "Page"
+      }
+    },
+    "required": [
+      "site_id",
+      "page_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_sharepoint",
+    "action": "microsoft_sharepoint_publish_page",
+    "input_map": {
+      "site_id": "siteId",
+      "page_id": "pageId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

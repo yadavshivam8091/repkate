@@ -1,0 +1,228 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.find-tickets",
+  "version": "1",
+  "action": "find-tickets",
+  "type": "action",
+  "category": "connector",
+  "description": "Search tickets by ID, field, or content.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "id",
+          "status",
+          "priority",
+          "type",
+          "tag",
+          "requester",
+          "assignee",
+          "content",
+          "custom"
+        ],
+        "description": "Choose how to search for tickets"
+      },
+      "time_filter": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "created",
+                "updated",
+                "solved",
+                "due_date"
+              ],
+              "description": "Date field to apply filter on"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                ":",
+                ">",
+                "<",
+                ">=",
+                "<="
+              ],
+              "description": "Operator"
+            },
+            "fieldValue": {
+              "type": "string",
+              "description": "Date Field Value"
+            }
+          },
+          "required": [
+            "field",
+            "operator",
+            "fieldValue"
+          ]
+        },
+        "description": "Date Time Filter"
+      },
+      "ticket_id": {
+        "type": "string",
+        "description": "The ID of the ticket to find"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "new",
+          "open",
+          "pending",
+          "hold",
+          "solved",
+          "closed"
+        ],
+        "description": "Search tickets by status"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "urgent"
+        ],
+        "description": "Search tickets by priority"
+      },
+      "ticket_type": {
+        "type": "string",
+        "enum": [
+          "problem",
+          "incident",
+          "question",
+          "task"
+        ],
+        "description": "Search tickets by type"
+      },
+      "tag": {
+        "type": "string",
+        "description": "Search tickets containing this tag"
+      },
+      "requester_email": {
+        "type": "string",
+        "description": "Search tickets by requester email address"
+      },
+      "assignee_email": {
+        "type": "string",
+        "description": "Search tickets by assignee email address"
+      },
+      "content": {
+        "type": "string",
+        "description": "Search in ticket subject and content"
+      },
+      "custom_query": {
+        "type": "string",
+        "description": "Custom search query using Zendesk search syntax (e.g., \"type:ticket status:open priority:high\")"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "relevance",
+          "created_at",
+          "updated_at",
+          "priority",
+          "status",
+          "ticket_type"
+        ],
+        "description": "How to sort the results"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Sort order for results"
+      }
+    },
+    "required": [
+      "search_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "find-tickets",
+    "input_map": {
+      "search_type": "search_type",
+      "time_filter": "timeFilter",
+      "ticket_id": "ticket_id",
+      "status": "status",
+      "priority": "priority",
+      "ticket_type": "ticket_type",
+      "tag": "tag",
+      "requester_email": "requester_email",
+      "assignee_email": "assignee_email",
+      "content": "content",
+      "custom_query": "custom_query",
+      "sort_by": "sort_by",
+      "sort_order": "sort_order"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

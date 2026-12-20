@@ -1,0 +1,160 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.create_registration_folder",
+  "version": "1",
+  "action": "create_registration_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Permet de créer un nouveau dossier de formation",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "number",
+        "description": "ID technique de la session choisie (pas l'externalId)"
+      },
+      "attendee_id": {
+        "type": "number",
+        "description": "ID de l'apprenant sélectionné"
+      },
+      "total_ttc": {
+        "type": "number",
+        "description": "Le prix de la formation TTC"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "individual",
+          "opco",
+          "poleEmploi",
+          "company"
+        ],
+        "description": "Type de financement du dossier créer"
+      },
+      "pole_emploi_id": {
+        "type": "string",
+        "description": "UNIQUEMENT requis si le type du dossier est poleEmploi"
+      },
+      "pole_emploi_region_code": {
+        "type": "string",
+        "enum": [
+          "024",
+          "034",
+          "017",
+          "001",
+          "044",
+          "040",
+          "050",
+          "027",
+          "035",
+          "051",
+          "065",
+          "032",
+          "061",
+          "020",
+          "066",
+          "069",
+          "041",
+          "068",
+          "046",
+          "012",
+          "063",
+          "067",
+          "071",
+          "048",
+          "057",
+          "056",
+          "026",
+          "013",
+          "049",
+          "025",
+          "039",
+          "070",
+          "016",
+          "031"
+        ],
+        "description": "UNIQUEMENT requis si le type du dossier est poleEmploi"
+      },
+      "pole_emploi_devis": {
+        "type": "string",
+        "description": "UNIQUEMENT requis si le type du dossier est poleEmploi"
+      },
+      "in_partnership_with": {
+        "type": "string",
+        "description": "SIRET du partenaire"
+      }
+    },
+    "required": [
+      "session_id",
+      "attendee_id",
+      "total_ttc",
+      "type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "createRegistrationFolder",
+    "input_map": {
+      "session_id": "sessionId",
+      "attendee_id": "attendeeId",
+      "total_ttc": "totalTTC",
+      "type": "type",
+      "pole_emploi_id": "poleEmploiId",
+      "pole_emploi_region_code": "poleEmploiRegionCode",
+      "pole_emploi_devis": "poleEmploiDevis",
+      "in_partnership_with": "inPartnershipWith"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

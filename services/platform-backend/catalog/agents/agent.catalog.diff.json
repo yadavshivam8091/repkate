@@ -1,0 +1,89 @@
+{
+  "provider": "catalog",
+  "display_name": "Catalog Agent",
+  "provider_description": "Checks listing integrity across channels.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Checks listing integrity across channels.",
+  "capability_ref": "agent.catalog.diff",
+  "version": "1",
+  "action": "diff",
+  "type": "action",
+  "category": "agent",
+  "description": "Diff the same catalog across two channels and report drift.",
+  "tags": [
+    "agent",
+    "catalog",
+    "diff"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "array",
+        "description": ""
+      },
+      "target": {
+        "type": "array",
+        "description": ""
+      },
+      "compare_fields": {
+        "type": "array",
+        "description": "Fields that must match"
+      }
+    },
+    "required": [
+      "source",
+      "target"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "missing_in_target": {
+        "type": "array",
+        "description": ""
+      },
+      "price_drift": {
+        "type": "array",
+        "description": ""
+      },
+      "content_drift": {
+        "type": "array",
+        "description": ""
+      },
+      "summary": {
+        "type": "string",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "catalog",
+    "action": "diff",
+    "input_map": {
+      "source": "source",
+      "target": "target",
+      "compare_fields": "compare_fields"
+    },
+    "output_map": {
+      "missing_in_target": "missing_in_target",
+      "price_drift": "price_drift",
+      "content_drift": "content_drift",
+      "summary": "summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

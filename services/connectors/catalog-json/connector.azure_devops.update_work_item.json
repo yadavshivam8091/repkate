@@ -1,0 +1,123 @@
+{
+  "provider": "azure_devops",
+  "display_name": "Azure DevOps",
+  "provider_description": "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "organization_url",
+          "label": "Organization URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "pat",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pat"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Azure DevOps is a Developer Tools platform. Track work, code, and ship software with Azure Boards, Repos, and Pipelines. This connector enables you to integrate Azure DevOps into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.azure_devops.update_work_item",
+  "version": "1",
+  "action": "update_work_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing work item in Azure DevOps",
+  "tags": [
+    "developer_tools",
+    "azure_devops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select the Azure DevOps project"
+      },
+      "work_item_type": {
+        "description": "Type of the work item. Used only to load the matching list of states below — it does not change the work item's type. Changing type requires a separate Azure DevOps operation not supported here."
+      },
+      "work_item_id": {
+        "type": "number",
+        "description": "Numeric ID of the work item (e.g. 123). To pass it dynamically from a previous step, use a reference like `{{trigger.id}}` or the output of a Get/List step — not the title."
+      },
+      "title": {
+        "type": "string",
+        "description": "New title for the work item"
+      },
+      "description": {
+        "type": "string",
+        "description": "New description for the work item (supports HTML)"
+      },
+      "state": {
+        "description": "New state for the work item. Leave empty to keep the current state."
+      },
+      "assigned_to": {
+        "description": "Select the person to assign this work item to. Only project team members are listed — use the Custom API Call action if you need to assign a user outside your teams."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "description": "The priority of the work item"
+      }
+    },
+    "required": [
+      "project",
+      "work_item_type",
+      "work_item_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_devops",
+    "action": "update_work_item",
+    "input_map": {
+      "project": "project",
+      "work_item_type": "work_item_type",
+      "work_item_id": "work_item_id",
+      "title": "title",
+      "description": "description",
+      "state": "state",
+      "assigned_to": "assigned_to",
+      "priority": "priority"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

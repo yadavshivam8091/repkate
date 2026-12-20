@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_board_calendar_and_registers",
+  "version": "1.2.0",
+  "name": "Board Notice and Statutory Register Watch",
+  "inputs": [
+    {
+      "name": "calendar_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Statutory calendar spreadsheet",
+      "description": "The calendar the company secretary keeps. Needs columns: entity, item, kind, due_date, notice_days, owner, owner_phone, status."
+    },
+    {
+      "name": "calendar_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding this year's items."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "cs_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Company secretary",
+      "description": "WhatsApp number of whoever keeps the statutory calendar."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_cal",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the statutory calendar",
+      "purpose": "Brings up every board meeting, register and disclosure with the notice each one has to be given.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.calendar_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.calendar_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work back from each notice period to the date you must act by",
+      "purpose": "A board meeting needs its notice served days before the meeting, so the date that actually matters is the notice date, not the meeting date. This is what turns a due-date list into something you can act on.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $warnAhead := 14;\n  $rows := $type(calendar) = 'array' ? calendar : [];\n  $append([], $map($rows, function($x) {(\n    $c := $exists($x.values) ? $x.values : $x;\n    $dd := $exists($c.due_date) ? $trim($string($c.due_date)) : '';\n    $due := $dd = '' ? 9999 : $floor(($toMillis($dd) - $today) / 86400000);\n    $notice := $exists($c.notice_days) ? $number($c.notice_days) : 0;\n    $act := $due - $notice;\n    $st := $lowercase($trim($string($exists($c.status) ? $c.status : 'pending')));\n    $st != 'done' and $act <= $warnAhead\n      ? {\n          'entity': $string($exists($c.entity) ? $c.entity : ''),\n          'item': $string($exists($c.item) ? $c.item : ''),\n          'kind': $lowercase($string($exists($c.kind) ? $c.kind : '')),\n          'owner': $string($exists($c.owner) ? $c.owner : 'unassigned'),\n          'owner_phone': $string($exists($c.owner_phone) ? $c.owner_phone : ''),\n          'due_date': $dd,\n          'days_left_to_act': $act,\n          'notice_date_passed': $act < 0\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "calendar": "{{$.steps.s_cal.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything needing action?",
+      "purpose": "Stays quiet on the days the calendar is clear, so a message always means something has to be done.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what has slipped and what is next",
+      "purpose": "Separates what can still be served on time from what has already gone past its notice date, because hurrying cannot fix the second kind. Counted straight off the calendar with the owners named, so the two groups are never mixed up.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $late := $rows[notice_date_passed = true];\n  $intime := $rows[notice_date_passed != true];\n  $nl := $count($late);\n  $ni := $count($intime);\n  $head := function($r) {(\n    $e := $trim($string($r.entity));\n    $i := $trim($string($r.item));\n    ($e != \"\" ? $e & \" — \" : \"\") & ($i != \"\" ? $i : \"item not named\")\n  )};\n  $owner := function($r) {(\n    $o := $trim($string($r.owner));\n    $o = \"\" or $lowercase($o) = \"unassigned\" ? \", nobody assigned to it\" : \", with \" & $o\n  )};\n  $lateLine := function($r) {(\n    $over := 0 - $number($r.days_left_to_act);\n    \"- \" & $head($r) & \", notice date went past \" & $string($over) & ($over = 1 ? \" day\" : \" days\") & \" ago\"\n      & $owner($r)\n      & ($trim($string($r.due_date)) != \"\" ? \" (due \" & $trim($string($r.due_date)) & \")\" : \"\")\n  )};\n  $soonLine := function($r) {(\n    $d := $number($r.days_left_to_act);\n    \"- \" & $head($r) & \", \" & ($d = 0 ? \"must be served today\" : $string($d) & ($d = 1 ? \" day\" : \" days\") & \" left to act\")\n      & $owner($r)\n      & ($trim($string($r.due_date)) != \"\" ? \" (due \" & $trim($string($r.due_date)) & \")\" : \"\")\n  )};\n  $lateSorted := $sort($late, function($a, $b) { $number($a.days_left_to_act) > $number($b.days_left_to_act) });\n  $soonSorted := $sort($intime, function($a, $b) { $number($a.days_left_to_act) > $number($b.days_left_to_act) });\n  {\n    \"summary\": $n = 0\n      ? \"Nothing on the statutory calendar needs acting on this morning.\"\n      : ($nl = 0\n          ? \"\"\n          : ($nl = 1 ? \"1 item is\" : $string($nl) & \" items are\")\n            & \" past the notice date and can no longer be served on time:\\n\"\n            & $join($map($lateSorted[[0..4]], $lateLine), \"\\n\")\n            & ($nl > 5 ? \"\\n- and \" & $string($nl - 5) & \" more\" : \"\")\n            & ($ni > 0 ? \"\\n\\n\" : \"\"))\n        & ($ni = 0\n            ? \"\"\n            : ($nl = 0\n                ? ($ni = 1 ? \"1 item is\" : $string($ni) & \" items are\")\n                : ($ni = 1 ? \"1 other is\" : $string($ni) & \" others are\"))\n              & \" still in time:\\n\"\n              & $join($map($soonSorted[[0..4]], $soonLine), \"\\n\")\n              & ($ni > 5 ? \"\\n- and \" & $string($ni - 5) & \" more\" : \"\")),\n    \"flagged_count\": $nl,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_cs",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_cs",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the company secretary the day's list",
+      "purpose": "The statutory calendar stops living in one person's head and starts arriving every morning with the owners named.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.cs_whatsapp}}",
+        "text": "Statutory calendar - where things stand this morning.\n\n{{$.steps.s_brief.output.summary}}\n\nOwners and their numbers are in the calendar sheet against each row. Late corporate filings carry penalties on the directors personally, so anything past its notice date is worth a call today."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "due": "{{$.steps.s_due.output.result}}"
+  }
+}

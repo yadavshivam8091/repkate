@@ -1,0 +1,94 @@
+{
+  "provider": "famulor",
+  "display_name": "Famulor AI - Voice Agent",
+  "provider_description": "AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Famulor AI - Voice Agent is a SMS & Telephony platform. AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics. This connector enables you to integrate Famulor AI - Voice Agent into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.famulor.create_conversation",
+  "version": "1",
+  "action": "create_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a new chat conversation with an AI assistant.",
+  "tags": [
+    "sales_and_crm",
+    "famulor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "assistant_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The UUID of the assistant to start the conversation with"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "widget",
+          "test"
+        ],
+        "description": "The type of conversation"
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom variables to pass to the assistant"
+      }
+    },
+    "required": [
+      "assistant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "famulor",
+    "action": "createConversation",
+    "input_map": {
+      "assistant_id": "assistant_id",
+      "type": "type",
+      "variables": "variables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,103 @@
+{
+  "provider": "microsoft_outlook_calendar",
+  "display_name": "Microsoft Outlook Calendar",
+  "provider_description": "Calendar software by Microsoft",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "User.Read",
+          "Calendars.ReadWrite",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Microsoft Outlook Calendar is a Scheduling & Calendar platform. Calendar software by Microsoft. This connector enables you to integrate Microsoft Outlook Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.microsoft_outlook_calendar.create_event",
+  "version": "1",
+  "action": "create_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new event in a calendar",
+  "tags": [
+    "productivity",
+    "microsoft_outlook_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the event"
+      },
+      "start": {
+        "type": "string",
+        "description": "Start date time of the event"
+      },
+      "end": {
+        "type": "string",
+        "description": "By default it'll be 30 min post start time"
+      },
+      "timezone": {
+        "description": "Timezone"
+      },
+      "location": {
+        "type": "string",
+        "description": "Location"
+      }
+    },
+    "required": [
+      "calendar_id",
+      "title",
+      "start",
+      "timezone"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_outlook_calendar",
+    "action": "create_event",
+    "input_map": {
+      "calendar_id": "calendarId",
+      "title": "title",
+      "start": "start",
+      "end": "end",
+      "timezone": "timezone",
+      "location": "location"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

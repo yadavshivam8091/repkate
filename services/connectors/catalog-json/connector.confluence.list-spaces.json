@@ -1,0 +1,102 @@
+{
+  "provider": "confluence",
+  "display_name": "Confluence",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Account Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "API token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "confluence_domain",
+          "label": "Confluence Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Confluence is a Productivity platform. This connector enables you to integrate Confluence into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.confluence.list-spaces",
+  "version": "1",
+  "action": "list-spaces",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists all spaces the authenticated user can access.",
+  "tags": [
+    "content_and_files",
+    "confluence"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "global",
+          "personal",
+          "collaboration",
+          "knowledge_base"
+        ],
+        "description": "Type"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "current",
+          "archived"
+        ],
+        "description": "Status"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "confluence",
+    "action": "list-spaces",
+    "input_map": {
+      "type": "type",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

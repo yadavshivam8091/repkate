@@ -1,0 +1,107 @@
+{
+  "provider": "lobstermail",
+  "display_name": "LobsterMail",
+  "provider_description": "Email infrastructure for AI agents — create inboxes, send and receive email, search, threads, and webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "LobsterMail is a Email platform. Email infrastructure for AI agents — create inboxes, send and receive email, search, threads, and webhooks. This connector enables you to integrate LobsterMail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.lobstermail.search_emails",
+  "version": "1",
+  "action": "search_emails",
+  "type": "action",
+  "category": "connector",
+  "description": "Search emails across inboxes using full-text search and optional filters. Rate limited to 30 requests/minute.",
+  "tags": [
+    "communication",
+    "lobstermail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text to search for. Searches email subjects (highest priority), senders, and body previews."
+      },
+      "inbox_id": {
+        "description": "Limit results to a specific inbox. Leave empty to search all inboxes."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "inbound",
+          "outbound"
+        ],
+        "description": "Filter by inbound (received) or outbound (sent) emails."
+      },
+      "from": {
+        "type": "string",
+        "description": "Filter results to emails from a specific sender address (partial match supported)."
+      },
+      "has_attachments": {
+        "type": "boolean",
+        "description": "Return only emails that have attachments."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results to return (1–50, default 20)."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lobstermail",
+    "action": "search_emails",
+    "input_map": {
+      "query": "query",
+      "inbox_id": "inbox_id",
+      "direction": "direction",
+      "from": "from",
+      "has_attachments": "has_attachments",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,105 @@
+{
+  "provider": "microsoft_teams",
+  "display_name": "Microsoft Teams",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/{tenantId}/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/{tenantId}/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "User.Read",
+          "Channel.Create",
+          "Channel.ReadBasic.All",
+          "ChannelMessage.Send",
+          "Team.ReadBasic.All",
+          "Chat.ReadWrite",
+          "ChannelMessage.Read.All",
+          "TeamMember.Read.All",
+          "User.ReadBasic.All",
+          "Presence.Read.All",
+          "OnlineMeetingTranscript.Read.All",
+          "OnlineMeetingRecording.Read.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Microsoft Teams is a Communication platform. This connector enables you to integrate Microsoft Teams into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.microsoft_teams.microsoft_teams_get_meeting_transcript",
+  "version": "1",
+  "action": "microsoft_teams_get_meeting_transcript",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves transcripts for a Teams meeting. Provide a Transcript to fetch its text content; omit it to list all available transcripts.",
+  "tags": [
+    "business_intelligence",
+    "communication",
+    "microsoft_teams"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "meeting_identifier_type": {
+        "type": "string",
+        "enum": [
+          "meetingId",
+          "joinWebUrl",
+          "joinMeetingId"
+        ],
+        "description": "Choose how to identify the meeting."
+      },
+      "meeting_identifier_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Meeting Identifier Value"
+      },
+      "transcript_id": {
+        "description": "Transcript"
+      }
+    },
+    "required": [
+      "meeting_identifier_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_teams",
+    "action": "microsoft_teams_get_meeting_transcript",
+    "input_map": {
+      "meeting_identifier_type": "meetingIdentifierType",
+      "meeting_identifier_value": "meetingIdentifierValue",
+      "transcript_id": "transcriptId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

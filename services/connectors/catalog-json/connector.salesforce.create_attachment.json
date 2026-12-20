@@ -1,0 +1,94 @@
+{
+  "provider": "salesforce",
+  "display_name": "Salesforce",
+  "provider_description": "CRM software solutions and enterprise cloud computing",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{environment}/services/oauth2/authorize",
+        "token_url": "https://{environment}/services/oauth2/token",
+        "scopes": [
+          "refresh_token",
+          "full",
+          "api"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Salesforce is a CRM platform. CRM software solutions and enterprise cloud computing. This connector enables you to integrate Salesforce into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.salesforce.create_attachment",
+  "version": "1",
+  "action": "create_attachment",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a legacy Attachment record. Salesforce recommends using \"Add File to Record\" for modern apps.",
+  "tags": [
+    "sales_and_crm",
+    "salesforce"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "object": {
+        "description": "Select the Object"
+      },
+      "parent_id": {
+        "description": "The record to select. The list shows the 20 most recently created records."
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to attach."
+      },
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the file, including its extension (e.g., \"attachment.pdf\")."
+      }
+    },
+    "required": [
+      "object",
+      "parent_id",
+      "file",
+      "file_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "salesforce",
+    "action": "create_attachment",
+    "input_map": {
+      "object": "object",
+      "parent_id": "parent_id",
+      "file": "file",
+      "file_name": "file_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

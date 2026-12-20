@@ -1,0 +1,195 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_get_file",
+  "version": "1",
+  "action": "drive_get_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a file folder for files/sub-folders",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the file/folder to fetch. Resolve it via `drive_search_files` or `drive_list_files`."
+      }
+    },
+    "required": [
+      "file_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "File ID"
+      },
+      "name": {
+        "description": "File Name"
+      },
+      "mime_type": {
+        "description": "MIME Type"
+      },
+      "size": {
+        "description": "Size"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "modified_time": {
+        "type": "string",
+        "description": "Modified Time"
+      },
+      "web_view_link": {
+        "type": "string",
+        "description": "View Link"
+      },
+      "web_content_link": {
+        "type": "string",
+        "description": "Download Link"
+      },
+      "icon_link": {
+        "description": "Icon"
+      },
+      "file_extension": {
+        "description": "File Extension"
+      },
+      "starred": {
+        "type": "boolean",
+        "description": "Starred"
+      },
+      "trashed": {
+        "type": "boolean",
+        "description": "Trashed"
+      },
+      "shared": {
+        "type": "boolean",
+        "description": "Shared"
+      },
+      "parents": {
+        "description": "Parent Folder IDs"
+      },
+      "owners": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "description": "Name"
+            },
+            "emailAddress": {
+              "type": "string",
+              "description": "Email"
+            },
+            "photoLink": {
+              "description": "Photo"
+            },
+            "me": {
+              "type": "boolean",
+              "description": "Is Me"
+            }
+          }
+        },
+        "description": "Owners"
+      },
+      "last_modifying_user": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "description": "Name"
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "Email"
+          },
+          "photoLink": {
+            "description": "Photo"
+          }
+        },
+        "description": "Last Modifying User"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_get_file",
+    "input_map": {
+      "file_id": "file_id"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "mime_type": "mimeType",
+      "size": "size",
+      "created_time": "createdTime",
+      "modified_time": "modifiedTime",
+      "web_view_link": "webViewLink",
+      "web_content_link": "webContentLink",
+      "icon_link": "iconLink",
+      "file_extension": "fileExtension",
+      "starred": "starred",
+      "trashed": "trashed",
+      "shared": "shared",
+      "parents": "parents",
+      "owners": "owners",
+      "last_modifying_user": "lastModifyingUser"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

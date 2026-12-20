@@ -1,0 +1,117 @@
+{
+  "provider": "surrealdb",
+  "display_name": "SurrealDB",
+  "provider_description": "Multi Model Database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Connection URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "label": "Namespace",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "SurrealDB is a Database platform. Multi Model Database. This connector enables you to integrate SurrealDB into your workflows for automation of database tasks.",
+  "capability_ref": "connector.surrealdb.new-row",
+  "version": "1",
+  "action": "new-row",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new row is added to the defined table.",
+  "tags": [
+    "developer_tools",
+    "surrealdb"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "description": "Table name"
+      },
+      "order_by": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Use something like a created timestamp."
+      },
+      "order_direction": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "description": "The direction to sort by such that the newest rows are fetched first."
+      }
+    },
+    "required": [
+      "table"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "surrealdb",
+    "action": "new-row",
+    "input_map": {
+      "table": "table",
+      "order_by": "order_by",
+      "order_direction": "order_direction"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

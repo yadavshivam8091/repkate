@@ -1,0 +1,118 @@
+{
+  "provider": "sendr",
+  "display_name": "Sendr",
+  "provider_description": "Create personalized landing pages, dynamic audio, video, and manage campaigns with Sendr.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Sendr is a Marketing platform. Create personalized landing pages, dynamic audio, video, and manage campaigns with Sendr. This connector enables you to integrate Sendr into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.sendr.queue_video_generation",
+  "version": "1",
+  "action": "queue_video_generation",
+  "type": "action",
+  "category": "connector",
+  "description": "Queues a job to merge audio and video or generate a lipsync video.",
+  "tags": [
+    "marketing",
+    "sendr"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "merge",
+          "lipsync"
+        ],
+        "description": "Choose the video generation mode."
+      },
+      "audio_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Public URL of the audio track to use."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Public URL of the base video to use."
+      },
+      "mux_asset_id": {
+        "type": "string",
+        "description": "Optional Mux asset ID for the video source."
+      },
+      "target_word": {
+        "type": "string",
+        "description": "Optional target word for personalization."
+      },
+      "replacement_word": {
+        "type": "string",
+        "description": "Optional replacement word."
+      },
+      "page_slug": {
+        "type": "string",
+        "description": "Optional Sendr Page slug to associate with this video."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "Optional callback URL to receive status updates when the video job is done."
+      }
+    },
+    "required": [
+      "audio_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sendr",
+    "action": "queue_video_generation",
+    "input_map": {
+      "mode": "mode",
+      "audio_url": "audioUrl",
+      "video_url": "videoUrl",
+      "mux_asset_id": "muxAssetId",
+      "target_word": "targetWord",
+      "replacement_word": "replacementWord",
+      "page_slug": "pageSlug",
+      "webhook_url": "webhookUrl"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

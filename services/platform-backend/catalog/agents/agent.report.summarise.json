@@ -1,0 +1,106 @@
+{
+  "provider": "report",
+  "display_name": "Summarise",
+  "provider_description": "Turns a list of records into a short summary for the person who has to act on it.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Reads a list of records and writes the few sentences the person receiving them actually needs: what needs attention, how much of it there is, and where it is stuck. Replaces the pattern of building a sentence by string concatenation, which produced text no one wanted to read and a step name — 'Write the summary' — that described the mechanism rather than the work.",
+  "capability_ref": "agent.report.summarise",
+  "version": "1",
+  "action": "summarise",
+  "type": "action",
+  "category": "agent",
+  "description": "Read a list of records and write a short summary for whoever has to act on it, with the counts that matter.",
+  "tags": [
+    "agent",
+    "summary",
+    "report",
+    "digest",
+    "brief",
+    "exceptions"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "rows",
+      "focus"
+    ],
+    "properties": {
+      "rows": {
+        "type": "array",
+        "description": "The records to read."
+      },
+      "focus": {
+        "type": "string",
+        "description": "What to look for and what to count, in plain words. For example: activities below 80% of planned quantity, and sites that filed nothing."
+      },
+      "audience": {
+        "type": "string",
+        "description": "Who will read it, so the tone is right. For example: the project manager."
+      },
+      "as_of": {
+        "type": "string",
+        "description": "The moment to judge 'late' or 'due' against. Pass the trigger's fire time when the records carry dates."
+      },
+      "extra": {
+        "type": "array",
+        "description": "A second list to take into account, such as the ones that are missing rather than late."
+      },
+      "max_length": {
+        "type": "number",
+        "description": "Roughly how many characters the summary should be. Around 300 reads well on a phone."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string",
+        "description": "The few sentences to send."
+      },
+      "flagged_count": {
+        "type": "number",
+        "description": "How many records needed attention. Declared as `number`, not `integer`: logic.condition.evaluate's operands do not accept `integer`, so an integer here could never be branched on."
+      },
+      "total_count": {
+        "type": "number",
+        "description": "How many records were read."
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false
+  },
+  "credits": 1,
+  "credits_note": "One model call per run.",
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "report",
+    "action": "summarise",
+    "input_map": {
+      "rows": "rows",
+      "focus": "focus",
+      "audience": "audience",
+      "as_of": "as_of",
+      "extra": "extra",
+      "max_length": "max_length"
+    },
+    "output_map": {
+      "summary": "summary",
+      "flagged_count": "flagged_count",
+      "total_count": "total_count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

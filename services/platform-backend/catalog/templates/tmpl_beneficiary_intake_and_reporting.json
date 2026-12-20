@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_beneficiary_intake_and_reporting",
+  "version": "1.1.0",
+  "name": "Beneficiary Intake with Duplicate Check",
+  "inputs": [
+    {
+      "name": "form_id",
+      "type": "string",
+      "required": true,
+      "label": "Field form",
+      "description": "The form your field staff submit each beneficiary through."
+    },
+    {
+      "name": "beneficiary_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Beneficiary master spreadsheet",
+      "description": "The deduped master. Duplicates here quietly inflate reach, which is a reputational risk."
+    },
+    {
+      "name": "beneficiary_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the master."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your organisation's number."
+    },
+    {
+      "name": "programme_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Programme manager",
+      "description": "WhatsApp number of whoever answers to the donor for the reach numbers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "submission",
+      "capabilityRef": "connector.google_forms.new_response",
+      "input": {
+        "form_id": "{{$.inputs.form_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_master",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the beneficiary master",
+      "purpose": "Brings up everyone already registered, so a repeat is caught at intake instead of at audit.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.beneficiary_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.beneficiary_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_dedupe",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dedupe",
+      "capabilityRef": "agent.lead.dedupe",
+      "name": "Check whether this person is already registered",
+      "purpose": "The same family registered twice under two spellings of the same name is the standard failure, and it is exactly what a donor audit finds.",
+      "input": {
+        "lead": "{{$.steps.submission.output.result}}",
+        "existing_leads": "{{$.steps.s_master.output.rows}}"
+      },
+      "next": "s_record",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_record",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Add the submission to the master",
+      "purpose": "Every submission is kept, with the suspected match written beside it, so field data is never quietly dropped and a merge can be checked later.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.beneficiary_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.beneficiary_sheet_id}}",
+        "values": {
+          "beneficiary": "{{$.steps.submission.output.result}}",
+          "duplicate_of": "{{$.steps.s_dedupe.output.match_id}}",
+          "is_duplicate": "{{$.steps.s_dedupe.output.is_duplicate}}"
+        }
+      },
+      "next": "s_duplicate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_duplicate",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Does it look like the same person twice?",
+      "purpose": "A clean intake needs nobody's attention, so only the doubtful ones reach a person.",
+      "input": {
+        "left": "{{$.steps.s_dedupe.output.is_duplicate}}",
+        "operator": "is_true"
+      },
+      "then": "s_programme",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_programme",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Ask the programme manager to merge the duplicate",
+      "purpose": "One person can look at the two records side by side and decide, while the field staff who collected it are still reachable.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.programme_whatsapp}}",
+        "text": "Possible duplicate on the beneficiary master\n\nA field submission has just come in that looks like someone already registered — it matches record {{$.steps.s_dedupe.output.match_id}}.\n\nIt has been added to the master and marked, so nothing is lost. Please open the master, put the two rows side by side, and merge them if it is the same person. Counting one person twice is the first thing a donor audit picks up."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "is_duplicate": "{{$.steps.s_dedupe.output.is_duplicate}}",
+    "match_id": "{{$.steps.s_dedupe.output.match_id}}",
+    "confidence": "{{$.steps.s_dedupe.output.confidence}}"
+  }
+}

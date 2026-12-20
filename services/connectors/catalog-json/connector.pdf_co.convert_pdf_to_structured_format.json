@@ -1,0 +1,130 @@
+{
+  "provider": "pdf_co",
+  "display_name": "PDF.co",
+  "provider_description": "Automate PDF conversion, editing, extraction",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "PDF.co is a Documents & E-Sign platform. Automate PDF conversion, editing, extraction. This connector enables you to integrate PDF.co into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.pdf_co.convert_pdf_to_structured_format",
+  "version": "1",
+  "action": "convert_pdf_to_structured_format",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert PDF content into structured formats (JSON, CSV, or XML).",
+  "tags": [
+    "productivity",
+    "content_and_files",
+    "pdf_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL of the PDF file to convert."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "csv",
+          "xml"
+        ],
+        "description": "Select the desired structured output format."
+      },
+      "pages": {
+        "type": "string",
+        "description": "Comma-separated page numbers or ranges (e.g., \"0,2,5-10\"). Leave empty for all pages."
+      },
+      "lang": {
+        "type": "string",
+        "description": "Language for OCR if processing scanned documents (e.g., \"eng\", \"deu\", \"eng+deu\"). See PDF.co docs for list."
+      },
+      "profiles": {
+        "description": "JSON object for additional configurations."
+      },
+      "file_name": {
+        "type": "string",
+        "description": "Desired name for the output PDF file (e.g., \"result.pdf\")."
+      },
+      "expiration": {
+        "type": "number",
+        "description": "Set the expiration time for the output link in minutes (default is 60 i.e 60 minutes or 1 hour)."
+      },
+      "pdf_password": {
+        "type": "string",
+        "description": "Password if the source PDF is protected."
+      },
+      "http_username": {
+        "type": "string",
+        "description": "HTTP auth username if required to access source url."
+      },
+      "http_password": {
+        "type": "string",
+        "description": "HTTP auth password if required to access source url."
+      }
+    },
+    "required": [
+      "url",
+      "output_format"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf_co",
+    "action": "convert_pdf_to_structured_format",
+    "input_map": {
+      "url": "url",
+      "output_format": "outputFormat",
+      "pages": "pages",
+      "lang": "lang",
+      "profiles": "profiles",
+      "file_name": "fileName",
+      "expiration": "expiration",
+      "pdf_password": "pdfPassword",
+      "http_username": "httpUsername",
+      "http_password": "httpPassword"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "onfleet",
+  "display_name": "Onfleet",
+  "provider_description": "Last mile delivery software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Logistics & Shipping",
+  "long_description": "Onfleet is a Logistics & Shipping platform. Last mile delivery software. This connector enables you to integrate Onfleet into your workflows for automation of logistics & shipping tasks.",
+  "capability_ref": "connector.onfleet.update_task",
+  "version": "1",
+  "action": "update_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a task",
+  "tags": [
+    "onfleet"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the task you want to update"
+      },
+      "merchant": {
+        "type": "string",
+        "description": "ID of the organization that will be displayed on the task"
+      },
+      "executor": {
+        "type": "string",
+        "description": "ID of the organization that will be executing the task"
+      },
+      "complete_after": {
+        "type": "string",
+        "description": "The earliest time the task should be completed"
+      },
+      "complete_before": {
+        "type": "string",
+        "description": "The latest time the task should be completed"
+      },
+      "pickup_task": {
+        "type": "boolean",
+        "description": "Whether the task is pickup"
+      },
+      "quantity": {
+        "type": "number",
+        "description": "The number of units to be dropped off"
+      },
+      "service_time": {
+        "type": "number",
+        "description": "The number of minutes to be spent by the worker on arrival at this task's destination"
+      }
+    },
+    "required": [
+      "task"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "onfleet",
+    "action": "update_task",
+    "input_map": {
+      "task": "task",
+      "merchant": "merchant",
+      "executor": "executor",
+      "complete_after": "completeAfter",
+      "complete_before": "completeBefore",
+      "pickup_task": "pickupTask",
+      "quantity": "quantity",
+      "service_time": "serviceTime"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

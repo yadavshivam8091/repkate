@@ -1,0 +1,120 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_remove_permission",
+  "version": "1",
+  "action": "drive_remove_permission",
+  "type": "action",
+  "category": "connector",
+  "description": "Revoke a role from a user on a Drive file or folder.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the file or folder to remove the permission from. Resolve it via drive_search_files or drive_get_file."
+      },
+      "user_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the user whose access to revoke."
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "organizer",
+          "fileOrganizer",
+          "writer",
+          "commenter",
+          "reader"
+        ],
+        "description": "The role to remove from the user. The grant is matched by email and role."
+      }
+    },
+    "required": [
+      "file_id",
+      "user_email",
+      "role"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "removed": {
+        "type": "boolean",
+        "description": "Removed"
+      },
+      "message": {
+        "description": "Message"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_remove_permission",
+    "input_map": {
+      "file_id": "file_id",
+      "user_email": "user_email",
+      "role": "role"
+    },
+    "output_map": {
+      "removed": "removed",
+      "message": "message"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

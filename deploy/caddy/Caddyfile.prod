@@ -1,0 +1,73 @@
+{
+	admin {$CADDY_ADMIN:off}
+	# When SITE_ADDRESS becomes a hostname, add `email you@domain` here so
+	# Let's Encrypt can send expiry warnings. Omitted rather than defaulted: an
+	# empty value is a Caddyfile syntax error, and a made-up address is worse
+	# than none.
+}
+
+# Two deployment shapes, one file:
+#
+#   SITE_ADDRESS unset   → ":8080", plain HTTP behind a TLS-terminating proxy
+#                          (Cloudflare, a cloud load balancer)
+#   SITE_ADDRESS=host    → Caddy is the edge and issues its own certificate
+#
+# `auto_https off` was removed rather than made conditional: Caddy only attempts
+# a certificate for a site address that has a hostname, so the ":8080" form
+# stays plain HTTP on its own.
+{$SITE_ADDRESS::8080} {
+	encode zstd gzip
+
+	header {
+		-X-Powered-By
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+
+	@health path /health
+	handle @health {
+		respond "ok" 200
+	}
+
+	@ai path /api/ai/*
+	handle @ai {
+		reverse_proxy {$AI_UPSTREAM} {
+			flush_interval -1
+			stream_timeout 24h
+			stream_close_delay 5m
+		}
+	}
+
+	@voice path /api/voice/*
+	handle @voice {
+		reverse_proxy {$VOICE_UPSTREAM} {
+			flush_interval -1
+			stream_timeout 24h
+			stream_close_delay 5m
+		}
+	}
+
+	# /api/internal/* is service-to-service only. It includes
+	# /api/internal/connections/{id}/resolve, which returns PLAINTEXT provider
+	# credentials in the response body — a bearer token is the only thing behind
+	# it. Internal callers reach the backend directly (or over WireGuard), never
+	# through this gateway, so nothing legitimate is lost by refusing it here.
+	#
+	# Must precede @api: handle blocks match in written order, and /api/* would
+	# otherwise swallow it. A named matcher because `handle` takes exactly one
+	# matcher argument, and both forms are needed — "/api/internal/*" does not
+	# match the bare "/api/internal", which would then fall through to @api.
+	@internal path /api/internal /api/internal/*
+	handle @internal {
+		respond 403
+	}
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy {$API_UPSTREAM}
+	}
+
+	handle {
+		reverse_proxy {$WEB_UPSTREAM}
+	}
+}

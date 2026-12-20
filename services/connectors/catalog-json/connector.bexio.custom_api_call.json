@@ -1,0 +1,153 @@
+{
+  "provider": "bexio",
+  "display_name": "Bexio",
+  "provider_description": "Swiss business software for accounting, invoicing, and project management",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/auth",
+        "token_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "contact_show",
+          "contact_edit",
+          "article_show",
+          "article_edit",
+          "kb_invoice_show",
+          "kb_invoice_edit",
+          "kb_offer_show",
+          "kb_offer_edit",
+          "kb_order_show",
+          "kb_order_edit",
+          "project_show",
+          "project_edit",
+          "task_show",
+          "monitoring_edit",
+          "accounting",
+          "file"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Bexio is a Project Management platform. Swiss business software for accounting, invoicing, and project management. This connector enables you to integrate Bexio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.bexio.custom_api_call",
+  "version": "1",
+  "action": "custom_api_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a custom API call to a specific endpoint",
+  "tags": [
+    "business_intelligence",
+    "bexio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {},
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PATCH",
+          "PUT",
+          "DELETE",
+          "HEAD"
+        ],
+        "description": "Method"
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Authorization headers are injected automatically from your connection."
+      },
+      "query_params": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Query Parameters"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "none",
+          "json",
+          "form_data",
+          "raw"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "description": "Body"
+      },
+      "response_is_binary": {
+        "type": "boolean",
+        "description": "Enable for files like PDFs, images, etc."
+      },
+      "failsafe": {
+        "type": "boolean",
+        "description": "No Error on Failure"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout (in seconds)"
+      },
+      "follow_redirects": {
+        "type": "boolean",
+        "description": "Follow redirects"
+      }
+    },
+    "required": [
+      "url",
+      "method",
+      "headers",
+      "query_params"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bexio",
+    "action": "custom_api_call",
+    "input_map": {
+      "url": "url",
+      "method": "method",
+      "headers": "headers",
+      "query_params": "queryParams",
+      "body_type": "body_type",
+      "body": "body",
+      "response_is_binary": "response_is_binary",
+      "failsafe": "failsafe",
+      "timeout": "timeout",
+      "follow_redirects": "followRedirects"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

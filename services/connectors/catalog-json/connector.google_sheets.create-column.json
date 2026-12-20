@@ -1,0 +1,136 @@
+{
+  "provider": "google_sheets",
+  "display_name": "Google Sheets",
+  "provider_description": "Create, edit, and collaborate on spreadsheets online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Sheets is a Productivity platform. Create, edit, and collaborate on spreadsheets online. This connector enables you to integrate Google Sheets into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_sheets.create-column",
+  "version": "1",
+  "action": "create-column",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new column in a specific spreadsheet.",
+  "tags": [
+    "productivity",
+    "google_sheets"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Turn this on to also see spreadsheets from Shared Drives."
+      },
+      "spreadsheet_id": {
+        "description": "The ID of the spreadsheet to use."
+      },
+      "sheet_id": {
+        "description": "The ID of the worksheet to use."
+      },
+      "column_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Column Name"
+      },
+      "column_index": {
+        "type": "number",
+        "description": "The column index starts from 1.For example, if you want to add a column to the third column, enter 3.Ff the input is less than 1 the column will be added after the last current column."
+      }
+    },
+    "required": [
+      "spreadsheet_id",
+      "sheet_id",
+      "column_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "updated_range": {
+        "description": "Updated Range"
+      },
+      "spreadsheet_id": {
+        "description": "Spreadsheet ID"
+      },
+      "updated_columns": {
+        "type": "number",
+        "description": "Updated Columns"
+      },
+      "updated_rows": {
+        "type": "number",
+        "description": "Updated Rows"
+      },
+      "updated_cells": {
+        "type": "number",
+        "description": "Updated Cells"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_sheets",
+    "action": "create-column",
+    "input_map": {
+      "include_team_drives": "includeTeamDrives",
+      "spreadsheet_id": "spreadsheetId",
+      "sheet_id": "sheetId",
+      "column_name": "columnName",
+      "column_index": "columnIndex"
+    },
+    "output_map": {
+      "updated_range": "updatedRange",
+      "spreadsheet_id": "spreadsheetId",
+      "updated_columns": "updatedColumns",
+      "updated_rows": "updatedRows",
+      "updated_cells": "updatedCells"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

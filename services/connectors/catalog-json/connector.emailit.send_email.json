@@ -1,0 +1,138 @@
+{
+  "provider": "emailit",
+  "display_name": "Emailit",
+  "provider_description": "Send transactional emails with Emailit",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Emailit is a Email platform. Send transactional emails with Emailit. This connector enables you to integrate Emailit into your workflows for automation of email tasks.",
+  "capability_ref": "connector.emailit.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email to one or more recipients via Emailit.",
+  "tags": [
+    "communication",
+    "productivity",
+    "emailit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "Recipient email addresses. Up to 50 total across To, CC, and BCC."
+      },
+      "from_name": {
+        "type": "string",
+        "description": "Name recipients will see in their inbox, e.g. \"Acme Support\". If left blank, only the email address is shown."
+      },
+      "from_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address to send from. Must be verified in your Emailit account."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "Send a visible copy to these addresses."
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "Send a hidden copy to these addresses. Other recipients won't see them."
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Where replies go. Defaults to the sender email if left blank."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subject line shown in the recipient's inbox."
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "html"
+        ],
+        "description": "Content Type"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message body. Use Plain Text for simple messages or HTML for rich formatting."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Add custom email headers as key-value pairs, e.g. X-Campaign-ID: welcome."
+      }
+    },
+    "required": [
+      "to",
+      "from_email",
+      "subject",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "emailit",
+    "action": "send_email",
+    "input_map": {
+      "to": "to",
+      "from_name": "from_name",
+      "from_email": "from_email",
+      "cc": "cc",
+      "bcc": "bcc",
+      "reply_to": "reply_to",
+      "subject": "subject",
+      "content_type": "content_type",
+      "content": "content",
+      "headers": "headers"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

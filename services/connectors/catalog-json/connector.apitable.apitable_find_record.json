@@ -1,0 +1,120 @@
+{
+  "provider": "apitable",
+  "display_name": "AITable",
+  "provider_description": "Interactive spreadsheets with collaboration",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_table_url",
+          "label": "Instance Url",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "AITable is a Productivity platform. Interactive spreadsheets with collaboration. This connector enables you to integrate AITable into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.apitable.apitable_find_record",
+  "version": "1",
+  "action": "apitable_find_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds records in datasheet.",
+  "tags": [
+    "productivity",
+    "apitable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Space"
+      },
+      "datasheet_id": {
+        "description": "Datasheet"
+      },
+      "record_ids": {
+        "type": "array",
+        "items": {},
+        "description": "The IDs of the records to find."
+      },
+      "field_names": {
+        "type": "array",
+        "items": {},
+        "description": "The returned record results are limited to the specified fields"
+      },
+      "max_records": {
+        "type": "number",
+        "description": "How many records are returned in total"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "How many records are returned per page (max 1000)"
+      },
+      "page_num": {
+        "type": "number",
+        "description": "Specifies the page number of the page"
+      },
+      "filter": {
+        "type": "string",
+        "description": "The filter to apply to the records (see https://help.aitable.ai/docs/guide/manual-formula-field-overview/)"
+      }
+    },
+    "required": [
+      "space_id",
+      "datasheet_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apitable",
+    "action": "apitable_find_record",
+    "input_map": {
+      "space_id": "space_id",
+      "datasheet_id": "datasheet_id",
+      "record_ids": "recordIds",
+      "field_names": "fieldNames",
+      "max_records": "maxRecords",
+      "page_size": "pageSize",
+      "page_num": "pageNum",
+      "filter": "filter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,81 @@
+{
+  "provider": "mailchimp",
+  "display_name": "Mailchimp",
+  "provider_description": "All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.mailchimp.com/oauth2/authorize",
+        "token_url": "https://login.mailchimp.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailchimp is a Email platform. All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications. This connector enables you to integrate Mailchimp into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailchimp.get_campaign_report",
+  "version": "1",
+  "action": "get_campaign_report",
+  "type": "action",
+  "category": "connector",
+  "description": "Get comprehensive report details for a specific sent campaign including opens, clicks, bounces, and performance metrics",
+  "tags": [
+    "marketing",
+    "mailchimp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "description": "Select the campaign to get information for"
+      },
+      "fields": {
+        "type": "string",
+        "description": "Comma-separated list of fields to return (e.g., \"opens.unique_opens,clicks.click_rate\")"
+      },
+      "exclude_fields": {
+        "type": "string",
+        "description": "Comma-separated list of fields to exclude (e.g., \"timeseries,_links\")"
+      }
+    },
+    "required": [
+      "campaign_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailchimp",
+    "action": "get_campaign_report",
+    "input_map": {
+      "campaign_id": "campaign_id",
+      "fields": "fields",
+      "exclude_fields": "exclude_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

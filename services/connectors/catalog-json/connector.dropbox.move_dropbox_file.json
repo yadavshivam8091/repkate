@@ -1,0 +1,95 @@
+{
+  "provider": "dropbox",
+  "display_name": "Dropbox",
+  "provider_description": "Cloud storage and file synchronization",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.dropbox.com/oauth2/authorize",
+        "token_url": "https://api.dropboxapi.com/oauth2/token",
+        "scopes": [
+          "files.metadata.write",
+          "files.metadata.read",
+          "files.content.write",
+          "files.content.read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Dropbox is a Storage & File Management platform. Cloud storage and file synchronization. This connector enables you to integrate Dropbox into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.dropbox.move_dropbox_file",
+  "version": "1",
+  "action": "move_dropbox_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Move a file",
+  "tags": [
+    "content_and_files",
+    "dropbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The current path of the file (e.g. /folder1/oldfile.txt)"
+      },
+      "to_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The new path for the file (e.g. /folder2/newfile.txt)"
+      },
+      "autorename": {
+        "type": "boolean",
+        "description": "If there's a conflict, have the Dropbox server try to autorename the file to avoid conflict."
+      },
+      "allow_ownership_transfer": {
+        "type": "boolean",
+        "description": "Allows moves by owner even if it would result in an ownership transfer."
+      }
+    },
+    "required": [
+      "from_path",
+      "to_path"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dropbox",
+    "action": "move_dropbox_file",
+    "input_map": {
+      "from_path": "from_path",
+      "to_path": "to_path",
+      "autorename": "autorename",
+      "allow_ownership_transfer": "allow_ownership_transfer"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

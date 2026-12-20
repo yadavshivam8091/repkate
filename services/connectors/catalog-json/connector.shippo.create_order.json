@@ -1,0 +1,295 @@
+{
+  "provider": "shippo",
+  "display_name": "Shippo",
+  "provider_description": "Multi-carrier shipping platform for real-time rates, labels, and tracking",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Logistics & Shipping",
+  "long_description": "Shippo is a Logistics & Shipping platform. Multi-carrier shipping platform for real-time rates, labels, and tracking. This connector enables you to integrate Shippo into your workflows for automation of logistics & shipping tasks.",
+  "capability_ref": "connector.shippo.create_order",
+  "version": "1",
+  "action": "create_order",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new order in Shippo",
+  "tags": [
+    "shippo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "order_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Custom reference number for the order"
+      },
+      "order_status": {
+        "type": "string",
+        "enum": [
+          "UNKNOWN",
+          "AWAITPAY",
+          "PAID",
+          "REFUNDED",
+          "CANCELLED",
+          "PARTIALLY_FULFILLED",
+          "SHIPPED"
+        ],
+        "description": "Current status of the order"
+      },
+      "placed_at": {
+        "type": "string",
+        "description": "When the order was placed by the buyer (mandatory) - Format: 2025-10-31T11:56:29.244Z"
+      },
+      "total_price": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Total price including shipping and tax"
+      },
+      "subtotal_price": {
+        "type": "string",
+        "description": "Price before shipping and tax (optional)"
+      },
+      "total_tax": {
+        "type": "string",
+        "description": "Total tax amount"
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Currency code (e.g., USD, EUR)"
+      },
+      "from_name": {
+        "type": "string",
+        "description": "Name of the sender"
+      },
+      "from_company": {
+        "type": "string",
+        "description": "Company name of the sender"
+      },
+      "from_street1": {
+        "type": "string",
+        "description": "Street address line 1"
+      },
+      "from_city": {
+        "type": "string",
+        "description": "City"
+      },
+      "from_state": {
+        "type": "string",
+        "description": "State/Province"
+      },
+      "from_zip": {
+        "type": "string",
+        "description": "ZIP/Postal code"
+      },
+      "from_country": {
+        "type": "string",
+        "description": "Two-letter country code (e.g., US)"
+      },
+      "from_phone": {
+        "type": "string",
+        "description": "Sender Phone"
+      },
+      "from_email": {
+        "type": "string",
+        "description": "Sender Email"
+      },
+      "to_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the recipient"
+      },
+      "to_company": {
+        "type": "string",
+        "description": "Company name of the recipient"
+      },
+      "to_street1": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Street address line 1"
+      },
+      "to_city": {
+        "type": "string",
+        "minLength": 1,
+        "description": "City"
+      },
+      "to_state": {
+        "type": "string",
+        "minLength": 1,
+        "description": "State/Province"
+      },
+      "to_zip": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ZIP/Postal code"
+      },
+      "to_country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Two-letter country code (e.g., US)"
+      },
+      "to_phone": {
+        "type": "string",
+        "description": "Recipient Phone"
+      },
+      "to_email": {
+        "type": "string",
+        "description": "Recipient Email"
+      },
+      "line_item_title": {
+        "type": "string",
+        "description": "Name/description of the item (optional)"
+      },
+      "line_item_quantity": {
+        "type": "number",
+        "description": "Item Quantity"
+      },
+      "line_item_total_price": {
+        "type": "string",
+        "description": "Total price for this line item (quantity × unit price)"
+      },
+      "line_item_sku": {
+        "type": "string",
+        "description": "Stock keeping unit"
+      },
+      "line_item_weight": {
+        "type": "string",
+        "description": "Weight of a single item (e.g., \"0.5\")"
+      },
+      "line_item_weight_unit": {
+        "type": "string",
+        "enum": [
+          "lb",
+          "oz",
+          "kg",
+          "g"
+        ],
+        "description": "Item Weight Unit"
+      },
+      "weight": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Total weight of the package for shipping (e.g., \"2.5\")"
+      },
+      "weight_unit": {
+        "type": "string",
+        "enum": [
+          "lb",
+          "oz",
+          "kg",
+          "g"
+        ],
+        "description": "Unit for total package weight"
+      },
+      "shipping_cost": {
+        "type": "string",
+        "description": "Shipping cost amount (e.g., \"5.99\")"
+      },
+      "shipping_cost_currency": {
+        "type": "string",
+        "description": "Currency for shipping cost"
+      },
+      "shipping_method": {
+        "type": "string",
+        "description": "Shipping method name (e.g., \"USPS First Class Package\") - optional"
+      },
+      "additional_line_items": {
+        "description": "Additional line items in JSON format. Example: [{\"title\": \"Product 2\", \"quantity\": 2, \"total_price\": \"20.00\"}]"
+      }
+    },
+    "required": [
+      "order_number",
+      "placed_at",
+      "total_price",
+      "to_name",
+      "to_street1",
+      "to_city",
+      "to_state",
+      "to_zip",
+      "weight"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "shippo",
+    "action": "create_order",
+    "input_map": {
+      "order_number": "order_number",
+      "order_status": "order_status",
+      "placed_at": "placed_at",
+      "total_price": "total_price",
+      "subtotal_price": "subtotal_price",
+      "total_tax": "total_tax",
+      "currency": "currency",
+      "from_name": "from_name",
+      "from_company": "from_company",
+      "from_street1": "from_street1",
+      "from_city": "from_city",
+      "from_state": "from_state",
+      "from_zip": "from_zip",
+      "from_country": "from_country",
+      "from_phone": "from_phone",
+      "from_email": "from_email",
+      "to_name": "to_name",
+      "to_company": "to_company",
+      "to_street1": "to_street1",
+      "to_city": "to_city",
+      "to_state": "to_state",
+      "to_zip": "to_zip",
+      "to_country": "to_country",
+      "to_phone": "to_phone",
+      "to_email": "to_email",
+      "line_item_title": "line_item_title",
+      "line_item_quantity": "line_item_quantity",
+      "line_item_total_price": "line_item_total_price",
+      "line_item_sku": "line_item_sku",
+      "line_item_weight": "line_item_weight",
+      "line_item_weight_unit": "line_item_weight_unit",
+      "weight": "weight",
+      "weight_unit": "weight_unit",
+      "shipping_cost": "shipping_cost",
+      "shipping_cost_currency": "shipping_cost_currency",
+      "shipping_method": "shipping_method",
+      "additional_line_items": "additional_line_items"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,103 @@
+{
+  "provider": "youtrack",
+  "display_name": "YouTrack",
+  "provider_description": "JetBrains project management and issue tracking for agile teams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "Permanent Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "YouTrack is a Project Management platform. JetBrains project management and issue tracking for agile teams. This connector enables you to integrate YouTrack into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.youtrack.link_issues",
+  "version": "1",
+  "action": "link_issues",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a relationship between two issues (e.g. \"relates to\", \"depends on\", \"is duplicated by\").",
+  "tags": [
+    "developer_tools",
+    "youtrack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_issue": {
+        "description": "Select the issue to work with."
+      },
+      "target_issue_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The readable ID of the issue to link to (e.g. \"NP-92\"). You can find this in the issue URL or header."
+      },
+      "link_type": {
+        "type": "string",
+        "enum": [
+          "relates to",
+          "depends on",
+          "is duplicated by",
+          "duplicates",
+          "parent for",
+          "subtask of"
+        ],
+        "description": "The type of relationship between the issues."
+      }
+    },
+    "required": [
+      "source_issue",
+      "target_issue_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtrack",
+    "action": "link_issues",
+    "input_map": {
+      "source_issue": "sourceIssue",
+      "target_issue_id": "targetIssueId",
+      "link_type": "linkType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

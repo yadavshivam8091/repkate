@@ -1,0 +1,102 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_search_labels",
+  "version": "1",
+  "action": "todoist_search_labels",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches personal labels by name in Todoist.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text to match against label names, case-insensitively (e.g. 'work')."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Label ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "color": {
+              "description": "Color"
+            },
+            "order": {
+              "type": "number",
+              "description": "Order"
+            },
+            "is_favorite": {
+              "type": "boolean",
+              "description": "Is Favorite"
+            }
+          }
+        },
+        "description": "Labels"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_search_labels",
+    "input_map": {
+      "query": "query"
+    },
+    "output_map": {
+      "labels": "labels",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

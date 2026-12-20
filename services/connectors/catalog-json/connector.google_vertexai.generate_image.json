@@ -1,0 +1,93 @@
+{
+  "provider": "google_vertexai",
+  "display_name": "Google Vertex AI",
+  "provider_description": "Generate content and images using Gemini and Imagen models on Google Vertex AI.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account_json",
+          "label": "Service Account JSON",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account_json"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Google Vertex AI is a AI / ML platform. Generate content and images using Gemini and Imagen models on Google Vertex AI. This connector enables you to integrate Google Vertex AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.google_vertexai.generate_image",
+  "version": "1",
+  "action": "generate_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an image from a text prompt using Google Imagen models on Vertex AI.",
+  "tags": [
+    "artificial_intelligence",
+    "google_vertexai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "description": "Google Cloud region where your Vertex AI resources are hosted."
+      },
+      "model": {
+        "description": "Model to use for image generation."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A text description of the image you want to generate."
+      },
+      "model_options": {
+        "description": "Model Configurations"
+      }
+    },
+    "required": [
+      "model",
+      "prompt",
+      "model_options"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_vertexai",
+    "action": "generate_image",
+    "input_map": {
+      "location": "location",
+      "model": "model",
+      "prompt": "prompt",
+      "model_options": "modelOptions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

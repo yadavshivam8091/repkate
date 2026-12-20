@@ -1,0 +1,181 @@
+{
+  "provider": "tidely",
+  "display_name": "Tidely",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "tidely_api_key",
+          "label": "Tidely API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "tidely_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Tidely is a Other platform. This connector enables you to integrate Tidely into your workflows for automation of other tasks.",
+  "capability_ref": "connector.tidely.import_invoice",
+  "version": "1",
+  "action": "import_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Create, update, or delete an invoice in Tidely",
+  "tags": [
+    "tidely"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_id": {
+        "type": "string",
+        "description": "Unique identifier for the invoice"
+      },
+      "invoice_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Invoice number or reference"
+      },
+      "contact_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the contact/customer"
+      },
+      "invoice_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date the invoice was issued (format: dd/MM/yy, M/dd/yy, or yyyy-MM-dd)"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Date the invoice is due (format: dd/MM/yy, M/dd/yy, or yyyy-MM-dd)"
+      },
+      "paid_date": {
+        "type": "string",
+        "description": "Date the invoice was paid (format: yyyy-MM-dd HH:mm:ss or yyyy-MM-dd'T'HH:mm:ss)"
+      },
+      "created_date": {
+        "type": "string",
+        "description": "Date the invoice was created (format: dd/MM/yy, M/dd/yy, or yyyy-MM-dd)"
+      },
+      "updated_date": {
+        "type": "string",
+        "description": "Date the invoice was last updated (format: dd/MM/yy, M/dd/yy, or yyyy-MM-dd)"
+      },
+      "invoice_type": {
+        "type": "string",
+        "enum": [
+          "SALES_INVOICE",
+          "PURCHASE_INVOICE",
+          "CREDIT_NOTE",
+          "DEBIT_NOTE"
+        ],
+        "description": "Type of invoice"
+      },
+      "invoice_status": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SENT",
+          "VIEWED",
+          "OVERDUE",
+          "PAID",
+          "CANCELLED"
+        ],
+        "description": "Current status of the invoice"
+      },
+      "total_net_amount": {
+        "type": "number",
+        "description": "Total amount before tax"
+      },
+      "total_tax_amount": {
+        "type": "number",
+        "description": "Total tax amount"
+      },
+      "total_gross_amount": {
+        "type": "number",
+        "description": "Total amount including tax"
+      },
+      "open_amount": {
+        "type": "number",
+        "description": "Amount still outstanding"
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Currency code (e.g., USD, EUR, GBP)"
+      },
+      "description": {
+        "type": "string",
+        "description": "Invoice description or notes"
+      },
+      "category_id": {
+        "type": "number",
+        "description": "ID of the invoice category"
+      }
+    },
+    "required": [
+      "invoice_number",
+      "contact_name",
+      "invoice_date",
+      "invoice_type",
+      "total_net_amount",
+      "total_gross_amount",
+      "currency"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tidely",
+    "action": "importInvoice",
+    "input_map": {
+      "invoice_id": "invoiceId",
+      "invoice_number": "invoiceNumber",
+      "contact_name": "contactName",
+      "invoice_date": "invoiceDate",
+      "due_date": "dueDate",
+      "paid_date": "paidDate",
+      "created_date": "createdDate",
+      "updated_date": "updatedDate",
+      "invoice_type": "invoiceType",
+      "invoice_status": "invoiceStatus",
+      "total_net_amount": "totalNetAmount",
+      "total_tax_amount": "totalTaxAmount",
+      "total_gross_amount": "totalGrossAmount",
+      "open_amount": "openAmount",
+      "currency": "currency",
+      "description": "description",
+      "category_id": "categoryId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

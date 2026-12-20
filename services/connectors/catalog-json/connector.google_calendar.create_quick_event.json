@@ -1,0 +1,192 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.create_quick_event",
+  "version": "1",
+  "action": "create_quick_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Add Quick Calendar Event",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text describing the event to be created"
+      },
+      "send_updates": {
+        "type": "string",
+        "enum": [
+          "all",
+          "externalOnly",
+          "none"
+        ],
+        "description": "Guests who should receive notifications about the creation of the new event."
+      }
+    },
+    "required": [
+      "calendar_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "description": "Summary"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "id": {
+        "description": "Event ID"
+      },
+      "html_link": {
+        "type": "string",
+        "description": "Event Link"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "updated": {
+        "type": "string",
+        "description": "Updated"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "Start Date/Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "Start"
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "End Date/Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "End"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Creator"
+      },
+      "organizer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Organizer"
+      },
+      "event_type": {
+        "description": "Event Type"
+      },
+      "i_cal_uid": {
+        "description": "iCal UID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "create_quick_event",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "text": "text",
+      "send_updates": "send_updates"
+    },
+    "output_map": {
+      "summary": "summary",
+      "status": "status",
+      "id": "id",
+      "html_link": "htmlLink",
+      "created": "created",
+      "updated": "updated",
+      "start": "start",
+      "end": "end",
+      "creator": "creator",
+      "organizer": "organizer",
+      "event_type": "eventType",
+      "i_cal_uid": "iCalUID"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

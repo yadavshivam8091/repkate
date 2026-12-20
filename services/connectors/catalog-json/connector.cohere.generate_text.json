@@ -1,0 +1,92 @@
+{
+  "provider": "cohere",
+  "display_name": "Cohere",
+  "provider_description": "Generate text using Cohere AI language models",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Cohere is a AI / ML platform. Generate text using Cohere AI language models. This connector enables you to integrate Cohere into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.cohere.generate_text",
+  "version": "1",
+  "action": "generate_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate a text response using Cohere AI Chat API",
+  "tags": [
+    "cohere"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user message to send to the model"
+      },
+      "model": {
+        "description": "The Cohere model to use for generation"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness (0.0 = deterministic, 1.0 = maximum randomness). Default: 0.3"
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "Maximum number of tokens to generate. Leave empty for model default."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cohere",
+    "action": "generate_text",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

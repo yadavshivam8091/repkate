@@ -1,0 +1,167 @@
+{
+  "provider": "chat_data",
+  "display_name": "Chat Data",
+  "provider_description": "Build AI-chatbots with support for live chat escalation, knowledge bases, or custom backend endpoints.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Chat Data is a AI / ML platform. Build AI-chatbots with support for live chat escalation, knowledge bases, or custom backend endpoints. This connector enables you to integrate Chat Data into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.chat_data.create_chatbot",
+  "version": "1",
+  "action": "create_chatbot",
+  "type": "action",
+  "category": "connector",
+  "description": "Create and train a chatbot using custom data, medical models, or custom models. Training takes 1-2 minutes.",
+  "tags": [
+    "chat_data"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chatbot_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the chatbot to be created"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "custom-data-upload",
+          "medical-chat-human",
+          "medical-chat-vet",
+          "custom-model"
+        ],
+        "description": "Select the chatbot model. Note: sourceText and urlsToScrape are ignored for medical and custom models."
+      },
+      "source_text": {
+        "type": "string",
+        "description": "Training text for the chatbot. Character limits apply based on your plan. Only used for custom-data-upload model."
+      },
+      "urls_to_scrape": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Website URL starting with http:// or https://"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "description": "URLs to extract content from. Must start with http:// or https:// (only for custom-data-upload model)"
+      },
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique ID for tracking the product in the knowledge base"
+            },
+            "information": {
+              "description": "Structured data of the product in key-value format (1-2 levels deep recommended)"
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "description": "List of products for training the chatbot"
+      },
+      "q_and_as": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The question on a specific topic"
+            },
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The answer to the question"
+            }
+          },
+          "required": [
+            "question",
+            "answer"
+          ]
+        },
+        "description": "List of questions and answers for the chatbot to learn"
+      },
+      "custom_backend": {
+        "type": "string",
+        "description": "URL of a custom backend for the chatbot"
+      },
+      "bearer": {
+        "type": "string",
+        "description": "Authentication bearer token for custom backend"
+      }
+    },
+    "required": [
+      "chatbot_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chat_data",
+    "action": "create_chatbot",
+    "input_map": {
+      "chatbot_name": "chatbotName",
+      "model": "model",
+      "source_text": "sourceText",
+      "urls_to_scrape": "urlsToScrape",
+      "products": "products",
+      "q_and_as": "qAndAs",
+      "custom_backend": "customBackend",
+      "bearer": "bearer"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

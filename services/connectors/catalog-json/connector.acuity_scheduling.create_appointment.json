@@ -1,0 +1,149 @@
+{
+  "provider": "acuity_scheduling",
+  "display_name": "Acuity Scheduling",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://acuityscheduling.com/oauth2/authorize",
+        "token_url": "https://acuityscheduling.com/oauth2/token",
+        "scopes": [
+          "api-v1"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Acuity Scheduling is a CRM platform. This connector enables you to integrate Acuity Scheduling into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.acuity_scheduling.create_appointment",
+  "version": "1",
+  "action": "create_appointment",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new appointment.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "acuity_scheduling"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "datetime": {
+        "type": "string",
+        "description": "Date and time of the appointment."
+      },
+      "appointment_type_id": {
+        "description": "Select the type of appointment."
+      },
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Client's first name."
+      },
+      "last_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Client's last name."
+      },
+      "email": {
+        "type": "string",
+        "description": "Client's email address. (Optional if booking as admin)."
+      },
+      "phone": {
+        "type": "string",
+        "description": "Client's phone number."
+      },
+      "timezone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Client's timezone (e.g., America/New_York). Required for accurate availability checking."
+      },
+      "admin_booking": {
+        "type": "boolean",
+        "description": "Set to true to book as an admin. Disables availability/attribute validations, allows setting notes, and makes Calendar ID required."
+      },
+      "calendar_id": {
+        "description": "Numeric ID of the calendar. Required if booking as admin. If not provided, Acuity tries to find an available calendar automatically for non-admin bookings."
+      },
+      "no_email": {
+        "type": "boolean",
+        "description": "If true, confirmation emails or SMS will not be sent."
+      },
+      "certificate": {
+        "type": "string",
+        "description": "Package or coupon certificate code."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Appointment notes. Only settable if booking as admin."
+      },
+      "sms_opt_in": {
+        "type": "boolean",
+        "description": "Indicates whether the client has explicitly given permission to receive SMS messages."
+      },
+      "addon_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select addons for the appointment. Addons are filtered by selected Appointment Type if available."
+      },
+      "label_id": {
+        "description": "Apply a label to the appointment. The API currently supports one label."
+      }
+    },
+    "required": [
+      "datetime",
+      "appointment_type_id",
+      "first_name",
+      "last_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "acuity_scheduling",
+    "action": "create_appointment",
+    "input_map": {
+      "datetime": "datetime",
+      "appointment_type_id": "appointmentTypeID",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "phone": "phone",
+      "timezone": "timezone",
+      "admin_booking": "adminBooking",
+      "calendar_id": "calendarID",
+      "no_email": "noEmail",
+      "certificate": "certificate",
+      "notes": "notes",
+      "sms_opt_in": "smsOptIn",
+      "addon_ids": "addonIDs",
+      "label_id": "labelId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

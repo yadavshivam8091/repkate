@@ -1,0 +1,81 @@
+{
+  "provider": "feedhive",
+  "display_name": "FeedHive",
+  "provider_description": "Schedule, manage and publish social media content with FeedHive.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "FeedHive is a Social Media platform. Schedule, manage and publish social media content with FeedHive. This connector enables you to integrate FeedHive into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.feedhive.post_notification",
+  "version": "1",
+  "action": "post_notification",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a post is published, scheduled, or fails.",
+  "tags": [
+    "marketing",
+    "feedhive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_type": {
+        "type": "string",
+        "enum": [
+          "post_published",
+          "post_scheduled",
+          "post_failed"
+        ],
+        "description": "Choose the event type you will configure in FeedHive. This is used to load sample data when testing the trigger — it does not filter incoming webhooks."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "feedhive",
+    "action": "post_notification",
+    "input_map": {
+      "event_type": "event_type"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "paywhirl",
+  "display_name": "Paywhirl",
+  "provider_description": "PayWhirls intuitive tools make recurring billing easy. Sell subscriptions, pre-orders, payment plans, or whatever billing arrangements you can dream up.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Paywhirl is a Payments platform. PayWhirls intuitive tools make recurring billing easy. Sell subscriptions, pre-orders, payment plans, or whatever billing arrangements you can dream up. This connector enables you to integrate Paywhirl into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.paywhirl.search_customers_subscription",
+  "version": "1",
+  "action": "search_customers_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a list of subscriptions associated with a given customer. Useful for determining which services a customer is currently expecting.",
+  "tags": [
+    "accounting",
+    "payment_processing",
+    "paywhirl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "number",
+        "description": "Customer ID"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "canceled",
+          "all"
+        ],
+        "description": "Filter by subscription status. Active (default) excludes canceled; Canceled shows only canceled; All shows all subscriptions."
+      }
+    },
+    "required": [
+      "customer_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "paywhirl",
+    "action": "searchCustomersSubscription",
+    "input_map": {
+      "customer_id": "customer_id",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

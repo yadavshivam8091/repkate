@@ -1,0 +1,94 @@
+{
+  "provider": "exa",
+  "display_name": "Exa",
+  "provider_description": "AI-powered search and content extraction from the web.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Exa is a AI / ML platform. AI-powered search and content extraction from the web. This connector enables you to integrate Exa into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.exa.generate_answer",
+  "version": "1",
+  "action": "generate_answer",
+  "type": "action",
+  "category": "connector",
+  "description": "Provides direct answers to queries by summarizing results.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "exa"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Ask a question to get summarized answers from the web."
+      },
+      "text": {
+        "type": "boolean",
+        "description": "If true, includes full text content from the search results"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "exa",
+          "exa-pro"
+        ],
+        "description": "Choose the Exa model to use for the answer."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "exa",
+    "action": "generate_answer",
+    "input_map": {
+      "query": "query",
+      "text": "text",
+      "model": "model"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

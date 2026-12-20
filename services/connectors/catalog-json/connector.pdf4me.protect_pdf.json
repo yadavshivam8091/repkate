@@ -1,0 +1,101 @@
+{
+  "provider": "pdf4me",
+  "display_name": "PDF4me",
+  "provider_description": "Convert, merge, split, compress, and protect PDF documents.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PDF4me is a Storage & File Management platform. Convert, merge, split, compress, and protect PDF documents. This connector enables you to integrate PDF4me into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pdf4me.protect_pdf",
+  "version": "1",
+  "action": "protect_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds password protection to a PDF file so only authorised users can open it.",
+  "tags": [
+    "content_and_files",
+    "pdf4me"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The PDF file to protect with a password."
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The password users will need to open the protected PDF."
+      },
+      "pdf_permission": {
+        "type": "string",
+        "enum": [
+          "All",
+          "None",
+          "Copy",
+          "Annotate",
+          "Fill Forms",
+          "Support Disabilities",
+          "Assemble",
+          "Digital Print"
+        ],
+        "description": "Permissions granted to users who open the protected PDF."
+      }
+    },
+    "required": [
+      "file",
+      "password"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf4me",
+    "action": "protect_pdf",
+    "input_map": {
+      "file": "file",
+      "password": "password",
+      "pdf_permission": "pdfPermission"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

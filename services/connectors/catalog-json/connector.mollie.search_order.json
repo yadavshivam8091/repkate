@@ -1,0 +1,99 @@
+{
+  "provider": "mollie",
+  "display_name": "Mollie",
+  "provider_description": "Automate Mollie payments, orders, refunds, customers, and invoices. Triggers on payment events and statuses.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Mollie is a Payments platform. Automate Mollie payments, orders, refunds, customers, and invoices. Triggers on payment events and statuses. This connector enables you to integrate Mollie into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.mollie.search_order",
+  "version": "1",
+  "action": "search_order",
+  "type": "action",
+  "category": "connector",
+  "description": "⚠️ We no longer recommend using the Orders API. Please refer to the Payments API instead.\n\nSearches for orders in Mollie",
+  "tags": [
+    "payment_processing",
+    "mollie"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "Start the result set from this order ID onwards"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of orders to return (1-250, default: 50)"
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Sort orders by creation date"
+      },
+      "profile_id": {
+        "type": "string",
+        "description": "Profile ID to retrieve orders for (optional)"
+      },
+      "testmode": {
+        "type": "boolean",
+        "description": "Whether to search in test mode"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mollie",
+    "action": "search_order",
+    "input_map": {
+      "from": "from",
+      "limit": "limit",
+      "sort": "sort",
+      "profile_id": "profileId",
+      "testmode": "testmode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

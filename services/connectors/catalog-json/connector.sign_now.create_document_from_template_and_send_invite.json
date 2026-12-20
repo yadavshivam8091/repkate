@@ -1,0 +1,164 @@
+{
+  "provider": "sign_now",
+  "display_name": "SignNow",
+  "provider_description": "eSignature platform for sending, signing, and managing documents.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.signnow.com/authorize",
+        "token_url": "https://api.signnow.com/oauth2/token",
+        "scopes": [
+          "*"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "SignNow is a Documents & E-Sign platform. eSignature platform for sending, signing, and managing documents. This connector enables you to integrate SignNow into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.sign_now.create_document_from_template_and_send_invite",
+  "version": "1",
+  "action": "create_document_from_template_and_send_invite",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new document from a template and sends a free form invite to a signer.",
+  "tags": [
+    "productivity",
+    "sign_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the template to create the document from."
+      },
+      "document_name": {
+        "type": "string",
+        "description": "Name for the new document. Defaults to the template name if not provided."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the signer. A free form invite can be sent to the sender's own email address."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Must be the email address associated with your SignNow account."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Subject line of the invite email sent to the signer."
+      },
+      "message": {
+        "type": "string",
+        "description": "Body message of the invite email sent to the signer."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "Email addresses to CC on the invite."
+      },
+      "cc_subject": {
+        "type": "string",
+        "description": "Subject line of the email sent to CC recipients."
+      },
+      "cc_message": {
+        "type": "string",
+        "description": "Body message of the email sent to CC recipients."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es",
+          "fr"
+        ],
+        "description": "Language for the signing session and notification emails."
+      },
+      "redirect_uri": {
+        "type": "string",
+        "description": "URL the signer is redirected to after signing."
+      },
+      "close_redirect_uri": {
+        "type": "string",
+        "description": "URL that opens when the signer clicks the Close button."
+      },
+      "redirect_target": {
+        "type": "string",
+        "enum": [
+          "blank",
+          "self"
+        ],
+        "description": "Whether to open the redirect URL in a new tab or the same tab."
+      }
+    },
+    "required": [
+      "template_id",
+      "to",
+      "from"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sign_now",
+    "action": "create_document_from_template_and_send_invite",
+    "input_map": {
+      "template_id": "template_id",
+      "document_name": "document_name",
+      "to": "to",
+      "from": "from",
+      "subject": "subject",
+      "message": "message",
+      "cc": "cc",
+      "cc_subject": "cc_subject",
+      "cc_message": "cc_message",
+      "language": "language",
+      "redirect_uri": "redirect_uri",
+      "close_redirect_uri": "close_redirect_uri",
+      "redirect_target": "redirect_target"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

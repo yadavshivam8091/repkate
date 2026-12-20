@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_retainer_burn_and_overage",
+  "version": "1.2.0",
+  "name": "Weekly Client Retainer Burn and Overage",
+  "inputs": [
+    {
+      "name": "spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Timesheet spreadsheet",
+      "description": "The spreadsheet holding both tabs — the one people log time in, and the one with your client terms."
+    },
+    {
+      "name": "time_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab people log time in",
+      "description": "Needs columns named client, person, hours, billable and date."
+    },
+    {
+      "name": "rate_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab with your client terms",
+      "description": "Needs columns named client, rate_per_hour and retainer_hours."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who owns the client relationships",
+      "description": "Email address of the partner or agency owner who can raise an overage invoice."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_monday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_time",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the time your team logged",
+      "purpose": "Hours actually spent, by client and by person, from wherever the team already logs them.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.time_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_rates",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rates",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read each client's retainer and rate",
+      "purpose": "What you agreed to give each client for their monthly fee, and what an extra hour is worth. Without it, hours are just hours.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.rate_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_burn",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_burn",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out each client's retainer usage and overage",
+      "purpose": "Hours used against hours sold, the extra hours priced at the agreed rate, and how much of the time was not billable at all. These figures go on an invoice, so they are worked out the same way every week.",
+      "input": {
+        "expression": "(\n  $rowsOf := function($x) { $type($x) = 'array' ? $x : $x.rows };\n  $val := function($r) { $exists($r.values) ? $r.values : $r };\n  $timeRows := $append([], $map($rowsOf(time), function($r) { $val($r) }));\n  $rateRows := $append([], $map($rowsOf(rates), function($r) { $val($r) }));\n  $clients := $distinct($append([], $map($timeRows, function($t) {\n    $string($exists($t.client) ? $t.client : \"\") })));\n  $append([], $map($clients, function($c) {(\n    $mine := $timeRows[$string($exists(client) ? client : \"\") = $c];\n    $hours := $sum($append([0], $map($mine, function($m) {\n      $exists($m.hours) ? $number($m.hours) : 0 })));\n    $billable := $sum($append([0], $map($mine, function($m) {\n      $lowercase($string($exists($m.billable) ? $m.billable : \"yes\")) = \"no\"\n        ? undefined : ($exists($m.hours) ? $number($m.hours) : 0) })));\n    $terms := $rateRows[$string($exists(client) ? client : \"\") = $c][0];\n    $rate := $exists($terms.rate_per_hour) ? $number($terms.rate_per_hour) : 0;\n    $retainer := $exists($terms.retainer_hours) ? $number($terms.retainer_hours) : 0;\n    $over := $billable - $retainer;\n    $c != \"\" and $hours > 0 ? {\n      \"client\": $c,\n      \"hours_logged\": $round($hours, 1),\n      \"billable_hours\": $round($billable, 1),\n      \"non_billable_pct\": $round(($hours - $billable) * 100 / $hours, 1),\n      \"retainer_hours\": $retainer,\n      \"hours_over_retainer\": $round($over > 0 ? $over : 0, 1),\n      \"overage_value\": $round(($over > 0 ? $over : 0) * $rate, 0),\n      \"retainer_used_pct\": $retainer > 0 ? $round($billable * 100 / $retainer, 1) : 0\n    } : undefined\n  )}))\n)",
+        "data": {
+          "time": "{{$.steps.s_time.output.rows}}",
+          "rates": "{{$.steps.s_rates.output.rows}}"
+        }
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the week's retainer note",
+      "purpose": "What can still be invoiced as overage, who is about to run out of retainer, and where time is going unbilled. Added up from the timesheet rather than written, so the figure in the mail is the figure you can raise an invoice for.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $n := $count($rows);\n  $over := $append([], $rows[hours_over_retainer > 0]);\n  $o := $count($over);\n  $overTotal := $sum($append([0], $over.overage_value));\n  $close := $append([], $rows[retainer_used_pct >= 90 and hours_over_retainer = 0]);\n  $c := $count($close);\n  $leak := $append([], $rows[non_billable_pct > 25]);\n  $l := $count($leak);\n  $overLines := $join($map($sort($over, function($a, $b) { $a.overage_value < $b.overage_value })[[0..4]], function($r) {\n    \"- \" & $string($r.client) & \" — \" & $string($r.hours_over_retainer) & \" hours over the \"\n      & $string($r.retainer_hours) & \" agreed, worth ₹\" & $inr($r.overage_value)\n  }), \"\\n\");\n  $closeLines := $join($map($sort($close, function($a, $b) { $a.retainer_used_pct < $b.retainer_used_pct })[[0..4]], function($r) {\n    \"- \" & $string($r.client) & \" — \" & $string($r.retainer_used_pct) & \"% used, \"\n      & $string($r.billable_hours) & \" of \" & $string($r.retainer_hours) & \" hours\"\n  }), \"\\n\");\n  $leakLines := $join($map($sort($leak, function($a, $b) { $a.non_billable_pct < $b.non_billable_pct })[[0..4]], function($r) {\n    \"- \" & $string($r.client) & \" — \" & $string($r.non_billable_pct) & \"% of \"\n      & $string($r.hours_logged) & \" hours logged went unbilled\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No time was logged against any client this week.\"\n      : ($n = 1 ? \"1 client had\" : $string($n) & \" clients had\") & \" time logged this week. \"\n        & ($overTotal > 0 ? \"₹\" & $inr($overTotal) & \" of it can still be invoiced as overage.\" : \"None of it is billable as overage.\")\n        & \"\\n\\n\" & ($o = 0\n            ? \"Nobody is over their retainer.\"\n            : ($o = 1 ? \"1 client is over its retainer:\" : $string($o) & \" clients are over their retainer:\")\n              & \"\\n\" & $overLines)\n        & \"\\n\\n\" & ($c = 0\n            ? \"No one has come within the last tenth of their retainer without going over.\"\n            : ($c = 1 ? \"1 client has passed 90% of its retainer with the month still running:\" : $string($c) & \" clients have passed 90% of their retainer with the month still running:\")\n              & \"\\n\" & $closeLines)\n        & \"\\n\\n\" & ($l = 0\n            ? \"No client is losing more than a quarter of its time to unbilled work.\"\n            : ($l = 1 ? \"1 client is losing more than a quarter of its time to unbilled work:\" : $string($l) & \" clients are losing more than a quarter of their time to unbilled work:\")\n              & \"\\n\" & $leakLines),\n    \"flagged_count\": $o,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_burn.output.result}}"
+        }
+      },
+      "next": "s_mail",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_mail",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email the partner the week's position",
+      "purpose": "Overage found after the work is finished gets absorbed. Found while the month is still running, it gets billed.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Retainer burn and overage — this week",
+        "body_type": "plain_text",
+        "body": "Here is where every client sits against their retainer this week.\n\n{{$.steps.s_write.output.summary}}\n\nAnything over the retainer can still be raised as an extra invoice this month. Anything close to it is worth a conversation with the client before the work is done.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "by_client": "{{$.steps.s_burn.output.result}}",
+    "summary": "{{$.steps.s_write.output.summary}}"
+  }
+}

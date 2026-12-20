@@ -1,0 +1,168 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.scrape_url",
+  "version": "1",
+  "action": "scrape_url",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetch the content of a single web page in a chosen format.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The exact web page URL to scrape (e.g. https://example.com/about). Obtain candidate URLs from Search Web or Map Website if you do not already have one."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html",
+          "rawHtml",
+          "links",
+          "summary",
+          "screenshot"
+        ],
+        "description": "Which representation of the page to return."
+      },
+      "only_main_content": {
+        "type": "boolean",
+        "description": "Return only the main content of the page, excluding headers, navs, footers, etc."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum time to wait for the page to load, in milliseconds."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "description": "Markdown"
+          },
+          "html": {
+            "description": "HTML"
+          },
+          "rawHtml": {
+            "description": "Raw HTML"
+          },
+          "links": {
+            "description": "Links"
+          },
+          "summary": {
+            "description": "Summary"
+          },
+          "screenshot": {
+            "type": "object",
+            "properties": {
+              "fileName": {
+                "description": "File Name"
+              },
+              "fileUrl": {
+                "type": "string",
+                "description": "File URL"
+              }
+            },
+            "description": "Screenshot"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "description": "Title"
+              },
+              "language": {
+                "description": "Language"
+              },
+              "sourceURL": {
+                "type": "string",
+                "description": "Source URL"
+              },
+              "url": {
+                "type": "string",
+                "description": "Final URL"
+              },
+              "statusCode": {
+                "type": "number",
+                "description": "Status Code"
+              },
+              "favicon": {
+                "description": "Favicon"
+              },
+              "creditsUsed": {
+                "type": "number",
+                "description": "Credits Used"
+              }
+            },
+            "description": "Metadata"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "scrape_url",
+    "input_map": {
+      "url": "url",
+      "format": "format",
+      "only_main_content": "onlyMainContent",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

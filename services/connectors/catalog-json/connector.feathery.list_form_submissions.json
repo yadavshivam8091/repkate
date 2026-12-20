@@ -1,0 +1,199 @@
+{
+  "provider": "feathery",
+  "display_name": "Feathery",
+  "provider_description": "Build powerful forms, workflows, and document automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Feathery is a Forms & Surveys platform. Build powerful forms, workflows, and document automation. This connector enables you to integrate Feathery into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.feathery.list_form_submissions",
+  "version": "1",
+  "action": "list_form_submissions",
+  "type": "action",
+  "category": "connector",
+  "description": "List submission data for a particular form.",
+  "tags": [
+    "forms_and_surveys",
+    "feathery"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_id": {
+        "description": "Select the form to get submissions for."
+      },
+      "start_time": {
+        "type": "string",
+        "description": "Limit submissions to after this update time."
+      },
+      "end_time": {
+        "type": "string",
+        "description": "Limit submissions to before this update time."
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Limit submissions to after this creation time."
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Limit submissions to before this creation time."
+      },
+      "count": {
+        "type": "number",
+        "description": "Limit the number of returned submissions."
+      },
+      "completed": {
+        "type": "string",
+        "enum": [
+          "",
+          "true",
+          "false"
+        ],
+        "description": "Filter by completion status."
+      },
+      "fields": {
+        "type": "string",
+        "description": "Comma-separated list of field IDs to return."
+      },
+      "no_field_values": {
+        "type": "boolean",
+        "description": "Don't return field data. More performant for large datasets."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "",
+          "layout"
+        ],
+        "description": "How to sort the returned field values."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of results per page (default 500, max 1000)."
+      },
+      "use_cache": {
+        "type": "boolean",
+        "description": "Use cached data for faster response (may be a few minutes old)."
+      },
+      "field_search": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The field ID to search."
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value to match."
+            }
+          },
+          "required": [
+            "field_id",
+            "value"
+          ]
+        },
+        "description": "Search for submissions with specific field values."
+      },
+      "fuzzy_search_threshold": {
+        "type": "number",
+        "description": "Score threshold between 0 and 1 for fuzzy search."
+      },
+      "fuzzy_search_parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The field to compare."
+            },
+            "term": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The term to search for."
+            },
+            "weight": {
+              "type": "number",
+              "description": "Importance of this field (0-1). All weights must sum to 1."
+            }
+          },
+          "required": [
+            "field_id",
+            "term",
+            "weight"
+          ]
+        },
+        "description": "Fields and terms for fuzzy search. Weights must sum to 1."
+      }
+    },
+    "required": [
+      "form_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "feathery",
+    "action": "list_form_submissions",
+    "input_map": {
+      "form_id": "form_id",
+      "start_time": "start_time",
+      "end_time": "end_time",
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "count": "count",
+      "completed": "completed",
+      "fields": "fields",
+      "no_field_values": "no_field_values",
+      "sort": "sort",
+      "page_size": "page_size",
+      "use_cache": "use_cache",
+      "field_search": "field_search",
+      "fuzzy_search_threshold": "fuzzy_search_threshold",
+      "fuzzy_search_parameters": "fuzzy_search_parameters"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

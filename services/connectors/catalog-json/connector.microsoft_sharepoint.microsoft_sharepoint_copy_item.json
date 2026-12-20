@@ -1,0 +1,119 @@
+{
+  "provider": "microsoft_sharepoint",
+  "display_name": "Microsoft SharePoint",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "Sites.Read.All",
+          "Sites.ReadWrite.All",
+          "Sites.Manage.All",
+          "Files.ReadWrite.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft SharePoint is a Storage & File Management platform. This connector enables you to integrate Microsoft SharePoint into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_sharepoint.microsoft_sharepoint_copy_item",
+  "version": "1",
+  "action": "microsoft_sharepoint_copy_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Copy a file or folder from one site to another within the same tenant, with overwrite option.",
+  "tags": [
+    "content_and_files",
+    "microsoft_sharepoint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Site"
+      },
+      "drive_id": {
+        "description": "Drive"
+      },
+      "item_id": {
+        "description": "Source File or Folder"
+      },
+      "destination_site_id": {
+        "description": "Site"
+      },
+      "destination_drive_id": {
+        "description": "Destination Drive"
+      },
+      "destination_folder_id": {
+        "description": "The folder to copy the item into. Defaults to the root of the drive."
+      },
+      "new_name": {
+        "type": "string",
+        "description": "A new name for the copied item. If not provided, the original name is used."
+      },
+      "conflict_behavior": {
+        "type": "string",
+        "enum": [
+          "fail",
+          "replace",
+          "rename"
+        ],
+        "description": "Action to take if a file with the same name already exists."
+      }
+    },
+    "required": [
+      "site_id",
+      "drive_id",
+      "item_id",
+      "destination_site_id",
+      "destination_drive_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_sharepoint",
+    "action": "microsoft_sharepoint_copy_item",
+    "input_map": {
+      "site_id": "siteId",
+      "drive_id": "driveId",
+      "item_id": "itemId",
+      "destination_site_id": "destination_site_id",
+      "destination_drive_id": "destination_drive_id",
+      "destination_folder_id": "destination_folder_id",
+      "new_name": "new_name",
+      "conflict_behavior": "conflict_behavior"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,205 @@
+{
+  "provider": "avoma",
+  "display_name": "Avoma",
+  "provider_description": "Avoma is an AI Meeting Assistant that automatically records, transcribes, and summarizes your meetings.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Avoma is a AI / ML platform. Avoma is an AI Meeting Assistant that automatically records, transcribes, and summarizes your meetings. This connector enables you to integrate Avoma into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.avoma.create_call",
+  "version": "1",
+  "action": "create_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new call in Avoma",
+  "tags": [
+    "avoma"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "external_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique id of the call from the dialer system like hubspot, twilio, zoom, etc."
+      },
+      "user_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email of the user who made or received the call. This should be an Avoma user's email."
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "zoom",
+          "zoomphone",
+          "twilio",
+          "phoneburner",
+          "ringcentral",
+          "aircall",
+          "hubspot",
+          "other"
+        ],
+        "description": "Source of the call"
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "Inbound",
+          "Outbound"
+        ],
+        "description": "Direction of the call"
+      },
+      "start_at": {
+        "type": "string",
+        "description": "Start time of the call"
+      },
+      "frm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number from which call was made (e.g., +11234567890)"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number to which call was made (e.g., +12234567890)"
+      },
+      "recording_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL of the recording of the call. This should be a public URL that Avoma can access."
+      },
+      "participants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the participant"
+            },
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email of the participant"
+            },
+            "crm_id": {
+              "type": "string",
+              "description": "CRM record ID for this participant (optional)"
+            },
+            "crm_type": {
+              "type": "string",
+              "description": "Type of CRM record (e.g., contact, lead, opportunity)"
+            },
+            "crm_system": {
+              "type": "string",
+              "description": "CRM system name (e.g., hubspot, salesforce)"
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ]
+        },
+        "description": "List of participants in the call. First entry should be the prospect/lead."
+      },
+      "end_at": {
+        "type": "string",
+        "description": "End time of the call"
+      },
+      "frm_name": {
+        "type": "string",
+        "description": "Name of the caller who made the call"
+      },
+      "to_name": {
+        "type": "string",
+        "description": "Name of the person to whom call was made"
+      },
+      "answered": {
+        "type": "boolean",
+        "description": "Whether the call was answered"
+      },
+      "is_voicemail": {
+        "type": "boolean",
+        "description": "Indicates if the call is a voicemail"
+      },
+      "additional_details": {
+        "type": "string",
+        "description": "Additional details of the call (JSON object as string)"
+      }
+    },
+    "required": [
+      "external_id",
+      "user_email",
+      "source",
+      "direction",
+      "start_at",
+      "frm",
+      "to",
+      "recording_url",
+      "participants"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "avoma",
+    "action": "create_call",
+    "input_map": {
+      "external_id": "external_id",
+      "user_email": "user_email",
+      "source": "source",
+      "direction": "direction",
+      "start_at": "start_at",
+      "frm": "frm",
+      "to": "to",
+      "recording_url": "recording_url",
+      "participants": "participants",
+      "end_at": "end_at",
+      "frm_name": "frm_name",
+      "to_name": "to_name",
+      "answered": "answered",
+      "is_voicemail": "is_voicemail",
+      "additional_details": "additional_details"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

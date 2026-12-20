@@ -1,0 +1,120 @@
+{
+  "provider": "carbone",
+  "display_name": "Carbone",
+  "provider_description": "Generate documents (PDF, DOCX, XLSX, ODS, and more) from templates and JSON data using the Carbone report generator.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Carbone is a Documents & E-Sign platform. Generate documents (PDF, DOCX, XLSX, ODS, and more) from templates and JSON data using the Carbone report generator. This connector enables you to integrate Carbone into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.carbone.carbone_update_template",
+  "version": "1",
+  "action": "carbone_update_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Update the metadata of an existing Carbone template.",
+  "tags": [
+    "productivity",
+    "carbone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "description": "Select a template to update."
+      },
+      "name": {
+        "type": "string",
+        "description": "New name for the template."
+      },
+      "comment": {
+        "type": "string",
+        "description": "New comment/description for the template."
+      },
+      "category": {
+        "type": "string",
+        "description": "New category for the template."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tag"
+            }
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        "description": "Replace tags with a new list."
+      },
+      "deployed_at": {
+        "type": "string",
+        "description": "UTC Unix timestamp for when this version should be considered deployed. Values >= 42000000000 (year 3300) = \"NOW\". Used to determine active version."
+      },
+      "expire_at": {
+        "type": "string",
+        "description": "UTC Unix timestamp for when to delete the template. Values >= 42000000000 (year 3300) = \"now\". This effectively schedules deletion."
+      }
+    },
+    "required": [
+      "template_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "carbone",
+    "action": "carbone_update_template",
+    "input_map": {
+      "template_id": "templateId",
+      "name": "name",
+      "comment": "comment",
+      "category": "category",
+      "tags": "tags",
+      "deployed_at": "deployedAt",
+      "expire_at": "expireAt"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

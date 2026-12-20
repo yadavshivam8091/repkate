@@ -1,0 +1,171 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_yelp",
+  "version": "1",
+  "action": "search_yelp",
+  "type": "action",
+  "category": "connector",
+  "description": "Find businesses and reviews on Yelp for a category and location.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "find_desc": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What to search for, e.g. \"italian restaurants\" or \"auto repair\"."
+      },
+      "find_loc": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Where to search, e.g. \"San Francisco, CA\"."
+      },
+      "sortby": {
+        "type": "string",
+        "description": "Sort order: \"recommended\" (default), \"rating\", or \"review_count\". Optional."
+      },
+      "attrs": {
+        "type": "string",
+        "description": "Attribute filters, e.g. \"RestaurantsPriceRange2.2\". Optional."
+      },
+      "start": {
+        "type": "number",
+        "description": "Zero-based offset for pagination (multiples of 10). Optional."
+      },
+      "yelp_domain": {
+        "type": "string",
+        "description": "Yelp domain to use, e.g. \"yelp.com\" (default). Optional."
+      }
+    },
+    "required": [
+      "find_desc",
+      "find_loc"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "price": {
+                  "description": "Price Range"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "Rating"
+                },
+                "reviews": {
+                  "type": "number",
+                  "description": "Review Count"
+                },
+                "neighborhoods": {
+                  "description": "Neighborhood"
+                },
+                "open_state": {
+                  "description": "Open State"
+                },
+                "snippet": {
+                  "description": "Snippet"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Category"
+                      },
+                      "link": {
+                        "type": "string",
+                        "description": "Link"
+                      }
+                    }
+                  },
+                  "description": "Categories"
+                }
+              }
+            },
+            "description": "Businesses"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_yelp",
+    "input_map": {
+      "find_desc": "find_desc",
+      "find_loc": "find_loc",
+      "sortby": "sortby",
+      "attrs": "attrs",
+      "start": "start",
+      "yelp_domain": "yelp_domain"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,130 @@
+{
+  "provider": "carbone",
+  "display_name": "Carbone",
+  "provider_description": "Generate documents (PDF, DOCX, XLSX, ODS, and more) from templates and JSON data using the Carbone report generator.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Carbone is a Documents & E-Sign platform. Generate documents (PDF, DOCX, XLSX, ODS, and more) from templates and JSON data using the Carbone report generator. This connector enables you to integrate Carbone into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.carbone.carbone_render_document",
+  "version": "1",
+  "action": "carbone_render_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Render a Carbone template with JSON data and download the generated document.",
+  "tags": [
+    "productivity",
+    "carbone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "description": "Select a template to render."
+      },
+      "data": {
+        "description": "JSON object containing the data to inject into the template. Keys must match the `{d.variableName}` placeholders in your template."
+      },
+      "convert_to": {
+        "type": "string",
+        "description": "Output format (e.g. `pdf`, `xlsx`, `csv`, `docx`). For PDF, you can also use advanced options via JSON like `{\"formatName\":\"pdf\",\"formatOptions\":{\"Watermark\":\"Confidential\"}}`."
+      },
+      "lang": {
+        "type": "string",
+        "description": "Locale for number/date formatting (e.g. `en-us`, `fr-fr`, `de-de`). Defaults to `en-us`."
+      },
+      "converter": {
+        "type": "string",
+        "enum": [
+          "L",
+          "O",
+          "C"
+        ],
+        "description": "PDF converter engine: **L** (LibreOffice, default - best balance), **O** (OnlyOffice - ideal for DOCX/XLSX/PPTX), **C** (Chromium - high-fidelity HTML-to-PDF). Only applies when convertTo is \"pdf\" or an object with formatName \"pdf\"."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "Timezone for date formatting (e.g. `Europe/Paris`, `America/New_York`). Defaults to UTC."
+      },
+      "report_name": {
+        "type": "string",
+        "description": "Custom filename for the generated document. Can use template variables like `{d.date}`. Returned in Content-Disposition header."
+      },
+      "complement": {
+        "description": "Extra data object merged into template with tags `{c.}` (complement prefix)."
+      },
+      "currency_source": {
+        "type": "string",
+        "description": "Source currency code (e.g. `EUR`) for currency conversion. Use with Currency Target and Currency Rates."
+      },
+      "currency_target": {
+        "type": "string",
+        "description": "Target currency code (e.g. `USD`) for currency conversion. Used by formatC formatter."
+      },
+      "currency_rates": {
+        "description": "Exchange rates object for currency conversion. Example: `{\"EUR\": 1, \"USD\": 1.14}`."
+      }
+    },
+    "required": [
+      "template_id",
+      "data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "carbone",
+    "action": "carbone_render_document",
+    "input_map": {
+      "template_id": "templateId",
+      "data": "data",
+      "convert_to": "convertTo",
+      "lang": "lang",
+      "converter": "converter",
+      "timezone": "timezone",
+      "report_name": "reportName",
+      "complement": "complement",
+      "currency_source": "currencySource",
+      "currency_target": "currencyTarget",
+      "currency_rates": "currencyRates"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

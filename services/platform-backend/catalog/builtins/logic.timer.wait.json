@@ -1,0 +1,67 @@
+{
+  "provider": "timer",
+  "display_name": "Timer",
+  "provider_description": "Wait before continuing.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": false,
+  "featured": "f3",
+  "display_category": "Logic",
+  "long_description": "A durable timer: the run costs nothing while waiting and survives a restart, so 'wait two days then follow up' is free to hold. Give it `seconds` or an ISO-8601 `until`.",
+  "capability_ref": "logic.timer.wait",
+  "version": "1",
+  "action": "wait",
+  "type": "action",
+  "category": "logic",
+  "description": "Pause the run for a duration or until a timestamp.",
+  "tags": [
+    "logic",
+    "delay",
+    "timer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "seconds": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "until": {
+        "type": "string"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "waited": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "waited"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "WorkflowExecutionRunner",
+    "provider": "timer",
+    "action": "wait",
+    "input_map": {
+      "seconds": "seconds",
+      "until": "until"
+    },
+    "output_map": {
+      "waited": "waited"
+    }
+  },
+  "is_default": true,
+  "enabled": true,
+  "capability_class": "logic"
+}

@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_statutory_notice_triage",
+  "version": "1.1.0",
+  "name": "Statutory Notice Alert and Register",
+  "inputs": [
+    {
+      "name": "notice_label",
+      "type": "string",
+      "required": true,
+      "label": "Mailbox label to watch",
+      "description": "The Gmail label your GST, income-tax and MCA post lands under."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number",
+      "description": "Both the number clients forward notices to, and the one your alert comes from."
+    },
+    {
+      "name": "partner_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who owns notices",
+      "description": "WhatsApp number of the partner who must see every notice."
+    },
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Notice register spreadsheet",
+      "description": "Where every notice is logged, so nothing depends on one person's inbox."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "notice_mail",
+      "capabilityRef": "connector.gmail.gmail_new_email_received",
+      "input": {
+        "label": "{{$.inputs.notice_label}}"
+      }
+    },
+    {
+      "id": "notice_chat",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_classify",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what kind of notice this is",
+      "purpose": "A scrutiny notice and a routine acknowledgement look identical in an inbox, and are not remotely the same thing.",
+      "input": {
+        "message": {
+          "$coalesce": [
+            "{{$.steps.notice_mail.output.text}}",
+            "{{$.steps.notice_chat.output.message}}"
+          ]
+        },
+        "intents": [
+          "gst_notice",
+          "income_tax_notice",
+          "tds_default",
+          "mca_notice",
+          "assessment",
+          "refund",
+          "acknowledgement",
+          "not_a_notice"
+        ],
+        "context": {
+          "domain": "Indian statutory correspondence",
+          "recipient": "a chartered accountancy firm acting for its clients",
+          "matters": "GST, income tax, TDS and MCA"
+        }
+      },
+      "next": "s_dates",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dates",
+      "capabilityRef": "agent.document.detect_events",
+      "name": "Find the dates the notice carries",
+      "purpose": "The date buried in the body is the only part that decides what has to happen and by when.",
+      "input": {
+        "source": {
+          "$coalesce": [
+            "{{$.steps.notice_mail.output.text}}",
+            "{{$.steps.notice_chat.output.message}}"
+          ]
+        },
+        "event_types": [
+          "reply_due",
+          "hearing",
+          "payment_due",
+          "appeal_window"
+        ]
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Log it in the notice register",
+      "purpose": "The record survives the inbox, the holiday and the staff change — and it is the list a partner reviews on a Monday.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "logged_on": "=TODAY()",
+          "subject": {
+            "$coalesce": [
+              "{{$.steps.notice_mail.output.subject}}",
+              "{{$.steps.notice_chat.output.message}}"
+            ]
+          },
+          "received_from": {
+            "$coalesce": [
+              "{{$.steps.notice_mail.output.from_address}}",
+              "{{$.steps.notice_chat.output.sender_phone}}"
+            ]
+          },
+          "type": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}",
+          "route_to": "{{$.steps.s_classify.output.route_to}}",
+          "deadlines": "{{$.steps.s_dates.output.events}}"
+        }
+      },
+      "next": "s_alert",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the partner",
+      "purpose": "Notices carry deadlines measured in days, and an email nobody opens until Monday has already spent three of them.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.partner_whatsapp}}",
+        "text": "A statutory notice has just come in. It reads as a {{$.steps.s_classify.output.intent}}, urgency {{$.steps.s_classify.output.urgency}}, and should go to {{$.steps.s_classify.output.route_to}}. The sender, the subject and every date found in it are on the top row of the notice register. Please look at it today — the reply window has already started running."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "notice_type": "{{$.steps.s_classify.output.intent}}",
+    "urgency": "{{$.steps.s_classify.output.urgency}}",
+    "route_to": "{{$.steps.s_classify.output.route_to}}",
+    "deadlines": "{{$.steps.s_dates.output.events}}"
+  }
+}

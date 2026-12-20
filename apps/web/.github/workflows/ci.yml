@@ -1,0 +1,35 @@
+name: ci
+
+# No image: this deploys to Vercel/Cloudflare Pages from the repo, so CI's job
+# is to stop a broken build reaching the host rather than to produce an artifact.
+on:
+  push:
+    branches: [stg, prod]
+  pull_request:
+    branches: [stg, prod]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm run lint
+
+      # Catches what typecheck cannot: a bad import path, a server/client
+      # boundary violation, a route that fails to compile.
+      - run: pnpm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

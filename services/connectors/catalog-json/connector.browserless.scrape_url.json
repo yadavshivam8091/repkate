@@ -1,0 +1,233 @@
+{
+  "provider": "browserless",
+  "display_name": "Browserless",
+  "provider_description": "Browserless is a headless browser automation tool that allows you to scrape websites, take screenshots, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "custom_base_url",
+          "label": "Custom Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Browserless is a Developer Tools platform. Browserless is a headless browser automation tool that allows you to scrape websites, take screenshots, and more. This connector enables you to integrate Browserless into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.browserless.scrape_url",
+  "version": "1",
+  "action": "scrape_url",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract content from a web page",
+  "tags": [
+    "developer_tools",
+    "browserless"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the page to scrape"
+      },
+      "elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "selector": {
+              "type": "string",
+              "minLength": 1,
+              "description": "CSS selector for the element"
+            },
+            "timeout": {
+              "type": "number",
+              "description": "Timeout in milliseconds for this specific selector"
+            }
+          },
+          "required": [
+            "selector"
+          ]
+        },
+        "description": "CSS selectors for elements to extract"
+      },
+      "wait_for_selector": {
+        "type": "string",
+        "description": "CSS selector to wait for before scraping"
+      },
+      "wait_for_selector_timeout": {
+        "type": "number",
+        "description": "Timeout in milliseconds for waiting for selector"
+      },
+      "wait_for_selector_visible": {
+        "type": "boolean",
+        "description": "Wait for selector to be visible"
+      },
+      "wait_for_selector_hidden": {
+        "type": "boolean",
+        "description": "Wait for selector to be hidden"
+      },
+      "wait_for_timeout": {
+        "type": "number",
+        "description": "Timeout in milliseconds to wait before scraping"
+      },
+      "wait_for_event": {
+        "type": "string",
+        "description": "Event name to wait for before scraping"
+      },
+      "wait_for_event_timeout": {
+        "type": "number",
+        "description": "Timeout in milliseconds for wait event"
+      },
+      "debug_console": {
+        "type": "boolean",
+        "description": "Include console logs in debug output"
+      },
+      "debug_cookies": {
+        "type": "boolean",
+        "description": "Include cookies in debug output"
+      },
+      "debug_network": {
+        "type": "boolean",
+        "description": "Include network requests in debug output"
+      },
+      "best_attempt": {
+        "type": "boolean",
+        "description": "Attempt to proceed when awaited events fail or timeout"
+      },
+      "user_agent": {
+        "type": "string",
+        "description": "Custom user agent string"
+      },
+      "cookies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie Name"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie Value"
+            },
+            "domain": {
+              "type": "string",
+              "description": "Domain"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        "description": "Cookies to set before scraping"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum time to wait for the page to load"
+      },
+      "wait_until": {
+        "type": "string",
+        "enum": [
+          "load",
+          "domcontentloaded",
+          "networkidle0",
+          "networkidle2"
+        ],
+        "description": "When to consider navigation complete"
+      },
+      "wait_for_function": {
+        "type": "string",
+        "description": "JavaScript function to wait for before scraping (should return true when ready)"
+      },
+      "viewport_width": {
+        "type": "number",
+        "description": "Browser viewport width in pixels"
+      },
+      "viewport_height": {
+        "type": "number",
+        "description": "Browser viewport height in pixels"
+      }
+    },
+    "required": [
+      "url",
+      "elements"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "browserless",
+    "action": "scrape_url",
+    "input_map": {
+      "url": "url",
+      "elements": "elements",
+      "wait_for_selector": "waitForSelector",
+      "wait_for_selector_timeout": "waitForSelectorTimeout",
+      "wait_for_selector_visible": "waitForSelectorVisible",
+      "wait_for_selector_hidden": "waitForSelectorHidden",
+      "wait_for_timeout": "waitForTimeout",
+      "wait_for_event": "waitForEvent",
+      "wait_for_event_timeout": "waitForEventTimeout",
+      "debug_console": "debugConsole",
+      "debug_cookies": "debugCookies",
+      "debug_network": "debugNetwork",
+      "best_attempt": "bestAttempt",
+      "user_agent": "userAgent",
+      "cookies": "cookies",
+      "timeout": "timeout",
+      "wait_until": "waitUntil",
+      "wait_for_function": "waitForFunction",
+      "viewport_width": "viewportWidth",
+      "viewport_height": "viewportHeight"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

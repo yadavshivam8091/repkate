@@ -1,0 +1,125 @@
+{
+  "provider": "contextual_ai",
+  "display_name": "Contextual AI",
+  "provider_description": "Integrate with Contextual AI to automate document processing and AI workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Contextual AI is a AI / ML platform. Integrate with Contextual AI to automate document processing and AI workflows. This connector enables you to integrate Contextual AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.contextual_ai.generate",
+  "version": "1",
+  "action": "generate",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate text using Contextual AI's Grounded Language Model",
+  "tags": [
+    "artificial_intelligence",
+    "contextual_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text prompt to generate a response for"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "v2",
+          "v1"
+        ],
+        "description": "The version of Contextual's GLM to use"
+      },
+      "knowledge": {
+        "type": "array",
+        "items": {},
+        "description": "Optional knowledge sources to ground the generation (leave empty for general generation)"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "Optional system instructions for the model"
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "Maximum number of tokens to generate (default: 1024)"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Sampling temperature (0.0 to 1.0, lower = more focused, higher = more creative)"
+      },
+      "top_p": {
+        "type": "number",
+        "description": "Nucleus sampling parameter (0.0 to 1.0)"
+      },
+      "avoid_commentary": {
+        "type": "boolean",
+        "description": "Avoid providing additional conversational commentary not grounded in context"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contextual_ai",
+    "action": "generate",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "knowledge": "knowledge",
+      "system_prompt": "systemPrompt",
+      "max_tokens": "maxTokens",
+      "temperature": "temperature",
+      "top_p": "topP",
+      "avoid_commentary": "avoidCommentary"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,111 @@
+{
+  "provider": "soap",
+  "display_name": "SOAP",
+  "provider_description": "Simple Object Access Protocol for communication between applications",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "type",
+          "label": "Authentication Type",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "custom_header",
+          "label": "Custom Header",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "type"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "SOAP is a Communication platform. Simple Object Access Protocol for communication between applications. This connector enables you to integrate SOAP into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.soap.call_method",
+  "version": "1",
+  "action": "call_method",
+  "type": "action",
+  "category": "connector",
+  "description": "Call a SOAP from a given wsdl specification",
+  "tags": [
+    "soap"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "wsdl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "WSDL URL"
+      },
+      "method": {
+        "description": "The SOAP Method"
+      },
+      "args": {
+        "description": "Arguments for the SOAP method"
+      },
+      "parsed": {
+        "type": "boolean",
+        "description": "Parsed"
+      }
+    },
+    "required": [
+      "wsdl",
+      "method",
+      "args"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "soap",
+    "action": "call_method",
+    "input_map": {
+      "wsdl": "wsdl",
+      "method": "method",
+      "args": "args",
+      "parsed": "parsed"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

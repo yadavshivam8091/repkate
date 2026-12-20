@@ -1,0 +1,158 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.find-user",
+  "version": "1",
+  "action": "find-user",
+  "type": "action",
+  "category": "connector",
+  "description": "Search users by email, name, role, or other criteria.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "email",
+          "name",
+          "role",
+          "organization",
+          "tag",
+          "external_id",
+          "custom"
+        ],
+        "description": "Choose how to search for users"
+      },
+      "email": {
+        "type": "string",
+        "description": "The email address of the user to search for"
+      },
+      "name": {
+        "type": "string",
+        "description": "The name of the user to search for"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "end-user",
+          "agent",
+          "admin"
+        ],
+        "description": "Search users by role"
+      },
+      "organization": {
+        "type": "string",
+        "description": "Search users by organization name"
+      },
+      "tag": {
+        "type": "string",
+        "description": "Search users containing this tag"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Search users by external ID"
+      },
+      "custom_query": {
+        "type": "string",
+        "description": "Custom search query using Zendesk search syntax (e.g., \"type:user role:agent\")"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "relevance",
+          "created_at",
+          "updated_at"
+        ],
+        "description": "How to sort the results"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Sort order for results"
+      }
+    },
+    "required": [
+      "search_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "find-user",
+    "input_map": {
+      "search_type": "search_type",
+      "email": "email",
+      "name": "name",
+      "role": "role",
+      "organization": "organization",
+      "tag": "tag",
+      "external_id": "external_id",
+      "custom_query": "custom_query",
+      "sort_by": "sort_by",
+      "sort_order": "sort_order"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

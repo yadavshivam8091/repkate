@@ -1,0 +1,168 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.create_household",
+  "version": "1",
+  "action": "create_household",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a household record with emails, tags. Group family member contacts into one household.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the household (e.g., \"The Anderson Family\", \"Smith Household\")"
+      },
+      "head_contact_id": {
+        "description": "Select the contact who will be the head of this household"
+      },
+      "spouse_contact_id": {
+        "description": "Select the spouse or partner to automatically add to this household"
+      },
+      "email_address": {
+        "type": "string",
+        "description": "Primary email address for the household"
+      },
+      "street_line_1": {
+        "type": "string",
+        "description": "First line of street address"
+      },
+      "street_line_2": {
+        "type": "string",
+        "description": "Second line of street address (apt, suite, etc.)"
+      },
+      "city": {
+        "type": "string",
+        "description": "City for the household address"
+      },
+      "state": {
+        "type": "string",
+        "description": "State or province for the household address"
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "ZIP or postal code for the household address"
+      },
+      "country": {
+        "type": "string",
+        "description": "Country for the household address"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Primary phone number for the household"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "Household",
+          "Organization",
+          "Trust"
+        ],
+        "description": "The type of household being created"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Inactive"
+        ],
+        "description": "Whether the household is currently active"
+      },
+      "background_information": {
+        "type": "string",
+        "description": "Background information about the household"
+      },
+      "important_information": {
+        "type": "string",
+        "description": "Any important information about the household"
+      },
+      "tags": {
+        "description": "Select tags to associate with this household"
+      },
+      "visible_to": {
+        "description": "Select who can view this household"
+      },
+      "external_unique_id": {
+        "type": "string",
+        "description": "A unique identifier for this household in an external system"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "create_household",
+    "input_map": {
+      "name": "name",
+      "head_contact_id": "head_contact_id",
+      "spouse_contact_id": "spouse_contact_id",
+      "email_address": "email_address",
+      "street_line_1": "street_line_1",
+      "street_line_2": "street_line_2",
+      "city": "city",
+      "state": "state",
+      "zip_code": "zip_code",
+      "country": "country",
+      "phone_number": "phone_number",
+      "type": "type",
+      "status": "status",
+      "background_information": "background_information",
+      "important_information": "important_information",
+      "tags": "tags",
+      "visible_to": "visible_to",
+      "external_unique_id": "external_unique_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

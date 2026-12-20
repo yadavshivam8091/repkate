@@ -1,0 +1,102 @@
+{
+  "provider": "slite",
+  "display_name": "Slite",
+  "provider_description": "Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Slite is a Productivity platform. Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs. This connector enables you to integrate Slite into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.slite.replace_doc",
+  "version": "1",
+  "action": "replace_doc",
+  "type": "action",
+  "category": "connector",
+  "description": "Replaces the entire content and/or title of a doc. Fields you leave blank are kept unchanged.",
+  "tags": [
+    "productivity",
+    "slite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "note_id": {
+        "description": "Start typing to search your docs by title."
+      },
+      "title": {
+        "type": "string",
+        "description": "A new title for the doc."
+      },
+      "content": {
+        "type": "string",
+        "description": "New content that replaces the entire doc body."
+      },
+      "content_format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html"
+        ],
+        "description": "How the content above is written."
+      },
+      "attributes": {
+        "type": "array",
+        "items": {},
+        "description": "Attributes for the parent collection, ordered by column."
+      }
+    },
+    "required": [
+      "note_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slite",
+    "action": "replace_doc",
+    "input_map": {
+      "note_id": "note_id",
+      "title": "title",
+      "content": "content",
+      "content_format": "content_format",
+      "attributes": "attributes"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

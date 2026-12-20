@@ -1,0 +1,93 @@
+{
+  "provider": "digital_ocean",
+  "display_name": "DigitalOcean",
+  "provider_description": "Cloud infrastructure provider for developers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://cloud.digitalocean.com/v1/oauth/authorize",
+        "token_url": "https://cloud.digitalocean.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DigitalOcean is a Developer Tools platform. Cloud infrastructure provider for developers. This connector enables you to integrate DigitalOcean into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.digital_ocean.create_domain",
+  "version": "1",
+  "action": "create_domain",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new domain to your DigitalOcean account.",
+  "tags": [
+    "developer_tools",
+    "digital_ocean"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The domain name (e.g., example.com)."
+      },
+      "ip_address": {
+        "type": "string",
+        "description": "Optional IP address to create an A record pointing to the apex domain."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "digital_ocean",
+    "action": "create_domain",
+    "input_map": {
+      "name": "name",
+      "ip_address": "ip_address"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

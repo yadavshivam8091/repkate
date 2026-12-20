@@ -1,0 +1,167 @@
+{
+  "provider": "sign_now",
+  "display_name": "SignNow",
+  "provider_description": "eSignature platform for sending, signing, and managing documents.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.signnow.com/authorize",
+        "token_url": "https://api.signnow.com/oauth2/token",
+        "scopes": [
+          "*"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "SignNow is a Documents & E-Sign platform. eSignature platform for sending, signing, and managing documents. This connector enables you to integrate SignNow into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.sign_now.create_document_group_from_template_and_send_invite",
+  "version": "1",
+  "action": "create_document_group_from_template_and_send_invite",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new document group from a template group and sends an invite to one or more signers.",
+  "tags": [
+    "productivity",
+    "sign_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique ID of the document group template."
+      },
+      "group_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name for the new document group."
+      },
+      "signers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Signer's email address."
+            },
+            "role_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Role name as defined in the template (e.g. \"Signer 1\")."
+            },
+            "document_id": {
+              "type": "string",
+              "description": "ID of the specific document within the group this signer is assigned to. Leave blank to assign to all documents."
+            },
+            "action": {
+              "type": "string",
+              "enum": [
+                "sign",
+                "approve",
+                "view"
+              ],
+              "description": "What this recipient is allowed to do with the document."
+            },
+            "order": {
+              "type": "number",
+              "description": "Step order for this signer (1 = first). Signers with the same step number act in parallel."
+            },
+            "subject": {
+              "type": "string",
+              "description": "Custom email subject for this signer."
+            },
+            "message": {
+              "type": "string",
+              "description": "Custom email body for this signer."
+            },
+            "language": {
+              "type": "string",
+              "enum": [
+                "en",
+                "es",
+                "fr"
+              ],
+              "description": "Language for this signer's signing session and emails."
+            },
+            "redirect_uri": {
+              "type": "string",
+              "description": "URL the signer is redirected to after completing the document."
+            }
+          },
+          "required": [
+            "email",
+            "role_name",
+            "action"
+          ]
+        },
+        "description": "One entry per signer. Each signer needs an email, role name, and the document they are signing within the group. Signing order determines the step sequence."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "Email addresses to CC on the invite."
+      }
+    },
+    "required": [
+      "template_id",
+      "group_name",
+      "signers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sign_now",
+    "action": "create_document_group_from_template_and_send_invite",
+    "input_map": {
+      "template_id": "template_id",
+      "group_name": "group_name",
+      "signers": "signers",
+      "cc": "cc"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,91 @@
+{
+  "provider": "fathom",
+  "display_name": "Fathom",
+  "provider_description": "Fathom is an AI meeting assistant that automatically records, transcribes, highlights, and generates AI summaries and action items from your meetings. Integrate with workflows to react to meeting events and retrieve meeting data.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://fathom.video/external/v1/oauth2/authorize",
+        "token_url": "https://fathom.video/external/v1/oauth2/token",
+        "scopes": [
+          "public_api"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Fathom is a Project Management platform. Fathom is an AI meeting assistant that automatically records, transcribes, highlights, and generates AI summaries and action items from your meetings. Integrate with workflows to react to meeting events and retrieve meeting data. This connector enables you to integrate Fathom into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.fathom.find_team_member",
+  "version": "1",
+  "action": "find_team_member",
+  "type": "action",
+  "category": "connector",
+  "description": "Find team member based on email",
+  "tags": [
+    "productivity",
+    "fathom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "team": {
+        "type": "string",
+        "description": "Team name to filter by"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Cursor for pagination (from previous response)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fathom",
+    "action": "findTeamMember",
+    "input_map": {
+      "team": "team",
+      "cursor": "cursor"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

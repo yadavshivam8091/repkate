@@ -1,0 +1,121 @@
+{
+  "provider": "greip",
+  "display_name": "Greip",
+  "provider_description": "Detect and prevent fraud in your website or app with Greip's Fraud Prevention API. Protect your business from financial losses and gain better insights into your users.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "Greip is a Website & CMS platform. Detect and prevent fraud in your website or app with Greip's Fraud Prevention API. Protect your business from financial losses and gain better insights into your users. This connector enables you to integrate Greip into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.greip.profanity_detection",
+  "version": "1",
+  "action": "profanity_detection",
+  "type": "action",
+  "category": "connector",
+  "description": "Detect offensive or inappropriate language in text using machine learning",
+  "tags": [
+    "developer_tools",
+    "greip"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to check for profanity"
+      },
+      "score_only": {
+        "type": "string",
+        "enum": [
+          "no",
+          "yes"
+        ],
+        "description": "Return only the score and safety status"
+      },
+      "list_bad_words": {
+        "type": "string",
+        "enum": [
+          "no",
+          "yes"
+        ],
+        "description": "Include a list of bad words found in the text"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "JSON",
+          "XML",
+          "CSV"
+        ],
+        "description": "Format of the response"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "live",
+          "test"
+        ],
+        "description": "Environment mode for testing or production"
+      },
+      "callback": {
+        "type": "string",
+        "description": "Function name for JSONP response format"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "greip",
+    "action": "profanity_detection",
+    "input_map": {
+      "text": "text",
+      "score_only": "scoreOnly",
+      "list_bad_words": "listBadWords",
+      "format": "format",
+      "mode": "mode",
+      "callback": "callback"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

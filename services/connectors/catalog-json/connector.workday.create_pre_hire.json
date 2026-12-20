@@ -1,0 +1,108 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.create_pre_hire",
+  "version": "1",
+  "action": "create_pre_hire",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new pre-hire record in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Legal first name of the pre-hire."
+      },
+      "last_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Legal last name of the pre-hire."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address (at least one of email, phone, or address is required)."
+      },
+      "phone": {
+        "type": "string",
+        "description": "Phone number."
+      },
+      "date_of_birth": {
+        "type": "string",
+        "description": "Date of birth (YYYY-MM-DD)."
+      },
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ISO 3166-1 Alpha-3 country code (e.g., \"USA\", \"GBR\", \"DEU\"). Required by Workday."
+      }
+    },
+    "required": [
+      "first_name",
+      "last_name",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "create_pre_hire",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "phone": "phone",
+      "date_of_birth": "dateOfBirth",
+      "country": "country"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

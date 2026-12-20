@@ -1,0 +1,176 @@
+{
+  "provider": "tarvent",
+  "display_name": "Tarvent",
+  "provider_description": "Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "account_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Tarvent is a Forms & Surveys platform. Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more. This connector enables you to integrate Tarvent into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.tarvent.tarvent_create_transaction",
+  "version": "1",
+  "action": "tarvent_create_transaction",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a transactional email. NOTE: This will use your email API credits.",
+  "tags": [
+    "marketing",
+    "forms_and_surveys",
+    "tarvent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "group_name": {
+        "description": "Choose an existing group name or use \"Custom\" to enter a new group name. This name is used for reporting."
+      },
+      "from_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter who this transaction is from."
+      },
+      "from_name": {
+        "type": "string",
+        "description": "Enter a friendly name for who this transaction is from."
+      },
+      "to_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the email that the transaction should be sent to."
+      },
+      "cc_email": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Email"
+            }
+          }
+        },
+        "description": "Enter emails that this transaction should be CC'd to."
+      },
+      "bcc_email": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Email"
+            }
+          }
+        },
+        "description": "Enter emails that this transaction should be BCC'd to."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter a subject line for the transaction."
+      },
+      "reply_to_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the email that the replies should go to."
+      },
+      "reply_to_name": {
+        "type": "string",
+        "description": "Enter a friendly name the replies should go to."
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "NOTE: Variable names (first column) can have Letters, numbers, underscores, and hyphens. Any other characters in the first column only will be removed."
+      },
+      "template_id": {
+        "description": "Select which template you'd like to used for this transaction."
+      },
+      "mime_type": {
+        "type": "string",
+        "enum": [
+          "HTML",
+          "TEXT"
+        ],
+        "description": "If \"Template\" is specified, this will be ignored.."
+      },
+      "content": {
+        "type": "string",
+        "description": "To merge in variables, you must use the syntax [[Tx.VariableData.VariableName]] (ex. Variable name is FirstName, merge syntax would be [[Tx.VariableData.FirstName]]) If \"Template\" is specified, this will be ignored."
+      },
+      "ignore_suppress_check": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Select if the suppression filters on your account should be ignored for this transaction."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tarvent",
+    "action": "tarvent_create_transaction",
+    "input_map": {
+      "group_name": "groupName",
+      "from_email": "fromEmail",
+      "from_name": "fromName",
+      "to_email": "toEmail",
+      "cc_email": "ccEmail",
+      "bcc_email": "bccEmail",
+      "subject": "subject",
+      "reply_to_email": "replyToEmail",
+      "reply_to_name": "replyToName",
+      "variables": "variables",
+      "template_id": "templateId",
+      "mime_type": "mimeType",
+      "content": "content",
+      "ignore_suppress_check": "ignoreSuppressCheck"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

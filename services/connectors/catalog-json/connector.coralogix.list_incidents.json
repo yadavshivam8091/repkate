@@ -1,0 +1,126 @@
+{
+  "provider": "coralogix",
+  "display_name": "Coralogix",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_or_team_api_key",
+          "label": "Personal/Team API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "send_your_data_api_key",
+          "label": "Send-Your-Data API Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "coralogix_domain",
+          "label": "Ingestion Region Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_or_team_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Coralogix is a Analytics platform. This connector enables you to integrate Coralogix into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.coralogix.list_incidents",
+  "version": "1",
+  "action": "list_incidents",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a filtered list of Coralogix incidents.",
+  "tags": [
+    "coralogix"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "INCIDENT_STATUS_TRIGGERED",
+            "INCIDENT_STATUS_ACKNOWLEDGED",
+            "INCIDENT_STATUS_RESOLVED"
+          ]
+        },
+        "description": "Filter by incident status. Leave empty to return all."
+      },
+      "severity": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "INCIDENT_SEVERITY_CRITICAL",
+            "INCIDENT_SEVERITY_ERROR",
+            "INCIDENT_SEVERITY_WARNING",
+            "INCIDENT_SEVERITY_INFO",
+            "INCIDENT_SEVERITY_LOW"
+          ]
+        },
+        "description": "Filter by incident severity. Leave empty to return all."
+      },
+      "application_name": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by application name(s). Leave empty to return all."
+      },
+      "subsystem_name": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by subsystem name(s). Leave empty to return all."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Maximum number of incidents to return."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "coralogix",
+    "action": "listIncidents",
+    "input_map": {
+      "status": "status",
+      "severity": "severity",
+      "application_name": "applicationName",
+      "subsystem_name": "subsystemName",
+      "page_size": "pageSize"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

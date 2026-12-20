@@ -1,0 +1,128 @@
+{
+  "provider": "sendy",
+  "display_name": "Sendy",
+  "provider_description": "Self-hosted email marketing software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Sendy Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "brand_id",
+          "label": "Brand ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Sendy is a Email platform. Self-hosted email marketing software. This connector enables you to integrate Sendy into your workflows for automation of email tasks.",
+  "capability_ref": "connector.sendy.subscribe_multiple_lists",
+  "version": "1",
+  "action": "subscribe_multiple_lists",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new subscriber to a multiple lists",
+  "tags": [
+    "marketing",
+    "sendy"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lists": {
+        "type": "array",
+        "items": {},
+        "description": "Select the lists to subscribe to"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user's email"
+      },
+      "name": {
+        "type": "string",
+        "description": "The user's name"
+      },
+      "country": {
+        "type": "string",
+        "description": "The user's 2 letter country code"
+      },
+      "ipaddress": {
+        "type": "string",
+        "description": "The user's IP address"
+      },
+      "referrer": {
+        "type": "string",
+        "description": "The URL where the user signed up from"
+      },
+      "gdpr": {
+        "type": "boolean",
+        "description": "If you're signing up EU users in a GDPR compliant manner, set to true"
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "set to true if your list is 'Double opt-in' but you want to bypass that and signup the user to the list as 'Single Opt-in instead' "
+      }
+    },
+    "required": [
+      "lists",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sendy",
+    "action": "subscribe_multiple_lists",
+    "input_map": {
+      "lists": "lists",
+      "email": "email",
+      "name": "name",
+      "country": "country",
+      "ipaddress": "ipaddress",
+      "referrer": "referrer",
+      "gdpr": "gdpr",
+      "silent": "silent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

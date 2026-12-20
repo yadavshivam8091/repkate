@@ -1,0 +1,87 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.new_message",
+  "version": "1",
+  "action": "new_message",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new message is posted (in project messages or discussions).",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "The project to watch for new messages. If not specified, all projects will be watched."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "new_message",
+    "input_map": {
+      "project_id": "projectId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

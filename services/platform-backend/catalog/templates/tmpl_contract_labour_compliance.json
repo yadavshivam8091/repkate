@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_contract_labour_compliance",
+  "version": "1.2.0",
+  "name": "Contract Labour PF & Licence Check",
+  "inputs": [
+    {
+      "name": "contractor_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Contractor pack spreadsheet",
+      "description": "Where each contractor's monthly papers are recorded. Needs columns: contractor, contact_phone, site, headcount_claimed, pf_challan_amount, esi_challan_amount, wage_register, licence_expiry, month."
+    },
+    {
+      "name": "contractor_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab this month's packs are recorded in."
+    },
+    {
+      "name": "min_wage",
+      "type": "number",
+      "required": true,
+      "label": "Minimum wage per person per month (Rs)",
+      "description": "The rate for your state and trade. Used to check the challan against the headcount claimed.",
+      "default": 12000
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "contractor_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the contractor",
+      "description": "The approved WhatsApp message listing what is missing. It is filled in with: month, issues."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 10 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_contractors",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read this month's contractor packs",
+      "purpose": "Brings up the headcount each contractor claimed, the challans they paid and whether their licence and wage register are in order.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.contractor_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.contractor_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_issues",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_issues",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whose papers do not add up",
+      "purpose": "A PF challan well below what the claimed headcount implies means people were never covered, and as principal employer that liability lands on you rather than on the contractor.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $wage := $number(min_wage);\n  $pfPct := 24;\n  $rows := $type(contractors) = 'array' ? contractors : [];\n  $append([], $map($rows, function($x) {(\n    $c := $exists($x.values) ? $x.values : $x;\n    $head := $exists($c.headcount_claimed) ? $number($c.headcount_claimed) : 0;\n    $pfPaid := $exists($c.pf_challan_amount) ? $number($c.pf_challan_amount) : 0;\n    $expected := $round($head * $wage * $pfPct / 100, 0);\n    $exp := $exists($c.licence_expiry) ? $trim($string($c.licence_expiry)) : '';\n    $lic := $exp = '' ? 9999 : $floor(($toMillis($exp) - $today) / 86400000);\n    $reg := $lowercase($trim($string($exists($c.wage_register) ? $c.wage_register : 'no')));\n    $problems := $append(\n      $append(\n        $head > 0 and $pfPaid < $expected * 0.8\n          ? ['PF challan Rs ' & $string($pfPaid) & ' against Rs ' & $string($expected) & ' expected for ' & $string($head) & ' workers'] : [],\n        $lic < 0 ? ['CLRA licence expired ' & $string($abs($lic)) & ' days ago'] : []),\n      $append(\n        $lic >= 0 and $lic <= 30 ? ['CLRA licence expires in ' & $string($lic) & ' days'] : [],\n        $reg != 'yes' ? ['wage register not submitted'] : []));\n    $count($problems) > 0\n      ? {\n          'to': $string($exists($c.contact_phone) ? $c.contact_phone : ''),\n          'fields': {\n            'month': $string($exists($c.month) ? $c.month : ''),\n            'issues': $join($problems, '; ')\n          },\n          'contractor': $string($exists($c.contractor) ? $c.contractor : ''),\n          'site': $string($exists($c.site) ? $c.site : ''),\n          'issues': $problems,\n          'hold_invoice': $lic < 0 or $reg != 'yes'\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "contractors": "{{$.steps.s_contractors.output.rows}}",
+          "min_wage": "{{$.inputs.min_wage}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any deficiency?",
+      "purpose": "Stays quiet in the months every contractor's pack is complete.",
+      "input": {
+        "left": "{{$.steps.s_issues.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out whose invoice should be held",
+      "purpose": "Separates the contractors you can pay with a note from the ones you cannot pay at all until the papers arrive. The split and the counts are worked out from the checks themselves, and each shortfall is quoted exactly as it was calculated rather than restated.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $month := $trim($string($exists($rows[0].fields.month) ? $rows[0].fields.month : ''));\n  $opening := $month = '' ? '' : 'For ' & $month & ', ';\n  $line := function($r) {(\n    $site := $trim($string($exists($r.site) ? $r.site : ''));\n    '- ' & $trim($string($exists($r.contractor) ? $r.contractor : 'unnamed contractor'))\n      & ($site = '' ? '' : ' (' & $site & ')')\n      & ' — ' & $join($append([], $r.issues), '; ')\n  )};\n  $show := function($items) {(\n    $arr := $append([], $items);\n    $join($map($arr[[0..4]], $line), '\\n')\n      & ($count($arr) > 5 ? '\\n- and ' & $string($count($arr) - 5) & ' more' : '')\n  )};\n  $hold := $append([], $filter($rows, function($r) { $r.hold_invoice = true }));\n  $rest := $append([], $filter($rows, function($r) { $r.hold_invoice != true }));\n  $h := $count($hold);\n  $o := $count($rest);\n  $holdBlock := $h = 0 ? '' :\n    '\\n\\n' & ($h = 1 ? 'One should not be paid' : $string($h) & ' should not be paid')\n      & ' until the papers arrive, because an expired licence or a missing wage register is your own liability as principal employer:\\n'\n      & $show($hold);\n  $restBlock := $o = 0 ? '' :\n    '\\n\\n' & ($h = 0\n        ? ($o = 1 ? 'One has a shortfall' : $string($o) & ' have shortfalls')\n        : ($o = 1 ? 'One more has a shortfall' : $string($o) & ' more have shortfalls'))\n      & ' worth putting in writing:\\n' & $show($rest);\n  {\n    \"summary\": $n = 0\n      ? 'Every contractor pack is complete this month.'\n      : $opening & ($n = 1 ? '1 contractor has' : $string($n) & ' contractors have')\n        & ' papers that do not add up.' & $holdBlock & $restBlock,\n    \"flagged_count\": $h,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_issues.output.result}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to hold the invoices and send the notices",
+      "purpose": "Holding a contractor's payment and putting the shortfall in writing are both decisions with consequences, so a person takes them.",
+      "input": {
+        "title": "Hold these contractors' invoices and send the deficiency notices?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each contractor listed gets a WhatsApp naming exactly what is missing from their pack for the month. Decline and nothing is sent; you can still hold the invoices yourself.",
+        "context": {
+          "deficiencies": "{{$.steps.s_issues.output.result}}"
+        }
+      },
+      "next": "s_notice",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notice",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each contractor their own deficiency notice",
+      "purpose": "Named shortfalls with the figures attached, so the contractor can fix the actual gap instead of arguing about whether there is one.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.contractor_template_id}}",
+        "recipients": "{{$.steps.s_issues.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "deficiencies": "{{$.steps.s_issues.output.result}}"
+  }
+}

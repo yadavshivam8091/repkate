@@ -1,0 +1,113 @@
+{
+  "provider": "vapi",
+  "display_name": "Vapi",
+  "provider_description": "AI voice agent platform. Create outbound calls, manage assistants, and retrieve call details.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Vapi is a AI / ML platform. AI voice agent platform. Create outbound calls, manage assistants, and retrieve call details. This connector enables you to integrate Vapi into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.vapi.update_assistant",
+  "version": "1",
+  "action": "update_assistant",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing Vapi assistant configuration (name, model, first message, etc.).",
+  "tags": [
+    "communication",
+    "vapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "assistant_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier of the assistant to update."
+      },
+      "name": {
+        "type": "string",
+        "description": "A new name for the assistant."
+      },
+      "first_message": {
+        "type": "string",
+        "description": "The first message the assistant will say when a call starts."
+      },
+      "instructions": {
+        "type": "string",
+        "description": "Optional system prompt. Vapi does not expose a standalone top-level instructions field on UpdateAssistantDto, so if you provide this you must also provide both Model and Provider so the system prompt can be applied via model.messages without discarding your input silently."
+      },
+      "model": {
+        "type": "string",
+        "description": "Optional model name (e.g. gpt-4o). Required if updating model config."
+      },
+      "provider": {
+        "type": "string",
+        "description": "Optional model provider (e.g. openai). Required if updating model config."
+      },
+      "end_call_message": {
+        "type": "string",
+        "description": "The message the assistant says before ending the call."
+      },
+      "overrides": {
+        "description": "Optional JSON object with additional UpdateAssistantDTO fields (e.g. model, voice, transcriber settings)."
+      }
+    },
+    "required": [
+      "assistant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vapi",
+    "action": "update_assistant",
+    "input_map": {
+      "assistant_id": "assistantId",
+      "name": "name",
+      "first_message": "firstMessage",
+      "instructions": "instructions",
+      "model": "model",
+      "provider": "provider",
+      "end_call_message": "endCallMessage",
+      "overrides": "overrides"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

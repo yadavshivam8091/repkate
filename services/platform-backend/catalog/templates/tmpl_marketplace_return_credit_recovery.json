@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_marketplace_return_credit_recovery",
+  "version": "1.2.0",
+  "name": "Meesho Uncredited Returns Claim List",
+  "inputs": [
+    {
+      "name": "grace_days",
+      "type": "number",
+      "required": false,
+      "default": 14,
+      "label": "Days to give the platform",
+      "description": "How long a return may sit before the missing money is worth chasing. Fourteen days is normal."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "finance_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who raises the claims",
+      "description": "WhatsApp number of whoever files claims on the seller panel."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_thursday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 11 * * 4",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_returns",
+      "capabilityRef": "connector.meesho.list_returns",
+      "name": "Meesho · Read the recent returns",
+      "purpose": "Every unit the platform says came back to you, which is every unit it owes you money on.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_settlements",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_settlements",
+      "capabilityRef": "connector.meesho.list_settlements",
+      "name": "Meesho · Read the recent settlement entries",
+      "purpose": "A return that was credited back shows here as money returned. No entry means the money never came.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which returns were never credited back",
+      "purpose": "This is the claim list. Nobody matches hundreds of returns against a payout report by hand, which is exactly why the money quietly stays with the platform.",
+      "input": {
+        "expression": "(\n  $pick := function($a, $b) { $exists($a) ? $a : $b };\n  $rows := function($r) { $type($r) = 'array' ? $r : $r.data };\n  $age := function($d) { $exists($d) ? $floor(($millis() - $toMillis($d)) / 86400000) : 0 };\n  $returns := $append([], $map($rows(returns), function($r) { {\n    \"order_id\": $string($r.order_id),\n    \"return_id\": $string($pick($r.return_id, $r.id)),\n    \"item\": $pick($r.sku, $r.sku_id),\n    \"amount\": $pick($r.amount, $r.refund_amount),\n    \"days_old\": $age($pick($r.created_at, $r.return_date))\n  } }));\n  $credited := $append([], $rows(settlements)[net_amount < 0].$string(order_id));\n  $append([], $map($returns, function($r) {\n    $r.days_old >= grace_days and $r.days_old <= 90 and $count($credited[$ = $r.order_id]) = 0 ? $r : undefined\n  }))\n)",
+        "data": {
+          "returns": "{{$.steps.s_returns.output.result}}",
+          "settlements": "{{$.steps.s_settlements.output.result}}",
+          "grace_days": "{{$.inputs.grace_days}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Say how much is still owed and what to claim first",
+      "purpose": "The amount still with the platform, added up from the returns themselves and ordered oldest first, so the figure in the claim list is the figure the panel will be asked for.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $amt := function($r) { $exists($r.amount) ? $number($r.amount) : 0 };\n  $owed := $sum($append([0], $map($rows, $amt)));\n  $ordered := $sort($rows, function($a, $b) { $number($a.days_old) < $number($b.days_old) });\n  $closing := $append([], $rows[$number(days_old) >= 75]);\n  $c := $count($closing);\n  $lines := $join($map($ordered[[0..4]], function($r) {(\n    $item := $exists($r.item) and $string($r.item) != \"\" ? $string($r.item) : \"item not named\";\n    \"- Order \" & $string($r.order_id) & \" — \" & $item & \", ₹\" & $inr($amt($r))\n      & \", \" & $string($r.days_old) & ($number($r.days_old) = 1 ? \" day old\" : \" days old\")\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Every return the platform accepted has been credited back. Nothing to claim this week.\"\n      : ($n = 1 ? \"1 return was never credited back\" : $string($n) & \" returns were never credited back\")\n        & \", ₹\" & $inr($owed) & \" still owed.\"\n        & \"\\n\" & ($c = 0\n            ? ($n = 1 ? \"It is not past 75 days old yet.\" : \"None of them is past 75 days old yet.\")\n            : ($c = 1 ? \"1 of them is\" : $string($c) & \" of them are\")\n              & \" past 75 days, so the claim window shuts on \"\n              & ($c = 1 ? \"it\" : \"them\") & \" soon.\")\n        & \"\\n\\nOldest first:\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_open.output.result}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything still uncredited?",
+      "purpose": "In a week where every return was credited back on time, nobody needs a message.",
+      "input": {
+        "left": "{{$.steps.s_summary.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the claim list to whoever files claims",
+      "purpose": "Claims have to be raised by a person on the seller panel, and they only get raised if somebody is told what is missing while the window is still open.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.finance_whatsapp}}",
+        "text": "Meesho returns still not credited back to us.\n\n{{$.steps.s_summary.output.summary}}\n\nReturns to claim: {{$.steps.s_summary.output.flagged_count}}. Please raise these on the seller panel this week — after ninety days the claim window shuts and the money is gone."
+      },
+      "when": {
+        "ref": "steps.s_any.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "uncredited_returns": "{{$.steps.s_open.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "returns_to_claim": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "provider": "iloveapi",
+  "display_name": "iLoveAPI",
+  "provider_description": "Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_public_key",
+          "label": "Project Public Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_public_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "iLoveAPI is a Documents & E-Sign platform. Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign. This connector enables you to integrate iLoveAPI into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.iloveapi.page_numbers_pdf",
+  "version": "1",
+  "action": "page_numbers_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Stamp page numbers onto a PDF, with control over position and styling.",
+  "tags": [
+    "content_and_files",
+    "iloveapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "PDF File"
+      },
+      "pages": {
+        "type": "string",
+        "description": "Pages to number. Use \"all\" or ranges like \"2-5,7\". Defaults to all."
+      },
+      "starting_number": {
+        "type": "number",
+        "description": "First page number to print. Defaults to 1."
+      },
+      "first_cover": {
+        "type": "boolean",
+        "description": "When enabled, skips numbering the first page."
+      },
+      "facing_pages": {
+        "type": "boolean",
+        "description": "Alternate horizontal position for left/right pages, like a printed book."
+      },
+      "vertical_position": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom"
+        ],
+        "description": "Vertical Position"
+      },
+      "horizontal_position": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "description": "Horizontal Position"
+      },
+      "text": {
+        "type": "string",
+        "description": "Use {n} for current page and {p} for total pages. Example: \"{n} of {p}\"."
+      },
+      "font_family": {
+        "type": "string",
+        "enum": [
+          "Arial",
+          "Verdana",
+          "Courier",
+          "Times New Roman",
+          "Comic Sans MS"
+        ],
+        "description": "Font"
+      },
+      "font_size": {
+        "type": "number",
+        "description": "Font Size"
+      },
+      "font_color": {
+        "type": "string",
+        "description": "Hex color, e.g. #000000."
+      },
+      "output_filename": {
+        "type": "string",
+        "description": "Output file name without extension. Use {date}, {n} or {filename} placeholders."
+      },
+      "packaged_filename": {
+        "type": "string",
+        "description": "Name of the ZIP archive when the result contains multiple files. No extension."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "iloveapi",
+    "action": "page_numbers_pdf",
+    "input_map": {
+      "file": "file",
+      "pages": "pages",
+      "starting_number": "starting_number",
+      "first_cover": "first_cover",
+      "facing_pages": "facing_pages",
+      "vertical_position": "vertical_position",
+      "horizontal_position": "horizontal_position",
+      "text": "text",
+      "font_family": "font_family",
+      "font_size": "font_size",
+      "font_color": "font_color",
+      "output_filename": "output_filename",
+      "packaged_filename": "packaged_filename"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

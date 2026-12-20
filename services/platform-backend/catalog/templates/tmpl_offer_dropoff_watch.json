@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_offer_dropoff_watch",
+  "version": "1.2.0",
+  "name": "Candidate Offer Drop-Off Watch",
+  "inputs": [
+    {
+      "name": "offer_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Offer tracker spreadsheet",
+      "description": "Needs columns: candidate, phone, role, status, offered_on, last_contact, joining_date."
+    },
+    {
+      "name": "offer_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab tracking live offers."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "candidate_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the candidate",
+      "description": "The approved WhatsApp check-in. It is filled in with: candidate, role, silent_days, joining."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_offers",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the live offer tracker",
+      "purpose": "Everyone who has been offered a job and has not yet joined or declined.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.offer_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.offer_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_risky",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_risky",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who has gone quiet since their offer",
+      "purpose": "Picks out anyone who has not been in touch for four days or more, and anyone whose joining date has already slipped past. Those are the two signals that show up days before a candidate tells you they are not coming.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $quiet := 4;\n  $rows := $type(offers) = 'array' ? offers : [];\n  $append([], $map($rows, function($o) {(\n    $r := $exists($o.values) ? $o.values : $o;\n    $st := $lowercase($string($exists($r.status) ? $r.status : \"offered\"));\n    $seen := $exists($r.last_contact) and $r.last_contact != \"\" ? $r.last_contact : $r.offered_on;\n    $since := $exists($seen) and $seen != \"\" ? $floor(($todayMs - $toMillis($seen)) / 86400000) : -1;\n    $toJoin := $exists($r.joining_date) and $r.joining_date != \"\" ? $floor(($toMillis($r.joining_date) - $todayMs) / 86400000) : 9999;\n    $phone := $string($exists($r.phone) ? $r.phone : \"\");\n    $st != \"joined\" and $st != \"declined\" and $phone != \"\" and ($since >= $quiet or $toJoin < 0) ? {\n      \"to\": $phone,\n      \"fields\": {\n        \"candidate\": $string($exists($r.candidate) ? $r.candidate : \"there\"),\n        \"role\": $string($exists($r.role) ? $r.role : \"\"),\n        \"silent_days\": $string($since),\n        \"joining\": $string($exists($r.joining_date) and $r.joining_date != \"\" ? $r.joining_date : \"not set\")\n      },\n      \"candidate\": $string($exists($r.candidate) ? $r.candidate : \"\"),\n      \"role\": $string($exists($r.role) ? $r.role : \"\"),\n      \"silent_days\": $since,\n      \"why\": $toJoin < 0 ? \"joining date has passed\" : \"no contact for \" & $string($since) & \" days\"\n    } : undefined\n  )}))\n)",
+        "data": {
+          "offers": "{{$.steps.s_offers.output.rows}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone at risk?",
+      "purpose": "Stays quiet on the days every open offer is in contact and on track.",
+      "input": {
+        "left": "{{$.steps.s_risky.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put today's at-risk offer list together",
+      "purpose": "Counts the offers that have gone quiet, names them longest-silent first, and says how many joining dates have already gone past, so what you approve is counted rather than written.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $passed := $rows[why = \"joining date has passed\"];\n  $p := $count($passed);\n  $ordered := $sort($rows, function($a, $b) { $a.silent_days < $b.silent_days });\n  $lines := $join($map($ordered[[0..4]], function($c) {\n    \"- \" & ($c.candidate != \"\" ? $c.candidate : \"name not filled in\")\n      & ($c.role != \"\" ? \" (\" & $c.role & \")\" : \"\")\n      & \" — \"\n      & ($c.silent_days < 0 and $c.why != \"joining date has passed\"\n          ? \"no contact recorded since the offer went out\"\n          : $c.why)\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Every open offer is in touch and on track this morning.\"\n      : ($n = 1 ? \"1 offer looks at risk\" : $string($n) & \" offers look at risk\") & \" this morning.\"\n        & ($p = 0\n            ? \"\"\n            : \"\\n\" & ($n = 1\n                ? \"Their joining date has already gone past.\"\n                : ($p = 1\n                    ? \"1 of them has a joining date that has already gone past.\"\n                    : $string($p) & \" of them have joining dates that have already gone past.\")))\n        & \"\\n\\nLongest quiet first:\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_risky.output.result}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's check-in messages",
+      "purpose": "You decide whether today is the day to reach out, so nobody gets the same warm check-in every single morning.",
+      "input": {
+        "title": "Send a check-in to the candidates going quiet?",
+        "detail": "{{$.steps.s_summary.output.summary}}\n\nApprove and each of these candidates gets one friendly WhatsApp asking how they are placed and confirming their joining date. Decline and nothing goes out today — you can still call them yourself."
+      },
+      "next": "s_touch",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_touch",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each candidate a check-in",
+      "purpose": "A warm message costs nothing and is the only thing competing with the other offer on the table.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.candidate_template_id}}",
+        "recipients": "{{$.steps.s_risky.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "at_risk": "{{$.steps.s_risky.output.result}}"
+  }
+}

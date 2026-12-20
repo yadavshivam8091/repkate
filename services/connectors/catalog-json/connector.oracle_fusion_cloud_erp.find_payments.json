@@ -1,0 +1,128 @@
+{
+  "provider": "oracle_fusion_cloud_erp",
+  "display_name": "Oracle Fusion Cloud ERP",
+  "provider_description": "Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Oracle Fusion Cloud ERP is a Developer Tools platform. Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more. This connector enables you to integrate Oracle Fusion Cloud ERP into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.oracle_fusion_cloud_erp.find_payments",
+  "version": "1",
+  "action": "find_payments",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for payments with optional filters.",
+  "tags": [
+    "accounting",
+    "oracle_fusion_cloud_erp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payment_number": {
+        "type": "number",
+        "description": "Filter by payment number."
+      },
+      "payee": {
+        "type": "string",
+        "description": "Filter by payee name."
+      },
+      "business_unit": {
+        "type": "string",
+        "description": "Filter by business unit."
+      },
+      "payment_status": {
+        "type": "string",
+        "enum": [
+          "Negotiable",
+          "Voided",
+          "Stopped",
+          "Cleared"
+        ],
+        "description": "Filter by payment status."
+      },
+      "payment_date_from": {
+        "type": "string",
+        "description": "Filter payments on or after this date (YYYY-MM-DD)."
+      },
+      "payment_date_to": {
+        "type": "string",
+        "description": "Filter payments on or before this date (YYYY-MM-DD)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of records to return (default: 25, max: 500)."
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of records to skip for pagination."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "oracle_fusion_cloud_erp",
+    "action": "find_payments",
+    "input_map": {
+      "payment_number": "paymentNumber",
+      "payee": "payee",
+      "business_unit": "businessUnit",
+      "payment_status": "paymentStatus",
+      "payment_date_from": "paymentDateFrom",
+      "payment_date_to": "paymentDateTo",
+      "limit": "limit",
+      "offset": "offset"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

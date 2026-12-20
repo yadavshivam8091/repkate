@@ -1,0 +1,125 @@
+{
+  "provider": "seven",
+  "display_name": "seven",
+  "provider_description": "Business Messaging Gateway",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "seven is a Communication platform. Business Messaging Gateway. This connector enables you to integrate seven into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.seven.send-rcs",
+  "version": "1",
+  "action": "send-rcs",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a Rich Communication Services message.",
+  "tags": [
+    "marketing",
+    "seven"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient phone number for the RCS message (e.g., 49176123456789)."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body of the message to send."
+      },
+      "from": {
+        "type": "string",
+        "description": "The unique ID of your RCS agent. If not specified, the first RCS-capable sender will be used."
+      },
+      "delay": {
+        "type": "string",
+        "description": "Date/time for delayed dispatch. Format: yyyy-mm-dd hh:ii or Unix timestamp."
+      },
+      "fallback": {
+        "type": "string",
+        "enum": [
+          "sms",
+          "webview"
+        ],
+        "description": "Alternative channel if RCS is not available. If not specified, fallback is disabled."
+      },
+      "ttl": {
+        "type": "number",
+        "description": "Validity period of the RCS in minutes. Default is 2880 (48 hours)."
+      },
+      "label": {
+        "type": "string",
+        "description": "Label for statistics tracking. Max 100 characters (a-z, A-Z, 0-9, .-_@)."
+      },
+      "performance_tracking": {
+        "type": "boolean",
+        "description": "Activate click and performance tracking for URLs (also enables URL shortener)."
+      },
+      "foreign_id": {
+        "type": "string",
+        "description": "Your own ID for this message (used in callbacks). Max 64 characters (a-z, A-Z, 0-9, .-_@)."
+      }
+    },
+    "required": [
+      "to",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "seven",
+    "action": "send-rcs",
+    "input_map": {
+      "to": "to",
+      "text": "text",
+      "from": "from",
+      "delay": "delay",
+      "fallback": "fallback",
+      "ttl": "ttl",
+      "label": "label",
+      "performance_tracking": "performance_tracking",
+      "foreign_id": "foreign_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

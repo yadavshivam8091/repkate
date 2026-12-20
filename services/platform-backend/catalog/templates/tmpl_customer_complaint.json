@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_customer_complaint",
+  "version": "1.1.0",
+  "name": "WhatsApp Complaint Intake and Approved Reply",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to reply from",
+      "description": "The business number customers complain to."
+    },
+    {
+      "name": "business_name",
+      "type": "string",
+      "required": true,
+      "label": "How you sign off",
+      "description": "The name the customer sees at the end of the reply."
+    },
+    {
+      "name": "complaint_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Complaint register spreadsheet",
+      "description": "One row per complaint, so the same problem showing up again is visible."
+    },
+    {
+      "name": "complaint_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "complaint",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_classify",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what the complaint is about and how serious it is",
+      "purpose": "A complaint about a damaged delivery and a complaint about staff behaviour need different people and different speed, and sorting them by hand is what makes the angry ones wait longest.",
+      "input": {
+        "message": "{{$.steps.complaint.output.message}}",
+        "intents": [
+          "delivery_delay",
+          "damaged_or_defective",
+          "wrong_item",
+          "billing_or_refund",
+          "service_or_staff",
+          "product_quality",
+          "not_a_complaint"
+        ],
+        "context": {
+          "customer": "{{$.steps.complaint.output.sender_name}}",
+          "phone": "{{$.steps.complaint.output.sender_phone}}",
+          "wanted": "what the complaint is about, how angry the customer sounds, and who should own it"
+        }
+      },
+      "next": "s_draft",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_draft",
+      "capabilityRef": "agent.support_writer.reply",
+      "name": "Draft the apology and what you will do about it",
+      "purpose": "Gives you something to send in one tap instead of writing the same apology again, and keeps the wording steady when you are annoyed.",
+      "input": {
+        "message": "{{$.steps.complaint.output.message}}",
+        "tone": "Warm, plainly apologetic, no excuses. Say what went wrong in the customer's own terms, say what happens next and by when. Short enough to read on a phone.",
+        "context": {
+          "business": "{{$.inputs.business_name}}",
+          "customer": "{{$.steps.complaint.output.sender_name}}",
+          "about": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}"
+        }
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Log it in your complaint register",
+      "purpose": "One row per complaint is what turns scattered messages into a pattern you can act on, and it is the record you have when the customer follows up next month.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.complaint_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.complaint_sheet_id}}",
+        "values": {
+          "received_at": "{{$.steps.complaint.output.timestamp}}",
+          "customer": "{{$.steps.complaint.output.sender_name}}",
+          "phone": "{{$.steps.complaint.output.sender_phone}}",
+          "complaint": "{{$.steps.complaint.output.message}}",
+          "about": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}",
+          "owner": "{{$.steps.s_classify.output.route_to}}",
+          "status": "open"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the reply",
+      "purpose": "A reply to an unhappy customer is the one message you cannot take back, so you read it before it goes. Rejecting it also stops anything that was not really a complaint.",
+      "input": {
+        "title": "Approve the reply to this complaint",
+        "detail": "{{$.steps.complaint.output.sender_name}} ({{$.steps.complaint.output.sender_phone}}) says: {{$.steps.complaint.output.message}}\n\nThis looks like {{$.steps.s_classify.output.intent}}, urgency {{$.steps.s_classify.output.urgency}}.\n\nReply we will send:\n{{$.steps.s_draft.output.reply}}\n\nApprove to send it as written, or edit it first. Reject and nothing goes out.",
+        "context": {
+          "customer": "{{$.steps.complaint.output.sender_name}}",
+          "phone": "{{$.steps.complaint.output.sender_phone}}",
+          "complaint": "{{$.steps.complaint.output.message}}",
+          "about": "{{$.steps.s_classify.output.intent}}",
+          "draft_reply": "{{$.steps.s_draft.output.reply}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved to send?",
+      "purpose": "Nothing reaches the customer unless you said yes.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_reply",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_reply",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the approved reply to the customer",
+      "purpose": "The customer hears back on the same thread they complained on, while they still care about the answer.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.complaint.output.sender_phone}}",
+        "text": "{{$.steps.s_draft.output.reply}}\n\n— {{$.inputs.business_name}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "about": "{{$.steps.s_classify.output.intent}}",
+    "urgency": "{{$.steps.s_classify.output.urgency}}",
+    "owner": "{{$.steps.s_classify.output.route_to}}",
+    "reply_sent": "{{$.steps.s_draft.output.reply}}"
+  },
+  "on_failure": {
+    "strategy": "fail",
+    "notify": true
+  },
+  "requirements": [
+    {
+      "ref": "credential_ref:whatsapp",
+      "kind": "credential",
+      "label": "WhatsApp Business",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:whatsapp"
+    },
+    {
+      "ref": "credential_ref:google_sheets",
+      "kind": "credential",
+      "label": "Google Sheets",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:google_sheets"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_brokerage_reconciliation",
+  "version": "1.2.0",
+  "name": "Insurer Brokerage Short-Payment Check",
+  "inputs": [
+    {
+      "name": "brokerage_workbook_id",
+      "type": "string",
+      "required": true,
+      "label": "Your brokerage workbook",
+      "description": "The Google Sheets file holding both your policy register and your rate agreement, on separate tabs."
+    },
+    {
+      "name": "policy_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Policy register tab",
+      "description": "Needs columns: policy_number, insurer, product, premium, sub_agent."
+    },
+    {
+      "name": "rate_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Rate agreement tab",
+      "description": "Needs columns: insurer, product, brokerage_pct, sub_agent_share_pct. This is your commercial agreement, written down."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "finance_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who chases the insurers",
+      "description": "WhatsApp number of the person in your agency who takes short payments up with insurers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "statement_mail",
+      "capabilityRef": "connector.gmail.new_attachment",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.parse_form",
+      "name": "Read the brokerage statement that arrived",
+      "purpose": "Every insurer sends a different layout, which is why brokerage normally gets checked by spot-check if it gets checked at all.",
+      "input": {
+        "submission": {
+          "file": "{{$.steps.statement_mail.output.attachment.data}}",
+          "file_name": "{{$.steps.statement_mail.output.attachment.fileName}}",
+          "from": "{{$.steps.statement_mail.output.from}}"
+        },
+        "target_schema": {
+          "type": "array",
+          "item": {
+            "policy_number": "string",
+            "premium": "number",
+            "brokerage_paid": "number"
+          }
+        }
+      },
+      "next": "s_policies",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_policies",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your policy register",
+      "purpose": "Every policy you have sold, with its insurer, product and premium, so a statement can be held against what you actually placed.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.brokerage_workbook_id}}",
+        "sheet_id": "{{$.inputs.policy_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_rates",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rates",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your rate agreement",
+      "purpose": "What each insurer agreed to pay you on each product is the only thing that decides whether a line was paid correctly.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.brokerage_workbook_id}}",
+        "sheet_id": "{{$.inputs.rate_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what each policy should have paid you",
+      "purpose": "Recomputes the brokerage due on every line from your own agreed rate, and picks up the policies the statement leaves out completely.",
+      "input": {
+        "expression": "(\n  $paidLines := $type(statement) = 'array' ? statement : [statement];\n  $reg := $map($type(policies) = 'array' ? policies : [], function($r) { $exists($r.values) ? $r.values : $r });\n  $rateRows := $map($type(rates) = 'array' ? rates : [], function($r) { $exists($r.values) ? $r.values : $r });\n  $checked := $append([], $map($paidLines, function($l) {(\n    $pn := $string($exists($l.policy_number) ? $l.policy_number : \"\");\n    $pol := $reg[$string($exists(policy_number) ? policy_number : \"\") = $pn][0];\n    $rate := $rateRows[$lowercase($string($exists(insurer) ? insurer : \"\")) = $lowercase($string($exists($pol.insurer) ? $pol.insurer : \"\"))\n                    and $lowercase($string($exists(product) ? product : \"\")) = $lowercase($string($exists($pol.product) ? $pol.product : \"\"))][0];\n    $pct := $exists($rate.brokerage_pct) ? $number($rate.brokerage_pct) : 0;\n    $prem := $exists($pol.premium) ? $number($pol.premium) : ($exists($l.premium) ? $number($l.premium) : 0);\n    $due := $round($prem * $pct / 100, 2);\n    $got := $exists($l.brokerage_paid) ? $number($l.brokerage_paid) : 0;\n    $pn != \"\" ? {\n      \"policy\": $pn,\n      \"insurer\": $exists($pol.insurer) ? $pol.insurer : \"\",\n      \"premium\": $prem,\n      \"due\": $due,\n      \"paid\": $got,\n      \"short\": $round($due - $got, 2),\n      \"status\": $exists($rate.brokerage_pct) = false ? \"no agreed rate found\"\n                : ($due - $got > 1 ? \"paid short\" : \"paid correctly\")\n    } : undefined\n  )}));\n  $missing := $append([], $map($reg, function($p) {(\n    $rn := $string($exists($p.policy_number) ? $p.policy_number : \"\");\n    $rn != \"\" and $count($paidLines[$string($exists(policy_number) ? policy_number : \"\") = $rn]) = 0\n      ? { \"policy\": $rn, \"insurer\": $exists($p.insurer) ? $p.insurer : \"\",\n          \"premium\": $exists($p.premium) ? $number($p.premium) : 0,\n          \"due\": 0, \"paid\": 0, \"short\": 0,\n          \"status\": \"not on this statement at all\" }\n      : undefined\n  )}));\n  $append($checked, $missing)\n)",
+        "data": {
+          "statement": "{{$.steps.s_read.output.parsed}}",
+          "policies": "{{$.steps.s_policies.output.rows}}",
+          "rates": "{{$.steps.s_rates.output.rows}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what to take back to the insurer",
+      "purpose": "Short-paid and never-paid are two different arguments with an insurer, so they are listed separately with the policy numbers and rupees attached. Every figure is added up from your own rate agreement rather than written out, because this list is what you argue from.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $short := $sort($rows[status = \"paid short\"], function($a, $b) { $number($a.short) < $number($b.short) });\n  $missing := $rows[status = \"not on this statement at all\"];\n  $norate := $rows[status = \"no agreed rate found\"];\n  $ns := $count($short);\n  $nm := $count($missing);\n  $nr := $count($norate);\n  $flagged := $ns + $nm + $nr;\n  $shortTotal := $sum($append([0], $short.short));\n  $who := function($r) {(\n    $ins := $trim($string($r.insurer));\n    $string($r.policy) & ($ins != \"\" ? \" (\" & $ins & \")\" : \"\")\n  )};\n  $shortLine := function($r) {\n    \"- \" & $who($r) & \" — ₹\" & $inr($r.short) & \" short of the ₹\" & $inr($r.due) & \" due\"\n  };\n  $missLine := function($r) {\n    \"- \" & $who($r) & \" — premium ₹\" & $inr($r.premium)\n  };\n  $rateLine := function($r) {\n    \"- \" & $who($r) & \" — premium ₹\" & $inr($r.premium)\n  };\n  $block := function($rows, $total, $title, $line) {\n    $title & \"\\n\" & $join($map($rows[[0..4]], $line), \"\\n\")\n      & ($total > 5 ? \"\\n- and \" & $string($total - 5) & \" more\" : \"\")\n  };\n  {\n    \"summary\": $n = 0\n      ? \"This statement had no policy line on it that could be checked.\"\n      : ($n = 1 ? \"1 policy line checked\" : $string($n) & \" policy lines checked\")\n        & ($flagged = 0\n            ? \" and every one was paid correctly.\"\n            : ($flagged = 1 ? \", 1 needs taking up with the insurer\" : \", \" & $string($flagged) & \" need taking up with the insurer\")\n              & ($shortTotal > 0 ? \", ₹\" & $inr($shortTotal) & \" short in all.\" : \".\")\n              & ($ns = 0 ? \"\" : \"\\n\\n\" & $block($short, $ns, \"Paid short:\", $shortLine))\n              & ($nm = 0 ? \"\" : \"\\n\\n\" & $block($missing, $nm, \"Not on this statement at all:\", $missLine))\n              & ($nr = 0 ? \"\" : \"\\n\\n\" & $block($norate, $nr, \"No agreed rate on record — add these to your rate agreement:\", $rateLine))),\n    \"flagged_count\": $flagged,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_check.output.result}}"
+        }
+      },
+      "next": "s_finance",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_finance",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send finance the recovery list",
+      "purpose": "Turns a statement nobody had time to verify into a short list somebody can actually raise with the insurer this week.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.finance_whatsapp}}",
+        "text": "A brokerage statement has been checked against your rate agreement.\n\n{{$.steps.s_brief.output.summary}}\n\nRaise the short-paid and missing policies with the insurer while the statement is still current."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "policy_lines_checked": "{{$.steps.s_check.output.result}}",
+    "recovery_note": "{{$.steps.s_brief.output.summary}}",
+    "policies_needing_action": "{{$.steps.s_brief.output.flagged_count}}"
+  }
+}

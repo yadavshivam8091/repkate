@@ -1,0 +1,125 @@
+{
+  "provider": "coupa",
+  "display_name": "Coupa",
+  "provider_description": "Business spend management — automate procurement, approvals, purchase orders, and ERP integrations with the Coupa Core API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Coupa Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "Client ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "client_secret",
+          "label": "Client Secret",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "scope",
+          "label": "OAuth Scopes",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "E-Commerce",
+  "long_description": "Coupa is a E-Commerce platform. Business spend management — automate procurement, approvals, purchase orders, and ERP integrations with the Coupa Core API. This connector enables you to integrate Coupa into your workflows for automation of e-commerce tasks.",
+  "capability_ref": "connector.coupa.add_file_attachment_to_object",
+  "version": "1",
+  "action": "add_file_attachment_to_object",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds an attachment (an uploaded file or a link) to a Purchase Order, Supplier, or Contract in Coupa.",
+  "tags": [
+    "accounting",
+    "coupa"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "module": {
+        "type": "string",
+        "enum": [
+          "purchase_orders",
+          "suppliers",
+          "contracts"
+        ],
+        "description": "The type of record to attach the file to."
+      },
+      "parent_record": {
+        "description": "The record to attach to. Pick it by name after choosing a module."
+      },
+      "attachment_source": {
+        "type": "string",
+        "enum": [
+          "file",
+          "url"
+        ],
+        "description": "Choose whether to upload a file directly or attach a link (URL)."
+      },
+      "attachment": {
+        "description": "The file to upload or the URL to link."
+      },
+      "intent": {
+        "type": "string",
+        "description": "Optional Coupa attachment intent that controls who can see the attachment (e.g. `Supplier`). Leave empty to use the Coupa default."
+      }
+    },
+    "required": [
+      "module",
+      "parent_record",
+      "attachment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "coupa",
+    "action": "add_file_attachment_to_object",
+    "input_map": {
+      "module": "module",
+      "parent_record": "parentRecord",
+      "attachment_source": "attachmentSource",
+      "attachment": "attachment",
+      "intent": "intent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

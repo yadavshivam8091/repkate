@@ -1,0 +1,105 @@
+{
+  "provider": "emailoctopus",
+  "display_name": "EmailOctopus",
+  "provider_description": "Email marketing platform for list management, campaign sending, tagging & unsubscribes. Automate contact management and campaign engagement tracking.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "EmailOctopus is a Email platform. Email marketing platform for list management, campaign sending, tagging & unsubscribes. Automate contact management and campaign engagement tracking. This connector enables you to integrate EmailOctopus into your workflows for automation of email tasks.",
+  "capability_ref": "connector.emailoctopus.add_or_update_contact",
+  "version": "1",
+  "action": "add_or_update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a new contact to a list or updates an existing contact if one exists.",
+  "tags": [
+    "marketing",
+    "emailoctopus"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "list_id": {
+        "description": "The mailing list to use."
+      },
+      "email_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The contact's email address."
+      },
+      "fields": {
+        "description": "The contact's custom fields."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to associate with the contact. Existing tags will not be removed."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "subscribed",
+          "unsubscribed",
+          "pending"
+        ],
+        "description": "The status of the contact."
+      }
+    },
+    "required": [
+      "list_id",
+      "email_address",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "emailoctopus",
+    "action": "add_or_update_contact",
+    "input_map": {
+      "list_id": "list_id",
+      "email_address": "email_address",
+      "fields": "fields",
+      "tags": "tags",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

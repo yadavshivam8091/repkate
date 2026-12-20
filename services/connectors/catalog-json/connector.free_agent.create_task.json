@@ -1,0 +1,107 @@
+{
+  "provider": "free_agent",
+  "display_name": "FreeAgent",
+  "provider_description": "Accounting and invoicing software for small businesses",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.freeagent.com/v2/approve_app",
+        "token_url": "https://api.freeagent.com/v2/token_endpoint",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "FreeAgent is a Finance & Accounting platform. Accounting and invoicing software for small businesses. This connector enables you to integrate FreeAgent into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.free_agent.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a task inside a project",
+  "tags": [
+    "accounting",
+    "free_agent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select the project to create the task in"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the task"
+      },
+      "is_billable": {
+        "type": "boolean",
+        "description": "Whether this task is billable to clients"
+      },
+      "billing_rate": {
+        "type": "number",
+        "description": "The rate at which the project is billed per billing period"
+      },
+      "billing_period": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day"
+        ],
+        "description": "The period for billing rate"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Completed",
+          "Hidden"
+        ],
+        "description": "The status of the task"
+      }
+    },
+    "required": [
+      "project_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "free_agent",
+    "action": "create_task",
+    "input_map": {
+      "project_id": "project_id",
+      "name": "name",
+      "is_billable": "is_billable",
+      "billing_rate": "billing_rate",
+      "billing_period": "billing_period",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,101 @@
+{
+  "provider": "contextual_ai",
+  "display_name": "Contextual AI",
+  "provider_description": "Integrate with Contextual AI to automate document processing and AI workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Contextual AI is a AI / ML platform. Integrate with Contextual AI to automate document processing and AI workflows. This connector enables you to integrate Contextual AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.contextual_ai.ingest_document",
+  "version": "1",
+  "action": "ingest_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload and ingest a document into a Contextual AI datastore",
+  "tags": [
+    "artificial_intelligence",
+    "contextual_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "datastore_id": {
+        "description": "Select the datastore to upload the document to"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The document file to upload (PDF, HTML, DOC, DOCX, PPT, PPTX)"
+      },
+      "custom_metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional custom metadata as key-value pairs (max 15 fields, 2KB total)"
+      },
+      "configuration": {
+        "type": "string",
+        "description": "Optional configuration override in JSON format for this specific document"
+      }
+    },
+    "required": [
+      "datastore_id",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contextual_ai",
+    "action": "ingest_document",
+    "input_map": {
+      "datastore_id": "datastoreId",
+      "file": "file",
+      "custom_metadata": "customMetadata",
+      "configuration": "configuration"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

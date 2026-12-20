@@ -1,0 +1,130 @@
+{
+  "provider": "pushover",
+  "display_name": "Pushover",
+  "provider_description": "Simple push notification service",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "Api Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "user_key",
+          "label": "User Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Pushover is a Communication platform. Simple push notification service. This connector enables you to integrate Pushover into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.pushover.send_notification",
+  "version": "1",
+  "action": "send_notification",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a notification to Pushover",
+  "tags": [
+    "communication",
+    "pushover"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "The title of the notification"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message to send"
+      },
+      "html": {
+        "type": "boolean",
+        "description": "To enable HTML parsing"
+      },
+      "priority": {
+        "type": "number",
+        "description": "The priority of the notification (-2 to 2). -2 is lowest priority. If set to 2, you should also specify Retry and Expire."
+      },
+      "retry": {
+        "type": "number",
+        "description": "Works only if priority is set to 2. Specifies how often (in seconds) the Pushover servers will send the same notification to the user."
+      },
+      "expire": {
+        "type": "number",
+        "description": "Works only if priority is set to 2. Specifies how many seconds your notification will continue to be retried for (every retry seconds)."
+      },
+      "url": {
+        "type": "string",
+        "description": "A supplementary URL to show with your message."
+      },
+      "url_title": {
+        "type": "string",
+        "description": "A title for the URL specified as the url input parameter, otherwise just the URL is shown."
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "a Unix timestamp of a time to display instead of when our API received it."
+      },
+      "device": {
+        "type": "string",
+        "description": "The name of one of your devices to send just to that device instead of all devices."
+      }
+    },
+    "required": [
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pushover",
+    "action": "send_notification",
+    "input_map": {
+      "title": "title",
+      "message": "message",
+      "html": "html",
+      "priority": "priority",
+      "retry": "retry",
+      "expire": "expire",
+      "url": "url",
+      "url_title": "url_title",
+      "timestamp": "timestamp",
+      "device": "device"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

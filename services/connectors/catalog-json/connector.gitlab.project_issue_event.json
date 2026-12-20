@@ -1,0 +1,86 @@
+{
+  "provider": "gitlab",
+  "display_name": "GitLab",
+  "provider_description": "Collaboration tool for developers",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://gitlab.com/oauth/authorize",
+        "token_url": "https://gitlab.com/oauth/token",
+        "scopes": [
+          "api",
+          "read_user"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitLab is a Developer Tools platform. Collaboration tool for developers. This connector enables you to integrate GitLab into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.gitlab.project_issue_event",
+  "version": "1",
+  "action": "project_issue_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers on project issue events when an issue is created or when an existing issue is updated, closed, or reopened.",
+  "tags": [
+    "developer_tools",
+    "gitlab"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project"
+      },
+      "actiontype": {
+        "type": "string",
+        "enum": [
+          "all",
+          "open",
+          "close",
+          "update"
+        ],
+        "description": "Issue Event type for trigger"
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gitlab",
+    "action": "project_issue_event",
+    "input_map": {
+      "project_id": "projectId",
+      "actiontype": "actiontype"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

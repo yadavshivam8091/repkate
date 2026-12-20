@@ -1,0 +1,220 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.evse_update",
+  "version": "1",
+  "action": "evse_update",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an EVSE.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "evse": {
+        "type": "number"
+      },
+      "include": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "chargingProfile",
+            "connectors",
+            "externalAppData"
+          ]
+        }
+      },
+      "physical_reference": {
+        "type": "string",
+        "description": "The identifier that is presented to the users, so they can identify the EVSE at the location."
+      },
+      "current_type": {
+        "type": "string",
+        "enum": [
+          "ac",
+          "dc"
+        ],
+        "description": "Type of current available on the EVSE:\n- **ac**: Alternating Current (AC) charging\n- **dc**: Direct Current (DC) fast charging\n"
+      },
+      "label": {
+        "type": "string",
+        "description": "The EVSE label will be exposed and visualized in the mobile application"
+      },
+      "network_id": {
+        "type": "string",
+        "description": "The OCPP evse identifier (should be consecutive numbers starting from 1)"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "enabled",
+          "disabled",
+          "out of order"
+        ],
+        "description": "For roaming EVSEs the status can only be updated if the option for manual management of EVSEs is enabled for the roaming CPO."
+      },
+      "mid_meter_certification_end_year": {
+        "type": "number",
+        "description": "The mid meter certification end year."
+      },
+      "tariff_group_id": {
+        "type": "number",
+        "description": "The ID of the tariff group attached to the EVSE. If the EVSE is not roaming and tariffGroupId is not specified, the default (free) tariff will be assigned. For roaming EVSEs the Tariff Group can only be updated if the option for manual management of EVSEs is enabled for the roaming CPO."
+      },
+      "allows_reservation": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Manages whether reservations are allowed on this EVSE. Requires the Reservations to be activated for the system in order to enable for the EVSE."
+      },
+      "booking_enabled": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Indicates if the EVSE can be booked. Requires the Bookings to be activated for the operator and automatically enables allowsReservation when set to true."
+      },
+      "power_options_max_power": {
+        "type": "number",
+        "description": "in Wh."
+      },
+      "power_options_max_voltage": {
+        "type": "string",
+        "enum": [
+          "230",
+          "380",
+          "400",
+          "480",
+          "120",
+          "208",
+          "240",
+          "110-130",
+          "220-240"
+        ],
+        "description": "The maxVoltage of a charge point can fluctuate. Hence, when creating a charge point in the system, the maxVoltage is given as a range. For OCPI purposes it maps as follows: 220-240 = 230 110-130 = 120 400 = 400 380 = 380."
+      },
+      "power_options_max_amperage": {
+        "type": "number"
+      },
+      "power_options_phases": {
+        "type": "string",
+        "enum": [
+          "single_phase",
+          "three_phase",
+          "split_phase"
+        ]
+      },
+      "power_options_phase_rotation": {
+        "type": "string",
+        "enum": [
+          "RST",
+          "RTS",
+          "SRT",
+          "STR",
+          "TRS",
+          "TSR"
+        ],
+        "description": "`R` stands for `L1`, </br> `S` - for `L2` </br> `T` - for `L3` </br> So for example `RST` = `L1`, `L2`, `L3`, while `RTS` = `L1`, `L3`, `L2`, etc."
+      },
+      "power_options_connected_phase": {
+        "type": "string",
+        "enum": [
+          "L1",
+          "L2",
+          "L3",
+          "L1_L2",
+          "L1_L3",
+          "L2_L3"
+        ],
+        "description": "Specifies the active line conductors used in the circuit. - `L1_L2` - Valid when `phases` = `split_phase` in electrical configuration `star` or `phases` = `single_phase` in electrical configuration `delta` - `L2_L3` - Valid when `phases` = `split_phase` in electrical configuration `star` or `phases` = `single_phase` in electrical configuration `delta` - `L1_L3` - Valid when `phases` = `split_phase` in electrical configuration `star` or `phases` = `single_phase` in electrical configuration `delta` - `L1` - Valid when `phases` = `single_phase` in electrical configuration `star` - `L2` - Valid when `phases` = `single_phase` in electrical configuration `star` - `L3` - Valid when `phases` = `single_phase` in electrical configuration `star`."
+      },
+      "external_id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "evse"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "evseUpdate",
+    "input_map": {
+      "evse": "evse",
+      "include": "include",
+      "physical_reference": "physicalReference",
+      "current_type": "currentType",
+      "label": "label",
+      "network_id": "networkId",
+      "status": "status",
+      "mid_meter_certification_end_year": "midMeterCertificationEndYear",
+      "tariff_group_id": "tariffGroupId",
+      "allows_reservation": "allowsReservation",
+      "booking_enabled": "bookingEnabled",
+      "power_options_max_power": "powerOptions__maxPower",
+      "power_options_max_voltage": "powerOptions__maxVoltage",
+      "power_options_max_amperage": "powerOptions__maxAmperage",
+      "power_options_phases": "powerOptions__phases",
+      "power_options_phase_rotation": "powerOptions__phaseRotation",
+      "power_options_connected_phase": "powerOptions__connectedPhase",
+      "external_id": "externalId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,151 @@
+{
+  "provider": "mailchimp",
+  "display_name": "Mailchimp",
+  "provider_description": "All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.mailchimp.com/oauth2/authorize",
+        "token_url": "https://login.mailchimp.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailchimp is a Email platform. All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications. This connector enables you to integrate Mailchimp into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailchimp.create_campaign",
+  "version": "1",
+  "action": "create_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Mailchimp campaign",
+  "tags": [
+    "marketing",
+    "mailchimp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_type": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "plaintext",
+          "ab",
+          "rss",
+          "variate"
+        ],
+        "description": "The type of campaign to create"
+      },
+      "list_id": {
+        "description": "Audience you want to add the contact to"
+      },
+      "subject_line": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subject line for the campaign"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the campaign"
+      },
+      "from_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name that will appear in the \"From\" field"
+      },
+      "from_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address that will appear in the \"From\" field"
+      },
+      "reply_to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address that will receive replies"
+      },
+      "to_name": {
+        "type": "string",
+        "description": "The name that will appear in the \"To\" field (e.g., *|FNAME|*)"
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "template",
+          "html",
+          "url",
+          "multichannel"
+        ],
+        "description": "How the campaign content is put together"
+      },
+      "content_url": {
+        "type": "string",
+        "description": "The URL where the campaign content is hosted (required if content_type is \"url\")"
+      },
+      "template_id": {
+        "type": "string",
+        "description": "The ID of the template to use (required if content_type is \"template\")"
+      },
+      "html_content": {
+        "type": "string",
+        "description": "The HTML content for the campaign (required if content_type is \"html\")"
+      }
+    },
+    "required": [
+      "campaign_type",
+      "list_id",
+      "subject_line",
+      "title",
+      "from_name",
+      "from_email",
+      "reply_to",
+      "content_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailchimp",
+    "action": "create_campaign",
+    "input_map": {
+      "campaign_type": "campaign_type",
+      "list_id": "list_id",
+      "subject_line": "subject_line",
+      "title": "title",
+      "from_name": "from_name",
+      "from_email": "from_email",
+      "reply_to": "reply_to",
+      "to_name": "to_name",
+      "content_type": "content_type",
+      "content_url": "content_url",
+      "template_id": "template_id",
+      "html_content": "html_content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

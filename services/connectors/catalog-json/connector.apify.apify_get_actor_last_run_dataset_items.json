@@ -1,0 +1,124 @@
+{
+  "provider": "apify",
+  "display_name": "Apify",
+  "provider_description": "Access Apify tools for web scraping, data extraction, and automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "apikey",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "apikey"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Apify is a Developer Tools platform. Access Apify tools for web scraping, data extraction, and automation. This connector enables you to integrate Apify into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.apify.apify_get_actor_last_run_dataset_items",
+  "version": "1",
+  "action": "apify_get_actor_last_run_dataset_items",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the dataset items of an Actor's most recent run by actor ID.",
+  "tags": [
+    "business_intelligence",
+    "apify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "actor_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID (or \"username~actor-name\") of the Actor. Obtain it from Find Actor or List Actors."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "SUCCEEDED",
+          "FAILED",
+          "RUNNING",
+          "ABORTED",
+          "TIMED-OUT"
+        ],
+        "description": "Optionally restrict to the last run with this status (e.g. SUCCEEDED)."
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of items to skip at the start. Default 0."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of items to return. Must be greater than 0."
+      }
+    },
+    "required": [
+      "actor_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "description": "Items"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "total": {
+        "type": "number",
+        "description": "Total"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Offset"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Limit"
+      },
+      "actor_id": {
+        "description": "Actor ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apify",
+    "action": "apify_get_actor_last_run_dataset_items",
+    "input_map": {
+      "actor_id": "actorId",
+      "status": "status",
+      "offset": "offset",
+      "limit": "limit"
+    },
+    "output_map": {
+      "items": "items",
+      "count": "count",
+      "total": "total",
+      "offset": "offset",
+      "limit": "limit",
+      "actor_id": "actorId"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

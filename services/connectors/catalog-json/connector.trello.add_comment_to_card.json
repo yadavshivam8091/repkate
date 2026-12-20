@@ -1,0 +1,143 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.add_comment_to_card",
+  "version": "1",
+  "action": "add_comment_to_card",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a comment to a Trello card.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "card_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the card to comment on. Obtain it from Search Cards."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Comment Text"
+      }
+    },
+    "required": [
+      "card_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Comment ID"
+      },
+      "type": {
+        "description": "Type"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Text"
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Card ID"
+              },
+              "name": {
+                "description": "Name"
+              }
+            },
+            "description": "Card"
+          },
+          "dateLastEdited": {
+            "type": "string",
+            "description": "Last Edited"
+          }
+        },
+        "description": "Data"
+      },
+      "member_creator": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Member ID"
+          },
+          "fullName": {
+            "description": "Full Name"
+          },
+          "username": {
+            "description": "Username"
+          }
+        },
+        "description": "Member Creator"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "add_comment_to_card",
+    "input_map": {
+      "card_id": "card_id",
+      "text": "text"
+    },
+    "output_map": {
+      "id": "id",
+      "type": "type",
+      "date": "date",
+      "data": "data",
+      "member_creator": "memberCreator"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

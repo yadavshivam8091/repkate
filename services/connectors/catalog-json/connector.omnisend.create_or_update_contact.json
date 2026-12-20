@@ -1,0 +1,127 @@
+{
+  "provider": "omnisend",
+  "display_name": "Omnisend",
+  "provider_description": "All-in-one ecommerce marketing platform for email, SMS, and push notification campaigns with powerful automation and segmentation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Omnisend is a Email platform. All-in-one ecommerce marketing platform for email, SMS, and push notification campaigns with powerful automation and segmentation. This connector enables you to integrate Omnisend into your workflows for automation of email tasks.",
+  "capability_ref": "connector.omnisend.create_or_update_contact",
+  "version": "1",
+  "action": "create_or_update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact or update an existing contact in Omnisend. If a contact with the same email already exists, it will be updated.",
+  "tags": [
+    "marketing",
+    "sales_and_crm",
+    "omnisend"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Contact email address (used as identifier)."
+      },
+      "email_status": {
+        "type": "string",
+        "enum": [
+          "subscribed",
+          "unsubscribed",
+          "nonSubscribed"
+        ],
+        "description": "The subscription status for the email channel."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "Contact first name."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Contact last name."
+      },
+      "country": {
+        "type": "string",
+        "description": "Contact country name."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+      },
+      "city": {
+        "type": "string",
+        "description": "Contact city."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to assign to the contact."
+      },
+      "send_welcome_message": {
+        "type": "boolean",
+        "description": "Send a welcome email to the contact upon creation."
+      }
+    },
+    "required": [
+      "email",
+      "email_status"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omnisend",
+    "action": "create_or_update_contact",
+    "input_map": {
+      "email": "email",
+      "email_status": "emailStatus",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "country": "country",
+      "country_code": "countryCode",
+      "city": "city",
+      "tags": "tags",
+      "send_welcome_message": "sendWelcomeMessage"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

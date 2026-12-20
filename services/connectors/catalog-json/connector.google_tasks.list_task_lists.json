@@ -1,0 +1,91 @@
+{
+  "provider": "google_tasks",
+  "display_name": "Google Tasks",
+  "provider_description": "Task list management application",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/tasks"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Google Tasks is a Project Management platform. Task list management application. This connector enables you to integrate Google Tasks into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.google_tasks.list_task_lists",
+  "version": "1",
+  "action": "list_task_lists",
+  "type": "action",
+  "category": "connector",
+  "description": "List the authenticated user's task lists (id and title).",
+  "tags": [
+    "productivity",
+    "google_tasks"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of task lists to return (1–100). Defaults to 20 when omitted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "task_lists": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "Title"
+            },
+            "id": {
+              "description": "Task List ID"
+            },
+            "updated": {
+              "type": "string",
+              "description": "Updated At"
+            }
+          }
+        },
+        "description": "Task Lists"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_tasks",
+    "action": "list_task_lists",
+    "input_map": {
+      "max_results": "max_results"
+    },
+    "output_map": {
+      "task_lists": "taskLists",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

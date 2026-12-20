@@ -1,0 +1,117 @@
+{
+  "provider": "lobstermail",
+  "display_name": "LobsterMail",
+  "provider_description": "Email infrastructure for AI agents — create inboxes, send and receive email, search, threads, and webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "LobsterMail is a Email platform. Email infrastructure for AI agents — create inboxes, send and receive email, search, threads, and webhooks. This connector enables you to integrate LobsterMail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.lobstermail.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email from one of your LobsterMail inboxes. Requires a verified account (Tier 1+).",
+  "tags": [
+    "communication",
+    "lobstermail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "description": "Select the inbox to send from. Must be an active inbox on your account."
+      },
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "Recipient email addresses (up to 50)."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email subject line."
+      },
+      "body_text": {
+        "type": "string",
+        "description": "Plain text version of the email. At least one of Plain Text or HTML body is required."
+      },
+      "body_html": {
+        "type": "string",
+        "description": "HTML version of the email. If only HTML is provided, a plain-text version is auto-generated."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "Additional recipients to CC on the email."
+      },
+      "in_reply_to": {
+        "type": "string",
+        "description": "Message-ID of the email you are replying to (for threading). You can get this from the \"Get Email\" action output."
+      },
+      "thread_id": {
+        "type": "string",
+        "description": "ID of an existing thread to add this email to. Leave empty to start a new thread."
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "subject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lobstermail",
+    "action": "send_email",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "subject": "subject",
+      "body_text": "body_text",
+      "body_html": "body_html",
+      "cc": "cc",
+      "in_reply_to": "in_reply_to",
+      "thread_id": "thread_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

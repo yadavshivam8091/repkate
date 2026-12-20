@@ -1,0 +1,90 @@
+{
+  "provider": "mem",
+  "display_name": "Mem",
+  "provider_description": "Capture and organize your thoughts using Mem.ai",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Mem is a AI / ML platform. Capture and organize your thoughts using Mem.ai. This connector enables you to integrate Mem into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.mem.create_note",
+  "version": "1",
+  "action": "create_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Log a plain-text Markdown note into Mem, optionally with formatting, templates, collections, and timestamps.",
+  "tags": [
+    "productivity",
+    "mem"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown-formatted content. First line is treated as the note title."
+      },
+      "id": {
+        "type": "string",
+        "description": "Optional UUID to assign to the note."
+      },
+      "add_to_collections": {
+        "type": "array",
+        "items": {},
+        "description": "Collection titles or IDs to assign this note to. New collections will be created if they don’t exist."
+      }
+    },
+    "required": [
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mem",
+    "action": "create_note",
+    "input_map": {
+      "content": "content",
+      "id": "id",
+      "add_to_collections": "add_to_collections"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

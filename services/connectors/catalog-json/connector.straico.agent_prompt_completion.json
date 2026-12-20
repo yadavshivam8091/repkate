@@ -1,0 +1,114 @@
+{
+  "provider": "straico",
+  "display_name": "Straico",
+  "provider_description": "All-in-one generative AI platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Straico is a AI / ML platform. All-in-one generative AI platform. This connector enables you to integrate Straico into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.straico.agent_prompt_completion",
+  "version": "1",
+  "action": "agent_prompt_completion",
+  "type": "action",
+  "category": "connector",
+  "description": "Prompt an agent with a message and get a response",
+  "tags": [
+    "artificial_intelligence",
+    "straico"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "agent_id": {
+        "description": "Select the agent to prompt."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text prompt for the agent"
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "similarity",
+          "mmr",
+          "similarity_score_threshold"
+        ],
+        "description": "The search type to use for RAG model"
+      },
+      "k": {
+        "type": "number",
+        "description": "Number of documents to return"
+      },
+      "fetch_k": {
+        "type": "number",
+        "description": "Amount of documents to pass to MMR algorithm"
+      },
+      "lambda_mult": {
+        "type": "number",
+        "description": "Diversity of results returned by MMR (0 for minimum, 1 for maximum)"
+      },
+      "score_threshold": {
+        "type": "number",
+        "description": "Minimum relevance threshold for similarity_score_threshold"
+      }
+    },
+    "required": [
+      "agent_id",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "straico",
+    "action": "agent_prompt_completion",
+    "input_map": {
+      "agent_id": "agentId",
+      "prompt": "prompt",
+      "search_type": "searchType",
+      "k": "k",
+      "fetch_k": "fetchK",
+      "lambda_mult": "lambdaMult",
+      "score_threshold": "scoreThreshold"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,109 @@
+{
+  "provider": "denser_ai",
+  "display_name": "Denser.ai",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "chatbot_id",
+          "label": "Chatbot ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "chatbot_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Denser.ai is a AI / ML platform. This connector enables you to integrate Denser.ai into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.denser_ai.process_input_text",
+  "version": "1",
+  "action": "process_input_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Input text processed by the chatbot",
+  "tags": [
+    "artificial_intelligence",
+    "denser_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The question to be processed by the chatbot"
+      },
+      "prompt": {
+        "type": "string",
+        "description": "The prompt to be used by the chatbot e.g., \"Please provide your answer in the following format: ...\""
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "gpt-3.5",
+          "gpt-4o-mini",
+          "gpt-4",
+          "gpt-4o",
+          "claude-3-5-sonnet",
+          "claude-3-5-haiku",
+          "claude-3-7-sonnet"
+        ],
+        "description": "The model to be used by the chatbot (e.g., gpt-3.5, gpt-4)"
+      },
+      "citation": {
+        "type": "boolean",
+        "description": "Whether to include citations in the response"
+      }
+    },
+    "required": [
+      "question"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "denser_ai",
+    "action": "processInputText",
+    "input_map": {
+      "question": "question",
+      "prompt": "prompt",
+      "model": "model",
+      "citation": "citation"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

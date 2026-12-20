@@ -1,0 +1,85 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.upsert_team",
+  "version": "1",
+  "action": "upsert_team",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or update a team. The team ID is derived from the team name; repeated calls with the same name update the same team (requires admin permissions on update).",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Team name (max 100 characters)"
+      },
+      "logo": {
+        "type": "string",
+        "description": "URL to the team logo image"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "upsert_team",
+    "input_map": {
+      "name": "name",
+      "logo": "logo"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

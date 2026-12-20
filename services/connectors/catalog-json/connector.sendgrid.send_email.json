@@ -1,0 +1,159 @@
+{
+  "provider": "sendgrid",
+  "display_name": "SendGrid",
+  "provider_description": "Email delivery service for sending transactional and marketing emails",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "data_residency",
+          "label": "Data Residency",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "SendGrid is a Email platform. Email delivery service for sending transactional and marketing emails. This connector enables you to integrate SendGrid into your workflows for automation of email tasks.",
+  "capability_ref": "connector.sendgrid.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a text or HTML email",
+  "tags": [
+    "communication",
+    "marketing",
+    "sendgrid"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "Emails of the recipients"
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender email, must be on your SendGrid"
+      },
+      "from_name": {
+        "type": "string",
+        "description": "Sender name"
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Email to receive replies on (defaults to sender)"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "content_type": {
+        "description": "Content Type"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTML is only allowed if you selected HTML as type"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File to attach to the email you want to send"
+            },
+            "name": {
+              "type": "string",
+              "description": "In case you want to change the name of the attachment"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Attachments"
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "subject",
+      "content_type",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sendgrid",
+    "action": "send_email",
+    "input_map": {
+      "to": "to",
+      "from": "from",
+      "from_name": "from_name",
+      "reply_to": "reply_to",
+      "subject": "subject",
+      "content_type": "content_type",
+      "content": "content",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

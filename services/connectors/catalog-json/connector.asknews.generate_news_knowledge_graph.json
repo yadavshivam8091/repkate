@@ -1,0 +1,142 @@
+{
+  "provider": "asknews",
+  "display_name": "AskNews",
+  "provider_description": "AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AskNews is a Developer Tools platform. AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API. This connector enables you to integrate AskNews into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.asknews.generate_news_knowledge_graph",
+  "version": "1",
+  "action": "generate_news_knowledge_graph",
+  "type": "action",
+  "category": "connector",
+  "description": "Build a custom mega-news-knowledge graph with fully disambiguated entities and relationships",
+  "tags": [
+    "commerce",
+    "asknews"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Natural language query for building the graph"
+      },
+      "return_articles": {
+        "type": "boolean",
+        "description": "Include articles in the response"
+      },
+      "min_cluster_probability": {
+        "type": "number",
+        "description": "Minimum cluster probability for disambiguation (0-1)"
+      },
+      "geo_diambiguation": {
+        "type": "boolean",
+        "description": "Use geographic disambiguation for entities"
+      },
+      "query_method": {
+        "type": "string",
+        "enum": [
+          "kw",
+          "nl",
+          "both"
+        ],
+        "description": "Search method for the query"
+      },
+      "n_articles": {
+        "type": "number",
+        "description": "Number of articles to use for building the graph"
+      },
+      "historical": {
+        "type": "boolean",
+        "description": "Search historical archive instead of recent news"
+      },
+      "hours_back": {
+        "type": "number",
+        "description": "Number of hours back to search"
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "Business",
+            "Technology",
+            "Science",
+            "Politics",
+            "Sports",
+            "Entertainment",
+            "Health",
+            "Finance"
+          ]
+        },
+        "description": "Filter by news categories"
+      },
+      "visualize_with": {
+        "type": "string",
+        "description": "Request a visualization format (e.g., mermaid, svg)"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "asknews",
+    "action": "generateNewsKnowledgeGraph",
+    "input_map": {
+      "query": "query",
+      "return_articles": "returnArticles",
+      "min_cluster_probability": "minClusterProbability",
+      "geo_diambiguation": "geoDiambiguation",
+      "query_method": "queryMethod",
+      "n_articles": "nArticles",
+      "historical": "historical",
+      "hours_back": "hoursBack",
+      "categories": "categories",
+      "visualize_with": "visualizeWith"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,105 @@
+{
+  "provider": "pdf_co",
+  "display_name": "PDF.co",
+  "provider_description": "Automate PDF conversion, editing, extraction",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "PDF.co is a Documents & E-Sign platform. Automate PDF conversion, editing, extraction. This connector enables you to integrate PDF.co into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.pdf_co.extract_text_from_pdf",
+  "version": "1",
+  "action": "extract_text_from_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Extracts plain text content from a PDF document.",
+  "tags": [
+    "productivity",
+    "content_and_files",
+    "pdf_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL of the PDF file to extract text from."
+      },
+      "pages": {
+        "type": "string",
+        "description": "Comma-separated page numbers or ranges (e.g., \"0,2,5-10\"). Leave empty for all pages."
+      },
+      "password": {
+        "type": "string",
+        "description": "Password if the source PDF is protected."
+      },
+      "output_name": {
+        "type": "string",
+        "description": "Desired name for the output PDF file (e.g., \"result.pdf\")."
+      },
+      "http_username": {
+        "type": "string",
+        "description": "HTTP auth username if required to access source url."
+      },
+      "http_password": {
+        "type": "string",
+        "description": "HTTP auth password if required to access source url."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf_co",
+    "action": "extract_text_from_pdf",
+    "input_map": {
+      "url": "url",
+      "pages": "pages",
+      "password": "password",
+      "output_name": "outputName",
+      "http_username": "httpUsername",
+      "http_password": "httpPassword"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

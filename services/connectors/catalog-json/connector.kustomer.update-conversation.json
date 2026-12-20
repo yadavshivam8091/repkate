@@ -1,0 +1,120 @@
+{
+  "provider": "kustomer",
+  "display_name": "Kustomer",
+  "provider_description": "Create and manage Kustomer customers, conversations, and custom objects.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Kustomer is a CRM platform. Create and manage Kustomer customers, conversations, and custom objects. This connector enables you to integrate Kustomer into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.kustomer.update-conversation",
+  "version": "1",
+  "action": "update-conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing conversation in Kustomer.",
+  "tags": [
+    "customer_support",
+    "kustomer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Kustomer ID of the conversation to update. You can get this from the \"Create Conversation\" action output or from the URL when viewing a conversation in Kustomer."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "done",
+          "snoozed"
+        ],
+        "description": "Change the status of the conversation."
+      },
+      "priority": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "description": "Conversation priority from 1 (lowest) to 5 (highest)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Update the subject or title of the conversation."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "in",
+          "out"
+        ],
+        "description": "\"Inbound\" means the customer initiated the conversation; \"Outbound\" means your team initiated it."
+      },
+      "reply_channel": {
+        "type": "string",
+        "description": "The channel used to reply in this conversation (e.g. \"email\", \"chat\")."
+      }
+    },
+    "required": [
+      "conversation_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kustomer",
+    "action": "update-conversation",
+    "input_map": {
+      "conversation_id": "conversationId",
+      "status": "status",
+      "priority": "priority",
+      "name": "name",
+      "direction": "direction",
+      "reply_channel": "replyChannel"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

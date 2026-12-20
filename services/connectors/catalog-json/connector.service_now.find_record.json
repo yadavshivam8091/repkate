@@ -1,0 +1,137 @@
+{
+  "provider": "service_now",
+  "display_name": "ServiceNow",
+  "provider_description": "Enterprise IT service management platform for incident, change, and service request management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instance_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ServiceNow is a Forms & Surveys platform. Enterprise IT service management platform for incident, change, and service request management. This connector enables you to integrate ServiceNow into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.service_now.find_record",
+  "version": "1",
+  "action": "find_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for records in a table using a query",
+  "tags": [
+    "productivity",
+    "service_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "description": "ServiceNow table to work with"
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Encoded query string (e.g., state=1^priority=1)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum records to return"
+      },
+      "fields": {
+        "type": "array",
+        "items": {},
+        "description": "Specific fields to include in response (optional)"
+      },
+      "sysparm_display_value": {
+        "type": "string",
+        "enum": [
+          "false",
+          "true",
+          "all"
+        ],
+        "description": "How to format the response data"
+      },
+      "sysparm_exclude_reference_link": {
+        "type": "boolean",
+        "description": "Exclude API links for reference fields"
+      },
+      "sysparm_query_no_domain": {
+        "type": "boolean",
+        "description": "Include records from all domains"
+      },
+      "sysparm_view": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "mobile",
+          "both"
+        ],
+        "description": "View context for returned fields"
+      }
+    },
+    "required": [
+      "table",
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "service_now",
+    "action": "find_record",
+    "input_map": {
+      "table": "table",
+      "query": "query",
+      "limit": "limit",
+      "fields": "fields",
+      "sysparm_display_value": "sysparm_display_value",
+      "sysparm_exclude_reference_link": "sysparm_exclude_reference_link",
+      "sysparm_query_no_domain": "sysparm_query_no_domain",
+      "sysparm_view": "sysparm_view"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

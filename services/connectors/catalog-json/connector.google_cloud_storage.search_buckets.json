@@ -1,0 +1,105 @@
+{
+  "provider": "google_cloud_storage",
+  "display_name": "Google Cloud Storage",
+  "provider_description": "Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/devstorage.read_write",
+          "https://www.googleapis.com/auth/devstorage.full_control",
+          "https://www.googleapis.com/auth/cloud-platform.read-only",
+          "https://www.googleapis.com/auth/pubsub"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Cloud Storage is a Storage & File Management platform. Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers. This connector enables you to integrate Google Cloud Storage into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_cloud_storage.search_buckets",
+  "version": "1",
+  "action": "search_buckets",
+  "type": "action",
+  "category": "connector",
+  "description": "Search buckets by name. Perfect for finding buckets in your project.",
+  "tags": [
+    "content_and_files",
+    "google_cloud_storage"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project"
+      },
+      "prefix": {
+        "type": "string",
+        "description": "Filter buckets whose names begin with this prefix"
+      },
+      "include_soft_deleted": {
+        "type": "boolean",
+        "description": "Include soft-deleted bucket versions in results"
+      },
+      "projection": {
+        "type": "string",
+        "enum": [
+          "noAcl",
+          "full"
+        ],
+        "description": "Set of properties to return"
+      },
+      "page_token": {
+        "type": "string",
+        "description": "Token for pagination (from previous response)"
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of buckets to return"
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_cloud_storage",
+    "action": "search_buckets",
+    "input_map": {
+      "project_id": "projectId",
+      "prefix": "prefix",
+      "include_soft_deleted": "includeSoftDeleted",
+      "projection": "projection",
+      "page_token": "pageToken",
+      "max_results": "maxResults"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

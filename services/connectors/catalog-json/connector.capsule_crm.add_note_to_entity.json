@@ -1,0 +1,95 @@
+{
+  "provider": "capsule_crm",
+  "display_name": "Capsule CRM",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.capsulecrm.com/oauth/authorise",
+        "token_url": "https://api.capsulecrm.com/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Capsule CRM is a CRM platform. This connector enables you to integrate Capsule CRM into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.capsule_crm.add_note_to_entity",
+  "version": "1",
+  "action": "add_note_to_entity",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a comment/note to an entity (e.g., contact, opportunity, project).",
+  "tags": [
+    "capsule_crm"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body of the note."
+      },
+      "entity_type": {
+        "type": "string",
+        "enum": [
+          "party",
+          "opportunity",
+          "project"
+        ],
+        "description": "The type of entity to add the note to."
+      },
+      "entity_id": {
+        "description": "Entity"
+      },
+      "activity_type_id": {
+        "description": "The activity type for this entry. Defaults to \"Note\"."
+      }
+    },
+    "required": [
+      "content",
+      "entity_type",
+      "entity_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "capsule_crm",
+    "action": "add_note_to_entity",
+    "input_map": {
+      "content": "content",
+      "entity_type": "entityType",
+      "entity_id": "entityId",
+      "activity_type_id": "activityTypeId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

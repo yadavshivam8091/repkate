@@ -1,0 +1,90 @@
+{
+  "provider": "reply_io",
+  "display_name": "Reply.io",
+  "provider_description": "Sales engagement platform for contacts, campaigns, and outbound outreach workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "reply_io",
+          "label": "Reply.io",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "reply_io"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Reply.io is a Marketing platform. Sales engagement platform for contacts, campaigns, and outbound outreach workflows. This connector enables you to integrate Reply.io into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.reply_io.push_to_campaign",
+  "version": "1",
+  "action": "push_to_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Enrol an existing contact in a campaign so they start receiving outreach emails. Enable \"Force Push\" to move the contact even if they are already active in another campaign.",
+  "tags": [
+    "sales_and_crm",
+    "marketing",
+    "reply_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "description": "The Reply.io campaign to use."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the contact to add to the campaign."
+      },
+      "force_push": {
+        "type": "boolean",
+        "description": "Move the contact into this campaign even if they are already active in another campaign. Leave off to skip contacts already in an active campaign."
+      }
+    },
+    "required": [
+      "campaign_id",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "reply_io",
+    "action": "push_to_campaign",
+    "input_map": {
+      "campaign_id": "campaignId",
+      "email": "email",
+      "force_push": "forcePush"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

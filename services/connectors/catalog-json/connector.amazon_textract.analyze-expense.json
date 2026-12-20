@@ -1,0 +1,98 @@
+{
+  "provider": "amazon_textract",
+  "display_name": "AWS Textract",
+  "provider_description": "Extract text, forms, tables, signatures, and structured data from documents using AWS Textract.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AWS Textract is a AI / ML platform. Extract text, forms, tables, signatures, and structured data from documents using AWS Textract. This connector enables you to integrate AWS Textract into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.amazon_textract.analyze-expense",
+  "version": "1",
+  "action": "analyze-expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract structured data from receipts and invoices: vendor name, totals, tax, line items, and more. Works best with clearly formatted receipts and invoices.",
+  "tags": [
+    "developer_tools",
+    "amazon_textract"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "enum": [
+          "file",
+          "s3"
+        ],
+        "description": "Choose how to provide the document — upload a file directly or reference one already in S3."
+      },
+      "document": {
+        "description": "Document"
+      }
+    },
+    "required": [
+      "document"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_textract",
+    "action": "analyze-expense",
+    "input_map": {
+      "source": "source",
+      "document": "document"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

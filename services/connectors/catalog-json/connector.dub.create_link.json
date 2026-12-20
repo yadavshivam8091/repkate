@@ -1,0 +1,206 @@
+{
+  "provider": "dub",
+  "display_name": "Dub",
+  "provider_description": "Dub is the modern link attribution platform for creating, managing, and analysing short links, tracking conversions, and running affiliate programmes.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Dub is a Developer Tools platform. Dub is the modern link attribution platform for creating, managing, and analysing short links, tracking conversions, and running affiliate programmes. This connector enables you to integrate Dub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.dub.create_link",
+  "version": "1",
+  "action": "create_link",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new shortened link in your Dub workspace.",
+  "tags": [
+    "marketing",
+    "developer_tools",
+    "dub"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The full destination URL the short link should redirect to."
+      },
+      "domain": {
+        "type": "string",
+        "description": "The domain to use for the short link (e.g. `dub.sh`). If omitted, the primary workspace domain is used."
+      },
+      "key": {
+        "type": "string",
+        "description": "Custom slug for the short link (e.g. `my-promo`). If omitted, a random 7-character slug is generated."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Your internal database ID for this link. Must be unique per workspace. Useful for looking up the link later."
+      },
+      "title": {
+        "type": "string",
+        "description": "A human-readable title for the link (used in the Dub dashboard)."
+      },
+      "description": {
+        "type": "string",
+        "description": "A short description of what the link points to."
+      },
+      "image": {
+        "type": "string",
+        "description": "Custom link preview image (og:image). Used when Custom Link Previews (`proxy`) is enabled."
+      },
+      "video": {
+        "type": "string",
+        "description": "Custom link preview video (og:video). Used when Custom Link Previews (`proxy`) is enabled."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "List of tag names to attach to this link."
+      },
+      "folder_id": {
+        "type": "string",
+        "description": "The unique ID of an existing folder to assign this link to."
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "ISO 8601 datetime when the link should expire (e.g. `2025-12-31T23:59:59Z`). Expired links redirect to the expiration URL."
+      },
+      "expired_url": {
+        "type": "string",
+        "description": "URL to redirect to after the link expires."
+      },
+      "password": {
+        "type": "string",
+        "description": "Password-protect the link. Visitors must enter this password before being redirected."
+      },
+      "track_conversion": {
+        "type": "boolean",
+        "description": "Whether to track conversions for this link."
+      },
+      "proxy": {
+        "type": "boolean",
+        "description": "Enable Custom Link Previews (og:title, og:description, og:image) for this link."
+      },
+      "rewrite": {
+        "type": "boolean",
+        "description": "Cloak the destination URL — visitors see the short link URL in the browser."
+      },
+      "do_index": {
+        "type": "boolean",
+        "description": "Allow search engines to index this short link."
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "Archive this link immediately after creation."
+      },
+      "ios": {
+        "type": "string",
+        "description": "Redirect iOS device visitors to this URL instead."
+      },
+      "android": {
+        "type": "string",
+        "description": "Redirect Android device visitors to this URL instead."
+      },
+      "comments": {
+        "type": "string",
+        "description": "Internal notes about this link (not shown to visitors)."
+      },
+      "utm_source": {
+        "type": "string",
+        "description": "UTM source parameter (e.g. `newsletter`, `twitter`)."
+      },
+      "utm_medium": {
+        "type": "string",
+        "description": "UTM medium parameter (e.g. `email`, `social`)."
+      },
+      "utm_campaign": {
+        "type": "string",
+        "description": "UTM campaign parameter (e.g. `spring-sale`)."
+      },
+      "utm_term": {
+        "type": "string",
+        "description": "UTM term parameter for paid search keywords."
+      },
+      "utm_content": {
+        "type": "string",
+        "description": "UTM content parameter for A/B testing."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dub",
+    "action": "create_link",
+    "input_map": {
+      "url": "url",
+      "domain": "domain",
+      "key": "key",
+      "external_id": "externalId",
+      "title": "title",
+      "description": "description",
+      "image": "image",
+      "video": "video",
+      "tags": "tags",
+      "folder_id": "folderId",
+      "expires_at": "expiresAt",
+      "expired_url": "expiredUrl",
+      "password": "password",
+      "track_conversion": "trackConversion",
+      "proxy": "proxy",
+      "rewrite": "rewrite",
+      "do_index": "doIndex",
+      "archived": "archived",
+      "ios": "ios",
+      "android": "android",
+      "comments": "comments",
+      "utm_source": "utm_source",
+      "utm_medium": "utm_medium",
+      "utm_campaign": "utm_campaign",
+      "utm_term": "utm_term",
+      "utm_content": "utm_content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

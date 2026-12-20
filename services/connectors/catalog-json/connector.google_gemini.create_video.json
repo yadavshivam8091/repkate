@@ -1,0 +1,122 @@
+{
+  "provider": "google_gemini",
+  "display_name": "Google Gemini",
+  "provider_description": "Use the new Gemini models from Google",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Google Gemini is a AI / ML platform. Use the new Gemini models from Google. This connector enables you to integrate Google Gemini into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.google_gemini.create_video",
+  "version": "1",
+  "action": "create_video",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate a video from a text prompt using Google Veo models.",
+  "tags": [
+    "artificial_intelligence",
+    "google_gemini"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "Model"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Describe the video you want to generate. Be specific about the scene, motion, style, and lighting for best results."
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional image to use as the first frame of the video (image-to-video)."
+      },
+      "last_frame": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional image to use as the last frame. Use together with Start Image to generate an interpolation video."
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "16:9",
+          "9:16"
+        ],
+        "description": "Aspect Ratio"
+      },
+      "duration_seconds": {
+        "description": "Must be 8 when using 1080p, 4K, or reference images."
+      },
+      "resolution": {
+        "description": "1080p is available on Veo 3.0+ only. 4K is only available on Veo 3.1 models. 1080p and 4K require 8-second duration."
+      },
+      "person_generation": {
+        "type": "string",
+        "enum": [
+          "allow_adult",
+          "allow_all",
+          "dont_allow"
+        ],
+        "description": "Controls whether people or faces can appear in the generated video."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_gemini",
+    "action": "create_video",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "image": "image",
+      "last_frame": "lastFrame",
+      "aspect_ratio": "aspectRatio",
+      "duration_seconds": "durationSeconds",
+      "resolution": "resolution",
+      "person_generation": "personGeneration"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,112 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.set_queue_item_printers",
+  "version": "1",
+  "action": "set_queue_item_printers",
+  "type": "action",
+  "category": "connector",
+  "description": "Assign one or more queue items to specific printers, printer models, and/or printer groups. Replaces the current assignments on each item.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "queue_item_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Numeric queue item IDs to update."
+      },
+      "printer_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Numeric printer IDs to assign to. Leave empty to clear printer assignments."
+      },
+      "model_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Numeric printer model IDs. Leave empty to clear model assignments."
+      },
+      "group_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Numeric printer group IDs. Leave empty to clear group assignments."
+      }
+    },
+    "required": [
+      "queue_item_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "set_queue_item_printers",
+    "input_map": {
+      "queue_item_ids": "queueItemIds",
+      "printer_ids": "printerIds",
+      "model_ids": "modelIds",
+      "group_ids": "groupIds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

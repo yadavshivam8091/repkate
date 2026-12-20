@@ -1,0 +1,151 @@
+{
+  "provider": "invoiceninja",
+  "display_name": "Invoice Ninja",
+  "provider_description": "Free open-source invoicing tool",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "access_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Invoice Ninja is a Payments platform. Free open-source invoicing tool. This connector enables you to integrate Invoice Ninja into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.invoiceninja.create_client",
+  "version": "1",
+  "action": "create_client",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new client in InvoiceNinja.",
+  "tags": [
+    "accounting",
+    "invoiceninja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "client_first_name": {
+        "type": "string",
+        "description": "The contact first name for this client (optional)"
+      },
+      "client_last_name": {
+        "type": "string",
+        "description": "The contact last name for this client (optional)"
+      },
+      "client_phone": {
+        "type": "string",
+        "description": "The contact number for this client (optional)"
+      },
+      "client_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The contact email for this client (compulsory)"
+      },
+      "client_send_email": {
+        "type": "boolean",
+        "description": "Should we send invoices to the client by e-mail?"
+      },
+      "client_business_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of this business or natural person (compulsory)"
+      },
+      "client_tax_no": {
+        "type": "string",
+        "description": "Leave blank if not a business (optional)"
+      },
+      "client_private_notes": {
+        "type": "string",
+        "description": "Text not visible for clients (optional)"
+      },
+      "client_address1": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Usually street name and number (compulsory)"
+      },
+      "client_address2": {
+        "type": "string",
+        "description": "Additional address details (optional)"
+      },
+      "client_city": {
+        "type": "string",
+        "minLength": 1,
+        "description": "City or Town name (compulsory)"
+      },
+      "client_state": {
+        "type": "string",
+        "description": "State or county or similar (optional)"
+      },
+      "client_postcode": {
+        "type": "string",
+        "description": "Postal code (optional)"
+      }
+    },
+    "required": [
+      "client_email",
+      "client_business_name",
+      "client_address1",
+      "client_city"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "invoiceninja",
+    "action": "create_client",
+    "input_map": {
+      "client_first_name": "client_first_name",
+      "client_last_name": "client_last_name",
+      "client_phone": "client_phone",
+      "client_email": "client_email",
+      "client_send_email": "client_send_email",
+      "client_business_name": "client_business_name",
+      "client_tax_no": "client_tax_no",
+      "client_private_notes": "client_private_notes",
+      "client_address1": "client_address1",
+      "client_address2": "client_address2",
+      "client_city": "client_city",
+      "client_state": "client_state",
+      "client_postcode": "client_postcode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

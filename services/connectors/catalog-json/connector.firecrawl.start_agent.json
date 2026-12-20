@@ -1,0 +1,103 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.start_agent",
+  "version": "1",
+  "action": "start_agent",
+  "type": "action",
+  "category": "connector",
+  "description": "Start an autonomous Firecrawl (FIRE-1) agent job from a natural-language prompt.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Natural-language instruction describing what the agent should accomplish."
+      },
+      "urls": {
+        "type": "array",
+        "items": {},
+        "description": "Optional starting URLs for the agent. Obtain them from Search Web or Map Website if needed."
+      },
+      "schema": {
+        "description": "Optional JSON Schema describing the structured result to produce."
+      },
+      "max_credits": {
+        "type": "number",
+        "description": "Optional credit budget cap for the agent run."
+      },
+      "strict_constrain_to_urls": {
+        "type": "boolean",
+        "description": "If enabled, the agent may only visit the provided URLs and will not navigate elsewhere."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "id": {
+        "description": "Agent Job ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "start_agent",
+    "input_map": {
+      "prompt": "prompt",
+      "urls": "urls",
+      "schema": "schema",
+      "max_credits": "maxCredits",
+      "strict_constrain_to_urls": "strictConstrainToURLs"
+    },
+    "output_map": {
+      "success": "success",
+      "id": "id"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_breakdown_intake_downtime_log",
+  "version": "1.1.0",
+  "name": "Shop Floor Breakdown Alert and Downtime Log",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number operators report on",
+      "description": "The plant's business number, the one printed on the machine stickers."
+    },
+    {
+      "name": "log_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Downtime log spreadsheet",
+      "description": "Where every breakdown is recorded. This is what your downtime and repair-time figures are worked out from."
+    },
+    {
+      "name": "log_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the log."
+    },
+    {
+      "name": "maintenance_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who responds to breakdowns",
+      "description": "WhatsApp number of the maintenance shift in charge."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "reported",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_classify",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what has broken and how urgent it is",
+      "purpose": "The operator writes in their own words from the machine sticker. This turns that into a machine, a fault and an urgency without asking them to fill a form.",
+      "input": {
+        "message": "{{$.steps.reported.output.message}}",
+        "intents": [
+          "breakdown",
+          "quality_issue",
+          "material_shortage",
+          "safety",
+          "request",
+          "not_a_fault"
+        ],
+        "context": {
+          "domain": "factory shop floor",
+          "reporter": "machine operator reporting from the shop floor",
+          "wanted": "which machine, what failed, how urgent"
+        }
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Record the report and the minute it came in",
+      "purpose": "The clock starts at the moment the operator messaged, not at whatever time gets written down after the shift, which is the reason downtime numbers are usually not trusted.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.log_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.log_sheet_id}}",
+        "values": {
+          "reported_at": "{{$.steps.reported.output.timestamp}}",
+          "reported_by": "{{$.steps.reported.output.sender_name}}",
+          "phone": "{{$.steps.reported.output.sender_phone}}",
+          "report": "{{$.steps.reported.output.message}}",
+          "type": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}",
+          "route_to": "{{$.steps.s_classify.output.route_to}}"
+        }
+      },
+      "next": "s_real",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_real",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is this actually a fault?",
+      "purpose": "Not every message to the plant number is a machine down. The ones that are not stay in the log but do not wake the maintenance shift.",
+      "input": {
+        "left": "{{$.steps.s_classify.output.intent}}",
+        "operator": "not_equals",
+        "right": "not_a_fault"
+      },
+      "then": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Alert the maintenance shift in charge",
+      "purpose": "A shout across the floor reaches whoever happens to be standing there; this reaches the person actually on call, with what was said.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.maintenance_whatsapp}}",
+        "text": "Breakdown reported on the floor\n\n\"{{$.steps.reported.output.message}}\"\n\nReported by {{$.steps.reported.output.sender_name}} ({{$.steps.reported.output.sender_phone}}) at {{$.steps.reported.output.timestamp}}.\nType: {{$.steps.s_classify.output.intent}} · Urgency: {{$.steps.s_classify.output.urgency}}\n\nThe downtime clock is running from that time. Please reply here once someone is on the way, so the response time is on record."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "type": "{{$.steps.s_classify.output.intent}}",
+    "urgency": "{{$.steps.s_classify.output.urgency}}",
+    "route_to": "{{$.steps.s_classify.output.route_to}}",
+    "reported_at": "{{$.steps.reported.output.timestamp}}"
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_requisition_to_po",
+  "version": "1.2.0",
+  "name": "Purchase Requisition Approval with Budget Check",
+  "inputs": [
+    {
+      "name": "req_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Requisition spreadsheet",
+      "description": "Needs columns: requester, department, item, qty, estimated_value, vendor, needed_by. Keep the budget list in another tab of this same file."
+    },
+    {
+      "name": "req_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab people submit into",
+      "description": "New rows here start the check."
+    },
+    {
+      "name": "budget_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab holding the budgets",
+      "description": "Needs columns: department, budget, committed."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "buyer_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who places the order",
+      "description": "WhatsApp number of the purchase officer."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "submitted",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.req_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.req_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_budget",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the department budgets",
+      "purpose": "Reads what each department was given and what it has already committed, which is the only way to know whether this request can be afforded.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.req_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.budget_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what is left in that department's budget",
+      "purpose": "Sets this request against the money the department actually has left, so nobody discovers in March that November overspent.",
+      "input": {
+        "expression": "(\n  $b := $type(budgets) = 'array' ? budgets : [];\n  $r := $exists(request.values) ? request.values : request;\n  $dept := $string($exists($r.department) ? $r.department : \"\");\n  $val := $exists($r.estimated_value) ? $number($r.estimated_value) : 0;\n  $row := $b[$string($exists(values.department) ? values.department : \"\") = $dept][0];\n  $bv := $exists($row.values) ? $row.values : $row;\n  $budget := $exists($bv.budget) ? $number($bv.budget) : 0;\n  $used := $exists($bv.committed) ? $number($bv.committed) : 0;\n  $left := $budget - $used;\n  [{\n    \"requester\": $string($exists($r.requester) ? $r.requester : \"\"),\n    \"department\": $dept,\n    \"item\": $string($exists($r.item) ? $r.item : \"\"),\n    \"qty\": $string($exists($r.qty) ? $r.qty : \"\"),\n    \"vendor\": $string($exists($r.vendor) ? $r.vendor : \"\"),\n    \"needed_by\": $string($exists($r.needed_by) ? $r.needed_by : \"\"),\n    \"value\": $val,\n    \"budget_left_before\": $left,\n    \"budget_left_after\": $left - $val,\n    \"within_budget\": $val <= $left\n  }]\n)",
+        "data": {
+          "budgets": "{{$.steps.s_budget.output.rows}}",
+          "request": "{{$.steps.submitted.output.values}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the request up for the approver",
+      "purpose": "The request and the money left against it, in a few lines readable on a phone. The budget figures are subtracted rather than written, so what you approve is what the department actually has.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $r := $rows[0];\n  $txt := function($v, $fallback) { ($exists($v) and $string($v) != \"\") ? $string($v) : $fallback };\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $dept := $txt($r.department, \"the department\");\n  $value := $num($r.value);\n  $before := $num($r.budget_left_before);\n  $after := $num($r.budget_left_after);\n  $over := $r.within_budget != true;\n  $body := $txt($r.requester, \"Someone\") & \" (\" & $dept & \") has asked for \" & $txt($r.item, \"an unnamed item\")\n    & ($txt($r.qty, \"\") != \"\" ? \", quantity \" & $txt($r.qty, \"\") : \"\")\n    & ($txt($r.vendor, \"\") != \"\" ? \", from \" & $txt($r.vendor, \"\") : \"\")\n    & \", for ₹\" & $inr($value) & \".\"\n    & ($txt($r.needed_by, \"\") != \"\" ? \"\\nNeeded by \" & $txt($r.needed_by, \"\") & \".\" : \"\");\n  $money := \"\\nThere is ₹\" & $inr($before) & \" left in \" & $dept\n    & ($over\n        ? \", so this goes ₹\" & $inr($value - $before) & \" past it.\"\n        : \", and ₹\" & $inr($after) & \" would remain after this.\");\n  {\n    \"summary\": $count($rows) = 0\n      ? \"There is no request to review.\"\n      : ($over ? \"Over budget — this request is ₹\" & $inr($value - $before) & \" more than \" & $dept & \" has left.\\n\\n\" : \"\")\n        & $body & $money,\n    \"flagged_count\": $count($rows) = 0 ? 0 : ($over ? 1 : 0),\n    \"total_count\": $count($rows)\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_check.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the purchase",
+      "purpose": "The budget position is worked out for you, but committing the money stays a person's decision.",
+      "input": {
+        "title": "Approve this purchase request?",
+        "detail": "{{$.steps.s_note.output.summary}}",
+        "context": {
+          "request": "{{$.steps.s_check.output.result}}"
+        }
+      },
+      "next": "s_buyer",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_buyer",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the approved order to purchase",
+      "purpose": "Gets the approved request to the person who places the order the same minute, instead of leaving it in a tab nobody reloads.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.buyer_whatsapp}}",
+        "text": "Purchase request approved — please place this order.\n\n{{$.steps.s_note.output.summary}}\n\nApproved by {{$.steps.s_approve.output.answered_by}}. Confirm the rate with the vendor before you commit."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "request": "{{$.steps.s_check.output.result}}",
+    "note": "{{$.steps.s_note.output.summary}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.new_person_event",
+  "version": "1",
+  "action": "new_person_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers on person-scoped events (lifecycle, login, email engagement, list, segment, support ticket).",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_sub_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "person_created",
+            "person_updated",
+            "person_deleted",
+            "person_login",
+            "person_temporary_password_set",
+            "person_list_subscribed",
+            "person_list_confirmed",
+            "person_list_unsubscribed",
+            "person_segment_added",
+            "person_segment_removed",
+            "person_email_opened",
+            "person_email_clicked",
+            "person_email_bounce",
+            "person_email_spam",
+            "person_email_subscribed",
+            "person_email_unsubscribed",
+            "person_support_ticket_created",
+            "person_support_ticket_updated",
+            "person_support_ticket_closed",
+            "person_lead_form_submitted",
+            "discord_user_linked",
+            "discord_user_added_to_server",
+            "discord_user_removed_from_server",
+            "discord_user_roles_updated",
+            "custom",
+            "note",
+            "email",
+            "phone_call",
+            "meeting",
+            "chat"
+          ]
+        },
+        "description": "Select one or more person-scoped events to listen for. Configure a matching Outseta notification for each, all pointing to this webhook URL."
+      }
+    },
+    "required": [
+      "event_sub_types"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "new_person_event",
+    "input_map": {
+      "event_sub_types": "eventSubTypes"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

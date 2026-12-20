@@ -1,0 +1,176 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_move_task",
+  "version": "1",
+  "action": "todoist_move_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Move a task to a different project, section, or parent.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the task to move (obtain from Find Task or Filter Tasks)."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Move the task into this project. 16-character base32 ID from List Projects. Provide at least one of project, section, or parent."
+      },
+      "section_id": {
+        "type": "string",
+        "description": "Move the task into this section. 16-character base32 ID from List Sections. Provide at least one of project, section, or parent."
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "Make the task a sub-task of this parent task. 16-character base32 ID. Provide at least one of project, section, or parent."
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Task ID"
+      },
+      "content": {
+        "description": "Content"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "project_id": {
+        "description": "Project ID"
+      },
+      "section_id": {
+        "description": "Section ID"
+      },
+      "parent_id": {
+        "description": "Parent Task ID"
+      },
+      "labels": {
+        "description": "Labels"
+      },
+      "priority": {
+        "type": "number",
+        "description": "Priority"
+      },
+      "due": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date"
+          },
+          "string": {
+            "description": "Human-Readable Date"
+          },
+          "is_recurring": {
+            "type": "boolean",
+            "description": "Is Recurring"
+          },
+          "timezone": {
+            "description": "Timezone"
+          }
+        },
+        "description": "Due"
+      },
+      "checked": {
+        "type": "boolean",
+        "description": "Completed"
+      },
+      "is_deleted": {
+        "type": "boolean",
+        "description": "Is Deleted"
+      },
+      "added_at": {
+        "type": "string",
+        "description": "Added At"
+      },
+      "updated_at": {
+        "type": "string",
+        "description": "Updated At"
+      },
+      "completed_at": {
+        "type": "string",
+        "description": "Completed At"
+      },
+      "added_by_uid": {
+        "description": "Added By User ID"
+      },
+      "completed_by_uid": {
+        "description": "Completed By User ID"
+      },
+      "responsible_uid": {
+        "description": "Assigned To User ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_move_task",
+    "input_map": {
+      "task_id": "task_id",
+      "project_id": "project_id",
+      "section_id": "section_id",
+      "parent_id": "parent_id"
+    },
+    "output_map": {
+      "id": "id",
+      "content": "content",
+      "description": "description",
+      "project_id": "project_id",
+      "section_id": "section_id",
+      "parent_id": "parent_id",
+      "labels": "labels",
+      "priority": "priority",
+      "due": "due",
+      "checked": "checked",
+      "is_deleted": "is_deleted",
+      "added_at": "added_at",
+      "updated_at": "updated_at",
+      "completed_at": "completed_at",
+      "added_by_uid": "added_by_uid",
+      "completed_by_uid": "completed_by_uid",
+      "responsible_uid": "responsible_uid"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

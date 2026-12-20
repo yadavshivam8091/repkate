@@ -1,0 +1,171 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_walmart",
+  "version": "1",
+  "action": "search_walmart",
+  "type": "action",
+  "category": "connector",
+  "description": "Find products on Walmart for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The product to search for, e.g. \"office chair\"."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination (1-based). Optional."
+      },
+      "sort": {
+        "type": "string",
+        "description": "Sort order, e.g. \"price_low\", \"price_high\", \"best_seller\", \"rating_high\". Optional."
+      },
+      "min_price": {
+        "type": "number",
+        "description": "Lowest product price to include. Optional."
+      },
+      "max_price": {
+        "type": "number",
+        "description": "Highest product price to include. Optional."
+      },
+      "min_rating": {
+        "type": "number",
+        "description": "Lowest average rating to include (e.g. 4). Optional."
+      },
+      "store_id": {
+        "type": "string",
+        "description": "Walmart store id to scope availability. Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "us_item_id": {
+                  "description": "Item ID"
+                },
+                "product_id": {
+                  "description": "Product ID"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "Rating"
+                },
+                "reviews": {
+                  "type": "number",
+                  "description": "Review Count"
+                },
+                "seller_name": {
+                  "description": "Seller Name"
+                },
+                "out_of_stock": {
+                  "type": "boolean",
+                  "description": "Out Of Stock"
+                },
+                "free_shipping": {
+                  "type": "boolean",
+                  "description": "Free Shipping"
+                },
+                "product_page_url": {
+                  "type": "string",
+                  "description": "Product Page"
+                },
+                "primary_offer": {
+                  "type": "object",
+                  "properties": {
+                    "offer_price": {
+                      "description": "Price"
+                    },
+                    "min_price": {
+                      "description": "Minimum Price"
+                    }
+                  },
+                  "description": "Offer"
+                }
+              }
+            },
+            "description": "Products"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_walmart",
+    "input_map": {
+      "query": "query",
+      "page": "page",
+      "sort": "sort",
+      "min_price": "min_price",
+      "max_price": "max_price",
+      "min_rating": "min_rating",
+      "store_id": "store_id"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

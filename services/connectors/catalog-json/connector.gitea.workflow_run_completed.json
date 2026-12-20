@@ -1,0 +1,77 @@
+{
+  "provider": "gitea",
+  "display_name": "Gitea",
+  "provider_description": "Self-hosted Git service",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "{baseUrl}/login/oauth/authorize",
+        "token_url": "{baseUrl}/login/oauth/access_token",
+        "scopes": [
+          "read:repository",
+          "write:repository",
+          "read:issue",
+          "write:issue"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Gitea is a Developer Tools platform. Self-hosted Git service. This connector enables you to integrate Gitea into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.gitea.workflow_run_completed",
+  "version": "1",
+  "action": "workflow_run_completed",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a workflow run is completed. Requires Gitea Actions to be enabled on your Gitea instance.",
+  "tags": [
+    "developer_tools",
+    "gitea"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "repository": {
+        "description": "Repository"
+      }
+    },
+    "required": [
+      "repository"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gitea",
+    "action": "workflow_run_completed",
+    "input_map": {
+      "repository": "repository"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

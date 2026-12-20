@@ -1,0 +1,109 @@
+{
+  "provider": "ninjapipe",
+  "display_name": "NinjaPipe",
+  "provider_description": "NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "NinjaPipe is a CRM platform. NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery. This connector enables you to integrate NinjaPipe into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.ninjapipe.create_budget_expense",
+  "version": "1",
+  "action": "create_budget_expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds an expense to a budget. The expense amount is added to the budget's spent amount.",
+  "tags": [
+    "sales_and_crm",
+    "ninjapipe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "budget_id": {
+        "description": "Select a budget."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Description of the expense."
+      },
+      "amount": {
+        "type": "number",
+        "description": "Expense amount (positive number)."
+      },
+      "category": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Expense category (e.g. Marketing, Travel)."
+      },
+      "date": {
+        "type": "string",
+        "description": "Expense date."
+      }
+    },
+    "required": [
+      "budget_id",
+      "description",
+      "amount",
+      "category",
+      "date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ninjapipe",
+    "action": "create_budget_expense",
+    "input_map": {
+      "budget_id": "budgetId",
+      "description": "description",
+      "amount": "amount",
+      "category": "category",
+      "date": "date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

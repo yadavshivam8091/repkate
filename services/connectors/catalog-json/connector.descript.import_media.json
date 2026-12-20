@@ -1,0 +1,145 @@
+{
+  "provider": "descript",
+  "display_name": "Descript",
+  "provider_description": "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Descript is a Video & Media platform. AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish. This connector enables you to integrate Descript into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.descript.import_media",
+  "version": "1",
+  "action": "import_media",
+  "type": "action",
+  "category": "connector",
+  "description": "Imports a media file from a URL into a new or existing Descript project and optionally creates a composition.",
+  "tags": [
+    "content_and_files",
+    "descript"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "new",
+          "existing"
+        ],
+        "description": "Create a new project or import into an existing one."
+      },
+      "project_id": {
+        "description": "Select the project to import media into."
+      },
+      "project_name": {
+        "type": "string",
+        "description": "Name for the new project. Only used when creating a new project."
+      },
+      "folder_name": {
+        "type": "string",
+        "description": "Folder path for the new project (e.g. \"Clients/Acme\"). Supports nested paths using \"/\". Missing folders are created automatically. Only applies when creating a new project."
+      },
+      "team_access": {
+        "type": "string",
+        "enum": [
+          "none",
+          "view",
+          "comment",
+          "edit"
+        ],
+        "description": "Access level for Drive members on the new project. Only applies when creating a new project."
+      },
+      "media_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Display name for the media file (e.g. \"intro.mp4\" or \"Recordings/interview.mp4\"). Use \"/\" to organize into sub-folders. Must not conflict with existing file names when importing into an existing project."
+      },
+      "media_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Public URL of the media file. Must be accessible by Descript servers and support HTTP Range requests. Sign URLs for 12–48 hours if they expire."
+      },
+      "language": {
+        "type": "string",
+        "description": "ISO 639-1 language code for transcription (e.g. \"en\", \"es\", \"fr\"). Leave blank to auto-detect from the audio."
+      },
+      "composition_name": {
+        "type": "string",
+        "description": "Name for the composition (timeline) to create from the imported media. Leave blank to skip composition creation."
+      },
+      "composition_width": {
+        "type": "number",
+        "description": "Width of the composition in pixels. Defaults to 1920. Only used when a Composition Name is provided."
+      },
+      "composition_height": {
+        "type": "number",
+        "description": "Height of the composition in pixels. Defaults to 1080. Only used when a Composition Name is provided."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional webhook URL. When the import finishes or fails, Descript will POST the job status to this URL (same payload as Get Job Status)."
+      }
+    },
+    "required": [
+      "media_name",
+      "media_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "descript",
+    "action": "import_media",
+    "input_map": {
+      "mode": "mode",
+      "project_id": "project_id",
+      "project_name": "project_name",
+      "folder_name": "folder_name",
+      "team_access": "team_access",
+      "media_name": "media_name",
+      "media_url": "media_url",
+      "language": "language",
+      "composition_name": "composition_name",
+      "composition_width": "composition_width",
+      "composition_height": "composition_height",
+      "callback_url": "callback_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

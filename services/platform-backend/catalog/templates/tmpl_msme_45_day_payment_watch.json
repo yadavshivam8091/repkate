@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_msme_45_day_payment_watch",
+  "version": "2.2.0",
+  "name": "MSME Supplier 45-Day Payment Alert",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who decides the payment run",
+      "description": "Email address. They get a mail only on mornings when something is close to the 45-day line."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_morning",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_bills",
+      "capabilityRef": "connector.tally.payables",
+      "name": "Tally · Read unpaid supplier bills",
+      "purpose": "Every open supplier bill with its date and whether that supplier is MSME-registered. The 45-day clock starts at the bill date, and only MSME suppliers start it.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "msme_only": true
+      },
+      "next": "s_near_line",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_near_line",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find bills getting close to 45 days",
+      "purpose": "From day 30, so there is still time to pay before day 45 turns the expense into a disallowance under section 43B(h). This has to be arithmetic rather than a judgement, because the number goes to your auditor.",
+      "input": {
+        "expression": "$append([], $map(bills, function($b) {(\n  $age := $number($b.days_outstanding);\n  $age >= 30 ? {\n    \"vendor\": $b.party,\n    \"udyam\": $exists($b.party_udyam_no) ? $b.party_udyam_no : \"\",\n    \"bill\": $b.bill_number,\n    \"bill_date\": $b.bill_date,\n    \"days\": $age,\n    \"amount\": $number($b.amount),\n    \"state\": $age > 45 ? \"already past 45 days\" : ($age > 40 ? \"days away\" : \"approaching\")\n  } : undefined\n)}))",
+        "data": {
+          "bills": "{{$.steps.s_bills.output.bills}}"
+        }
+      },
+      "next": "s_anything",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_anything",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything close to the deadline?",
+      "purpose": "A daily alert that arrives with nothing in it teaches people to ignore the alert. Silence is the normal morning.",
+      "input": {
+        "left": "{{$.steps.s_near_line.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the morning alert together",
+      "purpose": "The rupee figure about to become non-deductible is what moves a payment run. Counted and added rather than written, so the figure in the mail is the figure in your books.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $past := $rows[days > 45];\n  $p := $count($past);\n  $ordered := $sort($rows, function($a, $b) { $a.days < $b.days });\n  $lines := $join($map($ordered[[0..4]], function($b) {\n    \"- \" & $b.vendor & \" — ₹\" & $inr($b.amount) & \", \" & $string($b.days) & \" days (bill \" & $b.bill & \")\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No MSME bill is past 30 days this morning.\"\n      : ($n = 1 ? \"1 MSME bill is\" : $string($n) & \" MSME bills are\")\n        & \" past 30 days, ₹\" & $inr($sum($append([0], $rows.amount))) & \" in total.\"\n        & \"\\n\" & ($p = 0\n            ? \"None has crossed 45 days yet.\"\n            : ($p = 1 ? \"1 of them has\" : $string($p) & \" of them have\")\n              & \" already crossed 45 days, ₹\" & $inr($sum($append([0], $past.amount))) & \".\")\n        & \"\\n\\nOldest first:\\n\" & $lines,\n    \"flagged_count\": $p,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_near_line.output.result}}"
+        }
+      },
+      "next": "s_email",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_email",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email whoever runs the payments",
+      "purpose": "Reaches the person who can move a payment while there are still days left. Email rather than WhatsApp because this is your own finance team, and an internal alert should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "MSME bills approaching the 45-day line",
+        "body_type": "plain_text",
+        "body": "Good morning.\n\n{{$.steps.s_write.output.summary}}\n\nPaying an MSME supplier later than 45 days from the bill date makes that expense non-deductible for the year under section 43B(h).\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "at_risk": "{{$.steps.s_near_line.output.result}}"
+  }
+}

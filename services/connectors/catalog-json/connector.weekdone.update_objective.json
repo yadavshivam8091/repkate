@@ -1,0 +1,94 @@
+{
+  "provider": "weekdone",
+  "display_name": "Weekdone",
+  "provider_description": "OKR & weekly status reporting tool for teams.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://weekdone.com/oauth_authorize",
+        "token_url": "https://weekdone.com/oauth_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Weekdone is a Communication platform. OKR & weekly status reporting tool for teams. This connector enables you to integrate Weekdone into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.weekdone.update_objective",
+  "version": "1",
+  "action": "update_objective",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates the description of an existing OKR objective in Weekdone.",
+  "tags": [
+    "productivity",
+    "weekdone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "company",
+          "department",
+          "team",
+          "user"
+        ],
+        "description": "Narrow the objective list by level to make it easier to find the one you want."
+      },
+      "search_period": {
+        "type": "string",
+        "description": "Narrow the objective list by quarter in YYYYQ format (e.g. \"2024Q1\"). Leave empty to show objectives from all periods."
+      },
+      "objective_id": {
+        "description": "The objective to update. Use \"Filter by Level\" and \"Filter by Quarter\" above to narrow the list."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The new text for the objective."
+      }
+    },
+    "required": [
+      "objective_id",
+      "description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "weekdone",
+    "action": "update_objective",
+    "input_map": {
+      "search_type": "search_type",
+      "search_period": "search_period",
+      "objective_id": "objective_id",
+      "description": "description"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

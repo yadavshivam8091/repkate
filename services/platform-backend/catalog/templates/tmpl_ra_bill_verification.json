@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_ra_bill_verification",
+  "version": "1.2.0",
+  "name": "Subcontractor RA Bill Certification",
+  "inputs": [
+    {
+      "name": "project_id",
+      "type": "string",
+      "required": true,
+      "label": "Project",
+      "description": "The Powerplay project this runs for."
+    },
+    {
+      "name": "retention_pct",
+      "type": "number",
+      "required": true,
+      "default": 5,
+      "label": "Retention (%)",
+      "description": "Held back on every bill, per the contract."
+    },
+    {
+      "name": "advance_recovery_pct",
+      "type": "number",
+      "required": true,
+      "default": 10,
+      "label": "Advance recovery (%)",
+      "description": "Recovered on every bill against the mobilisation advance."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_bills",
+      "capabilityRef": "connector.powerplay.list_ra_bills",
+      "name": "Powerplay · Read the bill the subcontractor submitted",
+      "purpose": "The quantities being claimed this time, and what earlier bills already certified. Work billed twice hides in that cumulative position.",
+      "input": {
+        "project_id": "{{$.inputs.project_id}}",
+        "status": "submitted"
+      },
+      "next": "s_boq",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_boq",
+      "capabilityRef": "connector.powerplay.get_boq",
+      "name": "Powerplay · Read the contract rates and quantities",
+      "purpose": "The rate the contract actually agreed and the quantity it actually allows, so a claim above either is caught before it is paid.",
+      "input": {
+        "project_id": "{{$.inputs.project_id}}"
+      },
+      "next": "s_meas",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_meas",
+      "capabilityRef": "connector.powerplay.list_measurements",
+      "name": "Powerplay · Read the measurement book",
+      "purpose": "What the site engineer actually measured, which is the only honest answer to what was really done.",
+      "input": {
+        "project_id": "{{$.inputs.project_id}}"
+      },
+      "next": "s_verify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_verify",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what is actually certifiable",
+      "purpose": "Item by item: what was claimed, what was measured, what the contract rate makes it worth, and what comes off for retention and advance. This is money leaving the company, so it is arithmetic, not an opinion.",
+      "input": {
+        "expression": "(\n  $items := $type(boq) = 'array' ? boq : boq.items;\n  $meas := $type(measurements) = 'array' ? measurements : measurements.measurements;\n  $bill := ($type(bills) = 'array' ? bills : bills.bills)[0];\n  $lines := $append([], $map($exists($bill.lines) ? $bill.lines : [], function($l) {(\n    $b := $items[item = $l.item][0];\n    $rate := $exists($b.rate) ? $number($b.rate) : 0;\n    $allowed := $exists($b.boq_qty) ? $number($b.boq_qty) : 0;\n    $already := $exists($b.certified_qty) ? $number($b.certified_qty) : 0;\n    $claimed := $exists($l.claimed_qty) ? $number($l.claimed_qty) : 0;\n    $measured := $sum($append([0], $map($meas[item = $l.item], function($m) {\n      $exists($m.measured_qty) ? $number($m.measured_qty) : 0 })));\n    $pass := $claimed < $measured ? $claimed : $measured;\n    {\n      \"line\": $string($l.item),\n      \"claimed_qty\": $claimed,\n      \"measured_qty\": $measured,\n      \"claimed_above_measured\": $round($claimed - $measured, 3),\n      \"rate\": $rate,\n      \"claimed_value\": $round($claimed * $rate, 2),\n      \"certified_value\": $round($pass * $rate, 2),\n      \"exceeds_contract_quantity\": $allowed > 0 and $already + $claimed > $allowed\n    }\n  )}));\n  $claimedTotal := $sum($append([0], $lines.claimed_value));\n  $certifiedTotal := $sum($append([0], $lines.certified_value));\n  $ret := $round($certifiedTotal * $number(retention_pct) / 100, 2);\n  $adv := $round($certifiedTotal * $number(advance_recovery_pct) / 100, 2);\n  $append($lines, [{\n    \"line\": \"Bill total\",\n    \"subcontractor\": $string($exists($bill.subcontractor) ? $bill.subcontractor : \"\"),\n    \"bill_number\": $string($exists($bill.bill_number) ? $bill.bill_number : \"\"),\n    \"claimed_value\": $round($claimedTotal, 0),\n    \"certified_value\": $round($certifiedTotal, 0),\n    \"disallowed\": $round($claimedTotal - $certifiedTotal, 0),\n    \"retention_held\": $ret,\n    \"advance_recovered\": $adv,\n    \"net_payable\": $round($certifiedTotal - $ret - $adv, 0)\n  }])\n)",
+        "data": {
+          "bills": "{{$.steps.s_bills.output.bills}}",
+          "boq": "{{$.steps.s_boq.output.items}}",
+          "measurements": "{{$.steps.s_meas.output.measurements}}",
+          "retention_pct": "{{$.inputs.retention_pct}}",
+          "advance_recovery_pct": "{{$.inputs.advance_recovery_pct}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the certification note",
+      "purpose": "The claimed, certifiable and payable figures, and every line where the claim runs ahead of the measurement book or the contract quantity. Counted and added from the working above, so the figure you sign against is the figure that was worked out.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $total := $rows[line = \"Bill total\"][0];\n  $lines := $append([], $rows[line != \"Bill total\"]);\n  $n := $count($lines);\n  $bad := $append([], $lines[claimed_above_measured > 0 or exceeds_contract_quantity = true]);\n  $b := $count($bad);\n  $who := ($exists($total.subcontractor) and $total.subcontractor != \"\") ? $string($total.subcontractor) : \"The subcontractor\";\n  $billno := ($exists($total.bill_number) and $total.bill_number != \"\") ? $string($total.bill_number) : \"not numbered\";\n  $claimed := $num($total.claimed_value);\n  $certified := $num($total.certified_value);\n  $dis := $num($total.disallowed);\n  $ret := $num($total.retention_held);\n  $adv := $num($total.advance_recovered);\n  $net := $num($total.net_payable);\n  $head := $who & \", bill \" & $billno & \".\"\n    & \"\\nClaimed ₹\" & $inr($claimed) & \", certifiable ₹\" & $inr($certified)\n    & ($dis > 0 ? \" — ₹\" & $inr($dis) & \" of the claim is not supported.\" : \" — the whole claim is supported.\")\n    & \"\\nRetention held ₹\" & $inr($ret) & \", advance recovered ₹\" & $inr($adv) & \", so ₹\" & $inr($net) & \" is payable.\";\n  $detail := $join($map($bad[[0..4]], function($l) {(\n    $over := $num($l.claimed_above_measured);\n    $effect := $round($over * $num($l.rate), 0);\n    $first := $over > 0\n      ? \"claimed \" & $string($num($l.claimed_qty)) & \" against \" & $string($num($l.measured_qty)) & \" measured, worth ₹\" & $inr($effect) & \" more than the measurement\"\n      : \"quantity claimed is within the measurement\";\n    \"- \" & $string($l.line) & \" — \" & $first\n      & ($l.exceeds_contract_quantity = true ? \"; the running quantity also goes past what the contract allows\" : \"\")\n  )}), \"\\n\");\n  $tail := $n = 0\n    ? \"\\n\\nThis bill has no lines on it yet.\"\n    : ($b = 0\n        ? \"\\n\\n\" & ($n = 1 ? \"The one line matches the measurement book and stays\" : \"All \" & $string($n) & \" lines match the measurement book and stay\") & \" within the contract quantities.\"\n        : \"\\n\\n\" & ($b = 1 ? \"1 of \" & $string($n) & \" lines needs a look\" : $string($b) & \" of \" & $string($n) & \" lines need a look\")\n          & \":\\n\" & $detail);\n  {\n    \"summary\": $count($rows) = 0\n      ? \"There is no submitted bill to certify right now.\"\n      : $head & $tail,\n    \"flagged_count\": $b,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_verify.output.result}}"
+        }
+      },
+      "next": "s_certify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_certify",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to certify the bill",
+      "purpose": "The arithmetic is finished; the certification is still a signature, and the person signing carries it. Approving here records the certified figure against the bill.",
+      "input": {
+        "title": "Certify this RA bill?",
+        "detail": "Claimed, certified and net payable have been worked out against the measurement book and the contract quantities. Every deviation is listed below. Approve to certify at the figure shown, reject to send the bill back to the subcontractor.",
+        "context": {
+          "note": "{{$.steps.s_note.output.summary}}",
+          "working": "{{$.steps.s_verify.output.result}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "certification": "{{$.steps.s_note.output.summary}}",
+    "working": "{{$.steps.s_verify.output.result}}"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_stockist_claim_verification",
+  "version": "1.2.0",
+  "name": "Stockist Scheme and Breakage Claim Check",
+  "inputs": [
+    {
+      "name": "scheme_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Your scheme policy spreadsheet",
+      "description": "Needs columns: sku, scheme_pct, breakage_pct, valid_from, valid_to. This is what you actually offered, and it lives nowhere else."
+    },
+    {
+      "name": "scheme_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the policy."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "sales_admin_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who settles the claims",
+      "description": "WhatsApp number of whoever issues the credit notes."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "statement_mail",
+      "capabilityRef": "connector.gmail.new_attachment",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.parse_form",
+      "name": "Read the statement the stockist sent, whatever shape it is in",
+      "purpose": "Every stockist sends their own layout, which is why a clerk currently retypes each one into a master sheet before anybody can check a single claim.",
+      "input": {
+        "submission": {
+          "file": "{{$.steps.statement_mail.output.attachment.data}}",
+          "from": "{{$.steps.statement_mail.output.from}}"
+        },
+        "target_schema": {
+          "type": "array",
+          "item": {
+            "sku": "string",
+            "secondary_qty": "number",
+            "closing_stock": "number",
+            "scheme_claimed": "number",
+            "breakage_claimed": "number"
+          }
+        }
+      },
+      "next": "s_scheme",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_scheme",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the scheme and breakage you actually offered",
+      "purpose": "Brings in which product carried which scheme, and between which dates, so the claim is measured against what was promised rather than what is remembered.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.scheme_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.scheme_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what each claim should have come to",
+      "purpose": "Recomputes scheme and breakage on every product line, which is the check nobody can do by hand at a hundred lines a month — and that is the leak.",
+      "input": {
+        "expression": "(\n  $raw := $type(scheme) = 'array' ? scheme : scheme.rows;\n  $policy := $append([], $map($raw, function($r) { $exists($r.values) ? $r.values : $r }));\n  $lines := $type(claimed) = 'array' ? claimed\n            : ($exists(claimed.items) ? claimed.items : [claimed]);\n  $append([], $map($lines, function($l) {(\n    $sku := $string($exists($l.sku) ? $l.sku : \"\");\n    $p := $policy[$lowercase($string($exists(sku) ? sku : \"\")) = $lowercase($sku)][0];\n    $qty := $exists($l.secondary_qty) ? $number($l.secondary_qty) : 0;\n    $schemePct := $exists($p.scheme_pct) ? $number($p.scheme_pct) : 0;\n    $breakPct := $exists($p.breakage_pct) ? $number($p.breakage_pct) : 0;\n    $schemeAsked := $exists($l.scheme_claimed) ? $number($l.scheme_claimed) : 0;\n    $breakAsked := $exists($l.breakage_claimed) ? $number($l.breakage_claimed) : 0;\n    $schemeDue := $round($qty * $schemePct / 100, 2);\n    $breakDue := $round($qty * $breakPct / 100, 2);\n    $sku != \"\" ? {\n      \"sku\": $sku,\n      \"units_sold_on\": $qty,\n      \"in_your_policy\": $exists($p.sku),\n      \"scheme_claimed\": $schemeAsked,\n      \"scheme_allowed\": $schemeDue,\n      \"scheme_excess\": $round($schemeAsked - $schemeDue, 2),\n      \"breakage_claimed\": $breakAsked,\n      \"breakage_allowed\": $breakDue,\n      \"breakage_excess\": $round($breakAsked - $breakDue, 2),\n      \"total_excess\": $round(($schemeAsked - $schemeDue) + ($breakAsked - $breakDue), 2)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "claimed": "{{$.steps.s_read.output.parsed}}",
+          "scheme": "{{$.steps.s_scheme.output.rows}}"
+        }
+      },
+      "next": "s_verdict",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_verdict",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write what to settle and what to query",
+      "purpose": "Turns a full line-by-line recheck into the short list worth arguing about before the credit note is raised. Every rupee in it is added up from the lines themselves rather than written, so the amount you hold back is the amount the recheck found.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $name := function($r) { $exists($r.sku) and $string($r.sku) != \"\" ? $string($r.sku) : \"a line with no product on it\" };\n  $asked := function($r) { $num($r.scheme_claimed) + $num($r.breakage_claimed) };\n  $allowed := function($r) { $num($r.scheme_allowed) + $num($r.breakage_allowed) };\n  $over := $append([], $filter($rows, function($r) { $num($r.total_excess) > 1 }));\n  $off := $append([], $filter($rows, function($r) { $r.in_your_policy != true }));\n  $flagged := $append([], $filter($rows, function($r) { $num($r.total_excess) > 1 or $r.in_your_policy != true }));\n  $f := $count($flagged);\n  $o := $count($over);\n  $u := $count($off);\n  $excess := $sum($append([0], $map($over, function($r) { $num($r.total_excess) })));\n  $ordered := $sort($over, function($a, $b) { $num($a.total_excess) < $num($b.total_excess) });\n  $overLines := $join($map($ordered[[0..4]], function($r) {\n    \"- \" & $name($r) & \" — claimed ₹\" & $inr($asked($r)) & \", your policy allows ₹\" & $inr($allowed($r)) & \", ₹\" & $inr($num($r.total_excess)) & \" too much\"\n  }), \"\\n\") & ($o > 5 ? \"\\n- and \" & $string($o - 5) & \" more\" : \"\");\n  $offLines := $join($map($off[[0..4]], function($r) {\n    \"- \" & $name($r) & \" — ₹\" & $inr($asked($r)) & \" claimed\"\n  }), \"\\n\") & ($u > 5 ? \"\\n- and \" & $string($u - 5) & \" more\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"No claim lines could be read out of this statement. Ask the stockist to send it again in a form that can be read.\"\n      : ($n = 1 ? \"1 claim line checked. \" : $string($n) & \" claim lines checked. \")\n        & ($f = 0\n            ? \"Every line is inside the scheme and breakage you offered, so this statement can be settled as claimed.\"\n            : ($f = 1 ? \"1 line needs a query\" : $string($f) & \" lines need a query\")\n              & ($excess > 0 ? \", ₹\" & $inr($excess) & \" more than your policy allows.\" : \".\"))\n        & ($o = 0 ? \"\" : \"\\n\\nAbove your policy, worst first:\\n\" & $overLines)\n        & ($u = 0 ? \"\" : \"\\n\\nClaimed on products that carried no scheme at all:\\n\" & $offLines),\n    \"flagged_count\": $f,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_check.output.result}}"
+        }
+      },
+      "next": "s_admin",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_admin",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the claim verdict to whoever issues credit notes",
+      "purpose": "Puts the recheck in front of the person about to release the money, on the day the statement arrives rather than after the credit note has gone out.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.sales_admin_whatsapp}}",
+        "text": "Stockist claim check\n\nStatement from: {{$.steps.statement_mail.output.from}}\n\n{{$.steps.s_verdict.output.summary}}\n\nSettle the lines that match and query the rest before the credit note goes out. A claim on a product that carried no scheme is worth a phone call, not a deduction — it is usually last quarter's scheme being claimed again."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "checked_lines": "{{$.steps.s_check.output.result}}",
+    "verdict": "{{$.steps.s_verdict.output.summary}}",
+    "claims_queried": "{{$.steps.s_verdict.output.flagged_count}}",
+    "parse_errors": "{{$.steps.s_read.output.errors}}"
+  }
+}

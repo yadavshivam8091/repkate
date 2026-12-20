@@ -1,0 +1,98 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.list_invoices",
+  "version": "1",
+  "action": "list_invoices",
+  "type": "action",
+  "category": "connector",
+  "description": "Get invoices, optionally filtered by status, customer, or creation date. Returns up to 500 invoices (5 pages of 100).",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "pushed",
+          "sent",
+          "paid",
+          "rejected",
+          "void"
+        ],
+        "description": "Optional. Return only invoices in this state. Leave blank for all statuses."
+      },
+      "merchant_id": {
+        "description": "Optional. Return only invoices for this customer. Leave blank for all customers."
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Optional. Return only invoices created after this date and time."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "list_invoices",
+    "input_map": {
+      "state": "state",
+      "merchant_id": "merchant_id",
+      "created_after": "created_after"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

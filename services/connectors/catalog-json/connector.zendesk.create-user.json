@@ -1,0 +1,245 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.create-user",
+  "version": "1",
+  "action": "create-user",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new user to the Zendesk instance.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the user"
+      },
+      "email": {
+        "type": "string",
+        "description": "The primary email address of the user"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "end-user",
+          "agent",
+          "admin"
+        ],
+        "description": "The role of the user. Defaults to \"end-user\" if not specified."
+      },
+      "custom_role_id": {
+        "description": "Select the custom role for the agent"
+      },
+      "organization_id": {
+        "description": "Select the organization to work with"
+      },
+      "organization_name": {
+        "type": "string",
+        "description": "Create and associate user with a new organization by name (alternative to Organization ID)"
+      },
+      "phone": {
+        "type": "string",
+        "description": "The phone number of the user"
+      },
+      "alias": {
+        "type": "string",
+        "description": "An alias displayed to end users"
+      },
+      "details": {
+        "type": "string",
+        "description": "Additional details about the user"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Internal notes about the user"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "A unique external ID for the user (useful for integrations)"
+      },
+      "time_zone": {
+        "type": "string",
+        "description": "The time zone of the user (e.g., \"America/New_York\")"
+      },
+      "locale": {
+        "type": "string",
+        "description": "The locale of the user (e.g., \"en-US\")"
+      },
+      "verified": {
+        "type": "boolean",
+        "description": "Whether the user is verified"
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Whether the user is active. Defaults to true."
+      },
+      "shared": {
+        "type": "boolean",
+        "description": "Whether the user is shared from a different Zendesk Support instance"
+      },
+      "shared_agent": {
+        "type": "boolean",
+        "description": "Whether the user is a shared agent from a different Zendesk Support instance"
+      },
+      "moderator": {
+        "type": "boolean",
+        "description": "Whether the user has forum moderation capabilities"
+      },
+      "suspended": {
+        "type": "boolean",
+        "description": "Whether the user is suspended"
+      },
+      "restricted_agent": {
+        "type": "boolean",
+        "description": "Whether the agent has restrictions on what tickets they can access"
+      },
+      "only_private_comments": {
+        "type": "boolean",
+        "description": "Whether the user can only create private comments"
+      },
+      "report_csv": {
+        "type": "boolean",
+        "description": "Whether the user can access CSV reports"
+      },
+      "skip_verify_email": {
+        "type": "boolean",
+        "description": "Skip sending a verification email to the user"
+      },
+      "ticket_restriction": {
+        "type": "string",
+        "enum": [
+          "organization",
+          "groups",
+          "assigned",
+          "requested"
+        ],
+        "description": "The ticket restriction for the user"
+      },
+      "signature": {
+        "type": "string",
+        "description": "The user's signature for email responses"
+      },
+      "default_group_id": {
+        "description": "Select the group to assign"
+      },
+      "agent_brand_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select the brands that the agent can access (for agents only)"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Array of tags to apply to the user"
+      },
+      "user_fields": {
+        "description": "Custom user field values."
+      },
+      "identities": {
+        "description": "Array of identity objects with type and value. Example: [{\"type\": \"email\", \"value\": \"test@user.com\"}, {\"type\": \"twitter\", \"value\": \"username\"}]"
+      }
+    },
+    "required": [
+      "name",
+      "organization_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "create-user",
+    "input_map": {
+      "name": "name",
+      "email": "email",
+      "role": "role",
+      "custom_role_id": "custom_role_id",
+      "organization_id": "organization_id",
+      "organization_name": "organization_name",
+      "phone": "phone",
+      "alias": "alias",
+      "details": "details",
+      "notes": "notes",
+      "external_id": "external_id",
+      "time_zone": "time_zone",
+      "locale": "locale",
+      "verified": "verified",
+      "active": "active",
+      "shared": "shared",
+      "shared_agent": "shared_agent",
+      "moderator": "moderator",
+      "suspended": "suspended",
+      "restricted_agent": "restricted_agent",
+      "only_private_comments": "only_private_comments",
+      "report_csv": "report_csv",
+      "skip_verify_email": "skip_verify_email",
+      "ticket_restriction": "ticket_restriction",
+      "signature": "signature",
+      "default_group_id": "default_group_id",
+      "agent_brand_ids": "agent_brand_ids",
+      "tags": "tags",
+      "user_fields": "user_fields",
+      "identities": "identities"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

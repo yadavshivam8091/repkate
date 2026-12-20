@@ -1,0 +1,162 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.insert_image_in_table_cell",
+  "version": "1",
+  "action": "insert_image_in_table_cell",
+  "type": "action",
+  "category": "connector",
+  "description": "Insert an inline image into a specific table cell in a Google Docs document",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document containing the table."
+      },
+      "table_start_index": {
+        "type": "number",
+        "description": "Obtain the table start index from Read Document — cannot be guessed."
+      },
+      "row_index": {
+        "type": "number",
+        "description": "Zero-based row index of the target cell."
+      },
+      "column_index": {
+        "type": "number",
+        "description": "Zero-based column index of the target cell."
+      },
+      "uri": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Publicly accessible URL of the image to insert."
+      },
+      "width": {
+        "type": "number",
+        "description": "Optional width of the image in points. If omitted, the image uses its natural size."
+      },
+      "height": {
+        "type": "number",
+        "description": "Optional height of the image in points. If omitted, the image uses its natural size."
+      }
+    },
+    "required": [
+      "document_id",
+      "table_start_index",
+      "row_index",
+      "column_index",
+      "uri"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "table_start_index": {
+        "type": "number",
+        "description": "Table Start Index"
+      },
+      "row_index": {
+        "type": "number",
+        "description": "Row Index"
+      },
+      "column_index": {
+        "type": "number",
+        "description": "Column Index"
+      },
+      "inserted_at_index": {
+        "type": "number",
+        "description": "Inserted At Index"
+      },
+      "uri": {
+        "type": "string",
+        "description": "Image URI"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "insert_image_in_table_cell",
+    "input_map": {
+      "document_id": "documentId",
+      "table_start_index": "tableStartIndex",
+      "row_index": "rowIndex",
+      "column_index": "columnIndex",
+      "uri": "uri",
+      "width": "width",
+      "height": "height"
+    },
+    "output_map": {
+      "success": "success",
+      "document_id": "documentId",
+      "table_start_index": "tableStartIndex",
+      "row_index": "rowIndex",
+      "column_index": "columnIndex",
+      "inserted_at_index": "insertedAtIndex",
+      "uri": "uri"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

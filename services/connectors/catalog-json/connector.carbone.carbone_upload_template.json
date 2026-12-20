@@ -1,0 +1,129 @@
+{
+  "provider": "carbone",
+  "display_name": "Carbone",
+  "provider_description": "Generate documents (PDF, DOCX, XLSX, ODS, and more) from templates and JSON data using the Carbone report generator.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Carbone is a Documents & E-Sign platform. Generate documents (PDF, DOCX, XLSX, ODS, and more) from templates and JSON data using the Carbone report generator. This connector enables you to integrate Carbone into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.carbone.carbone_upload_template",
+  "version": "1",
+  "action": "carbone_upload_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a template file to Carbone and get a template ID for rendering.",
+  "tags": [
+    "productivity",
+    "carbone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Supported formats: DOCX, XLSX, ODS, ODT, PPTX, CSV, HTML."
+      },
+      "filename": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The filename including extension (e.g. `invoice-template.docx`). The extension determines the output format."
+      },
+      "versioning": {
+        "type": "boolean",
+        "description": "If enabled (default), creates a template ID that can hold multiple versions. If disabled, creates a standalone template (legacy mode)."
+      },
+      "existing_template_id": {
+        "type": "string",
+        "description": "If provided, adds this upload as a new version to an existing template ID. Only works when versioning is enabled."
+      },
+      "name": {
+        "type": "string",
+        "description": "Friendly name for the template."
+      },
+      "comment": {
+        "type": "string",
+        "description": "Description or notes about the template."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category/folder to organize templates (e.g. \"invoices\", \"contracts\")."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tag"
+            }
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        "description": "Tags to categorize the template (e.g. \"v1\", \"2024\")."
+      }
+    },
+    "required": [
+      "file",
+      "filename"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "carbone",
+    "action": "carbone_upload_template",
+    "input_map": {
+      "file": "file",
+      "filename": "filename",
+      "versioning": "versioning",
+      "existing_template_id": "existingTemplateId",
+      "name": "name",
+      "comment": "comment",
+      "category": "category",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

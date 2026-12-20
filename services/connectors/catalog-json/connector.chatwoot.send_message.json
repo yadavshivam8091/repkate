@@ -1,0 +1,101 @@
+{
+  "provider": "chatwoot",
+  "display_name": "Chatwoot",
+  "provider_description": "Receive and reply to customer messages with Chatwoot",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Chatwoot URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "label": "Account ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Chatwoot is a Communication platform. Receive and reply to customer messages with Chatwoot. This connector enables you to integrate Chatwoot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.chatwoot.send_message",
+  "version": "1",
+  "action": "send_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a message reply to a Chatwoot conversation",
+  "tags": [
+    "chatwoot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "type": "number",
+        "description": "The numeric conversation display ID. Available from the trigger output."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text message to send"
+      },
+      "is_private": {
+        "type": "boolean",
+        "description": "If checked, sends as a private note visible only to agents (not the contact)"
+      }
+    },
+    "required": [
+      "conversation_id",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chatwoot",
+    "action": "send_message",
+    "input_map": {
+      "conversation_id": "conversationId",
+      "message": "message",
+      "is_private": "isPrivate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

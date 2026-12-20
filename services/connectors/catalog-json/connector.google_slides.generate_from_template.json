@@ -1,0 +1,90 @@
+{
+  "provider": "google_slides",
+  "display_name": "Google Slides",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/presentations",
+          "https://www.googleapis.com/auth/drive",
+          "https://www.googleapis.com/auth/spreadsheets"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Slides is a Productivity platform. This connector enables you to integrate Google Slides into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_slides.generate_from_template",
+  "version": "1",
+  "action": "generate_from_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate a new slide from a template",
+  "tags": [
+    "google_slides"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_presentation_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the templated presentation"
+      },
+      "placeholder_format": {
+        "type": "string",
+        "enum": [
+          "{{}}",
+          "[[]]"
+        ],
+        "description": "Choose the format of placeholders in your template"
+      },
+      "table_data": {
+        "description": "Table Data"
+      }
+    },
+    "required": [
+      "template_presentation_id",
+      "table_data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_slides",
+    "action": "generate_from_template",
+    "input_map": {
+      "template_presentation_id": "template_presentation_id",
+      "placeholder_format": "placeholder_format",
+      "table_data": "table_data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

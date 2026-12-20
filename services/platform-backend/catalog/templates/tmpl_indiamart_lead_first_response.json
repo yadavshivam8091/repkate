@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_indiamart_lead_first_response",
+  "version": "1.1.0",
+  "name": "IndiaMART Enquiry First Response",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number buyers will see."
+    },
+    {
+      "name": "buyer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Buyer acknowledgement template",
+      "description": "Your approved WhatsApp message with two blanks, buyer_name and product. Wording that works: Hello {buyer_name}, thank you for your enquiry about {product}. We have received it and someone will call you shortly with pricing and availability."
+    },
+    {
+      "name": "sales_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who works enquiries",
+      "description": "WhatsApp number of the salesperson on duty."
+    },
+    {
+      "name": "icp",
+      "type": "string",
+      "required": true,
+      "label": "What a good enquiry looks like",
+      "description": "Products, order sizes and regions worth prioritising. This is what the score is measured against."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "enquiry",
+      "capabilityRef": "connector.indiamart.new_lead",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_score",
+      "capabilityRef": "agent.lead.score",
+      "name": "Work out how serious the enquiry is",
+      "purpose": "IndiaMART sends a lot of enquiries and most of them are not worth a call, so the salesperson needs to know which two to ring first.",
+      "input": {
+        "lead": {
+          "name": "{{$.steps.enquiry.output.buyer_name}}",
+          "company": "{{$.steps.enquiry.output.company}}",
+          "phone": "{{$.steps.enquiry.output.phone}}",
+          "city": "{{$.steps.enquiry.output.city}}",
+          "state": "{{$.steps.enquiry.output.state}}",
+          "product": "{{$.steps.enquiry.output.product_asked}}",
+          "requirement": "{{$.steps.enquiry.output.requirement}}",
+          "quantity": "{{$.steps.enquiry.output.quantity}}"
+        },
+        "criteria": {
+          "icp": "{{$.inputs.icp}}"
+        }
+      },
+      "next": "s_ack",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ack",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Acknowledge the buyer straight away",
+      "purpose": "The buyer has enquired with several suppliers in the same minute, and whoever answers first usually gets the order.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.enquiry.output.phone}}",
+        "message_template_id": "{{$.inputs.buyer_template_id}}",
+        "message_template_fields": {
+          "buyer_name": "{{$.steps.enquiry.output.buyer_name}}",
+          "product": "{{$.steps.enquiry.output.product_asked}}"
+        }
+      },
+      "next": "s_notify_sales",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notify_sales",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Hand it to sales with the score attached",
+      "purpose": "The salesperson opens the call already knowing what the buyer wants and how much it is worth, instead of reading the portal cold.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.sales_whatsapp}}",
+        "text": "New IndiaMART enquiry — the buyer has already been acknowledged.\n\nBuyer: {{$.steps.enquiry.output.buyer_name}}, {{$.steps.enquiry.output.company}}\nWhere: {{$.steps.enquiry.output.city}}, {{$.steps.enquiry.output.state}}\nPhone: {{$.steps.enquiry.output.phone}}\nWants: {{$.steps.enquiry.output.product_asked}} — {{$.steps.enquiry.output.quantity}}\nIn their words: {{$.steps.enquiry.output.requirement}}\n\nScore: {{$.steps.s_score.output.score}} out of 100 ({{$.steps.s_score.output.band}})\nWhy: {{$.steps.s_score.output.reason}}\nDo this next: {{$.steps.s_score.output.next_action}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "band": "{{$.steps.s_score.output.band}}",
+    "score": "{{$.steps.s_score.output.score}}",
+    "next_action": "{{$.steps.s_score.output.next_action}}",
+    "reason": "{{$.steps.s_score.output.reason}}"
+  }
+}

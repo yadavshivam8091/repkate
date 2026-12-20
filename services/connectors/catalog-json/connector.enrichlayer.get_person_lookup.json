@@ -1,0 +1,119 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_person_lookup",
+  "version": "1",
+  "action": "get_person_lookup",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up a person by name and company information (2 credits)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "First name of the person (e.g., Bill)"
+      },
+      "company_domain": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Company name or domain (e.g., gatesfoundation.org)"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last name of the person (e.g., Gates)"
+      },
+      "title": {
+        "type": "string",
+        "description": "Title the person holds at their current job (e.g., Co-chair)"
+      },
+      "location": {
+        "type": "string",
+        "description": "Country, city, or state name (e.g., Seattle)"
+      },
+      "enrich_profile": {
+        "type": "string",
+        "enum": [
+          "skip",
+          "enrich"
+        ],
+        "description": "Enrich the result with cached profile data (+1 credit)"
+      },
+      "similarity_checks": {
+        "type": "string",
+        "enum": [
+          "include",
+          "skip"
+        ],
+        "description": "Perform similarity checks to eliminate false positives. Credits are deducted even if null is returned."
+      }
+    },
+    "required": [
+      "first_name",
+      "company_domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_person_lookup",
+    "input_map": {
+      "first_name": "first_name",
+      "company_domain": "company_domain",
+      "last_name": "last_name",
+      "title": "title",
+      "location": "location",
+      "enrich_profile": "enrich_profile",
+      "similarity_checks": "similarity_checks"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

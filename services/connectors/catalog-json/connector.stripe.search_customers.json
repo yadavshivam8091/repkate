@@ -1,0 +1,169 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.search_customers",
+  "version": "1",
+  "action": "search_customers",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for Stripe customers by email or a raw search query.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Match customers with this exact email. Ignored if a raw Query is provided."
+      },
+      "query": {
+        "type": "string",
+        "description": "A raw Stripe search query (e.g. email:'a@b.com', name:'Jane'). Overrides the Email field when set."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Customer ID"
+            },
+            "email": {
+              "type": "string",
+              "description": "Email"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "phone": {
+              "description": "Phone"
+            },
+            "address": {
+              "type": "object",
+              "properties": {
+                "line1": {
+                  "description": "Line 1"
+                },
+                "line2": {
+                  "description": "Line 2"
+                },
+                "city": {
+                  "description": "City"
+                },
+                "state": {
+                  "description": "State"
+                },
+                "postal_code": {
+                  "description": "Postal Code"
+                },
+                "country": {
+                  "description": "Country"
+                }
+              },
+              "description": "Address"
+            },
+            "balance": {
+              "type": "number",
+              "description": "Balance"
+            },
+            "currency": {
+              "description": "Currency"
+            },
+            "delinquent": {
+              "type": "boolean",
+              "description": "Delinquent"
+            },
+            "invoice_prefix": {
+              "description": "Invoice Prefix"
+            },
+            "tax_exempt": {
+              "description": "Tax Exempt"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "livemode": {
+              "type": "boolean",
+              "description": "Live Mode"
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Results"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "next_page": {
+        "description": "Next Page"
+      },
+      "url": {
+        "description": "URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "search_customers",
+    "input_map": {
+      "email": "email",
+      "query": "query"
+    },
+    "output_map": {
+      "data": "data",
+      "has_more": "has_more",
+      "next_page": "next_page",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

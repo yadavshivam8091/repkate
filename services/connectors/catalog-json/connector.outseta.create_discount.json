@@ -1,0 +1,138 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.create_discount",
+  "version": "1",
+  "action": "create_discount",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new discount coupon in the Outseta billing catalog. Either AmountOff or PercentOff must be set, never both.",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "unique_identifier": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The public code customers enter to redeem the discount (e.g. \"RENTREE2026\")."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Display name of the discount (e.g. \"Rentrée -10%\")."
+      },
+      "is_active": {
+        "type": "boolean",
+        "description": "Is Active"
+      },
+      "duration": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "Duration"
+      },
+      "duration_in_months": {
+        "type": "number",
+        "description": "Required when Duration is set to Repeating. Ignored otherwise."
+      },
+      "amount_off": {
+        "type": "number",
+        "description": "Fixed amount discount (in your account currency). Set this OR Percent Off, not both."
+      },
+      "percent_off": {
+        "type": "number",
+        "description": "Percentage discount (0-100). Set this OR Amount Off, not both."
+      },
+      "max_redemptions": {
+        "type": "number",
+        "description": "Maximum number of times the coupon can be redeemed across all customers."
+      },
+      "redeem_by": {
+        "type": "string",
+        "description": "Coupon expiration date."
+      }
+    },
+    "required": [
+      "unique_identifier",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "create_discount",
+    "input_map": {
+      "unique_identifier": "uniqueIdentifier",
+      "name": "name",
+      "is_active": "isActive",
+      "duration": "duration",
+      "duration_in_months": "durationInMonths",
+      "amount_off": "amountOff",
+      "percent_off": "percentOff",
+      "max_redemptions": "maxRedemptions",
+      "redeem_by": "redeemBy"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

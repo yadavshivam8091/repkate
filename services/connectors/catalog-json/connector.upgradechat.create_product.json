@@ -1,0 +1,218 @@
+{
+  "provider": "upgradechat",
+  "display_name": "Upgrade.chat",
+  "provider_description": "Supercharge your Discord or Telegram communities with subscription payments and membership tools.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Upgrade.chat is a Communication platform. Supercharge your Discord or Telegram communities with subscription payments and membership tools. This connector enables you to integrate Upgrade.chat into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.upgradechat.create_product",
+  "version": "1",
+  "action": "create_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new product in the CRM",
+  "tags": [
+    "sales_and_crm",
+    "upgradechat"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "product_type": {
+        "type": "string",
+        "enum": [
+          "General",
+          "Event",
+          "Subscription",
+          "Digital"
+        ],
+        "description": "Product Type"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Product Name"
+      },
+      "code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sku is the product code"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "description_html": {
+        "type": "string",
+        "description": "Javascript and media tags are not allowed"
+      },
+      "logo_url": {
+        "type": "string",
+        "description": "Logo Url"
+      },
+      "group_name": {
+        "type": "string",
+        "description": "Group Name"
+      },
+      "price": {
+        "type": "number",
+        "description": "Required for General , Digital and Event Product Type"
+      },
+      "currency_id": {
+        "type": "string",
+        "enum": [
+          "USD",
+          "JPY",
+          "IND",
+          "EUR",
+          "GBP",
+          "AUD",
+          "CAD",
+          "CHF",
+          "CNY",
+          "SEK",
+          "NZD"
+        ],
+        "description": "Currency Id"
+      },
+      "unit": {
+        "type": "string",
+        "enum": [
+          "Day",
+          "Feet",
+          "Hour",
+          "Kilogram",
+          "Pound",
+          "Month",
+          "Package",
+          "Piece",
+          "Unit",
+          "Year",
+          "Zone",
+          "Custom"
+        ],
+        "description": "Required for General and Digital Product Type"
+      },
+      "frequency": {
+        "type": "string",
+        "enum": [
+          "Monthly",
+          "Annual",
+          "LifeTime",
+          "OneTime",
+          "Custom"
+        ],
+        "description": "Required for General and Digital Product Type"
+      },
+      "fee": {
+        "type": "number",
+        "description": "Subscription fee"
+      },
+      "cycles": {
+        "type": "number",
+        "description": "Required for all except LifeTime or OneTime plan"
+      },
+      "signup_fee": {
+        "type": "number",
+        "description": "Required for all except LifeTime or OneTime plan"
+      },
+      "custom_period_type": {
+        "type": "string",
+        "enum": [
+          "Days",
+          "Weeks",
+          "Months",
+          "Years"
+        ],
+        "description": "Required for Custom or OneTime Plan"
+      },
+      "custom_period_count": {
+        "type": "number",
+        "description": "Required for Custom or OneTime Plan"
+      },
+      "trial_day_count": {
+        "type": "number",
+        "description": "Required for OneTime plan"
+      },
+      "grace_period_day_count": {
+        "type": "number",
+        "description": "Grace Period Count"
+      }
+    },
+    "required": [
+      "name",
+      "code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "upgradechat",
+    "action": "createProduct",
+    "input_map": {
+      "product_type": "productType",
+      "name": "name",
+      "code": "code",
+      "description": "description",
+      "description_html": "descriptionHTML",
+      "logo_url": "logoURL",
+      "group_name": "groupName",
+      "price": "price",
+      "currency_id": "currencyId",
+      "unit": "unit",
+      "frequency": "frequency",
+      "fee": "fee",
+      "cycles": "cycles",
+      "signup_fee": "signupFee",
+      "custom_period_type": "customPeriodType",
+      "custom_period_count": "customPeriodCount",
+      "trial_day_count": "trialDayCount",
+      "grace_period_day_count": "gracePeriodDayCount"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

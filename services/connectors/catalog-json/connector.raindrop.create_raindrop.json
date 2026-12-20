@@ -1,0 +1,104 @@
+{
+  "provider": "raindrop",
+  "display_name": "Raindrop",
+  "provider_description": "Bookmark manager to save, search, and organize content from the web",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://raindrop.io/oauth/authorize",
+        "token_url": "https://raindrop.io/oauth/access_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Raindrop is a Productivity platform. Bookmark manager to save, search, and organize content from the web. This connector enables you to integrate Raindrop into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.raindrop.create_raindrop",
+  "version": "1",
+  "action": "create_raindrop",
+  "type": "action",
+  "category": "connector",
+  "description": "Saves a new bookmark to your Raindrop.io account",
+  "tags": [
+    "productivity",
+    "content_and_files",
+    "raindrop"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "link": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the page to bookmark"
+      },
+      "title": {
+        "type": "string",
+        "description": "Custom title for the bookmark. If left empty, Raindrop will extract it from the URL automatically."
+      },
+      "excerpt": {
+        "type": "string",
+        "description": "Short description or summary of the page"
+      },
+      "note": {
+        "type": "string",
+        "description": "Personal note to attach to this bookmark"
+      },
+      "collection_id": {
+        "description": "Select the collection to use. Leave empty to use \"Unsorted\" (default inbox)."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "List of tags to organize the bookmark (press Enter to add each tag)"
+      },
+      "important": {
+        "type": "boolean",
+        "description": "Mark this bookmark as important / favourite"
+      }
+    },
+    "required": [
+      "link"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "raindrop",
+    "action": "create_raindrop",
+    "input_map": {
+      "link": "link",
+      "title": "title",
+      "excerpt": "excerpt",
+      "note": "note",
+      "collection_id": "collection_id",
+      "tags": "tags",
+      "important": "important"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

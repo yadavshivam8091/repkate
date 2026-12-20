@@ -1,0 +1,133 @@
+{
+  "provider": "greenpt",
+  "display_name": "GreenPT",
+  "provider_description": "GreenPT is a green AI and privacy friendly GPT-powered chat platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "GreenPT is a AI / ML platform. GreenPT is a green AI and privacy friendly GPT-powered chat platform. This connector enables you to integrate GreenPT into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.greenpt.transcribe_audio",
+  "version": "1",
+  "action": "transcribe_audio",
+  "type": "action",
+  "category": "connector",
+  "description": "Transcribe pre-recorded audio files with speaker diarization and advanced features",
+  "tags": [
+    "artificial_intelligence",
+    "greenpt"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "audio_url": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Audio file to transcribe (WAV, MP3, FLAC, etc.)"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "green-s",
+          "green-s-pro"
+        ],
+        "description": "Speech-to-text model to use"
+      },
+      "language": {
+        "type": "string",
+        "description": "Language code (e.g., en, fr, de). Auto-detected if not specified"
+      },
+      "diarize": {
+        "type": "boolean",
+        "description": "Enable speaker diarization to identify different speakers"
+      },
+      "punctuate": {
+        "type": "boolean",
+        "description": "Add punctuation and capitalization to transcript"
+      },
+      "smart_format": {
+        "type": "boolean",
+        "description": "Apply formatting to transcript output for improved readability"
+      },
+      "filler_words": {
+        "type": "boolean",
+        "description": "Include filler words like \"uh\" and \"um\" in transcript"
+      },
+      "numerals": {
+        "type": "boolean",
+        "description": "Convert numbers from written format to numerical format"
+      },
+      "sentiment": {
+        "type": "boolean",
+        "description": "Analyze sentiment throughout the transcript"
+      },
+      "topics": {
+        "type": "boolean",
+        "description": "Detect topics throughout the transcript"
+      },
+      "intents": {
+        "type": "boolean",
+        "description": "Recognize speaker intent throughout the transcript"
+      }
+    },
+    "required": [
+      "audio_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "greenpt",
+    "action": "transcribeAudio",
+    "input_map": {
+      "audio_url": "audioUrl",
+      "model": "model",
+      "language": "language",
+      "diarize": "diarize",
+      "punctuate": "punctuate",
+      "smart_format": "smart_format",
+      "filler_words": "filler_words",
+      "numerals": "numerals",
+      "sentiment": "sentiment",
+      "topics": "topics",
+      "intents": "intents"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

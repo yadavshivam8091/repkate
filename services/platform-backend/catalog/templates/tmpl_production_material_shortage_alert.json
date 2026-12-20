@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_production_material_shortage_alert",
+  "version": "1.2.0",
+  "name": "Production Material Shortage Alert",
+  "inputs": [
+    {
+      "name": "plan_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Production requirement spreadsheet",
+      "description": "Needs columns: part, required_qty, required_on, lead_days, job. An on_order column is used if you have one."
+    },
+    {
+      "name": "plan_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the part-by-part requirement."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The plant's business number."
+    },
+    {
+      "name": "planner_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who plans production",
+      "description": "WhatsApp number of the planner, who also has to tell purchase."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_plan",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the production requirement",
+      "purpose": "Reads what the schedule needs, part by part and by the day it is needed on.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.plan_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.plan_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_stock",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_stock",
+      "capabilityRef": "connector.tally.stock_summary",
+      "name": "Tally · Get the stock you actually hold",
+      "purpose": "Takes the quantity from the books rather than from what the store in-charge remembers.",
+      "input": {},
+      "next": "s_short",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_short",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which parts fall short and on which day",
+      "purpose": "Nets the requirement against stock and open orders, then compares each part's lead time against the day it is needed, which is what turns a shortage into a decision to expedite or move the plan.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(plan) = 'array' ? plan : [];\n  $stk := $type(stock) = 'array' ? stock : ($exists(stock.items) ? stock.items : []);\n  $append([], $map($rows, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $part := $string($exists($v.part) ? $v.part : \"\");\n    $need := $exists($v.required_qty) ? $number($v.required_qty) : 0;\n    $s := $stk[$string($exists(sku) ? sku : ($exists(name) ? name : \"\")) = $part][0];\n    $have := $exists($s.closing_qty) ? $number($s.closing_qty) : 0;\n    $onOrder := $exists($v.on_order) ? $number($v.on_order) : 0;\n    $gap := $need - $have - $onOrder;\n    $lead := $exists($v.lead_days) ? $number($v.lead_days) : 0;\n    $needBy := $exists($v.required_on) and $v.required_on != \"\"\n      ? $floor(($toMillis($string($v.required_on)) - $today) / 86400000) : 9999;\n    $gap > 0\n      ? {\n          \"part\": $part,\n          \"short_qty\": $gap,\n          \"needed_in_days\": $needBy,\n          \"lead_days\": $lead,\n          \"too_late_to_order\": $lead > $needBy,\n          \"for_job\": $string($exists($v.job) ? $v.job : \"\")\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "plan": "{{$.steps.s_plan.output.rows}}",
+          "stock": "{{$.steps.s_stock.output.result}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything short?",
+      "purpose": "Stays silent on a morning when the whole plan is covered, so the planner never learns to ignore this message.",
+      "input": {
+        "left": "{{$.steps.s_short.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write this morning's shortage alert",
+      "purpose": "Puts the parts that cannot arrive in time at the top and the rest in date order, with every quantity and day count taken straight off the plan and the stock rather than written.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $when := function($p) {\n    $p.needed_in_days >= 9999 ? \"no date on the plan\"\n      : ($p.needed_in_days < 0 ? \"needed \" & $string(0 - $p.needed_in_days) & \" days ago\"\n        : ($p.needed_in_days = 0 ? \"needed today\"\n          : ($p.needed_in_days = 1 ? \"needed tomorrow\" : \"needed in \" & $string($p.needed_in_days) & \" days\")))\n  };\n  $job := function($p) { $p.for_job != \"\" ? \" — job \" & $p.for_job : \"\" };\n  $qty := function($p) { $string($round($p.short_qty, 2)) };\n  $soonest := function($x, $y) { $x.needed_in_days > $y.needed_in_days };\n  $late := $sort($rows[too_late_to_order = true], $soonest);\n  $rest := $sort($rows[too_late_to_order != true], $soonest);\n  $l := $count($late);\n  $r := $count($rest);\n  $lateLines := $join($map($late[[0..7]], function($p) {\n    \"- \" & $p.part & \" — \" & $qty($p) & \" short, \" & $when($p)\n      & \", the supplier takes \" & $string($p.lead_days) & \" days\" & $job($p)\n  }), \"\\n\") & ($l > 8 ? \"\\n…and \" & $string($l - 8) & \" more that cannot arrive in time.\" : \"\");\n  $restLines := $join($map($rest[[0..7]], function($p) {\n    \"- \" & $p.part & \" — \" & $qty($p) & \" short, \" & $when($p) & $job($p)\n  }), \"\\n\") & ($r > 8 ? \"\\n…and \" & $string($r - 8) & \" more.\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"Every part on the plan is covered this morning.\"\n      : ($n = 1 ? \"1 part is short\" : $string($n) & \" parts are short\") & \" against the plan this morning.\"\n        & ($l = 0 ? \"\" : \"\\n\\n\" & ($l = 1 ? ($n = 1 ? \"It cannot arrive in time — expedite it or move the job:\" : \"1 of them cannot arrive in time — expedite it or move the job:\") : $string($l) & \" of them cannot arrive in time — expedite them or move the jobs:\") & \"\\n\" & $lateLines)\n        & ($r = 0 ? \"\" : \"\\n\\n\" & ($l = 0 ? \"Soonest first:\" : ($r = 1 ? \"The other one:\" : \"The other \" & $string($r) & \", soonest first:\")) & \"\\n\" & $restLines),\n    \"flagged_count\": $l,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_short.output.result}}"
+        }
+      },
+      "next": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the planner the shortage list",
+      "purpose": "A few days of warning turns panic freight into ordinary purchasing, and a single missing component is what stops a line.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.planner_whatsapp}}",
+        "text": "Material shortage — this morning's check\n\n{{$.steps.s_summary.output.summary}}\n\nStart with the parts that cannot arrive in time. Either expedite them or move the job before the shift is planned."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "shortages": "{{$.steps.s_short.output.result}}"
+  }
+}

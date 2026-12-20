@@ -1,0 +1,126 @@
+{
+  "provider": "mailjet",
+  "display_name": "Mailjet",
+  "provider_description": "Email delivery service for sending transactional and marketing emails",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailjet is a Email platform. Email delivery service for sending transactional and marketing emails. This connector enables you to integrate Mailjet into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailjet.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a text, HTML or template email through Mailjet",
+  "tags": [
+    "communication",
+    "mailjet"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender email, must be verified in Mailjet"
+      },
+      "from_name": {
+        "type": "string",
+        "description": "From (Name)"
+      },
+      "to_emails": {
+        "type": "array",
+        "items": {},
+        "description": "Emails of recipients"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "text_part": {
+        "type": "string",
+        "description": "Text part"
+      },
+      "html_part": {
+        "type": "string",
+        "description": "HTML part"
+      },
+      "template_id": {
+        "type": "number",
+        "description": "Template Id (number) defined in Mailjet"
+      },
+      "template_variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Template variables"
+      }
+    },
+    "required": [
+      "from_email",
+      "to_emails",
+      "subject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailjet",
+    "action": "send_email",
+    "input_map": {
+      "from_email": "fromEmail",
+      "from_name": "fromName",
+      "to_emails": "toEmails",
+      "subject": "subject",
+      "text_part": "textPart",
+      "html_part": "htmlPart",
+      "template_id": "templateId",
+      "template_variables": "templateVariables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

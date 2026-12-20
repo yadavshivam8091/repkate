@@ -1,0 +1,112 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.create_document_from_text",
+  "version": "1",
+  "action": "create_document_from_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload text content to create a new document within the Cody knowledge base.",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "folder_id": {
+        "description": "Folder"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name or title of the new document."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text or HTML content to be added to the document. Max 768 KB."
+      }
+    },
+    "required": [
+      "folder_id",
+      "name",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Document ID"
+          },
+          "name": {
+            "description": "Name"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "content_url": {
+            "type": "string",
+            "description": "Content URL"
+          },
+          "folder_id": {
+            "description": "Folder ID"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Created At"
+          }
+        },
+        "description": "Document"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "create_document_from_text",
+    "input_map": {
+      "folder_id": "folder_id",
+      "name": "name",
+      "content": "content"
+    },
+    "output_map": {
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

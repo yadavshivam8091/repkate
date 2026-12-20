@@ -1,0 +1,179 @@
+{
+  "provider": "jungle_grid",
+  "display_name": "Jungle Grid",
+  "provider_description": "Submit async compute jobs, monitor status and logs, and retrieve artifacts from Jungle Grid.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Jungle Grid is a Storage & File Management platform. Submit async compute jobs, monitor status and logs, and retrieve artifacts from Jungle Grid. This connector enables you to integrate Jungle Grid into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.jungle_grid.submit_job",
+  "version": "1",
+  "action": "submit_job",
+  "type": "action",
+  "category": "connector",
+  "description": "Submit a Jungle Grid job and return immediately with job metadata. This action does not wait for completion.",
+  "tags": [
+    "artificial_intelligence",
+    "developer_tools",
+    "jungle_grid"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Optional human-readable label for this Jungle Grid job."
+      },
+      "workload_type": {
+        "type": "string",
+        "enum": [
+          "inference",
+          "batch",
+          "training"
+        ],
+        "description": "The workload class Jungle Grid should route."
+      },
+      "image": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Public container image reference, for example `python:3.11` or `pytorch/pytorch:2.4.0-cuda12.1-cudnn9-runtime`."
+      },
+      "model_size_gb": {
+        "type": "number",
+        "description": "Approximate model size in GB. Jungle Grid uses this for routing and cost estimation."
+      },
+      "command": {
+        "type": "string",
+        "description": "Container command to run. Leave blank to use the image default entrypoint or command."
+      },
+      "args": {
+        "type": "array",
+        "items": {},
+        "description": "Optional command arguments, one item per argument."
+      },
+      "optimize_for": {
+        "type": "string",
+        "enum": [
+          "balanced",
+          "cost",
+          "speed"
+        ],
+        "description": "Placement preference for cost, speed, or balanced routing."
+      },
+      "max_price_per_hour": {
+        "type": "number",
+        "description": "Optional maximum hourly price in USD."
+      },
+      "preferred_gpu_family": {
+        "type": "string",
+        "description": "Optional GPU family preference, for example `l4`."
+      },
+      "avoid_gpu_families": {
+        "type": "array",
+        "items": {},
+        "description": "Optional GPU families to avoid, one item per family, for example `a100`."
+      },
+      "region_preference": {
+        "type": "string",
+        "description": "Optional region preference, for example `us-east`."
+      },
+      "latency_priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "balanced",
+          "high"
+        ],
+        "description": "Optional latency priority for routing."
+      },
+      "cost_priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "balanced",
+          "high"
+        ],
+        "description": "Optional cost priority for routing."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional HTTPS callback URL for terminal job lifecycle events."
+      },
+      "callback_metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional key-value metadata Jungle Grid should include with callback events."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jungle_grid",
+    "action": "submit_job",
+    "input_map": {
+      "name": "name",
+      "workload_type": "workload_type",
+      "image": "image",
+      "model_size_gb": "model_size_gb",
+      "command": "command",
+      "args": "args",
+      "optimize_for": "optimize_for",
+      "max_price_per_hour": "max_price_per_hour",
+      "preferred_gpu_family": "preferred_gpu_family",
+      "avoid_gpu_families": "avoid_gpu_families",
+      "region_preference": "region_preference",
+      "latency_priority": "latency_priority",
+      "cost_priority": "cost_priority",
+      "callback_url": "callback_url",
+      "callback_metadata": "callback_metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

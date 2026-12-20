@@ -1,0 +1,81 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.enrich_person_email",
+  "version": "1",
+  "action": "enrich_person_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Find the email address for a person by LinkedIn URL or generic URL. Returns the verified email address if found, or null if unavailable.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "linkedin_url": {
+        "type": "string",
+        "description": "LinkedIn profile URL, e.g. https://linkedin.com/in/johndoe (provide this OR url)"
+      },
+      "url": {
+        "type": "string",
+        "description": "Generic URL — auto-detected (provide this OR linkedin_url)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "enrich_person_email",
+    "input_map": {
+      "linkedin_url": "linkedin_url",
+      "url": "url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,144 @@
+{
+  "provider": "hugging_face",
+  "display_name": "Hugging Face",
+  "provider_description": "Run inference on 100,000+ open ML models for NLP, vision, and audio tasks",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hugging Face is a AI / ML platform. Run inference on 100,000+ open ML models for NLP, vision, and audio tasks. This connector enables you to integrate Hugging Face into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hugging_face.text_summarization",
+  "version": "1",
+  "action": "text_summarization",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate abstractive summaries of long text using Hugging Face models - optimized for business content",
+  "tags": [
+    "artificial_intelligence",
+    "hugging_face"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "news",
+          "email",
+          "meeting",
+          "general",
+          "medical",
+          "multilingual",
+          "search"
+        ],
+        "description": "What type of content are you summarizing?"
+      },
+      "model": {
+        "description": "Select the best model for your content type"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The long text content you want to summarize (most models work best with 512-1024 tokens)"
+      },
+      "summary_length": {
+        "type": "string",
+        "enum": [
+          "brief",
+          "medium",
+          "detailed",
+          "custom"
+        ],
+        "description": "How long should the summary be?"
+      },
+      "custom_min_length": {
+        "type": "number",
+        "description": "Minimum number of tokens for the summary"
+      },
+      "custom_max_length": {
+        "type": "number",
+        "description": "Maximum number of tokens for the summary"
+      },
+      "clean_up_spaces": {
+        "type": "boolean",
+        "description": "Remove extra spaces and clean up formatting"
+      },
+      "truncation_strategy": {
+        "type": "string",
+        "enum": [
+          "do_not_truncate",
+          "longest_first",
+          "only_first",
+          "only_second"
+        ],
+        "description": "How to handle text that exceeds model limits"
+      },
+      "use_cache": {
+        "type": "boolean",
+        "description": "Use cached results for faster responses"
+      },
+      "wait_for_model": {
+        "type": "boolean",
+        "description": "Wait for model to load if not immediately available"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hugging_face",
+    "action": "text_summarization",
+    "input_map": {
+      "content_type": "contentType",
+      "model": "model",
+      "text": "text",
+      "summary_length": "summaryLength",
+      "custom_min_length": "customMinLength",
+      "custom_max_length": "customMaxLength",
+      "clean_up_spaces": "cleanUpSpaces",
+      "truncation_strategy": "truncationStrategy",
+      "use_cache": "useCache",
+      "wait_for_model": "waitForModel"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

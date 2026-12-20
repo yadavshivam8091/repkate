@@ -1,0 +1,136 @@
+{
+  "provider": "postmark",
+  "display_name": "Postmark",
+  "provider_description": "Transactional email platform for sending email, templates, and retrieving delivery and bounce insights.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_api_token",
+          "label": "Server API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "server_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Postmark is a Email platform. Transactional email platform for sending email, templates, and retrieving delivery and bounce insights. This connector enables you to integrate Postmark into your workflows for automation of email tasks.",
+  "capability_ref": "connector.postmark.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a single transactional email using Postmark.",
+  "tags": [
+    "communication",
+    "marketing",
+    "postmark"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender email address configured in Postmark."
+      },
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "Recipient email addresses."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "Optional CC recipients."
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "Optional BCC recipients."
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Optional reply-to email address."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "text_body": {
+        "type": "string",
+        "description": "Text Body"
+      },
+      "html_body": {
+        "type": "string",
+        "description": "HTML Body"
+      },
+      "tag": {
+        "type": "string",
+        "description": "Tag"
+      },
+      "track_opens": {
+        "type": "boolean",
+        "description": "Track Opens"
+      },
+      "message_stream": {
+        "type": "string",
+        "description": "Defaults to outbound if omitted."
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "subject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "postmark",
+    "action": "send_email",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "cc": "cc",
+      "bcc": "bcc",
+      "reply_to": "replyTo",
+      "subject": "subject",
+      "text_body": "textBody",
+      "html_body": "htmlBody",
+      "tag": "tag",
+      "track_opens": "trackOpens",
+      "message_stream": "messageStream"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,87 @@
+{
+  "provider": "reddit",
+  "display_name": "Reddit",
+  "provider_description": "Interact with Reddit - fetch and submit posts.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.reddit.com/api/v1/authorize",
+        "token_url": "https://www.reddit.com/api/v1/access_token",
+        "scopes": [
+          "identity",
+          "read",
+          "submit",
+          "edit",
+          "history",
+          "flair"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Reddit is a Social Media platform. Interact with Reddit - fetch and submit posts. This connector enables you to integrate Reddit into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.reddit.edit_reddit_comment",
+  "version": "1",
+  "action": "edit_reddit_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Edits the content of an existing Reddit comment.",
+  "tags": [
+    "communication",
+    "reddit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "comment_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the Reddit comment to edit (e.g., \"def456\" or \"t1_def456\")."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Updated text content for the comment."
+      }
+    },
+    "required": [
+      "comment_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "reddit",
+    "action": "editRedditComment",
+    "input_map": {
+      "comment_id": "comment_id",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

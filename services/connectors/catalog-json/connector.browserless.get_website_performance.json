@@ -1,0 +1,211 @@
+{
+  "provider": "browserless",
+  "display_name": "Browserless",
+  "provider_description": "Browserless is a headless browser automation tool that allows you to scrape websites, take screenshots, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "custom_base_url",
+          "label": "Custom Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Browserless is a Developer Tools platform. Browserless is a headless browser automation tool that allows you to scrape websites, take screenshots, and more. This connector enables you to integrate Browserless into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.browserless.get_website_performance",
+  "version": "1",
+  "action": "get_website_performance",
+  "type": "action",
+  "category": "connector",
+  "description": "Analyze website performance metrics using Lighthouse",
+  "tags": [
+    "developer_tools",
+    "browserless"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the website to analyze"
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "performance",
+                "accessibility",
+                "best-practices",
+                "seo",
+                "pwa"
+              ],
+              "description": "Category"
+            }
+          },
+          "required": [
+            "category"
+          ]
+        },
+        "description": "Select which performance categories to analyze (performance, accessibility, best-practices, seo, pwa)"
+      },
+      "device": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "mobile"
+        ],
+        "description": "Device type for performance analysis"
+      },
+      "throttling": {
+        "type": "string",
+        "enum": [
+          "none",
+          "mobileSlow4G",
+          "mobileRegular4G",
+          "mobileFast4G"
+        ],
+        "description": "Network throttling simulation"
+      },
+      "only_categories": {
+        "type": "boolean",
+        "description": "Return only category scores without detailed audit results"
+      },
+      "locale": {
+        "type": "string",
+        "description": "Locale for the analysis (e.g., en-US, de-DE)"
+      },
+      "user_agent": {
+        "type": "string",
+        "description": "Custom user agent string"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum time to wait for the analysis to complete"
+      },
+      "wait_for_selector": {
+        "type": "string",
+        "description": "CSS selector to wait for before running performance analysis"
+      },
+      "emulate_media_type": {
+        "type": "string",
+        "enum": [
+          "screen",
+          "print"
+        ],
+        "description": "Emulate CSS media type"
+      },
+      "budgets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "resourceType": {
+              "type": "string",
+              "enum": [
+                "document",
+                "script",
+                "stylesheet",
+                "image",
+                "media",
+                "font",
+                "other",
+                "third-party"
+              ],
+              "description": "Type of resource to budget"
+            },
+            "budget": {
+              "type": "number",
+              "description": "Maximum allowed size in kilobytes"
+            }
+          },
+          "required": [
+            "resourceType",
+            "budget"
+          ]
+        },
+        "description": "Lighthouse performance budgets for resource sizes"
+      },
+      "stealth": {
+        "type": "boolean",
+        "description": "Enable stealth mode for bot detection bypass"
+      },
+      "block_ads": {
+        "type": "boolean",
+        "description": "Enable ad blocker during performance analysis"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "browserless",
+    "action": "get_website_performance",
+    "input_map": {
+      "url": "url",
+      "categories": "categories",
+      "device": "device",
+      "throttling": "throttling",
+      "only_categories": "onlyCategories",
+      "locale": "locale",
+      "user_agent": "userAgent",
+      "timeout": "timeout",
+      "wait_for_selector": "waitForSelector",
+      "emulate_media_type": "emulateMediaType",
+      "budgets": "budgets",
+      "stealth": "stealth",
+      "block_ads": "blockAds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

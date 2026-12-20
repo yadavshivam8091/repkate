@@ -1,0 +1,124 @@
+{
+  "provider": "descript",
+  "display_name": "Descript",
+  "provider_description": "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Descript is a Video & Media platform. AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish. This connector enables you to integrate Descript into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.descript.list_projects",
+  "version": "1",
+  "action": "list_projects",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns projects in your Descript Drive. Supports filtering by name, date, and creator.",
+  "tags": [
+    "content_and_files",
+    "descript"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Return only projects whose name contains this string (case-insensitive)."
+      },
+      "created_by": {
+        "type": "string",
+        "enum": [
+          "",
+          "me"
+        ],
+        "description": "Filter projects by creator."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "created_at",
+          "updated_at",
+          "name",
+          "last_viewed_at"
+        ],
+        "description": "Field to sort results by."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Sort order for results."
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Return only projects created after this date (ISO 8601, e.g. 2025-01-01T00:00:00Z)."
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Return only projects created before this date (ISO 8601, e.g. 2025-12-31T23:59:59Z)."
+      },
+      "updated_after": {
+        "type": "string",
+        "description": "Return only projects updated after this date (ISO 8601, e.g. 2025-01-01T00:00:00Z)."
+      },
+      "updated_before": {
+        "type": "string",
+        "description": "Return only projects updated before this date (ISO 8601, e.g. 2025-12-31T23:59:59Z)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "descript",
+    "action": "list_projects",
+    "input_map": {
+      "name": "name",
+      "created_by": "created_by",
+      "sort": "sort",
+      "direction": "direction",
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "updated_after": "updated_after",
+      "updated_before": "updated_before"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,94 @@
+{
+  "provider": "goodmem",
+  "display_name": "GoodMem",
+  "provider_description": "Store documents as memories with vector embeddings and perform similarity-based semantic retrieval using GoodMem",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "GoodMem is a Storage & File Management platform. Store documents as memories with vector embeddings and perform similarity-based semantic retrieval using GoodMem. This connector enables you to integrate GoodMem into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.goodmem.create_space",
+  "version": "1",
+  "action": "create_space",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new space or reuse an existing one. A space is a logical container for organizing related memories, configured with embedders that convert text to vector embeddings",
+  "tags": [
+    "artificial_intelligence",
+    "goodmem"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique name for the space. If a space with this name already exists, its ID will be returned instead of creating a duplicate"
+      },
+      "embedder_id": {
+        "description": "The embedder model that converts text into vector representations for similarity search"
+      },
+      "advanced_chunking": {
+        "description": "Advanced Chunking Options"
+      }
+    },
+    "required": [
+      "name",
+      "embedder_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "goodmem",
+    "action": "create_space",
+    "input_map": {
+      "name": "name",
+      "embedder_id": "embedderId",
+      "advanced_chunking": "advancedChunking"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

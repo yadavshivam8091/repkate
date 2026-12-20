@@ -1,0 +1,143 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.vouchers_listing",
+  "version": "1",
+  "action": "vouchers_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all Vouchers.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filter_type": {
+        "type": "string",
+        "enum": [
+          "voucher",
+          "manual_top_up",
+          "auto_top_up",
+          "top_up_by_operator",
+          "api_top_up",
+          "promo_code",
+          "subscribe_to_plan"
+        ],
+        "description": "Lists only vouchers that are with one of these types `voucher`, `manual_top_up`, `top_up_auto`, `auto_top_up`, `top_up_by_operator`, `api_top_up`, `promo_code`, `subscribe_to_plan`."
+      },
+      "filter_status": {
+        "type": "string",
+        "enum": [
+          "enabled",
+          "disabled"
+        ],
+        "description": "Lists only the vouchers that are with one of these statuses `enabled`, `disabled`."
+      },
+      "filter_created_at": {
+        "type": "string",
+        "description": "Lists only vouchers that are created on a particular date. Please provide the value in the following format `YYYY-MM-DD`."
+      },
+      "filter_redeemed_after": {
+        "type": "string",
+        "description": "Lists only vouchers that are redeemed after the specified date and time. Please provide the value in ISO 8601 formatted date."
+      },
+      "filter_redeemed_before": {
+        "type": "string",
+        "description": "Lists only vouchers that were redeemed before the specified date and time. Please provide the value in ISO 8601 formatted date."
+      },
+      "filter_user_id": {
+        "type": "number",
+        "description": "Lists only vouchers that were redeemed by a particular user."
+      },
+      "filter_expire_date_after": {
+        "type": "string",
+        "description": "Lists only vouchers with expiration date after the specified date. Please provide the value in RFC 3339 formatted date `YYYY-MM-DD`."
+      },
+      "filter_expire_date_before": {
+        "type": "string",
+        "description": "Lists only vouchers with expiration date before the specified date. Please provide the value in RFC 3339 formatted date `YYYY-MM-DD`."
+      },
+      "filter_code": {
+        "type": "string",
+        "description": "Lists only vouchers with code which contains the specified string. Please provide min 3 chars value."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "When pagination is enabled: maximum total results across all pages. When pagination is disabled: number of results per API request (max 100)."
+      },
+      "use_pagination": {
+        "type": "boolean",
+        "description": "Whether to automatically paginate to fetch all results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "vouchersListing",
+    "input_map": {
+      "filter_type": "filter__type",
+      "filter_status": "filter__status",
+      "filter_created_at": "filter__createdAt",
+      "filter_redeemed_after": "filter__redeemedAfter",
+      "filter_redeemed_before": "filter__redeemedBefore",
+      "filter_user_id": "filter__userId",
+      "filter_expire_date_after": "filter__expireDateAfter",
+      "filter_expire_date_before": "filter__expireDateBefore",
+      "filter_code": "filter__code",
+      "per_page": "per_page",
+      "use_pagination": "usePagination"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

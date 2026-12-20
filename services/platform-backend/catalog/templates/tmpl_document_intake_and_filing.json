@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_document_intake_and_filing",
+  "version": "1.1.0",
+  "name": "Supplier Invoice Intake with GSTIN Check",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number bills arrive on",
+      "description": "Your business number. The same one is used to message the back office."
+    },
+    {
+      "name": "index_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Document index spreadsheet",
+      "description": "The searchable index. Without one, a filed document is a lost document."
+    },
+    {
+      "name": "index_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the index."
+    },
+    {
+      "name": "desk_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who handles documents",
+      "description": "WhatsApp number of the back office person who checks the doubtful ones."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "by_email",
+      "capabilityRef": "connector.gmail.new_attachment",
+      "input": {}
+    },
+    {
+      "id": "by_whatsapp",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read the vendor, number, date and tax off the document",
+      "purpose": "Takes the bill as it arrived — a photo on WhatsApp or an attachment on an email — and pulls out the fields somebody would otherwise retype.",
+      "input": {
+        "file_url": {
+          "$coalesce": [
+            "{{$.steps.by_email.output.attachment.data}}",
+            "{{$.steps.by_whatsapp.output.media_url}}"
+          ]
+        }
+      },
+      "next": "s_verify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_verify",
+      "capabilityRef": "connector.gstn.verify_gstin",
+      "name": "GSTN · Check the supplier's GSTIN is live",
+      "purpose": "A bill from a cancelled GSTIN is one whose input credit will never come. Far better to know that at intake than at reconciliation.",
+      "input": {
+        "gstin": "{{$.steps.s_read.output.gstin}}"
+      },
+      "next": "s_verdict",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_verdict",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whether this one needs a person to look at it",
+      "purpose": "Puts together how sure the reading was and what the portal said about the supplier, and decides on that basis alone — the same document always gets the same answer.",
+      "input": {
+        "expression": "(\n  $conf := $exists(confidence) ? $number(confidence) : 0;\n  $gstin := $string($exists(gstin) ? gstin : \"\");\n  $status := $lowercase($string($exists(taxpayer.status) ? taxpayer.status : \"\"));\n  $low := $conf > 0 and $conf < 0.8 ? \"The reading was not confident, so check the amount and the bill number against the document itself. \" : \"\";\n  $gst := $gstin = \"\" ? \"No GSTIN was found on it. \"\n    : ($status = \"\" ? \"GSTIN \" & $gstin & \" could not be checked against the portal. \"\n       : ($status = \"active\" ? \"\"\n          : \"GSTIN \" & $gstin & \" is \" & $status & \", so the input credit on this bill will never arrive. \"));\n  $low & $gst\n)",
+        "data": {
+          "confidence": "{{$.steps.s_read.output.confidence}}",
+          "gstin": "{{$.steps.s_read.output.gstin}}",
+          "taxpayer": "{{$.steps.s_verify.output.result}}"
+        }
+      },
+      "next": "s_index",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_index",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · File it in the searchable index",
+      "purpose": "Every document is indexed, doubtful or not. This is the difference between a bill you have somewhere and a bill you can find in six months.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.index_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.index_sheet_id}}",
+        "values": {
+          "received_at": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.date}}",
+              "{{$.steps.by_whatsapp.output.timestamp}}"
+            ]
+          },
+          "from": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.from}}",
+              "{{$.steps.by_whatsapp.output.sender_phone}}"
+            ]
+          },
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "document_number": "{{$.steps.s_read.output.invoice_number}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "amount": "{{$.steps.s_read.output.total}}",
+          "gstin": "{{$.steps.s_read.output.gstin}}",
+          "cgst": "{{$.steps.s_read.output.cgst}}",
+          "sgst": "{{$.steps.s_read.output.sgst}}",
+          "igst": "{{$.steps.s_read.output.igst}}",
+          "file": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.attachment.data}}",
+              "{{$.steps.by_whatsapp.output.media_url}}"
+            ]
+          },
+          "needs_attention": "{{$.steps.s_verdict.output.result}}"
+        }
+      },
+      "next": "s_flag",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_flag",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Does it need a person?",
+      "purpose": "A clean bill from a live supplier is filed and never mentioned. Only the doubtful ones cost anybody time.",
+      "input": {
+        "left": "{{$.steps.s_verdict.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_desk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_desk",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the back office the ones to check",
+      "purpose": "The back office only sees the handful that actually need a human, with the reason already stated.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.desk_whatsapp}}",
+        "text": "A bill needs your eye\n\nFrom: {{$.steps.s_read.output.vendor}}\nBill number: {{$.steps.s_read.output.invoice_number}}\nDated: {{$.steps.s_read.output.date}}\nAmount: Rs {{$.steps.s_read.output.total}}\n\n{{$.steps.s_verdict.output.result}}\n\nIt is filed and in the index either way, so nothing is lost. Please open it, fix anything wrong in the index, and take the GSTIN up with the supplier if that is what is off."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "vendor": "{{$.steps.s_read.output.vendor}}",
+    "document_number": "{{$.steps.s_read.output.invoice_number}}",
+    "amount": "{{$.steps.s_read.output.total}}",
+    "gstin": "{{$.steps.s_read.output.gstin}}",
+    "confidence": "{{$.steps.s_read.output.confidence}}",
+    "needs_attention": "{{$.steps.s_verdict.output.result}}"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "provider": "foreplay_co",
+  "display_name": "Foreplay",
+  "provider_description": "Competitive advertising data and creative insights platform. Search, filter, and analyze ads and brands with live and historical ad creatives, metadata, and competitive intelligence.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Foreplay is a Forms & Surveys platform. Competitive advertising data and creative insights platform. Search, filter, and analyze ads and brands with live and historical ad creatives, metadata, and competitive intelligence. This connector enables you to integrate Foreplay into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.foreplay_co.find_ads",
+  "version": "1",
+  "action": "find_ads",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and filter ads by text, dates, platforms, and categories.",
+  "tags": [
+    "marketing",
+    "foreplay_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search text for ad name or description. Leave empty to search all ads with filters only."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start date (inclusive). Format: YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End date (inclusive). Format: YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "newest",
+          "oldest",
+          "longest_running",
+          "most_relevant"
+        ],
+        "description": "Order of results: newest (default), oldest, longest_running, or most_relevant"
+      },
+      "live": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Filter ads by live status. true means currently active ads, false means inactive ads."
+      },
+      "display_format": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by one or more display formats"
+      },
+      "publisher_platform": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by one or more publisher platforms"
+      },
+      "niches": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by one or more niches"
+      },
+      "market_target": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by market target"
+      },
+      "languages": {
+        "type": "array",
+        "items": {},
+        "description": "Filter by languages. Accepts various language formats."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Cursor for pagination. Use the cursor value from the previous response."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Pagination limit (default 10, max 250). Controls the number of ads returned per request."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "foreplay_co",
+    "action": "findAds",
+    "input_map": {
+      "query": "query",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "order": "order",
+      "live": "live",
+      "display_format": "display_format",
+      "publisher_platform": "publisher_platform",
+      "niches": "niches",
+      "market_target": "market_target",
+      "languages": "languages",
+      "cursor": "cursor",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

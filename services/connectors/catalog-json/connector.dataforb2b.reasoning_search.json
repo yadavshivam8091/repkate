@@ -1,0 +1,103 @@
+{
+  "provider": "dataforb2b",
+  "display_name": "DataForB2B",
+  "provider_description": "Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DataForB2B is a Developer Tools platform. Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more. This connector enables you to integrate DataForB2B into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.dataforb2b.reasoning_search",
+  "version": "1",
+  "action": "reasoning_search",
+  "type": "action",
+  "category": "connector",
+  "description": "Describe who you are looking for in plain language. An AI agent builds the best filters and runs the search. It may return status \"needs_input\" with questions — answer by calling again with the returned session_id and an answers object.",
+  "tags": [
+    "sales_and_crm",
+    "dataforb2b"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Plain-language description, e.g. \"Heads of Sales at French fintech scale-ups\" (max 3000 chars). Required on the first call."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "people",
+          "companies"
+        ],
+        "description": "Whether to search people or companies"
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Number of results for the final search (1-100)"
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Session id returned by a previous call. Send it back to answer questions or refine the same search."
+      },
+      "answers": {
+        "description": "Answers to a needs_input turn, e.g. {\"company_size\":\"201-500\"}. Requires Session ID."
+      },
+      "enrich_live": {
+        "type": "boolean",
+        "description": "Enrich results with fresh live data instead of cached data"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dataforb2b",
+    "action": "reasoning_search",
+    "input_map": {
+      "query": "query",
+      "category": "category",
+      "max_results": "maxResults",
+      "session_id": "sessionId",
+      "answers": "answers",
+      "enrich_live": "enrichLive"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

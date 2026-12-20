@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_expense_claim_intake",
+  "version": "1.1.0",
+  "name": "WhatsApp Bill Photo to Expense Claim",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number staff send bills to",
+      "description": "Your business number."
+    },
+    {
+      "name": "policy_text",
+      "type": "string",
+      "required": true,
+      "label": "Your expense policy",
+      "description": "Paste it in full: the limit for each kind of spend, what needs a bill attached, and what is never reimbursed."
+    },
+    {
+      "name": "claim_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Claims sheet",
+      "description": "Where claims collect for payroll to pay out."
+    },
+    {
+      "name": "claim_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding claims."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "bill_photo",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read what is on the bill",
+      "purpose": "The employee photographs the bill where they are standing and nobody retypes it — vendor, amount, date and the GST split come straight off the picture.",
+      "input": {
+        "file_url": "{{$.steps.bill_photo.output.media_url}}",
+        "document_type": "expense bill"
+      },
+      "next": "s_category",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_category",
+      "capabilityRef": "agent.expense.categorize",
+      "name": "Book the spend to the right ledger head",
+      "purpose": "The head it goes under decides both which limit applies to it and whether you can take the GST credit on it.",
+      "input": {
+        "expense": {
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "total": "{{$.steps.s_read.output.total}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "line_items": "{{$.steps.s_read.output.line_items}}"
+        }
+      },
+      "next": "s_policy",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_policy",
+      "capabilityRef": "agent.policy.check",
+      "name": "Check it against your expense policy",
+      "purpose": "The same limits and the same exclusions for everyone, which is not what happens when each manager eyeballs the bill in front of them.",
+      "input": {
+        "request": {
+          "amount": "{{$.steps.s_read.output.total}}",
+          "category": "{{$.steps.s_category.output.category}}",
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "claimant": "{{$.steps.bill_photo.output.sender_name}}"
+        },
+        "policy": "{{$.inputs.policy_text}}"
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the claim",
+      "purpose": "This claim ends up as money out of the business, so a person says yes to it — the policy check only lays the facts in front of you.",
+      "input": {
+        "title": "Approve this expense claim?",
+        "detail": "{{$.steps.bill_photo.output.sender_name}} has claimed Rs {{$.steps.s_read.output.total}} spent at {{$.steps.s_read.output.vendor}} on {{$.steps.s_read.output.date}}, booked under {{$.steps.s_category.output.category}}.\n\nPolicy check: {{$.steps.s_policy.output.reason}}\n\nApprove and it goes into the claims sheet for payroll. If you turn it down, write the reason in the note — the employee is sent whatever you write, so put it in words they can act on.",
+        "context": {
+          "claimant": "{{$.steps.bill_photo.output.sender_phone}}",
+          "amount": "{{$.steps.s_read.output.total}}",
+          "category": "{{$.steps.s_category.output.category}}",
+          "within_policy": "{{$.steps.s_policy.output.compliant}}",
+          "violations": "{{$.steps.s_policy.output.violations}}"
+        }
+      },
+      "next": "s_record",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_record",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Queue the claim for payroll",
+      "purpose": "Written down with the tax split kept intact, so the input credit is not lost and a turned-down claim still leaves a record of why.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.claim_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.claim_sheet_id}}",
+        "values": {
+          "claimant": "{{$.steps.bill_photo.output.sender_phone}}",
+          "claimant_name": "{{$.steps.bill_photo.output.sender_name}}",
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "bill_date": "{{$.steps.s_read.output.date}}",
+          "bill_number": "{{$.steps.s_read.output.invoice_number}}",
+          "amount": "{{$.steps.s_read.output.total}}",
+          "gstin": "{{$.steps.s_read.output.gstin}}",
+          "cgst": "{{$.steps.s_read.output.cgst}}",
+          "sgst": "{{$.steps.s_read.output.sgst}}",
+          "igst": "{{$.steps.s_read.output.igst}}",
+          "category": "{{$.steps.s_category.output.category}}",
+          "within_policy": "{{$.steps.s_policy.output.compliant}}",
+          "policy_note": "{{$.steps.s_policy.output.reason}}",
+          "approved": "{{$.steps.s_approve.output.approved}}",
+          "decided_by": "{{$.steps.s_approve.output.answered_by}}",
+          "decision_note": "{{$.steps.s_approve.output.note}}"
+        }
+      },
+      "next": "s_claimant",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_claimant",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the employee the outcome",
+      "purpose": "They hear back on the same chat within minutes instead of finding out at month end that the claim was never going to be paid.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.bill_photo.output.sender_phone}}",
+        "text": "Thank you — we have your bill for Rs {{$.steps.s_read.output.total}} from {{$.steps.s_read.output.vendor}}, booked under {{$.steps.s_category.output.category}}.\n\nAgainst the expense policy: {{$.steps.s_policy.output.reason}}\n\n{{$.steps.s_approve.output.answered_by}} has taken the decision on it and says: {{$.steps.s_approve.output.note}}\n\nAnything cleared is paid out with your next salary. If you think we have read the bill wrong, reply here and tell us what it should say."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "amount": "{{$.steps.s_read.output.total}}",
+    "category": "{{$.steps.s_category.output.category}}",
+    "within_policy": "{{$.steps.s_policy.output.compliant}}",
+    "approved": "{{$.steps.s_approve.output.approved}}",
+    "gstin": "{{$.steps.s_read.output.gstin}}"
+  }
+}

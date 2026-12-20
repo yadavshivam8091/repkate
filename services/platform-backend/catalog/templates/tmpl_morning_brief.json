@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_morning_brief",
+  "version": "1.1.0",
+  "name": "Daily Collections and Payments Brief from Tally",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business WhatsApp number."
+    },
+    {
+      "name": "owner_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who gets the brief",
+      "description": "WhatsApp number of the owner, with country code."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_receivables",
+      "capabilityRef": "connector.tally.receivables",
+      "name": "Tally · Get what customers still owe you",
+      "purpose": "Reads every unpaid customer bill, so the morning starts with the money that is sitting outside the business.",
+      "input": {},
+      "next": "s_payables",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_payables",
+      "capabilityRef": "connector.tally.payables",
+      "name": "Tally · Get the supplier bills you still owe",
+      "purpose": "Reads every unpaid supplier bill, so what has to go out today is weighed against what is coming in.",
+      "input": {},
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "agent.briefing.morning",
+      "name": "Write this morning's money brief",
+      "purpose": "Turns two long ledgers into the few lines an owner can read on a phone before the shop opens, naming who to chase and what to release.",
+      "input": {
+        "sources": {
+          "money_customers_owe_you": "{{$.steps.s_receivables.output.result}}",
+          "supplier_bills_you_owe": "{{$.steps.s_payables.output.bills}}",
+          "total_you_owe_suppliers": "{{$.steps.s_payables.output.total_outstanding}}"
+        },
+        "audience": "the business owner, reading on a phone first thing in the morning. Open with the total still to be collected and the total still to be paid. Then name the three or four customers with the largest or oldest amounts outstanding and how long they have been outstanding. Then name the supplier bills that are already overdue or fall due this week. Finish with one line on whether collections cover the payments due, and say plainly if they do not.",
+        "max_length": 700
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send you the morning brief",
+      "purpose": "Puts the day's money position in the owner's hand before the first phone call of the day, not after it.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.owner_whatsapp}}",
+        "text": "Good morning. Here is where your money stands today.\n\n{{$.steps.s_brief.output.brief}}\n\nChase the oldest collections first, then release today's payments."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "brief": "{{$.steps.s_brief.output.brief}}",
+    "alerts": "{{$.steps.s_brief.output.alerts}}"
+  }
+}

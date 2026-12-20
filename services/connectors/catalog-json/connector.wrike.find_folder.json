@@ -1,0 +1,138 @@
+{
+  "provider": "wrike",
+  "display_name": "Wrike",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.wrike.com/oauth2/authorize/v4",
+        "token_url": "https://login.wrike.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Wrike is a Project Management platform. This connector enables you to integrate Wrike into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.wrike.find_folder",
+  "version": "1",
+  "action": "find_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve folder / project metadata by ID or name",
+  "tags": [
+    "productivity",
+    "wrike"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "folder_id": {
+        "type": "string",
+        "description": "The ID of the folder/project to retrieve. If provided, other search criteria will be ignored."
+      },
+      "title": {
+        "type": "string",
+        "description": "Search for folders/projects by title (partial match)"
+      },
+      "parent_ids": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "folderId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Folder ID"
+            }
+          },
+          "required": [
+            "folderId"
+          ]
+        },
+        "description": "Search for folders/projects within specific parent folders"
+      },
+      "project": {
+        "type": "boolean",
+        "description": "Filter to only return projects (folders marked as projects)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Maximum number of folders/projects to return (max 1000)"
+      },
+      "authors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "User ID"
+            }
+          },
+          "required": [
+            "userId"
+          ]
+        },
+        "description": "Filter by authors (users who created the folders)"
+      },
+      "owners": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "User ID"
+            }
+          },
+          "required": [
+            "userId"
+          ]
+        },
+        "description": "Filter by owners (users who own the projects)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wrike",
+    "action": "find_folder",
+    "input_map": {
+      "folder_id": "folderId",
+      "title": "title",
+      "parent_ids": "parentIds",
+      "project": "project",
+      "page_size": "pageSize",
+      "authors": "authors",
+      "owners": "owners"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

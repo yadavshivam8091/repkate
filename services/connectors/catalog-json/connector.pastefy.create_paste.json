@@ -1,0 +1,113 @@
+{
+  "provider": "pastefy",
+  "display_name": "Pastefy",
+  "provider_description": "Sharing code snippets platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Pastefy Instance URL",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "token",
+          "label": "API-Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Pastefy is a Developer Tools platform. Sharing code snippets platform. This connector enables you to integrate Pastefy into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.pastefy.create_paste",
+  "version": "1",
+  "action": "create_paste",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new paste",
+  "tags": [
+    "pastefy"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Content"
+      },
+      "title": {
+        "type": "string",
+        "description": "Title"
+      },
+      "password": {
+        "type": "string",
+        "description": "Encrypts the paste with this password"
+      },
+      "folder_id": {
+        "description": "A folder"
+      },
+      "visibility": {
+        "type": "string",
+        "enum": [
+          "PUBLIC",
+          "UNLISTED",
+          "PRIVATE"
+        ],
+        "description": "Visibility"
+      },
+      "expiry": {
+        "type": "string",
+        "description": "Expiry Date"
+      }
+    },
+    "required": [
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pastefy",
+    "action": "create_paste",
+    "input_map": {
+      "content": "content",
+      "title": "title",
+      "password": "password",
+      "folder_id": "folder_id",
+      "visibility": "visibility",
+      "expiry": "expiry"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

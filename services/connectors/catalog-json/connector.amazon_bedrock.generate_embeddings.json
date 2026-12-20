@@ -1,0 +1,118 @@
+{
+  "provider": "amazon_bedrock",
+  "display_name": "AWS Bedrock",
+  "provider_description": "Build generative AI applications with foundation models",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AWS Bedrock is a AI / ML platform. Build generative AI applications with foundation models. This connector enables you to integrate AWS Bedrock into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.amazon_bedrock.generate_embeddings",
+  "version": "1",
+  "action": "generate_embeddings",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate vector embeddings from text using Amazon Titan Embed, Cohere Embed, or Amazon Nova Multimodal Embeddings models.",
+  "tags": [
+    "artificial_intelligence",
+    "amazon_bedrock"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The embedding model to use."
+      },
+      "input_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to generate embeddings for."
+      },
+      "embedding_purpose": {
+        "type": "string",
+        "enum": [
+          "GENERIC_INDEX",
+          "GENERIC_RETRIEVAL",
+          "TEXT_RETRIEVAL",
+          "CLASSIFICATION",
+          "CLUSTERING"
+        ],
+        "description": "How the embeddings will be used — helps the model optimize the output. Only applies to Nova Multimodal Embeddings models. Leave as \"Generic Index\" if unsure."
+      },
+      "dimensions": {
+        "type": "number",
+        "description": "Size of the output vector. Larger = more accurate but slower/costlier. Titan Embed v2 supports: 256, 512, 1024. Nova Multimodal supports: 256, 384, 1024, 3072. Leave blank to use the model default."
+      },
+      "normalize": {
+        "type": "boolean",
+        "description": "Scale the output vector so its values range between -1 and 1. Recommended for similarity comparisons. Only supported by Titan Embed v2."
+      }
+    },
+    "required": [
+      "model",
+      "input_text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_bedrock",
+    "action": "generate_embeddings",
+    "input_map": {
+      "model": "model",
+      "input_text": "inputText",
+      "embedding_purpose": "embeddingPurpose",
+      "dimensions": "dimensions",
+      "normalize": "normalize"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

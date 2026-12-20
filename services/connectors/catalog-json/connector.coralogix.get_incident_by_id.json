@@ -1,0 +1,90 @@
+{
+  "provider": "coralogix",
+  "display_name": "Coralogix",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_or_team_api_key",
+          "label": "Personal/Team API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "send_your_data_api_key",
+          "label": "Send-Your-Data API Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "coralogix_domain",
+          "label": "Ingestion Region Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_or_team_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Coralogix is a Analytics platform. This connector enables you to integrate Coralogix into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.coralogix.get_incident_by_id",
+  "version": "1",
+  "action": "get_incident_by_id",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a Coralogix incident by its incident ID.",
+  "tags": [
+    "coralogix"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "incident_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Coralogix incident ID to retrieve."
+      }
+    },
+    "required": [
+      "incident_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "coralogix",
+    "action": "getIncidentById",
+    "input_map": {
+      "incident_id": "incidentId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

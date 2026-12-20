@@ -1,0 +1,174 @@
+{
+  "provider": "predict_leads",
+  "display_name": "PredictLeads",
+  "provider_description": "Company Intelligence Data Source",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "PredictLeads is a CRM platform. Company Intelligence Data Source. This connector enables you to integrate PredictLeads into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.predict_leads.predict-leads_find_company_job_openings",
+  "version": "1",
+  "action": "predict-leads_find_company_job_openings",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves job openings by company domain.",
+  "tags": [
+    "business_intelligence",
+    "sales_and_crm",
+    "marketing",
+    "predict_leads"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Company's domain"
+      },
+      "active_only": {
+        "type": "boolean",
+        "description": "Set to true if you'd like to receive JobOpenings that are not closed, have last_seen_at more recent than 5 days and were found in the last year"
+      },
+      "not_closed": {
+        "type": "boolean",
+        "description": "Similar to active_only, but without considering last_seen_at timestamp."
+      },
+      "first_seen_at_from": {
+        "type": "string",
+        "description": "Only return data first seen after given date . Example 2024-09-25"
+      },
+      "first_seen_at_until": {
+        "type": "string",
+        "description": "Only return data first seen before given date . Example 2024-09-25"
+      },
+      "last_seen_at_from": {
+        "type": "string",
+        "description": "Only return data last seen after given date . Example 2024-09-25"
+      },
+      "last_seen_at_until": {
+        "type": "string",
+        "description": "Only return data last seen before given date . Example 2024-09-25"
+      },
+      "with_description_only": {
+        "type": "boolean",
+        "description": "Only return JobOpenings that have description"
+      },
+      "with_location_only": {
+        "type": "boolean",
+        "description": "Only return JobOpenings that have location"
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "administration",
+            "consulting",
+            "data_analysis",
+            "design",
+            "directors",
+            "education",
+            "engineering",
+            "finance",
+            "healthcare_services",
+            "human_resources",
+            "information_technology",
+            "internship",
+            "legal",
+            "management",
+            "marketing",
+            "military_and_protective_services",
+            "operations",
+            "purchasing",
+            "product_management",
+            "quality_assurance",
+            "real_estate",
+            "research",
+            "sales",
+            "software_development",
+            "support",
+            "manual_work",
+            "food"
+          ]
+        },
+        "description": "Select categories to filter job openings"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number of shown items"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Limit the number of shown items per page. Max 1000."
+      }
+    },
+    "required": [
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "predict_leads",
+    "action": "predict-leads_find_company_job_openings",
+    "input_map": {
+      "domain": "domain",
+      "active_only": "active_only",
+      "not_closed": "not_closed",
+      "first_seen_at_from": "first_seen_at_from",
+      "first_seen_at_until": "first_seen_at_until",
+      "last_seen_at_from": "last_seen_at_from",
+      "last_seen_at_until": "last_seen_at_until",
+      "with_description_only": "with_description_only",
+      "with_location_only": "with_location_only",
+      "categories": "categories",
+      "page": "page",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

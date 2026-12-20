@@ -1,0 +1,116 @@
+{
+  "provider": "short_io",
+  "display_name": "Short.io",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Short.io is a Developer Tools platform. This connector enables you to integrate Short.io into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.short_io.get-domain-statistics",
+  "version": "1",
+  "action": "get-domain-statistics",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve usage stats (clicks, conversions) for a domain within a time period.",
+  "tags": [
+    "short_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain_id": {
+        "description": "Select the domain to get statistics for"
+      },
+      "period": {
+        "type": "string",
+        "enum": [
+          "today",
+          "yesterday",
+          "last7",
+          "last30",
+          "thisMonth",
+          "lastMonth",
+          "custom"
+        ],
+        "description": "Select a predefined time interval or choose \"Custom\" to set specific dates."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start date for statistics (required when period is \"Custom\")."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End date for statistics (required when period is \"Custom\")."
+      },
+      "tz": {
+        "type": "string",
+        "description": "Timezone for statistics (e.g., UTC, America/New_York, Europe/London). Defaults to UTC."
+      },
+      "clicks_chart_interval": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month"
+        ],
+        "description": "Granularity for click statistics chart data."
+      }
+    },
+    "required": [
+      "domain_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "short_io",
+    "action": "get-domain-statistics",
+    "input_map": {
+      "domain_id": "domainId",
+      "period": "period",
+      "start_date": "startDate",
+      "end_date": "endDate",
+      "tz": "tz",
+      "clicks_chart_interval": "clicksChartInterval"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

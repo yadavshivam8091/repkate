@@ -1,0 +1,110 @@
+{
+  "provider": "microsoft_365_planner",
+  "display_name": "Microsoft 365 Planner",
+  "provider_description": "Microsoft 365 Planner is part of the Microsoft 365 suite, offering lightweight task and bucket-based planning for teams. This integration supports creating plans, buckets, tasks, fetching them, deleting them, and custom API calls.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Tasks.ReadWrite",
+          "User.Read",
+          "Group.Read.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Microsoft 365 Planner is a SMS & Telephony platform. Microsoft 365 Planner is part of the Microsoft 365 suite, offering lightweight task and bucket-based planning for teams. This integration supports creating plans, buckets, tasks, fetching them, deleting them, and custom API calls. This connector enables you to integrate Microsoft 365 Planner into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.microsoft_365_planner.update_task",
+  "version": "1",
+  "action": "update_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Modify existing task fields: title, due date, assignments, descriptions.",
+  "tags": [
+    "microsoft_365_planner"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "plan_id": {
+        "description": "Select the plan"
+      },
+      "id": {
+        "description": "Select the task"
+      },
+      "title": {
+        "type": "string",
+        "description": "The new title of the task"
+      },
+      "assignments": {
+        "type": "array",
+        "items": {},
+        "description": "Select users to assign the task to. If left empty, the task will be unassigned."
+      },
+      "due_date_time": {
+        "type": "string",
+        "description": "The due date and time for the task"
+      },
+      "percent_complete": {
+        "type": "number",
+        "description": "The completion percentage of the task (0-100)"
+      },
+      "priority": {
+        "type": "number",
+        "description": "The priority of the task between 0 and 10, with the increasing value being lower priority (0 has the highest priority and 10 has the lowest priority)."
+      },
+      "start_date_time": {
+        "type": "string",
+        "description": "The start date and time for the task"
+      }
+    },
+    "required": [
+      "plan_id",
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_365_planner",
+    "action": "updateTask",
+    "input_map": {
+      "plan_id": "planId",
+      "id": "id",
+      "title": "title",
+      "assignments": "assignments",
+      "due_date_time": "dueDateTime",
+      "percent_complete": "percentComplete",
+      "priority": "priority",
+      "start_date_time": "startDateTime"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

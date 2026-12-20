@@ -1,0 +1,149 @@
+{
+  "provider": "slack",
+  "display_name": "Slack",
+  "provider_description": "Channel-based messaging platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://slack.com/oauth/v2/authorize?user_scope=search:read,users.profile:write,reactions:read,reactions:write,im:history,stars:read,channels:write,groups:write,im:write,mpim:write,channels:write.invites,groups:write.invites,channels:history,groups:history,chat:write,users:read,usergroups:write",
+        "token_url": "https://slack.com/api/oauth.v2.access",
+        "scopes": [
+          "channels:read",
+          "channels:manage",
+          "channels:history",
+          "chat:write",
+          "groups:read",
+          "groups:write",
+          "groups:history",
+          "reactions:read",
+          "mpim:read",
+          "mpim:write",
+          "mpim:history",
+          "im:write",
+          "im:read",
+          "im:history",
+          "users:read",
+          "files:write",
+          "files:read",
+          "users:read.email",
+          "reactions:write",
+          "usergroups:read",
+          "usergroups:write",
+          "chat:write.customize",
+          "links:read",
+          "links:write",
+          "emoji:read",
+          "users.profile:read",
+          "channels:write.invites",
+          "groups:write.invites",
+          "channels:join",
+          "conversations.connect:write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "user_token",
+          "label": "User Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Slack is a Communication platform. Channel-based messaging platform. This connector enables you to integrate Slack into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.slack.request_approval_message",
+  "version": "1",
+  "action": "request_approval_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send approval message to a channel and then wait until the message is approved or disapproved",
+  "tags": [
+    "communication",
+    "slack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "description": "You can get the Channel ID by right-clicking on the channel and selecting 'View Channel Details.'"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message"
+      },
+      "username": {
+        "type": "string",
+        "description": "The username of the bot"
+      },
+      "profile_picture": {
+        "type": "string",
+        "description": "The profile picture of the bot"
+      },
+      "mention_origin_flow": {
+        "type": "boolean",
+        "description": "If checked, adds a mention at the end of the Slack message to indicate which flow sent the notification, with a link to said flow."
+      }
+    },
+    "required": [
+      "channel",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean",
+        "description": "Approved"
+      },
+      "message_ts": {
+        "description": "Message Timestamp"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slack",
+    "action": "request_approval_message",
+    "input_map": {
+      "channel": "channel",
+      "text": "text",
+      "username": "username",
+      "profile_picture": "profilePicture",
+      "mention_origin_flow": "mentionOriginFlow"
+    },
+    "output_map": {
+      "approved": "approved",
+      "message_ts": "messageTs"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

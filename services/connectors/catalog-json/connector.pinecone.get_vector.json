@@ -1,0 +1,96 @@
+{
+  "provider": "pinecone",
+  "display_name": "Pinecone",
+  "provider_description": "Manage vector databases, store embeddings, and perform similarity searches",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Pinecone is a Forms & Surveys platform. Manage vector databases, store embeddings, and perform similarity searches. This connector enables you to integrate Pinecone into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.pinecone.get_vector",
+  "version": "1",
+  "action": "get_vector",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up and return vectors by ID from a namespace.",
+  "tags": [
+    "artificial_intelligence",
+    "pinecone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "index_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the index to fetch vectors from"
+      },
+      "index_host": {
+        "type": "string",
+        "description": "The unique host for the index (optional, see Pinecone docs for targeting an index)"
+      },
+      "ids": {
+        "type": "array",
+        "items": {},
+        "description": "The vector IDs to fetch. Does not accept values containing spaces (e.g., [\"id-1\", \"id-2\"])"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "The namespace containing the vectors to fetch (e.g., \"example-namespace\")"
+      }
+    },
+    "required": [
+      "index_name",
+      "ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinecone",
+    "action": "get_vector",
+    "input_map": {
+      "index_name": "indexName",
+      "index_host": "indexHost",
+      "ids": "ids",
+      "namespace": "namespace"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

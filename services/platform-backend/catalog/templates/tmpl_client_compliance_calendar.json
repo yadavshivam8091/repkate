@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_client_compliance_calendar",
+  "version": "1.2.0",
+  "name": "Client GST & TDS Document Chase",
+  "inputs": [
+    {
+      "name": "client_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Client master spreadsheet",
+      "description": "Your client list. Needs columns: client_name, phone, services, docs_received."
+    },
+    {
+      "name": "client_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the clients."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The firm's business number, the one clients already reply to."
+    },
+    {
+      "name": "client_chase_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the client",
+      "description": "The approved WhatsApp message asking for their papers. It is filled in with: client, pending, count."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_morning",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_clients",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the client master",
+      "purpose": "Picks up which client buys which service and whether this month's papers have already come in.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.client_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.client_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which clients are short of papers for a deadline inside ten days",
+      "purpose": "The statutory day of the month is fixed but the month it falls in is not, so the gap is counted in real dates. Each client ends up with only the items they themselves owe.",
+      "input": {
+        "expression": "(\n  $lead := 10;\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $pad := function($n) { $n < 10 ? '0' & $string($n) : $string($n) };\n  $mk := function($yy, $mm, $dd) { $string($yy) & '-' & $pad($mm) & '-' & $pad($dd) };\n  $gapFor := function($day) {(\n    $this := $toMillis($mk($y, $m, $day));\n    $next := $toMillis($mk($m = 12 ? $y + 1 : $y, $m = 12 ? 1 : $m + 1, $day));\n    $floor((($this >= $today ? $this : $next) - $today) / 86400000)\n  )};\n  $obl := [\n    { 'code': 'TDS payment', 'day': 7 },\n    { 'code': 'GSTR-1', 'day': 11 },\n    { 'code': 'PF and ESIC', 'day': 15 },\n    { 'code': 'GSTR-3B', 'day': 20 }\n  ];\n  $rows := $type(clients) = 'array' ? clients : [];\n  $append([], $map($rows, function($x) {(\n    $c := $exists($x.values) ? $x.values : $x;\n    $svc := $lowercase($string($exists($c.services) ? $c.services : ''));\n    $got := $lowercase($trim($string($exists($c.docs_received) ? $c.docs_received : 'no')));\n    $phone := $exists($c.phone) ? $trim($string($c.phone)) : '';\n    $hits := $append([], $map($obl, function($o) {(\n      $gap := $gapFor($o.day);\n      $contains($svc, $lowercase($o.code)) and $gap <= $lead\n        ? { 'code': $o.code, 'days': $gap }\n        : undefined\n    )}));\n    $phone != '' and $count($hits) > 0 and $got != 'yes'\n      ? {\n          'to': $phone,\n          'fields': {\n            'client': $string($exists($c.client_name) ? $c.client_name : 'client'),\n            'pending': $join($map($hits, function($h) { $h.code & ' (in ' & $string($h.days) & ' days)' }), ', '),\n            'count': $string($count($hits))\n          },\n          'client': $string($exists($c.client_name) ? $c.client_name : 'client'),\n          'pending_items': $map($hits, function($h) { $h.code }),\n          'pending_count': $count($hits),\n          'nearest_deadline_days': $min($map($hits, function($h) { $h.days }))\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "clients": "{{$.steps.s_clients.output.rows}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone to chase?",
+      "purpose": "A daily message saying nothing is due is a daily message people stop reading.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out who is holding this month's filings up",
+      "purpose": "Gives the partner the two lines they need before deciding whether to let today's reminders go out. The client count and the days to the nearest deadline are counted from the same list the reminders go to, so the brief and the messages cannot disagree.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $tokens := $filter(\n    $split($join($append([], $map($rows, function($r) {\n      $string($exists($r.fields.pending) ? $r.fields.pending : '')\n    })), ', '),\n    ', '),\n    function($t) { $contains($t, ' (in ') });\n  $due := $sort(\n    $append([], $map($tokens, function($t) {(\n      $bits := $split($t, ' (in ');\n      { 'item': $bits[0], 'days': $number($split($bits[1], ' days')[0]) }\n    )})),\n    function($a, $b) { $a.days > $b.days });\n  $soonest := $count($due) = 0 ? '' :\n    '\\nThe nearest is ' & $due[0].item & ', '\n      & ($due[0].days = 0 ? 'due today' : ($due[0].days = 1 ? 'due tomorrow' : 'due in ' & $string($due[0].days) & ' days')) & '.';\n  $ordered := $sort($rows, function($a, $b) {\n    $a.pending_count < $b.pending_count\n      or ($a.pending_count = $b.pending_count and $a.nearest_deadline_days > $b.nearest_deadline_days)\n  });\n  $lines := $join($map($ordered[[0..4]], function($r) {\n    '- ' & $string($r.client) & ' — '\n      & ($r.pending_count = 1 ? '1 item' : $string($r.pending_count) & ' items') & ' still to come: '\n      & $join($append([], $r.pending_items), ', ')\n  }), '\\n') & ($n > 5 ? '\\n- and ' & $string($n - 5) & ' more' : '');\n  {\n    \"summary\": $n = 0\n      ? 'Every client has sent the papers for the deadlines coming up.'\n      : ($n = 1 ? '1 client has not sent' : $string($n) & ' clients have not sent')\n        & ' the papers for a deadline inside the next ten days.'\n        & $soonest\n        & '\\n\\nMost outstanding first:\\n' & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's client reminders",
+      "purpose": "You decide when a client is nudged, so no client wakes up to the same reminder every morning for ten days.",
+      "input": {
+        "title": "Send today's document reminders to clients?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each of these clients gets one WhatsApp listing only their own pending items and how many days are left. Decline and nothing goes out today."
+      },
+      "next": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Ask each client for their own pending papers",
+      "purpose": "Every client sees only what they owe, which is the difference between a reminder they act on and a circular they ignore.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.client_chase_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "chasing": "{{$.steps.s_due.output.result}}"
+  }
+}

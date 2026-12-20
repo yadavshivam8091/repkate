@@ -1,0 +1,164 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.new_calendar",
+  "version": "1",
+  "action": "new_calendar",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new calendar is created or becomes accessible.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "access_role_filter": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "writer",
+            "reader",
+            "freeBusyReader"
+          ]
+        },
+        "description": "Only trigger for calendars with specific access roles (optional)"
+      },
+      "calendar_name_filter": {
+        "type": "string",
+        "description": "Only trigger for calendars containing this text in name or description (optional)"
+      },
+      "exclude_shared": {
+        "type": "boolean",
+        "description": "Only trigger for calendars you own, not shared calendars"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "description": "Name"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "id": {
+        "description": "Calendar ID"
+      },
+      "time_zone": {
+        "description": "Time Zone"
+      },
+      "access_role": {
+        "description": "Access Role"
+      },
+      "primary": {
+        "type": "boolean",
+        "description": "Primary"
+      },
+      "is_owned": {
+        "type": "boolean",
+        "description": "Is Owned"
+      },
+      "selected": {
+        "type": "boolean",
+        "description": "Selected"
+      },
+      "is_shared": {
+        "type": "boolean",
+        "description": "Is Shared"
+      },
+      "calendar_type": {
+        "description": "Calendar Type"
+      },
+      "background_color": {
+        "description": "Background Color"
+      },
+      "foreground_color": {
+        "description": "Foreground Color"
+      },
+      "color_id": {
+        "description": "Color ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "new_calendar",
+    "input_map": {
+      "access_role_filter": "access_role_filter",
+      "calendar_name_filter": "calendar_name_filter",
+      "exclude_shared": "exclude_shared"
+    },
+    "output_map": {
+      "summary": "summary",
+      "description": "description",
+      "id": "id",
+      "time_zone": "timeZone",
+      "access_role": "accessRole",
+      "primary": "primary",
+      "is_owned": "isOwned",
+      "selected": "selected",
+      "is_shared": "isShared",
+      "calendar_type": "calendarType",
+      "background_color": "backgroundColor",
+      "foreground_color": "foregroundColor",
+      "color_id": "colorId"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

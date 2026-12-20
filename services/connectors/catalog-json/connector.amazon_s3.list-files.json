@@ -1,0 +1,104 @@
+{
+  "provider": "amazon_s3",
+  "display_name": "Amazon S3",
+  "provider_description": "Scalable storage in the cloud",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "endpoint",
+          "label": "Endpoint (Optional)",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "bucket",
+          "label": "Bucket Name",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Amazon S3 is a Storage & File Management platform. Scalable storage in the cloud. This connector enables you to integrate Amazon S3 into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.amazon_s3.list-files",
+  "version": "1",
+  "action": "list-files",
+  "type": "action",
+  "category": "connector",
+  "description": "List all files from an S3 bucket folder/prefix.",
+  "tags": [
+    "developer_tools",
+    "amazon_s3"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prefix": {
+        "type": "string",
+        "description": "Filter results to a specific folder. Enter the folder path including the trailing slash (e.g. \"invoices/\" or \"reports/2024/\"). Leave empty to list all files in the bucket."
+      },
+      "max_keys": {
+        "type": "number",
+        "description": "Maximum number of files to return (1–1000). Defaults to 1000. Use a lower number if you only need the most recent files."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_s3",
+    "action": "list-files",
+    "input_map": {
+      "prefix": "prefix",
+      "max_keys": "maxKeys"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

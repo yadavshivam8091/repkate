@@ -1,0 +1,99 @@
+{
+  "provider": "dittofeed",
+  "display_name": "Dittofeed",
+  "provider_description": "Customer data platform for user analytics and tracking",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Dittofeed is a Forms & Surveys platform. Customer data platform for user analytics and tracking. This connector enables you to integrate Dittofeed into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.dittofeed.track",
+  "version": "1",
+  "action": "track",
+  "type": "action",
+  "category": "connector",
+  "description": "Track an event for a user.",
+  "tags": [
+    "marketing",
+    "business_intelligence",
+    "dittofeed"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User ID"
+      },
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Event Name"
+      },
+      "properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Event Properties"
+      }
+    },
+    "required": [
+      "user_id",
+      "event"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dittofeed",
+    "action": "track",
+    "input_map": {
+      "user_id": "userId",
+      "event": "event",
+      "properties": "properties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "xquik",
+  "display_name": "Xquik",
+  "provider_description": "Search public X/Twitter posts, users, timelines, and trends for automation workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "xquik_api_key",
+          "label": "Xquik API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "xquik_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Xquik is a Social Media platform. Search public X/Twitter posts, users, timelines, and trends for automation workflows. This connector enables you to integrate Xquik into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.xquik.get_user_tweets",
+  "version": "1",
+  "action": "get_user_tweets",
+  "type": "action",
+  "category": "connector",
+  "description": "List recent posts from a public X/Twitter user",
+  "tags": [
+    "business_intelligence",
+    "marketing",
+    "xquik"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Username with or without @, or a numeric user ID."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pagination cursor from a previous response."
+      },
+      "include_replies": {
+        "type": "boolean",
+        "description": "Include reply posts in the timeline response."
+      },
+      "include_parent_tweet": {
+        "type": "boolean",
+        "description": "Include parent post context when available."
+      }
+    },
+    "required": [
+      "user"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xquik",
+    "action": "get_user_tweets",
+    "input_map": {
+      "user": "user",
+      "cursor": "cursor",
+      "include_replies": "includeReplies",
+      "include_parent_tweet": "includeParentTweet"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

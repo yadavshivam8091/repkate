@@ -1,0 +1,91 @@
+{
+  "provider": "simplybookme",
+  "display_name": "SimplyBook.me",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "company_login",
+          "label": "Company Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_login",
+          "label": "User Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_password",
+          "label": "User Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "company_login"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SimplyBook.me is a Scheduling & Calendar platform. This connector enables you to integrate SimplyBook.me into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.simplybookme.find_client",
+  "version": "1",
+  "action": "find_client",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns list of clients associated with company. Search by phone number, email address, or name.",
+  "tags": [
+    "simplybookme"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_string": {
+        "type": "string",
+        "description": "Search by phone number, email address, or name. Leave empty to get all clients."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of clients to return. Leave empty for no limit."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplybookme",
+    "action": "find_client",
+    "input_map": {
+      "search_string": "searchString",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

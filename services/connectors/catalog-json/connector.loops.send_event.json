@@ -1,0 +1,108 @@
+{
+  "provider": "loops",
+  "display_name": "Loops",
+  "provider_description": "Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Loops is a Email platform. Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows. This connector enables you to integrate Loops into your workflows for automation of email tasks.",
+  "capability_ref": "connector.loops.send_event",
+  "version": "1",
+  "action": "send_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends an event to Loops for a contact. Events can trigger email automations configured in your Loops dashboard.",
+  "tags": [
+    "communication",
+    "marketing",
+    "loops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "The email address of the contact to send the event for."
+      },
+      "user_id": {
+        "type": "string",
+        "description": "Your internal user ID of the contact (used if email is not provided)."
+      },
+      "event_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the event to send (e.g. \"signup\", \"purchase\", \"password-reset\"). Must match an event set up in Loops."
+      },
+      "event_properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional key-value pairs to attach to the event (used in email templates)."
+      },
+      "mailing_lists": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Subscribe or unsubscribe this contact from mailing lists. Provide list IDs as keys with `true` (subscribe) or `false` (unsubscribe) as values."
+      },
+      "contact_properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional contact property updates to apply when the event is sent."
+      }
+    },
+    "required": [
+      "event_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "loops",
+    "action": "send_event",
+    "input_map": {
+      "email": "email",
+      "user_id": "userId",
+      "event_name": "eventName",
+      "event_properties": "eventProperties",
+      "mailing_lists": "mailingLists",
+      "contact_properties": "contactProperties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

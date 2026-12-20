@@ -1,0 +1,117 @@
+{
+  "provider": "oracle_fusion_cloud_erp",
+  "display_name": "Oracle Fusion Cloud ERP",
+  "provider_description": "Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Oracle Fusion Cloud ERP is a Developer Tools platform. Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more. This connector enables you to integrate Oracle Fusion Cloud ERP into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.oracle_fusion_cloud_erp.find_invoices",
+  "version": "1",
+  "action": "find_invoices",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for payables invoices with optional filters.",
+  "tags": [
+    "accounting",
+    "oracle_fusion_cloud_erp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_number": {
+        "type": "string",
+        "description": "Filter by invoice number."
+      },
+      "supplier": {
+        "type": "string",
+        "description": "Filter by supplier name."
+      },
+      "business_unit": {
+        "type": "string",
+        "description": "Filter by business unit."
+      },
+      "validation_status": {
+        "type": "string",
+        "enum": [
+          "Not Validated",
+          "Validated",
+          "Needs Revalidation"
+        ],
+        "description": "Filter by validation status."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of records to return (default: 25, max: 500)."
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of records to skip for pagination."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "oracle_fusion_cloud_erp",
+    "action": "find_invoices",
+    "input_map": {
+      "invoice_number": "invoiceNumber",
+      "supplier": "supplier",
+      "business_unit": "businessUnit",
+      "validation_status": "validationStatus",
+      "limit": "limit",
+      "offset": "offset"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

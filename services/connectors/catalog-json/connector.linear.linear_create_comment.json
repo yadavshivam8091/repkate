@@ -1,0 +1,93 @@
+{
+  "provider": "linear",
+  "display_name": "Linear",
+  "provider_description": "Issue tracking for modern software teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Linear is a Communication platform. Issue tracking for modern software teams. This connector enables you to integrate Linear into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.linear.linear_create_comment",
+  "version": "1",
+  "action": "linear_create_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new comment on an issue in Linear workspace",
+  "tags": [
+    "productivity",
+    "linear"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "team_id": {
+        "description": "The team for which the issue, project or comment will be created"
+      },
+      "user_id": {
+        "description": "Assignee of the Issue / Comment"
+      },
+      "issue_id": {
+        "description": "ID of Linear Issue"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the comment"
+      }
+    },
+    "required": [
+      "team_id",
+      "issue_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "linear",
+    "action": "linear_create_comment",
+    "input_map": {
+      "team_id": "team_id",
+      "user_id": "user_id",
+      "issue_id": "issue_id",
+      "body": "body"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

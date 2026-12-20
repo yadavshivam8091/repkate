@@ -1,0 +1,111 @@
+{
+  "provider": "klipy",
+  "display_name": "Klipy",
+  "provider_description": "Search and retrieve GIFs, stickers, and video clips from KLIPY's media library.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_key",
+          "label": "App Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "app_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Klipy is a Social Media platform. Search and retrieve GIFs, stickers, and video clips from KLIPY's media library. This connector enables you to integrate Klipy into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.klipy.search_gifs",
+  "version": "1",
+  "action": "search_gifs",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and retrieve GIFs from KLIPY's database by keyword or phrase.",
+  "tags": [
+    "content_and_files",
+    "klipy"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "The keyword or phrase to search for (e.g. \"hello\", \"happy birthday\"). Leave empty to browse trending GIFs."
+      },
+      "page": {
+        "type": "number",
+        "description": "Which page of results to return. Starts at 1."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Number of GIFs to return per page. Must be between 8 and 50."
+      },
+      "locale": {
+        "type": "string",
+        "description": "ISO 3166-1 Alpha-2 country code to boost results for a specific region (e.g. \"us\", \"uk\", \"de\"). Leave empty for global results."
+      },
+      "content_filter": {
+        "type": "string",
+        "enum": [
+          "high",
+          "medium",
+          "low",
+          "off"
+        ],
+        "description": "Set the content safety level for the results."
+      },
+      "format_filter": {
+        "type": "string",
+        "description": "Comma-separated list of formats to include in results. Possible values: gif, webp, jpg, mp4, webm. Leave empty to include all formats."
+      },
+      "customer_id": {
+        "type": "string",
+        "description": "A unique identifier for the end user in your system. Used to personalize results. Keep this consistent for the same user."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "klipy",
+    "action": "search_gifs",
+    "input_map": {
+      "q": "q",
+      "page": "page",
+      "per_page": "per_page",
+      "locale": "locale",
+      "content_filter": "content_filter",
+      "format_filter": "format_filter",
+      "customer_id": "customer_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

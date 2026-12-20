@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_credit_check_before_order",
+  "version": "2.1.0",
+  "name": "HubSpot Order Approval with Tally Dues Check",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally. This is where the outstanding lives."
+    },
+    {
+      "name": "credit_policy",
+      "type": "string",
+      "required": true,
+      "label": "Your credit policy",
+      "description": "In your own words: limits by customer type, how many overdue days should block a dispatch, and who may override. The agent applies exactly this — it does not invent a policy."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who can hold or release a dispatch",
+      "description": "Email address. They approve or hold each order, and get told the outcome."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "new_deal",
+      "capabilityRef": "connector.hubspot.new-deal",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_outstanding",
+      "capabilityRef": "connector.tally.outstanding_by_party",
+      "name": "Tally · Read what this customer already owes",
+      "purpose": "Bill-wise, with each bill's age. A closing balance hides the ninety-day bill inside a healthy-looking total.",
+      "input": {
+        "direction": "receivable",
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_exposure",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_exposure",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Add up what this customer would owe in total",
+      "purpose": "The order value on top of what is already overdue is the number that decides whether to dispatch, and it is almost never computed before the order is taken.",
+      "input": {
+        "expression": "(\n  $d := deal;\n  $bills := $type(outstanding) = 'array' ? outstanding : outstanding.bills;\n  $party := $lowercase($string(\n    $exists($d.company) ? $d.company : ($exists($d.dealname) ? $d.dealname : \"\")));\n  $mine := $append([], $map($bills, function($b) {\n    $contains($lowercase($string($exists($b.party) ? $b.party : \"\")), $party) and $party != \"\" ? $b : undefined }));\n  $pending := $sum($append([0], $mine.$number($exists(pending) ? pending : 0)));\n  $overdue := $sum($append([0], $mine[$number($exists(days_overdue) ? days_overdue : 0) > 0].$number($exists(pending) ? pending : 0)));\n  $oldest := $max($append([0], $mine.$number($exists(days_overdue) ? days_overdue : 0)));\n  $order := $exists($d.amount) ? $number($d.amount) : 0;\n  {\n    \"customer\": $exists($d.company) ? $d.company : ($exists($d.dealname) ? $d.dealname : \"unknown\"),\n    \"order_value\": $order,\n    \"already_pending\": $round($pending, 0),\n    \"already_overdue\": $round($overdue, 0),\n    \"oldest_overdue_days\": $oldest,\n    \"total_exposure\": $round($pending + $order, 0),\n    \"bills\": $mine\n  }\n)",
+        "data": {
+          "deal": "{{$.steps.new_deal.output.result}}",
+          "outstanding": "{{$.steps.s_outstanding.output.bills}}"
+        }
+      },
+      "next": "s_score",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_score",
+      "capabilityRef": "agent.credit.score",
+      "name": "Check the risk against your credit policy",
+      "purpose": "Policy applied the same way every time, rather than by whoever happens to be asked.",
+      "input": {
+        "customer": "{{$.steps.s_exposure.output.result}}",
+        "outstanding": "{{$.steps.s_outstanding.output.total_pending}}",
+        "payment_history": "{{$.steps.s_outstanding.output.bills}}",
+        "policy": "{{$.inputs.credit_policy}}"
+      },
+      "next": "s_release",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_release",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to hold or release the order",
+      "purpose": "A dispatch to a customer already ninety days overdue is a decision, and it should be made deliberately.",
+      "input": {
+        "title": "Confirm this order?",
+        "detail": "Approve to release the order for dispatch. Reject to hold it. The customer's existing exposure, the oldest overdue bill and the order value are shown below.",
+        "context": {
+          "exposure": "{{$.steps.s_exposure.output.result}}",
+          "risk": "{{$.steps.s_score.output.band}}",
+          "reason": "{{$.steps.s_score.output.reason}}"
+        }
+      },
+      "next": null,
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_release_msg",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell sales to go ahead",
+      "purpose": "Sales needs the answer, not the deliberation. Email rather than WhatsApp because this is your own team and should not wait on a Meta template approval.",
+      "when": {
+        "ref": "steps.s_release.output.approved",
+        "equals": true
+      },
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Order released for dispatch",
+        "body_type": "plain_text",
+        "body": "This order is cleared to dispatch.\n\nRisk band: {{$.steps.s_score.output.band}}\nWhy: {{$.steps.s_score.output.reason}}\nSuggested limit for this customer: {{$.steps.s_score.output.recommended_limit}}\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hold_msg",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell sales the order is on hold",
+      "purpose": "A dispatch to a customer already far overdue is how a receivable becomes a bad debt. Saying so plainly, with the number, is what stops it.",
+      "when": {
+        "ref": "steps.s_release.output.approved",
+        "equals": false
+      },
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Order held on credit",
+        "body_type": "plain_text",
+        "body": "This order is on hold pending payment.\n\nRisk band: {{$.steps.s_score.output.band}}\nWhy: {{$.steps.s_score.output.reason}}\nNote from whoever held it: {{$.steps.s_release.output.note}}\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "exposure": "{{$.steps.s_exposure.output.result}}",
+    "band": "{{$.steps.s_score.output.band}}",
+    "reason": "{{$.steps.s_score.output.reason}}",
+    "recommended_limit": "{{$.steps.s_score.output.recommended_limit}}"
+  }
+}

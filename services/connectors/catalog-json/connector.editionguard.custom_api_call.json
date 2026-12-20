@@ -1,0 +1,138 @@
+{
+  "provider": "editionguard",
+  "display_name": "EditionGuard",
+  "provider_description": "Secure eBook DRM and fulfillment — protect and deliver EPUB, MOBI, and PDF files with Adobe DRM, Readium LCP, or Social DRM.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "EditionGuard is a Documents & E-Sign platform. Secure eBook DRM and fulfillment — protect and deliver EPUB, MOBI, and PDF files with Adobe DRM, Readium LCP, or Social DRM. This connector enables you to integrate EditionGuard into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.editionguard.custom_api_call",
+  "version": "1",
+  "action": "custom_api_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a custom API call to a specific endpoint",
+  "tags": [
+    "content_and_files",
+    "editionguard"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {},
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PATCH",
+          "PUT",
+          "DELETE",
+          "HEAD"
+        ],
+        "description": "Method"
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Authorization headers are injected automatically from your connection."
+      },
+      "query_params": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Query Parameters"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "none",
+          "json",
+          "form_data",
+          "raw"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "description": "Body"
+      },
+      "response_is_binary": {
+        "type": "boolean",
+        "description": "Enable for files like PDFs, images, etc."
+      },
+      "failsafe": {
+        "type": "boolean",
+        "description": "No Error on Failure"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout (in seconds)"
+      },
+      "follow_redirects": {
+        "type": "boolean",
+        "description": "Follow redirects"
+      }
+    },
+    "required": [
+      "url",
+      "method",
+      "headers",
+      "query_params"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "editionguard",
+    "action": "custom_api_call",
+    "input_map": {
+      "url": "url",
+      "method": "method",
+      "headers": "headers",
+      "query_params": "queryParams",
+      "body_type": "body_type",
+      "body": "body",
+      "response_is_binary": "response_is_binary",
+      "failsafe": "failsafe",
+      "timeout": "timeout",
+      "follow_redirects": "followRedirects"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

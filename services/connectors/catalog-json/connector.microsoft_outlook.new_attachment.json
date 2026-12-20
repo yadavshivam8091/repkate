@@ -1,0 +1,81 @@
+{
+  "provider": "microsoft_outlook",
+  "display_name": "Microsoft Outlook",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/{tenant}/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/{tenant}/oauth2/v2.0/token",
+        "scopes": [
+          "{accessMode}"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Microsoft Outlook is a Email platform. This connector enables you to integrate Microsoft Outlook into your workflows for automation of email tasks.",
+  "capability_ref": "connector.microsoft_outlook.new_attachment",
+  "version": "1",
+  "action": "new_attachment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new email containing one or more attachments arrives.",
+  "tags": [
+    "productivity",
+    "microsoft_outlook"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "folder_id": {
+        "description": "Monitor attachments in a specific folder. Leave empty to monitor all folders."
+      },
+      "sender": {
+        "type": "string",
+        "description": "Filter emails from a specific sender (optional). Leave empty to for all senders."
+      },
+      "attachment_name_filter": {
+        "type": "string",
+        "description": "Filter attachments by name (contains). Leave empty to include all attachments."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_outlook",
+    "action": "newAttachment",
+    "input_map": {
+      "folder_id": "folderId",
+      "sender": "sender",
+      "attachment_name_filter": "attachmentNameFilter"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

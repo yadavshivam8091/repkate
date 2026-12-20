@@ -1,0 +1,86 @@
+{
+  "provider": "smsmode",
+  "display_name": "smsmode",
+  "provider_description": "smsmode is an SMS messaging platform that allows you to send and receive SMS messages easily.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "smsmode_api_key",
+          "label": "Smsmode API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "smsmode_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "smsmode is a Communication platform. smsmode is an SMS messaging platform that allows you to send and receive SMS messages easily. This connector enables you to integrate smsmode into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.smsmode.send_message",
+  "version": "1",
+  "action": "send_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an SMS message to a recipient",
+  "tags": [
+    "communication",
+    "smsmode"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number to send the message to (e.g., 33600000001)"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the SMS message"
+      }
+    },
+    "required": [
+      "to",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smsmode",
+    "action": "sendMessage",
+    "input_map": {
+      "to": "to",
+      "text": "text"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

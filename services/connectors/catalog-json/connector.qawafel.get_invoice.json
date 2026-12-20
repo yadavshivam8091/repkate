@@ -1,0 +1,85 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.get_invoice",
+  "version": "1",
+  "action": "get_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetch a single invoice by its Qawafel ID. Returns the full invoice including line items, totals, ZATCA PDF URL, and current state.",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Qawafel invoice ID (starts with `inv_`). Find this in a webhook payload, the \"List Invoices\" action, or the dashboard."
+      }
+    },
+    "required": [
+      "invoice_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "get_invoice",
+    "input_map": {
+      "invoice_id": "invoice_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

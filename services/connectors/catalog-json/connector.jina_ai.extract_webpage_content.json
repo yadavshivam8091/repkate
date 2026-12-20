@@ -1,0 +1,167 @@
+{
+  "provider": "jina_ai",
+  "display_name": "Jina AI",
+  "provider_description": "AI-powered web content extraction, search, and classification",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Jina AI is a AI / ML platform. AI-powered web content extraction, search, and classification. This connector enables you to integrate Jina AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jina_ai.extract_webpage_content",
+  "version": "1",
+  "action": "extract_webpage_content",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert a URL into clean, LLM-friendly Markdown using the Reader API.",
+  "tags": [
+    "artificial_intelligence",
+    "jina_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the webpage to extract content from."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "default",
+          "markdown",
+          "html",
+          "text",
+          "screenshot",
+          "pageshot"
+        ],
+        "description": "Format of the extracted content - how the webpage should be returned."
+      },
+      "remove_all_images": {
+        "type": "boolean",
+        "description": "Remove all images from the response."
+      },
+      "links_summary": {
+        "type": "string",
+        "enum": [
+          "none",
+          "true",
+          "all"
+        ],
+        "description": "Create a \"Buttons & Links\" section at the end to help downstream LLMs or web agents navigate the page."
+      },
+      "images_summary": {
+        "type": "string",
+        "enum": [
+          "none",
+          "true",
+          "all"
+        ],
+        "description": "Create an \"Images\" section at the end, giving downstream LLMs an overview of all visuals on the page."
+      },
+      "do_not_track": {
+        "type": "boolean",
+        "description": "When enabled, the requested URL won't be cached and tracked on our server."
+      },
+      "iframe_extraction": {
+        "type": "boolean",
+        "description": "Processes content from all embedded iframes in the DOM tree."
+      },
+      "shadow_dom_extraction": {
+        "type": "boolean",
+        "description": "Extracts content from all Shadow DOM roots in the document."
+      },
+      "follow_redirect": {
+        "type": "boolean",
+        "description": "Choose whether to resolve to the final destination URL after following all redirects. Enable to follow the full redirect chain."
+      },
+      "eu_compliance": {
+        "type": "boolean",
+        "description": "All infrastructure and data processing operations reside entirely within EU jurisdiction."
+      },
+      "json_response": {
+        "type": "boolean",
+        "description": "Return response in JSON format containing URL, title, content, and timestamp (if available)."
+      },
+      "timeout_seconds": {
+        "type": "number",
+        "description": "Maximum page load wait time in seconds (0 means use default timeout, set a value if the default browser engine is too slow on simple webpages)."
+      },
+      "css_selector": {
+        "type": "string",
+        "description": "List of CSS selectors to target specific page elements (e.g., \"body, .main-content, #article\")."
+      },
+      "wait_for_selector": {
+        "type": "string",
+        "description": "CSS selectors to wait for before returning results (e.g., \"#dynamic-content, .lazy-loaded\")."
+      },
+      "exclude_selector": {
+        "type": "string",
+        "description": "CSS selectors for elements to remove from the results (e.g., \"header, footer, .ads, #sidebar\")."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jina_ai",
+    "action": "extract_webpage_content",
+    "input_map": {
+      "url": "url",
+      "format": "format",
+      "remove_all_images": "remove_all_images",
+      "links_summary": "links_summary",
+      "images_summary": "images_summary",
+      "do_not_track": "do_not_track",
+      "iframe_extraction": "iframe_extraction",
+      "shadow_dom_extraction": "shadow_dom_extraction",
+      "follow_redirect": "follow_redirect",
+      "eu_compliance": "eu_compliance",
+      "json_response": "json_response",
+      "timeout_seconds": "timeout_seconds",
+      "css_selector": "css_selector",
+      "wait_for_selector": "wait_for_selector",
+      "exclude_selector": "exclude_selector"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

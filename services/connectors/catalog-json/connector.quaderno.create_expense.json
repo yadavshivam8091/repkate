@@ -1,0 +1,174 @@
+{
+  "provider": "quaderno",
+  "display_name": "Quaderno",
+  "provider_description": "Quaderno is a tax software that handles sales tax, VAT, and GST for your online business. Automatically calculates tax, sends receipts and invoices, and provides instant multi-channel tax reports for your sales around the world.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_name",
+          "label": "Account Name",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Quaderno is a Payments platform. Quaderno is a tax software that handles sales tax, VAT, and GST for your online business. Automatically calculates tax, sends receipts and invoices, and provides instant multi-channel tax reports for your sales around the world. This connector enables you to integrate Quaderno into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.quaderno.create_expense",
+  "version": "1",
+  "action": "create_expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new expense in Quaderno",
+  "tags": [
+    "commerce",
+    "quaderno"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "issue_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date when the expense was issued (YYYY-MM-DD)"
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "3-letter ISO currency code (USD, EUR, GBP, etc.)"
+      },
+      "contact_first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The vendor's first name"
+      },
+      "contact_last_name": {
+        "type": "string",
+        "description": "The vendor's last name (optional for person contacts)"
+      },
+      "contact_email": {
+        "type": "string",
+        "description": "The vendor's email address"
+      },
+      "contact_country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "2-letter ISO country code (e.g., US, GB)"
+      },
+      "item_description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Description of the expense item"
+      },
+      "item_quantity": {
+        "type": "number",
+        "description": "Quantity of the expense item"
+      },
+      "item_unit_cost": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unit cost of the expense item"
+      },
+      "payment_method": {
+        "type": "string",
+        "enum": [
+          "credit_card",
+          "cash",
+          "wire_transfer",
+          "direct_debit",
+          "check",
+          "iou",
+          "paypal",
+          "other"
+        ],
+        "description": "How the expense was paid"
+      },
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "2-letter ISO country code for the expense location"
+      },
+      "po_number": {
+        "type": "string",
+        "description": "Purchase order number (optional)"
+      },
+      "tag_list": {
+        "type": "string",
+        "description": "Tags for the expense, separated by commas"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Additional notes about the expense"
+      }
+    },
+    "required": [
+      "issue_date",
+      "currency",
+      "contact_first_name",
+      "contact_country",
+      "item_description",
+      "item_quantity",
+      "item_unit_cost",
+      "payment_method",
+      "country"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quaderno",
+    "action": "createExpense",
+    "input_map": {
+      "issue_date": "issueDate",
+      "currency": "currency",
+      "contact_first_name": "contactFirstName",
+      "contact_last_name": "contactLastName",
+      "contact_email": "contactEmail",
+      "contact_country": "contactCountry",
+      "item_description": "itemDescription",
+      "item_quantity": "itemQuantity",
+      "item_unit_cost": "itemUnitCost",
+      "payment_method": "paymentMethod",
+      "country": "country",
+      "po_number": "poNumber",
+      "tag_list": "tagList",
+      "notes": "notes"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

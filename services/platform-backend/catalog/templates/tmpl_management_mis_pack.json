@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_management_mis_pack",
+  "version": "1.2.0",
+  "name": "Daily Working Capital Snapshot from Tally",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "The company whose books the figures come from."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "management_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who reads the morning figures",
+      "description": "WhatsApp number of the owner, or of the management group."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_receivables",
+      "capabilityRef": "connector.tally.outstanding_by_party",
+      "name": "Tally · Read what your customers still owe you",
+      "purpose": "The first of the three places your money sits when it is not in the bank.",
+      "input": {
+        "direction": "receivable",
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_payables",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_payables",
+      "capabilityRef": "connector.tally.payables",
+      "name": "Tally · Read what you still owe your suppliers",
+      "purpose": "The second, and the one that decides how much of the first you can actually spend.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_stock",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_stock",
+      "capabilityRef": "connector.tally.stock_summary",
+      "name": "Tally · Read the value of stock in hand",
+      "purpose": "The third, and the one most often left out of a management report even though it is usually the largest.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_figures",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_figures",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how much of your money is tied up",
+      "purpose": "Adds up the three positions the same way every morning, so the number means the same thing today as it did last week.",
+      "input": {
+        "expression": "(\n  $rec := $exists(receivable_total) ? $number(receivable_total) : 0;\n  $bills := $type(payable_bills) = 'array' ? payable_bills : [];\n  $pay := $round($sum($append([0], $map($bills, function($b) { $exists($b.amount) ? $number($b.amount) : 0 }))), 0);\n  $s := stock;\n  $stk := $round($number($exists($s.value) ? $s.value : ($exists($s.total) ? $s.total : ($exists($s.closing_value) ? $s.closing_value : 0))), 0);\n  [\n    { \"figure\": \"Owed to you by customers\", \"amount\": $round($rec, 0) },\n    { \"figure\": \"Owed by you to suppliers\", \"amount\": $pay },\n    { \"figure\": \"Value of stock in hand\", \"amount\": $stk },\n    { \"figure\": \"Your own money tied up in the business\", \"amount\": $round($rec + $stk - $pay, 0) }\n  ]\n)",
+        "data": {
+          "receivable_total": "{{$.steps.s_receivables.output.total_pending}}",
+          "payable_bills": "{{$.steps.s_payables.output.bills}}",
+          "stock": "{{$.steps.s_stock.output.result}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put this morning's position into words",
+      "purpose": "A row of figures is trivia until somebody says which side is heavier and how much of your own money is out of the bank. Both come from the figures themselves, so the message can never state a rupee amount your books do not.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $amount := function($label) { $sum($append([0], $map($rows, function($r) {\n    $trim($string($r.figure)) = $label and $exists($r.amount) ? $number($r.amount) : undefined\n  }))) };\n  $rec := $amount(\"Owed to you by customers\");\n  $pay := $amount(\"Owed by you to suppliers\");\n  $stk := $amount(\"Value of stock in hand\");\n  $lines := $join($append([], $map($rows, function($r) {(\n    $a := $exists($r.amount) ? $number($r.amount) : 0;\n    $trim($string($r.figure)) & \": \" & ($a < 0 ? \"-₹\" & $inr(-$a) : \"₹\" & $inr($a))\n  )})), \"\\n\");\n  $sources := $append([], $map($rows, function($r) {\n    $trim($string($r.figure)) != \"Your own money tied up in the business\" ? $r : undefined\n  }));\n  $blank := $append([], $map($sources, function($r) {\n    ($exists($r.amount) ? $number($r.amount) : 0) = 0 ? $trim($string($r.figure)) : undefined\n  }));\n  $gap := $rec - $pay;\n  $reading := $gap > 0\n    ? \"Customers owe you ₹\" & $inr($gap) & \" more than you owe your suppliers.\"\n    : ($gap < 0\n        ? \"You owe your suppliers ₹\" & $inr(-$gap) & \" more than your customers owe you.\"\n        : \"What customers owe you and what you owe your suppliers are level.\");\n  {\n    \"summary\": $count($rows) = 0\n      ? \"This morning's figures could not be read from your books.\"\n      : $lines & \"\\n\\n\" & $reading\n        & \" ₹\" & $inr($rec + $stk) & \" of your own money is sitting with customers and in stock rather than in the bank.\"\n        & ($count($blank) = 0 ? \"\" : \"\\n\\n\" & $join($blank, \" and \") & \" came back as nothing, which usually means that part of your books could not be read this morning.\"),\n    \"flagged_count\": $count($blank),\n    \"total_count\": $count($rows)\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_figures.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send management this morning's position",
+      "purpose": "The figures arrive before the day's decisions are taken, instead of a week after them.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.management_whatsapp}}",
+        "text": "Good morning. Here is where your money stands today.\n\n{{$.steps.s_brief.output.summary}}\n\nTaken from your Tally books this morning."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "figures": "{{$.steps.s_figures.output.result}}",
+    "morning_note": "{{$.steps.s_brief.output.summary}}"
+  }
+}

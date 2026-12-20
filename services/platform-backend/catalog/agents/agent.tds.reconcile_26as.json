@@ -1,0 +1,115 @@
+{
+  "provider": "tds",
+  "display_name": "TDS Agent",
+  "provider_description": "Decides TDS applicability and prepares returns.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Decides TDS applicability and prepares returns.",
+  "capability_ref": "agent.tds.reconcile_26as",
+  "version": "1",
+  "action": "reconcile_26as",
+  "type": "action",
+  "category": "agent",
+  "description": "Match the TDS credits in 26AS or AIS against the tax deducted in your own books, and classify each gap: credit the deductor claimed but you did not book, tax you booked that no deductor has reported, amount and section mismatches, and wrong-PAN entries.",
+  "tags": [
+    "agent",
+    "tds",
+    "26as",
+    "ais",
+    "reconcile",
+    "credit",
+    "deductor",
+    "income tax",
+    "india"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_26as": {
+        "type": "array",
+        "description": "26AS or AIS entries: deductor name and TAN, section, date, amount paid, tax deducted, quarter."
+      },
+      "books": {
+        "type": "array",
+        "description": "Your own records of tax deducted at source on your receipts: customer, invoice, gross, TDS, section."
+      },
+      "financial_year": {
+        "type": "string",
+        "description": "The year being reconciled, for example 2026-27."
+      }
+    },
+    "required": [
+      "form_26as",
+      "books"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "matched": {
+        "type": "array",
+        "description": "Entries agreeing on deductor, section and amount."
+      },
+      "missing_in_books": {
+        "type": "array",
+        "description": "Credit sitting in 26AS that the books never recorded — free credit you can claim."
+      },
+      "missing_in_26as": {
+        "type": "array",
+        "description": "Tax the books show as deducted that no deductor has filed — chase the deductor before the return is filed."
+      },
+      "amount_mismatch": {
+        "type": "array",
+        "description": "Same entry, different figure."
+      },
+      "section_mismatch": {
+        "type": "array",
+        "description": "Deducted under a different section than the books assume."
+      },
+      "credit_at_risk": {
+        "type": "number",
+        "description": "Total tax the books claim that 26AS does not yet support."
+      },
+      "credit_unclaimed": {
+        "type": "number",
+        "description": "Total credit in 26AS the books have not taken."
+      },
+      "summary": {
+        "type": "object",
+        "description": "Counts and totals per bucket."
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "tds",
+    "action": "reconcile_26as",
+    "input_map": {
+      "form_26as": "form_26as",
+      "books": "books",
+      "financial_year": "financial_year"
+    },
+    "output_map": {
+      "matched": "matched",
+      "missing_in_books": "missing_in_books",
+      "missing_in_26as": "missing_in_26as",
+      "amount_mismatch": "amount_mismatch",
+      "section_mismatch": "section_mismatch",
+      "credit_at_risk": "credit_at_risk",
+      "credit_unclaimed": "credit_unclaimed",
+      "summary": "summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

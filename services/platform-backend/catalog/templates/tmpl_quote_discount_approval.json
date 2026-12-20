@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_quote_discount_approval",
+  "version": "1.2.0",
+  "name": "HubSpot Quote Discount Approval",
+  "inputs": [
+    {
+      "name": "pipeline_id",
+      "type": "string",
+      "required": true,
+      "label": "HubSpot pipeline",
+      "description": "The pipeline your deals move through."
+    },
+    {
+      "name": "quoting_stage_id",
+      "type": "string",
+      "required": true,
+      "label": "The stage that means a quote is being prepared",
+      "description": "A deal reaching this stage is what starts the discount check."
+    },
+    {
+      "name": "policy_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Your discount policy spreadsheet",
+      "description": "Needs columns: band, max_discount_pct. The lowest band is what a rep can give on their own."
+    },
+    {
+      "name": "policy_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the policy."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "reached_quoting",
+      "capabilityRef": "connector.hubspot.deal-stage-updated",
+      "input": {
+        "pipeline_id": "{{$.inputs.pipeline_id}}",
+        "stage_id": "{{$.inputs.quoting_stage_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_policy",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get your discount authority bands",
+      "purpose": "Brings in how much each level of the team is allowed to give away, which is your own policy and sits nowhere the CRM can see it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.policy_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.policy_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out the discount and whose sign-off it needs",
+      "purpose": "Turns the quote into a percentage off list and matches it to a band, so the same discount gets the same answer whoever raised the quote.",
+      "input": {
+        "expression": "(\n  $d := deal;\n  $raw := $type(policy) = 'array' ? policy : policy.rows;\n  $rules := $append([], $map($raw, function($r) { $exists($r.values) ? $r.values : $r }));\n  $amount := $exists($d.amount) ? $number($d.amount) : 0;\n  $list := $exists($d.list_price) ? $number($d.list_price)\n           : ($exists($d.properties.list_price) ? $number($d.properties.list_price) : 0);\n  $disc := $list > 0 ? $round(($list - $amount) * 100 / $list, 1) : 0;\n  $asc := $sort($rules, function($a, $b) {\n    $number($exists($a.max_discount_pct) ? $a.max_discount_pct : 0) >\n    $number($exists($b.max_discount_pct) ? $b.max_discount_pct : 0) });\n  $repCap := $count($asc) > 0 and $exists($asc[0].max_discount_pct)\n             ? $number($asc[0].max_discount_pct) : 0;\n  $band := $asc[$number($exists(max_discount_pct) ? max_discount_pct : 0) >= $disc][0];\n  [{\n    \"deal\": $string($exists($d.dealname) ? $d.dealname : ($exists($d.name) ? $d.name : \"deal\")),\n    \"quoted_amount\": $amount,\n    \"list_price\": $list,\n    \"discount_pct\": $disc,\n    \"has_list_price\": $list > 0,\n    \"rep_limit_pct\": $repCap,\n    \"authority_needed\": $exists($band.band) ? $string($band.band) : \"above every band in your policy\",\n    \"authority_limit_pct\": $exists($band.max_discount_pct) ? $number($band.max_discount_pct) : -1,\n    \"beyond_rep\": $list > 0 and $disc > $repCap\n  }]\n)",
+        "data": {
+          "deal": "{{$.steps.reached_quoting.output.result}}",
+          "policy": "{{$.steps.s_policy.output.rows}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out whether this is beyond what the rep can give",
+      "purpose": "States the list price, the quoted price, the discount between them and how far past the rep's own limit it goes, all worked out rather than written, so the signer decides on figures that match the deal.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $r := $n > 0 ? $rows[0] : {};\n  $deal := $string($exists($r.deal) and $r.deal != \"\" ? $r.deal : \"this quote\");\n  $has := $r.has_list_price = true;\n  $disc := $exists($r.discount_pct) ? $r.discount_pct : 0;\n  $beyond := $r.beyond_rep = true;\n  $over := $round($disc - ($exists($r.rep_limit_pct) ? $r.rep_limit_pct : 0), 1);\n  $facts := $deal & \"\\nList price ₹\" & $inr($r.list_price) & \", quoted at ₹\" & $inr($r.quoted_amount)\n    & \" — \" & $string($disc) & \"% off list.\";\n  {\n    \"summary\": $n = 0\n      ? \"Nothing came through to check this quote against your discount bands, so it has to be checked by hand.\"\n      : ($has\n          ? ($disc <= 0\n              ? $deal & \"\\nQuoted at ₹\" & $inr($r.quoted_amount) & \" against a list price of ₹\" & $inr($r.list_price)\n                & \", so there is no discount to approve.\"\n              : $facts & \"\\n\\n\" & ($beyond\n                  ? \"A rep can give \" & $string($r.rep_limit_pct) & \"% on their own, so this is \"\n                    & $string($over) & \" points beyond that. \"\n                    & ($r.authority_limit_pct = -1\n                        ? \"It is bigger than every band in your policy allows, so it is your own call.\"\n                        : \"By your policy a discount this size sits with \" & $r.authority_needed & \".\")\n                  : \"That is inside the \" & $string($r.rep_limit_pct) & \"% a rep can give on their own, so nothing needs signing.\"))\n          : $deal & \"\\nThis deal carries no list price, so the discount cannot be worked out.\"\n            & ($r.quoted_amount > 0 ? \" It is quoted at ₹\" & $inr($r.quoted_amount) & \".\" : \" No amount has been put on it yet.\")\n            & \" Put a list price on the deal and this checks itself next time.\"),\n    \"flagged_count\": $n = 0 or $has = false or $beyond ? 1 : 0,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_check.output.result}}"
+        }
+      },
+      "next": "s_beyond",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_beyond",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is the discount beyond the rep's own limit?",
+      "purpose": "Lets a quote inside policy go out without anybody being stopped, so the sign-off request only ever appears when it is the real thing.",
+      "input": {
+        "left": "{{$.steps.s_note.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the discount before the quote goes out",
+      "purpose": "This is the one moment the discount is still cheap to change; after the quote is with the customer it is a negotiation.",
+      "input": {
+        "title": "Approve a discount above the rep's limit?",
+        "detail": "This quote has been checked against your own authority bands.\n\n{{$.steps.s_note.output.summary}}\n\nApprove and the quote can go to the customer at the discount asked for. Reject and it goes back to be requoted.\n\nBefore you approve: the discount you allow here becomes the price this customer expects at renewal, and the one the rep will ask for on the next deal. If there is a reason for it — volume, a multi-year term, a reference you want — put that reason in the note so it reads as an exception rather than the new rate.",
+        "context": {
+          "check": "{{$.steps.s_check.output.result}}",
+          "deal": "{{$.steps.reached_quoting.output.result}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "check": "{{$.steps.s_check.output.result}}",
+    "verdict": "{{$.steps.s_note.output.summary}}"
+  }
+}

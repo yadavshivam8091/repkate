@@ -1,0 +1,134 @@
+{
+  "provider": "quickzu",
+  "display_name": "Quickzu",
+  "provider_description": "Streamline ordering from whatsapp",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Quickzu is a Communication platform. Streamline ordering from whatsapp. This connector enables you to integrate Quickzu into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.quickzu.quickzu_create_product_discount",
+  "version": "1",
+  "action": "quickzu_create_product_discount",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new discount for category or product level.",
+  "tags": [
+    "quickzu"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Promotion / Discount Title"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Please use YYYY-MM-DD format."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Please use YYYY-MM-DD format."
+      },
+      "filter_type": {
+        "type": "string",
+        "enum": [
+          "PRODUCTS",
+          "CATEGORIES",
+          "ALL_PRODUCTS"
+        ],
+        "description": "Choose what gets discount (products/categories)."
+      },
+      "selected_filter_values": {
+        "description": "Select Option"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "PERCENTAGE",
+          "FLAT",
+          "FIXED_PRICE"
+        ],
+        "description": "Discount"
+      },
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Discount Value"
+      },
+      "is_enabled": {
+        "type": "boolean",
+        "description": "Enabled ?"
+      },
+      "is_visible": {
+        "type": "boolean",
+        "description": "Visibility"
+      }
+    },
+    "required": [
+      "title",
+      "start_date",
+      "end_date",
+      "filter_type",
+      "selected_filter_values",
+      "type",
+      "value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickzu",
+    "action": "quickzu_create_product_discount",
+    "input_map": {
+      "title": "title",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "filter_type": "filter_type",
+      "selected_filter_values": "selectedFilterValues",
+      "type": "type",
+      "value": "value",
+      "is_enabled": "is_enabled",
+      "is_visible": "is_visible"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

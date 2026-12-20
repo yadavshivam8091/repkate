@@ -1,0 +1,90 @@
+{
+  "provider": "paddle",
+  "display_name": "Paddle",
+  "provider_description": "Manage customers, subscriptions, and recurring billing with Paddle Billing.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Paddle is a Payments platform. Manage customers, subscriptions, and recurring billing with Paddle Billing. This connector enables you to integrate Paddle into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.paddle.list-customers",
+  "version": "1",
+  "action": "list-customers",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists customers from your Paddle account.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "paddle"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Optionally filter customers by exact email address."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "archived"
+        ],
+        "description": "Optionally filter customers by status."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of customers to return."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "paddle",
+    "action": "list-customers",
+    "input_map": {
+      "email": "email",
+      "status": "status",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

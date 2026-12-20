@@ -1,0 +1,157 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_play",
+  "version": "1",
+  "action": "search_google_play",
+  "type": "action",
+  "category": "connector",
+  "description": "Search the Google Play store for apps, games, movies, or books.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What to search for, e.g. \"puzzle games\"."
+      },
+      "store": {
+        "type": "string",
+        "description": "Store section: \"apps\" (default), \"games\", \"movies\", or \"books\". Optional."
+      },
+      "apps_category": {
+        "type": "string",
+        "description": "Optional Google Play apps category filter, e.g. \"GAME_PUZZLE\"."
+      },
+      "next_page_token": {
+        "type": "string",
+        "description": "Pagination token from the `next_page_token` field of a previous response. Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Title"
+                      },
+                      "link": {
+                        "type": "string",
+                        "description": "Store Link"
+                      },
+                      "product_id": {
+                        "description": "Product ID"
+                      },
+                      "rating": {
+                        "type": "number",
+                        "description": "Rating"
+                      },
+                      "author": {
+                        "description": "Developer"
+                      },
+                      "category": {
+                        "description": "Category"
+                      },
+                      "downloads": {
+                        "description": "Downloads"
+                      },
+                      "description": {
+                        "description": "Description"
+                      },
+                      "thumbnail": {
+                        "description": "Thumbnail"
+                      }
+                    }
+                  },
+                  "description": "Apps"
+                }
+              }
+            },
+            "description": "Result Groups"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_play",
+    "input_map": {
+      "query": "query",
+      "store": "store",
+      "apps_category": "apps_category",
+      "next_page_token": "next_page_token",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

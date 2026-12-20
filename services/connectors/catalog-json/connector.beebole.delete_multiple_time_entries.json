@@ -1,0 +1,102 @@
+{
+  "provider": "beebole",
+  "display_name": "Beebole",
+  "provider_description": "Time tracking and project management. Create companies, projects, people, and log time entries.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Beebole is a Project Management platform. Time tracking and project management. Create companies, projects, people, and log time entries. This connector enables you to integrate Beebole into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.beebole.delete_multiple_time_entries",
+  "version": "1",
+  "action": "delete_multiple_time_entries",
+  "type": "action",
+  "category": "connector",
+  "description": "Deletes multiple time entries (working time or absence) by their IDs and dates.",
+  "tags": [
+    "productivity",
+    "human_resources",
+    "beebole"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number",
+              "description": "The numeric ID of the time entry to delete. You can get this from a \"List Time Entries\" step or the Beebole API response when the entry was created."
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The date the entry was logged, in YYYY-MM-DD format (e.g. \"2026-05-21\")."
+            }
+          },
+          "required": [
+            "id",
+            "date"
+          ]
+        },
+        "description": "List of time entries to delete. Each row requires the time entry ID and the date it was logged on (YYYY-MM-DD)."
+      },
+      "continue_on_error": {
+        "type": "boolean",
+        "description": "If enabled, a failure on one entry will not stop deletion for the remaining entries."
+      }
+    },
+    "required": [
+      "entries"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "beebole",
+    "action": "delete_multiple_time_entries",
+    "input_map": {
+      "entries": "entries",
+      "continue_on_error": "continueOnError"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

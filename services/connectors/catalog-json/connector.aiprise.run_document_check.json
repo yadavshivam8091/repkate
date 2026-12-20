@@ -1,0 +1,113 @@
+{
+  "provider": "aiprise",
+  "display_name": "AiPrise",
+  "provider_description": "KYC, KYB, and fraud prevention platform — verify user identities, onboard businesses, run AML/sanctions checks, and detect fraud signals.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_text",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_text"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "AiPrise is a Forms & Surveys platform. KYC, KYB, and fraud prevention platform — verify user identities, onboard businesses, run AML/sanctions checks, and detect fraud signals. This connector enables you to integrate AiPrise into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.aiprise.run_document_check",
+  "version": "1",
+  "action": "run_document_check",
+  "type": "action",
+  "category": "connector",
+  "description": "Runs a verification check on a document belonging to an existing business profile. AiPrise will process the uploaded file against the checks defined in the chosen template.",
+  "tags": [
+    "business_intelligence",
+    "aiprise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "business_profile_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the business profile the document belongs to. You can find this in AiPrise → **Businesses** → open the business → copy the **Profile ID**."
+      },
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Which set of checks to run. To find this: log in to AiPrise → go to **Templates** → open the template you want → copy the **Template ID** shown at the top of the page."
+      },
+      "file_uuid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The UUID of the document file that was previously uploaded to AiPrise."
+      },
+      "document_input_title": {
+        "type": "string",
+        "description": "An optional unique identifier for this document input. This value is included in webhook payloads and API responses so you can distinguish between multiple documents."
+      },
+      "client_reference_id": {
+        "type": "string",
+        "description": "Your own identifier to associate with this request — for example an order number or internal case ID."
+      },
+      "client_reference_data": {
+        "description": "Any additional JSON data you want to store alongside this request."
+      }
+    },
+    "required": [
+      "business_profile_id",
+      "template_id",
+      "file_uuid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "aiprise",
+    "action": "run_document_check",
+    "input_map": {
+      "business_profile_id": "business_profile_id",
+      "template_id": "template_id",
+      "file_uuid": "file_uuid",
+      "document_input_title": "document_input_title",
+      "client_reference_id": "client_reference_id",
+      "client_reference_data": "client_reference_data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

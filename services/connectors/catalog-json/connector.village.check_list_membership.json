@@ -1,0 +1,90 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.check_list_membership",
+  "version": "1",
+  "action": "check_list_membership",
+  "type": "action",
+  "category": "connector",
+  "description": "Check which lists contain the given entities. Returns a map of entity_id to the lists that contain it. Entities not in any list are omitted.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Array of entity IDs (person or company IDs) to check membership for (max 1000)"
+      },
+      "entity_type": {
+        "type": "string",
+        "enum": [
+          "people",
+          "company"
+        ],
+        "description": "Type of entities being checked"
+      }
+    },
+    "required": [
+      "entity_ids",
+      "entity_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "check_list_membership",
+    "input_map": {
+      "entity_ids": "entity_ids",
+      "entity_type": "entity_type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

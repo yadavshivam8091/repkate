@@ -1,0 +1,99 @@
+{
+  "provider": "crisp",
+  "display_name": "Crisp",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "identifier",
+          "label": "Identifier",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "identifier"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Crisp is a Customer Support platform. This connector enables you to integrate Crisp into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.crisp.add_note",
+  "version": "1",
+  "action": "add_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds an internal note to a conversation.",
+  "tags": [
+    "customer_support",
+    "crisp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "website_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You can obtain website ID by navigating to Settings -> Workspace Settings -> Setup & Integrations."
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You can obtain session from URL address bar.It starts with 'session_'."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Note Content"
+      }
+    },
+    "required": [
+      "website_id",
+      "session_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "crisp",
+    "action": "add_note",
+    "input_map": {
+      "website_id": "websiteId",
+      "session_id": "sessionId",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,109 @@
+{
+  "provider": "messagebird",
+  "display_name": "Bird",
+  "provider_description": "Unified CRM for Marketing, Service & Payments",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "workspace_id",
+          "label": "Workspace ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "channel_id",
+          "label": "Channel ID",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Bird is a SMS & Telephony platform. Unified CRM for Marketing, Service & Payments. This connector enables you to integrate Bird into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.messagebird.send-sms",
+  "version": "1",
+  "action": "send-sms",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends an SMS message via Bird Channels API.",
+  "tags": [
+    "marketing",
+    "communication",
+    "messagebird"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "recipient": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number to send the message to (with country code)"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body of the SMS message"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Your own identifier for the message (optional)"
+      },
+      "scheduled_for": {
+        "type": "string",
+        "description": "Message to be sent at a specific datetime eg. 2025-04-27T15:08:18.613Z. If not set, the message will be sent immediately."
+      }
+    },
+    "required": [
+      "recipient",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "messagebird",
+    "action": "send-sms",
+    "input_map": {
+      "recipient": "recipient",
+      "message": "message",
+      "reference": "reference",
+      "scheduled_for": "scheduledFor"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

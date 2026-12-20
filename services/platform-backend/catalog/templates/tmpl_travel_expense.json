@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_travel_expense",
+  "version": "1.1.0",
+  "name": "Travel Expense Claims from WhatsApp Receipts",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number staff send receipts to",
+      "description": "Your business number. Claims arrive here and the reply goes back on the same number."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "receipt_message",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read the receipt that came in",
+      "purpose": "Vendor, date and amount off a photographed hotel bill or taxi receipt, so nobody has to type a claim form afterwards.",
+      "input": {
+        "file_url": "{{$.steps.receipt_message.output.media_url}}",
+        "document_type": "travel expense receipt"
+      },
+      "next": "s_head",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_head",
+      "capabilityRef": "agent.expense.categorize",
+      "name": "Decide which expense head it belongs under",
+      "purpose": "A hotel bill and a taxi receipt do not belong in the same place in the books, and asking staff to pick the head is how they end up in the wrong one.",
+      "input": {
+        "expense": {
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "amount": "{{$.steps.s_read.output.total}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "description": "{{$.steps.receipt_message.output.message}}",
+          "claimed_by": "{{$.steps.receipt_message.output.sender_name}}"
+        },
+        "categories": [
+          "Air and rail travel",
+          "Taxi and local conveyance",
+          "Hotel and lodging",
+          "Meals while travelling",
+          "Fuel and tolls",
+          "Other travel expense"
+        ]
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the reimbursement",
+      "purpose": "Money is about to leave the business against a photograph. One person should look at the amount and the head before it is booked.",
+      "input": {
+        "title": "Approve this travel claim?",
+        "detail": "A staff member has sent a travel receipt on WhatsApp. Approve and it is booked to the expense head shown and they are told. Reject and nothing is recorded.",
+        "context": {
+          "claimed_by": "{{$.steps.receipt_message.output.sender_name}}",
+          "what_they_wrote": "{{$.steps.receipt_message.output.message}}",
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "amount": "{{$.steps.s_read.output.total}}",
+          "date_on_receipt": "{{$.steps.s_read.output.date}}",
+          "expense_head": "{{$.steps.s_head.output.category}}",
+          "why_that_head": "{{$.steps.s_head.output.reason}}"
+        }
+      },
+      "next": "s_post",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_post",
+      "capabilityRef": "connector.profitbooks.record_expense",
+      "name": "ProfitBooks · Record the approved claim",
+      "purpose": "The claim reaches the books the day it is approved, under the right head, instead of waiting for a month-end pile of paper.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "amount": "{{$.steps.s_read.output.total}}",
+        "category": "{{$.steps.s_head.output.category}}",
+        "expense_date": "{{$.steps.s_read.output.date}}",
+        "vendor": "{{$.steps.s_read.output.vendor}}",
+        "notes": "Travel claim sent on WhatsApp by {{$.steps.receipt_message.output.sender_name}}. Their note: {{$.steps.receipt_message.output.message}}"
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell them the claim is approved",
+      "purpose": "The person who spent their own money finds out the same day, on the same thread they sent the receipt in, and stops asking.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.receipt_message.output.sender_phone}}",
+        "text": "Your travel claim is approved.\n\nAmount: Rs {{$.steps.s_read.output.total}}\nBooked under: {{$.steps.s_head.output.category}}\n\nIt will come with your next reimbursement. Send the next receipt to this same number whenever you like.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "amount": "{{$.steps.s_read.output.total}}",
+    "expense_head": "{{$.steps.s_head.output.category}}"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.update_supplier",
+  "version": "1",
+  "action": "update_supplier",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing supplier in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "supplier_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the supplier to update."
+      },
+      "supplier_name": {
+        "type": "string",
+        "description": "Updated supplier name."
+      },
+      "tax_id": {
+        "type": "string",
+        "description": "Supplier tax identification number."
+      },
+      "payment_terms_id": {
+        "type": "string",
+        "description": "Payment terms reference ID."
+      },
+      "additional_data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional fields as key-value pairs."
+      }
+    },
+    "required": [
+      "supplier_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "update_supplier",
+    "input_map": {
+      "supplier_id": "supplierId",
+      "supplier_name": "supplierName",
+      "tax_id": "taxId",
+      "payment_terms_id": "paymentTermsId",
+      "additional_data": "additionalData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

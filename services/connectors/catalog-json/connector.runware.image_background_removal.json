@@ -1,0 +1,106 @@
+{
+  "provider": "runware",
+  "display_name": "Runware",
+  "provider_description": "Runware.AI is a high-performance, cost-effective AI media generation API specializing in images and videos. Through this integration, workflows can automatically generate visuals via text or image prompts and interact with Runware’s full-featured API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Runware is a AI / ML platform. Runware.AI is a high-performance, cost-effective AI media generation API specializing in images and videos. Through this integration, workflows can automatically generate visuals via text or image prompts and interact with Runware’s full-featured API. This connector enables you to integrate Runware into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.runware.image_background_removal",
+  "version": "1",
+  "action": "image_background_removal",
+  "type": "action",
+  "category": "connector",
+  "description": "Request image background removal.",
+  "tags": [
+    "artificial_intelligence",
+    "runware"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "input_image": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A URL for the image to have its background removed."
+      },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You can find model in the Model Explorer (https://my.runware.ai/models/all) tool."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "PNG",
+          "JPG",
+          "WEBP"
+        ],
+        "description": "The format of the output image with the background removed."
+      },
+      "output_quality": {
+        "type": "number",
+        "description": "Sets the compression quality of the output image. Higher values preserve more quality but increase file size, lower values reduce file size but decrease quality."
+      },
+      "upload_endpoint": {
+        "type": "string",
+        "description": "Specifies a URL where the generated content will be automatically uploaded using the HTTP PUT method. The raw binary data of the media file is sent directly as the request body. For secure uploads to cloud storage, use presigned URLs that include temporary authentication credentials."
+      }
+    },
+    "required": [
+      "input_image",
+      "model"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "runware",
+    "action": "imageBackgroundRemoval",
+    "input_map": {
+      "input_image": "inputImage",
+      "model": "model",
+      "output_format": "outputFormat",
+      "output_quality": "outputQuality",
+      "upload_endpoint": "uploadEndpoint"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

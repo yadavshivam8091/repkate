@@ -1,0 +1,105 @@
+{
+  "provider": "scrapeless",
+  "display_name": "Scrapeless",
+  "provider_description": "Scrapeless is an all-in-one and highly scalable web scraping toolkit for enterprises and developers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Scrapeless is a Developer Tools platform. Scrapeless is an all-in-one and highly scalable web scraping toolkit for enterprises and developers. This connector enables you to integrate Scrapeless into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.scrapeless.google_trends_api",
+  "version": "1",
+  "action": "google_trends_api",
+  "type": "action",
+  "category": "connector",
+  "description": "Access popular keyword and interest data from Google Trends.",
+  "tags": [
+    "productivity",
+    "scrapeless"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Parameter defines the query or queries you want to search. You can use anything that you would use in a regular Google Trends search. The maximum number of queries per search is 5 (this only applies to `interest_over_time` and `compared_breakdown_by_region` data_type, other types of data will only accept 1 query per search)."
+      },
+      "data_type": {
+        "type": "string",
+        "enum": [
+          "autocomplete",
+          "interest_over_time",
+          "compared_breakdown_by_region",
+          "interest_by_subregion",
+          "related_queries",
+          "related_topics"
+        ],
+        "description": "Parameter defines the type of data you want to search. You can use anything that you would use in a regular Google Trends search. The maximum number of queries per search is 5 (this only applies to `interest_over_time` and `compared_breakdown_by_region` data_type, other types of data will only accept 1 query per search)."
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The supported dates are: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`.You can also pass custom values:Dates from 2004 to present: `yyyy-mm-dd yyyy-mm-dd` (e.g. `2021-10-15 2022-05-25`)\nDates with hours within a week range: `yyyy-mm-ddThh yyyy-mm-ddThh` (e.g. `2022-05-19T10 2022-05-24T22`). Hours will be calculated depending on the tz (time zone) parameter."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Parameter defines the language to use for the Google Trends search. It's a two-letter language code. (e.g., `en` for English, `es` for Spanish, or `fr` for French)."
+      },
+      "tz": {
+        "type": "string",
+        "description": "time zone offset. default is `420`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "scrapeless",
+    "action": "google_trends_api",
+    "input_map": {
+      "q": "q",
+      "data_type": "data_type",
+      "date": "date",
+      "hl": "hl",
+      "tz": "tz"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

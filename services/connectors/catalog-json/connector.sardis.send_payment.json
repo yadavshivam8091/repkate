@@ -1,0 +1,120 @@
+{
+  "provider": "sardis",
+  "display_name": "Sardis",
+  "provider_description": "Policy-controlled payments for AI agents.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Sardis is a Payments platform. Policy-controlled payments for AI agents. This connector enables you to integrate Sardis into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sardis.send_payment",
+  "version": "1",
+  "action": "send_payment",
+  "type": "action",
+  "category": "connector",
+  "description": "Execute a policy-controlled payment from a Sardis wallet.",
+  "tags": [
+    "payment_processing",
+    "sardis"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "wallet_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your Sardis wallet ID (starts with wal_)"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient address or merchant identifier (e.g. \"0xabc...\", \"openai.com\")"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Payment amount in token units (e.g. 25.00)"
+      },
+      "token": {
+        "type": "string",
+        "enum": [
+          "USDC",
+          "USDT",
+          "PYUSD",
+          "EURC"
+        ],
+        "description": "Stablecoin to use for the transaction"
+      },
+      "chain": {
+        "type": "string",
+        "enum": [
+          "base",
+          "ethereum",
+          "polygon",
+          "arbitrum",
+          "optimism"
+        ],
+        "description": "Blockchain network"
+      },
+      "memo": {
+        "type": "string",
+        "description": "Reason for payment (e.g. \"Monthly API subscription\")"
+      }
+    },
+    "required": [
+      "wallet_id",
+      "to",
+      "amount"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sardis",
+    "action": "send_payment",
+    "input_map": {
+      "wallet_id": "walletId",
+      "to": "to",
+      "amount": "amount",
+      "token": "token",
+      "chain": "chain",
+      "memo": "memo"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

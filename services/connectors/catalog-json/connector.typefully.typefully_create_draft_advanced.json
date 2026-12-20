@@ -1,0 +1,103 @@
+{
+  "provider": "typefully",
+  "display_name": "Typefully",
+  "provider_description": "Write, schedule, and publish social media content.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Typefully is a Social Media platform. Write, schedule, and publish social media content. This connector enables you to integrate Typefully into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.typefully.typefully_create_draft_advanced",
+  "version": "1",
+  "action": "typefully_create_draft_advanced",
+  "type": "action",
+  "category": "connector",
+  "description": "Create multi-post threads with full control. Supports threads (multiple posts), different content and media per post with pre-uploaded media IDs using JSON format. For single posts with simple text and media URLs, use \"Create Draft Simple\" instead.",
+  "tags": [
+    "marketing",
+    "typefully"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "social_set_id": {
+        "description": "The social set (account) to use."
+      },
+      "platforms_json": {
+        "description": "A JSON object defining per-platform content. Each key is a platform name (x, linkedin, threads, bluesky, mastodon) with an object containing \"enabled\" (boolean) and \"posts\" (array of {text} objects). For threads/X, add multiple posts. X also supports \"settings\": {\"reply_to_url\": \"...\"}. Example: {\"x\": {\"enabled\": true, \"posts\": [{\"text\": \"Tweet 1\"}, {\"text\": \"Tweet 2\"}]}, \"linkedin\": {\"enabled\": true, \"posts\": [{\"text\": \"LinkedIn post\"}]}}"
+      },
+      "draft_title": {
+        "type": "string",
+        "description": "An optional title for the draft."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to apply to the draft."
+      },
+      "share": {
+        "type": "boolean",
+        "description": "Generate a share URL for the draft."
+      },
+      "publish_at": {
+        "type": "string",
+        "description": "Schedule the draft for a specific date/time. Leave empty to save as draft."
+      }
+    },
+    "required": [
+      "social_set_id",
+      "platforms_json"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "typefully",
+    "action": "typefully_create_draft_advanced",
+    "input_map": {
+      "social_set_id": "social_set_id",
+      "platforms_json": "platforms_json",
+      "draft_title": "draft_title",
+      "tags": "tags",
+      "share": "share",
+      "publish_at": "publish_at"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

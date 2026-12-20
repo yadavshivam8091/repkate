@@ -1,0 +1,86 @@
+{
+  "provider": "connectuc",
+  "display_name": "ConnectUC",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.uc-technologies.com/oauth2/authorize",
+        "token_url": "https://auth.uc-technologies.com/oauth2/token",
+        "scopes": [
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "ConnectUC is a Email platform. This connector enables you to integrate ConnectUC into your workflows for automation of email tasks.",
+  "capability_ref": "connector.connectuc.new_incoming_call",
+  "version": "1",
+  "action": "new_incoming_call",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new incoming call is received",
+  "tags": [
+    "connectuc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "description": "Select domain to which this trigger applies"
+      },
+      "users": {
+        "type": "array",
+        "items": {},
+        "description": "Select users to which this trigger applies"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ringing",
+          "answered",
+          "both"
+        ],
+        "description": "Filter by call status"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "connectuc",
+    "action": "newIncomingCall",
+    "input_map": {
+      "domain": "domain",
+      "users": "users",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

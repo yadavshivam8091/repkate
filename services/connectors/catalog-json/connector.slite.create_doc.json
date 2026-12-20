@@ -1,0 +1,108 @@
+{
+  "provider": "slite",
+  "display_name": "Slite",
+  "provider_description": "Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Slite is a Productivity platform. Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs. This connector enables you to integrate Slite into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.slite.create_doc",
+  "version": "1",
+  "action": "create_doc",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a doc inside a parent doc or your private channel.",
+  "tags": [
+    "productivity",
+    "slite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the new doc."
+      },
+      "parent_note_id": {
+        "description": "Where to create the new doc. Leave blank to create it in your private channel."
+      },
+      "content": {
+        "type": "string",
+        "description": "The body of the doc."
+      },
+      "content_format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html"
+        ],
+        "description": "How the content above is written."
+      },
+      "template_id": {
+        "type": "string",
+        "description": "Apply a template to the new doc by its ID."
+      },
+      "attributes": {
+        "type": "array",
+        "items": {},
+        "description": "Attributes for the parent collection, ordered by column. Ignored if they don't match the column type."
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slite",
+    "action": "create_doc",
+    "input_map": {
+      "title": "title",
+      "parent_note_id": "parent_note_id",
+      "content": "content",
+      "content_format": "content_format",
+      "template_id": "template_id",
+      "attributes": "attributes"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

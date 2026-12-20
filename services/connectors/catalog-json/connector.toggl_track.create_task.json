@@ -1,0 +1,109 @@
+{
+  "provider": "toggl_track",
+  "display_name": "Toggl Track",
+  "provider_description": "Toggl Track is a time tracking application that allows users to track their daily activities across different platforms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Toggl Track is a Forms & Surveys platform. Toggl Track is a time tracking application that allows users to track their daily activities across different platforms. This connector enables you to integrate Toggl Track into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.toggl_track.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new task under a project.",
+  "tags": [
+    "productivity",
+    "toggl_track"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The workspace to operate in."
+      },
+      "project_id": {
+        "description": "The project to create the task under."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the new task."
+      },
+      "estimated_seconds": {
+        "type": "number",
+        "description": "The estimated time for the task in seconds."
+      },
+      "external_reference": {
+        "type": "string",
+        "description": "External reference to link this task with external systems."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Whether the task is active. Use false to mark as done."
+      },
+      "user_id": {
+        "type": "number",
+        "description": "Creator ID, if omitted, will use requester user ID."
+      }
+    },
+    "required": [
+      "workspace_id",
+      "project_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "toggl_track",
+    "action": "create_task",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "project_id": "project_id",
+      "name": "name",
+      "estimated_seconds": "estimated_seconds",
+      "external_reference": "external_reference",
+      "active": "active",
+      "user_id": "user_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,125 @@
+{
+  "provider": "capsule_crm",
+  "display_name": "Capsule CRM",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.capsulecrm.com/oauth/authorise",
+        "token_url": "https://api.capsulecrm.com/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Capsule CRM is a CRM platform. This connector enables you to integrate Capsule CRM into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.capsule_crm.create_project",
+  "version": "1",
+  "action": "create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Project in Capsule CRM.",
+  "tags": [
+    "capsule_crm"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "party_id": {
+        "description": "The main contact for this project."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of this project."
+      },
+      "description": {
+        "type": "string",
+        "description": "The description of this project."
+      },
+      "opportunity_id": {
+        "description": "An optional link to the opportunity that this project was created to support."
+      },
+      "stage_id": {
+        "description": "The stage that this project is on."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "CLOSED"
+        ],
+        "description": "The status of the project."
+      },
+      "expected_close_on": {
+        "type": "string",
+        "description": "The expected close date of this project."
+      },
+      "owner_id": {
+        "description": "The user this project is assigned to."
+      },
+      "team_id": {
+        "description": "The team this project is assigned to."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "An array of tags that are added to this project."
+      },
+      "custom_fields": {
+        "description": "An array of custom fields that are defined for this project."
+      }
+    },
+    "required": [
+      "party_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "capsule_crm",
+    "action": "create_project",
+    "input_map": {
+      "party_id": "partyId",
+      "name": "name",
+      "description": "description",
+      "opportunity_id": "opportunityId",
+      "stage_id": "stageId",
+      "status": "status",
+      "expected_close_on": "expectedCloseOn",
+      "owner_id": "ownerId",
+      "team_id": "teamId",
+      "tags": "tags",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

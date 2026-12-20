@@ -1,0 +1,216 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.forward_message",
+  "version": "1",
+  "action": "forward_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Forward a message from one chat to another",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Chat the message will be forwarded to."
+      },
+      "from_chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Chat the original message came from."
+      },
+      "message_id": {
+        "type": "number",
+        "description": "Identifier of the message to forward."
+      },
+      "message_thread_id": {
+        "type": "string",
+        "description": "Unique identifier for the target message thread of the forum; supergroup forums only."
+      },
+      "disable_notification": {
+        "type": "boolean",
+        "description": "Send the message silently. Users will receive a notification with no sound."
+      },
+      "protect_content": {
+        "type": "boolean",
+        "description": "Protects the contents of the sent message from forwarding and saving."
+      }
+    },
+    "required": [
+      "chat_id",
+      "from_chat_id",
+      "message_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "text": {
+        "description": "Message Text"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "forward_date": {
+        "type": "string",
+        "description": "Forward Date"
+      },
+      "chat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Chat ID"
+          },
+          "type": {
+            "description": "Type"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "last_name": {
+            "description": "Last Name"
+          }
+        },
+        "description": "Chat"
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "User ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Is Bot"
+          }
+        },
+        "description": "From"
+      },
+      "forward_from": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "User ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Is Bot"
+          }
+        },
+        "description": "Forward From"
+      },
+      "forward_origin": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Type"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date"
+          },
+          "sender_user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "User ID"
+              },
+              "first_name": {
+                "description": "First Name"
+              },
+              "username": {
+                "description": "Username"
+              }
+            },
+            "description": "Sender User"
+          }
+        },
+        "description": "Forward Origin"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "forward_message",
+    "input_map": {
+      "chat_id": "chat_id",
+      "from_chat_id": "from_chat_id",
+      "message_id": "message_id",
+      "message_thread_id": "message_thread_id",
+      "disable_notification": "disable_notification",
+      "protect_content": "protect_content"
+    },
+    "output_map": {
+      "ok": "ok",
+      "text": "text",
+      "message_id": "message_id",
+      "date": "date",
+      "forward_date": "forward_date",
+      "chat": "chat",
+      "from": "from",
+      "forward_from": "forward_from",
+      "forward_origin": "forward_origin"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

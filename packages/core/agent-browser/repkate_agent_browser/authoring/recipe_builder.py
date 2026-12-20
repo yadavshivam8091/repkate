@@ -1,0 +1,1 @@
+"""Validated recipe construction boundary."""

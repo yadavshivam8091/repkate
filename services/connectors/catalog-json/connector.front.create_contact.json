@@ -1,0 +1,167 @@
+{
+  "provider": "front",
+  "display_name": "Front",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "front_api_token",
+          "label": "Front API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "front_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Front is a Customer Support platform. This connector enables you to integrate Front into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.front.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact in Front.",
+  "tags": [
+    "customer_support",
+    "front"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The name of the contact."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the contact."
+      },
+      "handles": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of the handle (e.g., email address)."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "email",
+                "phone",
+                "twitter",
+                "facebook",
+                "intercom",
+                "front_chat",
+                "custom"
+              ],
+              "description": "Type of handle to add."
+            }
+          },
+          "required": [
+            "handle",
+            "source"
+          ]
+        },
+        "description": "List of contact handles (e.g., email, phone)."
+      },
+      "avatar_url": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "URL of the contact’s avatar image."
+      },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "link": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Link"
+            }
+          },
+          "required": [
+            "link"
+          ]
+        },
+        "description": "List of URLs associated with the contact."
+      },
+      "group_names": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "group_names": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Group Name"
+            }
+          },
+          "required": [
+            "group_names"
+          ]
+        },
+        "description": "List of group names to associate with the contact."
+      },
+      "list_names": {
+        "type": "array",
+        "items": {},
+        "description": "List of contact list names this contact belongs to. Front will create any that do not exist."
+      },
+      "custom_fields": {
+        "description": "Custom fields for this contact, as a JSON object (e.g., {\"CRM ID\": \"12345\"})."
+      }
+    },
+    "required": [
+      "handles"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "front",
+    "action": "createContact",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "handles": "handles",
+      "avatar_url": "avatar_url",
+      "links": "links",
+      "group_names": "group_names",
+      "list_names": "list_names",
+      "custom_fields": "custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

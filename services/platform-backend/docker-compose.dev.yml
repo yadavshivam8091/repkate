@@ -1,0 +1,37 @@
+# Local development infrastructure for repkate-platform-backend.
+# Brings up Postgres (durable truth) and Valkey (queue/event transport).
+# The app itself is run on the host via: uvicorn repkate_backend.main:create_app --factory
+name: repkate-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: repkate
+      POSTGRES_PASSWORD: repkate
+      POSTGRES_DB: repkate
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repkate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  valkeydata:

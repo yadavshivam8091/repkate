@@ -1,0 +1,117 @@
+{
+  "provider": "getresponse",
+  "display_name": "GetResponse",
+  "provider_description": "Email marketing and automation platform for contacts, campaigns, and newsletters.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.getresponse.com/oauth2_authorize.html",
+        "token_url": "https://api.getresponse.com/v3/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "GetResponse is a Email platform. Email marketing and automation platform for contacts, campaigns, and newsletters. This connector enables you to integrate GetResponse into your workflows for automation of email tasks.",
+  "capability_ref": "connector.getresponse.create-newsletter",
+  "version": "1",
+  "action": "create-newsletter",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a newsletter and queues it to send to the selected campaign.",
+  "tags": [
+    "marketing",
+    "getresponse"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "description": "Select the campaign list to use."
+      },
+      "from_field_id": {
+        "description": "Select the verified sender address to use."
+      },
+      "reply_to_field_id": {
+        "description": "Select the verified sender address to use."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subject line for the newsletter."
+      },
+      "name": {
+        "type": "string",
+        "description": "An internal name for the newsletter inside GetResponse. Leave empty to use the subject."
+      },
+      "html_content": {
+        "type": "string",
+        "description": "The newsletter content in HTML format."
+      },
+      "plain_content": {
+        "type": "string",
+        "description": "The plain text version of the newsletter content."
+      }
+    },
+    "required": [
+      "campaign_id",
+      "from_field_id",
+      "subject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "getresponse",
+    "action": "create-newsletter",
+    "input_map": {
+      "campaign_id": "campaignId",
+      "from_field_id": "fromFieldId",
+      "reply_to_field_id": "replyToFieldId",
+      "subject": "subject",
+      "name": "name",
+      "html_content": "htmlContent",
+      "plain_content": "plainContent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

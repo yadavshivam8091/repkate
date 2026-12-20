@@ -1,0 +1,103 @@
+{
+  "provider": "microsoft_excel_365",
+  "display_name": "Microsoft Excel 365",
+  "provider_description": "Spreadsheet software by Microsoft",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Files.ReadWrite",
+          "Sites.ReadWrite.All",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Microsoft Excel 365 is a Productivity platform. Spreadsheet software by Microsoft. This connector enables you to integrate Microsoft Excel 365 into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.microsoft_excel_365.create_worksheet",
+  "version": "1",
+  "action": "create_worksheet",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new worksheet (tab) to an existing workbook with optional default headers.",
+  "tags": [
+    "productivity",
+    "microsoft_excel_365"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "storage_source": {
+        "type": "string",
+        "enum": [
+          "onedrive",
+          "sharepoint"
+        ],
+        "description": "Excel File Source"
+      },
+      "site_id": {
+        "description": "Sharepoint Site"
+      },
+      "document_id": {
+        "description": "Sharepoint Document Library"
+      },
+      "workbook_id": {
+        "description": "Workbook"
+      },
+      "name": {
+        "type": "string",
+        "description": "The name for the new worksheet. If not provided, a default name like 'Sheet1' will be assigned."
+      },
+      "headers": {
+        "type": "array",
+        "items": {},
+        "description": "Optional: A list of headers to add to the first row. A table will be created from these headers."
+      }
+    },
+    "required": [
+      "workbook_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_excel_365",
+    "action": "create_worksheet",
+    "input_map": {
+      "storage_source": "storageSource",
+      "site_id": "siteId",
+      "document_id": "documentId",
+      "workbook_id": "workbookId",
+      "name": "name",
+      "headers": "headers"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

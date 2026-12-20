@@ -1,0 +1,223 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.list_promotion_codes",
+  "version": "1",
+  "action": "list_promotion_codes",
+  "type": "action",
+  "category": "connector",
+  "description": "List Stripe promotion codes.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "coupon": {
+        "type": "string",
+        "description": "Filter to codes for this coupon."
+      },
+      "active": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Active"
+      },
+      "code": {
+        "type": "string",
+        "description": "Filter to the literal code string (e.g., SUMMER25)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number to return (1-100, default 10)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Promotion Code ID"
+            },
+            "code": {
+              "description": "Code"
+            },
+            "active": {
+              "type": "boolean",
+              "description": "Active"
+            },
+            "customer": {
+              "description": "Customer"
+            },
+            "coupon": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "Coupon ID"
+                },
+                "name": {
+                  "description": "Name"
+                },
+                "amount_off": {
+                  "type": "number",
+                  "description": "Amount Off"
+                },
+                "percent_off": {
+                  "type": "number",
+                  "description": "Percent Off"
+                },
+                "currency": {
+                  "description": "Currency"
+                },
+                "duration": {
+                  "description": "Duration"
+                },
+                "duration_in_months": {
+                  "type": "number",
+                  "description": "Duration In Months"
+                },
+                "max_redemptions": {
+                  "type": "number",
+                  "description": "Max Redemptions"
+                },
+                "times_redeemed": {
+                  "type": "number",
+                  "description": "Times Redeemed"
+                },
+                "redeem_by": {
+                  "type": "string",
+                  "description": "Redeem By"
+                },
+                "valid": {
+                  "type": "boolean",
+                  "description": "Valid"
+                },
+                "created": {
+                  "type": "string",
+                  "description": "Created"
+                },
+                "livemode": {
+                  "type": "boolean",
+                  "description": "Live Mode"
+                },
+                "metadata": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "Metadata"
+                }
+              },
+              "description": "Coupon"
+            },
+            "expires_at": {
+              "type": "string",
+              "description": "Expires At"
+            },
+            "max_redemptions": {
+              "type": "number",
+              "description": "Max Redemptions"
+            },
+            "times_redeemed": {
+              "type": "number",
+              "description": "Times Redeemed"
+            },
+            "restrictions": {
+              "type": "object",
+              "properties": {
+                "first_time_transaction": {
+                  "type": "boolean",
+                  "description": "First Time Transaction"
+                },
+                "minimum_amount": {
+                  "type": "number",
+                  "description": "Minimum Amount"
+                },
+                "minimum_amount_currency": {
+                  "description": "Minimum Amount Currency"
+                }
+              },
+              "description": "Restrictions"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "livemode": {
+              "type": "boolean",
+              "description": "Live Mode"
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Data"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "url": {
+        "description": "URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "list_promotion_codes",
+    "input_map": {
+      "coupon": "coupon",
+      "active": "active",
+      "code": "code",
+      "limit": "limit"
+    },
+    "output_map": {
+      "data": "data",
+      "has_more": "has_more",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

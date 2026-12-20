@@ -1,0 +1,156 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_employee_listing",
+  "version": "1",
+  "action": "get_employee_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a list of employees of a company (3 credits per employee returned)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Professional network company URL (e.g., https://www.linkedin.com/company/microsoft)"
+      },
+      "page_size": {
+        "type": "string",
+        "description": "Maximum results per call (1-9999, default: 10)"
+      },
+      "employment_status": {
+        "type": "string",
+        "enum": [
+          "current",
+          "past",
+          "all"
+        ],
+        "description": "Filter by current, past, or all employees"
+      },
+      "enrich_profiles": {
+        "type": "string",
+        "enum": [
+          "skip",
+          "enrich"
+        ],
+        "description": "Return full profiles instead of just URLs (+1 credit each)"
+      },
+      "boolean_role_search": {
+        "type": "string",
+        "description": "Filter employees by title using boolean expression (e.g., \"founder\" OR \"co-founder\"). Base cost: 10 credits + 3 per match."
+      },
+      "role_search": {
+        "type": "string",
+        "description": "Filter employees by title using regex. Prefer Boolean Role Search instead."
+      },
+      "country": {
+        "type": "string",
+        "description": "Filter by country (ISO 3166-1 alpha-2 code, e.g., us). +3 credits per result."
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "none",
+          "recently-joined",
+          "recently-left",
+          "oldest"
+        ],
+        "description": "Sort employees (+50 credits base + 10 per employee returned)"
+      },
+      "coy_name_match": {
+        "type": "string",
+        "enum": [
+          "include",
+          "exclude"
+        ],
+        "description": "Include profiles that match the company name in addition to URL"
+      },
+      "resolve_numeric_id": {
+        "type": "string",
+        "enum": [
+          "false",
+          "true"
+        ],
+        "description": "Enable support for company URLs with numerical IDs (+2 credits)"
+      },
+      "use_cache": {
+        "type": "string",
+        "enum": [
+          "if-present",
+          "if-recent"
+        ],
+        "description": "Control how cached data is used"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_employee_listing",
+    "input_map": {
+      "url": "url",
+      "page_size": "page_size",
+      "employment_status": "employment_status",
+      "enrich_profiles": "enrich_profiles",
+      "boolean_role_search": "boolean_role_search",
+      "role_search": "role_search",
+      "country": "country",
+      "sort_by": "sort_by",
+      "coy_name_match": "coy_name_match",
+      "resolve_numeric_id": "resolve_numeric_id",
+      "use_cache": "use_cache"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

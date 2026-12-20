@@ -1,0 +1,148 @@
+{
+  "provider": "readwise",
+  "display_name": "Readwise",
+  "provider_description": "Save and retrieve your highlights from Readwise — your reading notes, all in one place.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Readwise is a Productivity platform. Save and retrieve your highlights from Readwise — your reading notes, all in one place. This connector enables you to integrate Readwise into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.readwise.create_highlight",
+  "version": "1",
+  "action": "create_highlight",
+  "type": "action",
+  "category": "connector",
+  "description": "Save a new highlight to Readwise.",
+  "tags": [
+    "productivity",
+    "readwise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text you want to save as a highlight."
+      },
+      "title": {
+        "type": "string",
+        "description": "Title of the book, article, or source."
+      },
+      "author": {
+        "type": "string",
+        "description": "Author of the source."
+      },
+      "source_url": {
+        "type": "string",
+        "description": "URL of the article or webpage."
+      },
+      "source_type": {
+        "type": "string",
+        "description": "An identifier for your app/source, e.g. \"my_app\" (3–64 chars, no spaces)."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "articles",
+          "books",
+          "tweets",
+          "podcasts"
+        ],
+        "description": "Type of source."
+      },
+      "note": {
+        "type": "string",
+        "description": "Optional note to attach to the highlight."
+      },
+      "location": {
+        "type": "number",
+        "description": "Position of the highlight in the source."
+      },
+      "location_type": {
+        "type": "string",
+        "enum": [
+          "page",
+          "location",
+          "order",
+          "offset",
+          "time_offset",
+          "none"
+        ],
+        "description": "How the location above is measured."
+      },
+      "image_url": {
+        "type": "string",
+        "description": "Cover image for the source."
+      },
+      "highlight_url": {
+        "type": "string",
+        "description": "A unique URL that links directly to this highlight."
+      },
+      "highlighted_at": {
+        "type": "string",
+        "description": "Date when the highlight was made (defaults to now)."
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "readwise",
+    "action": "create_highlight",
+    "input_map": {
+      "text": "text",
+      "title": "title",
+      "author": "author",
+      "source_url": "source_url",
+      "source_type": "source_type",
+      "category": "category",
+      "note": "note",
+      "location": "location",
+      "location_type": "location_type",
+      "image_url": "image_url",
+      "highlight_url": "highlight_url",
+      "highlighted_at": "highlighted_at"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

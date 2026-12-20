@@ -1,0 +1,90 @@
+{
+  "provider": "chartly",
+  "display_name": "Chartly",
+  "provider_description": "Instant chart images. Zero servers. Transform any Chart.js configuration into cached PNG or SVG images via a simple REST API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Chartly is a Developer Tools platform. Instant chart images. Zero servers. Transform any Chart.js configuration into cached PNG or SVG images via a simple REST API. This connector enables you to integrate Chartly into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.chartly.get_chart",
+  "version": "1",
+  "action": "get_chart",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a previously created chart by its ID. Returns cached image data optimized for sharing.",
+  "tags": [
+    "developer_tools",
+    "content_and_files",
+    "chartly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chart_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the chart to retrieve (from create chart response)"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "svg",
+          "auto"
+        ],
+        "description": "Expected output format of the chart"
+      }
+    },
+    "required": [
+      "chart_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chartly",
+    "action": "get_chart",
+    "input_map": {
+      "chart_id": "chart_id",
+      "format": "format"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

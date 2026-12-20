@@ -1,0 +1,117 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_list_sections",
+  "version": "1",
+  "action": "todoist_list_sections",
+  "type": "action",
+  "category": "connector",
+  "description": "List Todoist sections, optionally filtered to one project.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "description": "Restrict to sections in this project. Resolve via List Projects. Leave blank to list sections across all projects."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "sections": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Section ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "project_id": {
+              "description": "Project ID"
+            },
+            "section_order": {
+              "type": "number",
+              "description": "Order"
+            },
+            "is_archived": {
+              "type": "boolean",
+              "description": "Is Archived"
+            },
+            "is_deleted": {
+              "type": "boolean",
+              "description": "Is Deleted"
+            },
+            "added_at": {
+              "type": "string",
+              "description": "Added At"
+            },
+            "updated_at": {
+              "type": "string",
+              "description": "Updated At"
+            },
+            "archived_at": {
+              "type": "string",
+              "description": "Archived At"
+            }
+          }
+        },
+        "description": "Sections"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_list_sections",
+    "input_map": {
+      "project_id": "project_id"
+    },
+    "output_map": {
+      "sections": "sections",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

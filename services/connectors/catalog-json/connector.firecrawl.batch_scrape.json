@@ -1,0 +1,119 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.batch_scrape",
+  "version": "1",
+  "action": "batch_scrape",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a batch job that scrapes a list of known URLs and returns a job ID.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {},
+        "description": "The list of page URLs to scrape (at least one). Obtain them from Search Web or Map Website if needed."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html",
+          "rawHtml",
+          "links",
+          "summary"
+        ],
+        "description": "Which representation of each page to return."
+      },
+      "only_main_content": {
+        "type": "boolean",
+        "description": "Return only the main content of each page, excluding headers, navs, footers, etc."
+      },
+      "max_concurrency": {
+        "type": "number",
+        "description": "Maximum number of URLs scraped in parallel."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum time to wait for each page to load, in milliseconds."
+      }
+    },
+    "required": [
+      "urls"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "id": {
+        "description": "Job ID"
+      },
+      "url": {
+        "type": "string",
+        "description": "Status URL"
+      },
+      "invalid_urls": {
+        "description": "Invalid URLs"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "batch_scrape",
+    "input_map": {
+      "urls": "urls",
+      "format": "format",
+      "only_main_content": "onlyMainContent",
+      "max_concurrency": "maxConcurrency",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "success": "success",
+      "id": "id",
+      "url": "url",
+      "invalid_urls": "invalidURLs"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

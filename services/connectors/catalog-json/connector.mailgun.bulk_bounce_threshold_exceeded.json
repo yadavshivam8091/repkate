@@ -1,0 +1,105 @@
+{
+  "provider": "mailgun",
+  "display_name": "Mailgun",
+  "provider_description": "Email delivery service for sending, receiving, and tracking emails",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailgun is a Email platform. Email delivery service for sending, receiving, and tracking emails. This connector enables you to integrate Mailgun into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailgun.bulk_bounce_threshold_exceeded",
+  "version": "1",
+  "action": "bulk_bounce_threshold_exceeded",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers once when too many emails bounce within a set time period. Useful for catching spam attacks or deliverability problems early.",
+  "tags": [
+    "marketing",
+    "communication",
+    "mailgun"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "description": "Select the Mailgun domain to use"
+      },
+      "threshold": {
+        "type": "number",
+        "description": "How many bounced emails within the time window will trigger this."
+      },
+      "window_minutes": {
+        "type": "number",
+        "description": "How far back to look for bounces."
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "permanent",
+          "temporary",
+          "all"
+        ],
+        "description": "Which type of bounces to count."
+      }
+    },
+    "required": [
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailgun",
+    "action": "bulk_bounce_threshold_exceeded",
+    "input_map": {
+      "domain": "domain",
+      "threshold": "threshold",
+      "window_minutes": "window_minutes",
+      "severity": "severity"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

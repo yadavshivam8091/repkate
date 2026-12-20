@@ -1,0 +1,137 @@
+{
+  "provider": "elastic_email",
+  "display_name": "Elastic Email",
+  "provider_description": "Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Elastic Email is a Email platform. Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments. This connector enables you to integrate Elastic Email into your workflows for automation of email tasks.",
+  "capability_ref": "connector.elastic_email.add_contact",
+  "version": "1",
+  "action": "add_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new contact to one or more mailing lists in Elastic Email.",
+  "tags": [
+    "marketing",
+    "elastic_email"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the contact."
+      },
+      "list_names": {
+        "type": "array",
+        "items": {},
+        "description": "Select mailing lists."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Transactional",
+          "Engaged",
+          "Active",
+          "Bounced",
+          "Unsubscribed",
+          "Abuse",
+          "Inactive",
+          "Stale",
+          "NotConfirmed"
+        ],
+        "description": "Initial status of the contact."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "custom_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs of custom contact fields. Only existing custom fields will be saved."
+      },
+      "consent_ip": {
+        "type": "string",
+        "description": "IP address of consent. If not provided, your current public IP is used."
+      },
+      "consent_date": {
+        "type": "string",
+        "description": "ISO 8601 date of consent. If not provided, current date is used."
+      },
+      "consent_tracking": {
+        "type": "string",
+        "enum": [
+          "Unknown",
+          "Allow",
+          "Deny"
+        ],
+        "description": "Consent tracking level. Defaults to \"Unknown\"."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "elastic_email",
+    "action": "add_contact",
+    "input_map": {
+      "email": "email",
+      "list_names": "listNames",
+      "status": "status",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "custom_fields": "customFields",
+      "consent_ip": "consentIP",
+      "consent_date": "consentDate",
+      "consent_tracking": "consentTracking"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,88 @@
+{
+  "provider": "beebole",
+  "display_name": "Beebole",
+  "provider_description": "Time tracking and project management. Create companies, projects, people, and log time entries.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Beebole is a Project Management platform. Time tracking and project management. Create companies, projects, people, and log time entries. This connector enables you to integrate Beebole into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.beebole.deactivate_subproject",
+  "version": "1",
+  "action": "deactivate_subproject",
+  "type": "action",
+  "category": "connector",
+  "description": "Marks a subproject as inactive in Beebole. Inactive subprojects are hidden from new time entries.",
+  "tags": [
+    "productivity",
+    "human_resources",
+    "beebole"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company": {
+        "description": "The company that owns the project."
+      },
+      "project": {
+        "description": "The project containing the subproject to deactivate."
+      },
+      "subproject": {
+        "description": "The subproject to deactivate."
+      }
+    },
+    "required": [
+      "company",
+      "project",
+      "subproject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "beebole",
+    "action": "deactivate_subproject",
+    "input_map": {
+      "company": "company",
+      "project": "project",
+      "subproject": "subproject"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

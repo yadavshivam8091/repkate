@@ -1,0 +1,150 @@
+{
+  "provider": "coralogix",
+  "display_name": "Coralogix",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_or_team_api_key",
+          "label": "Personal/Team API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "send_your_data_api_key",
+          "label": "Send-Your-Data API Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "coralogix_domain",
+          "label": "Ingestion Region Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_or_team_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Coralogix is a Analytics platform. This connector enables you to integrate Coralogix into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.coralogix.send_logs",
+  "version": "1",
+  "action": "send_logs",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a single log to Coralogix Log Ingestion API.",
+  "tags": [
+    "coralogix"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The log message text or a JSON string."
+      },
+      "application_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The application name for this log."
+      },
+      "subsystem_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subsystem name for this log."
+      },
+      "severity": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "description": "Severity"
+      },
+      "category": {
+        "type": "string",
+        "description": "Category"
+      },
+      "class_name": {
+        "type": "string",
+        "description": "Class Name"
+      },
+      "computer_name": {
+        "type": "string",
+        "description": "Computer Name"
+      },
+      "method_name": {
+        "type": "string",
+        "description": "Method Name"
+      },
+      "thread_id": {
+        "type": "string",
+        "description": "Thread ID"
+      },
+      "timestamp": {
+        "type": "number",
+        "description": "UTC milliseconds since 1970. Leave empty to use ingestion time."
+      },
+      "hi_res_timestamp": {
+        "type": "string",
+        "description": "UTC nanoseconds since 1970 as a string. Optional alternative to timestamp."
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "coralogix",
+    "action": "sendLogs",
+    "input_map": {
+      "text": "text",
+      "application_name": "applicationName",
+      "subsystem_name": "subsystemName",
+      "severity": "severity",
+      "category": "category",
+      "class_name": "className",
+      "computer_name": "computerName",
+      "method_name": "methodName",
+      "thread_id": "threadId",
+      "timestamp": "timestamp",
+      "hi_res_timestamp": "hiResTimestamp"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

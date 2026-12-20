@@ -1,0 +1,123 @@
+{
+  "provider": "toggl_track",
+  "display_name": "Toggl Track",
+  "provider_description": "Toggl Track is a time tracking application that allows users to track their daily activities across different platforms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Toggl Track is a Forms & Surveys platform. Toggl Track is a time tracking application that allows users to track their daily activities across different platforms. This connector enables you to integrate Toggl Track into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.toggl_track.create_time_entry",
+  "version": "1",
+  "action": "create_time_entry",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new time entry in a workspace.",
+  "tags": [
+    "productivity",
+    "toggl_track"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The workspace to operate in."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "start": {
+        "type": "string",
+        "description": "The start time of the entry in UTC."
+      },
+      "duration": {
+        "type": "number",
+        "description": "Duration of the time entry. Use a negative number (e.g., -1) to start a running timer."
+      },
+      "stop": {
+        "type": "string",
+        "description": "The stop time of the entry in UTC. Can be omitted if still running."
+      },
+      "task_id": {
+        "description": "The task to select."
+      },
+      "project_id": {
+        "description": "The project to associate the time entry with."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to associate with the time entry. You can create new tags by typing them."
+      },
+      "billable": {
+        "type": "boolean",
+        "description": "Whether the time entry is marked as billable."
+      },
+      "user_id": {
+        "type": "number",
+        "description": "Time entry creator ID. If omitted, will use requester user ID."
+      }
+    },
+    "required": [
+      "workspace_id",
+      "start",
+      "duration"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "toggl_track",
+    "action": "create_time_entry",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "description": "description",
+      "start": "start",
+      "duration": "duration",
+      "stop": "stop",
+      "task_id": "task_id",
+      "project_id": "project_id",
+      "tags": "tags",
+      "billable": "billable",
+      "user_id": "user_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

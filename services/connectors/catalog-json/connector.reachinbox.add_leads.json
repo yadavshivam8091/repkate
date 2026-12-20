@@ -1,0 +1,120 @@
+{
+  "provider": "reachinbox",
+  "display_name": "Reachinbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Reachinbox is a Email platform. This connector enables you to integrate Reachinbox into your workflows for automation of email tasks.",
+  "capability_ref": "connector.reachinbox.add_leads",
+  "version": "1",
+  "action": "add_leads",
+  "type": "action",
+  "category": "connector",
+  "description": "Add leads to campaigns dynamically by selecting a campaign, entering lead details, and including custom variables.",
+  "tags": [
+    "marketing",
+    "reachinbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "description": "Choose a campaign from the list."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the email address for the lead"
+      },
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the first name for the lead"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Enter the last name for the lead"
+      },
+      "custom_variables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Enter the key for the custom variable"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Enter the value for the custom variable"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ]
+        },
+        "description": "Add custom variables as key-value pairs for the lead."
+      }
+    },
+    "required": [
+      "campaign_id",
+      "email",
+      "first_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "reachinbox",
+    "action": "addLeads",
+    "input_map": {
+      "campaign_id": "campaignId",
+      "email": "email",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "custom_variables": "customVariables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

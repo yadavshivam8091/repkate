@@ -1,0 +1,114 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.update_integration",
+  "version": "1",
+  "action": "update_integration",
+  "type": "action",
+  "category": "connector",
+  "description": "Update settings for a connected Gmail integration — adjust rate limits, timezone, status, or set as the default sending account. Provide only the fields you want to change.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "number",
+        "description": "Numeric ID of the integration to update"
+      },
+      "email_sending_per_day": {
+        "type": "number",
+        "description": "Daily email sending limit (1-500)"
+      },
+      "email_sending_per_hour": {
+        "type": "number",
+        "description": "Hourly email sending limit (1-100)"
+      },
+      "email_sending_min_delay_seconds": {
+        "type": "number",
+        "description": "Minimum delay between emails in seconds (60-3600)"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "Timezone for scheduling, e.g. \"America/New_York\""
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "connected",
+          "disconnected",
+          "failed"
+        ],
+        "description": "Integration status"
+      },
+      "email_sending_default": {
+        "type": "boolean",
+        "description": "Whether this should be the default integration for email sending"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "update_integration",
+    "input_map": {
+      "id": "id",
+      "email_sending_per_day": "email_sending_per_day",
+      "email_sending_per_hour": "email_sending_per_hour",
+      "email_sending_min_delay_seconds": "email_sending_min_delay_seconds",
+      "timezone": "timezone",
+      "status": "status",
+      "email_sending_default": "email_sending_default"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

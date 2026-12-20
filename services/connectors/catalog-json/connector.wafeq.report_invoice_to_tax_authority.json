@@ -1,0 +1,82 @@
+{
+  "provider": "wafeq",
+  "display_name": "Wafeq",
+  "provider_description": "Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Wafeq is a Finance & Accounting platform. Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA). This connector enables you to integrate Wafeq into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.wafeq.report_invoice_to_tax_authority",
+  "version": "1",
+  "action": "report_invoice_to_tax_authority",
+  "type": "action",
+  "category": "connector",
+  "description": "Submit an invoice to the tax authority (ZATCA in Saudi Arabia, FTA in UAE). The invoice must already be finalized in Wafeq before you can report it.",
+  "tags": [
+    "accounting",
+    "wafeq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice": {
+        "description": "Pick which invoice to submit. ⚠️ The invoice must be in \"Finalized\" status first — if you just created it as a Draft, change its status to Finalized in Wafeq before running this action."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. If the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "invoice"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wafeq",
+    "action": "report_invoice_to_tax_authority",
+    "input_map": {
+      "invoice": "invoice",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

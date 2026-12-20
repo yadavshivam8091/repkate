@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_catalog_sync_guard",
+  "version": "1.3.0",
+  "name": "Meesho Price and Stock Mismatch Check",
+  "inputs": [
+    {
+      "name": "master_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Master price and stock list",
+      "description": "The spreadsheet you treat as correct — one row per product, with its code, selling price and stock."
+    },
+    {
+      "name": "master_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the product list."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "seller_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who looks after the listings",
+      "description": "WhatsApp number of whoever can correct a price on the seller panel."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_master",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your master price and stock list",
+      "purpose": "The prices and quantities you believe are correct, in the one place you keep them.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.master_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.master_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_live",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_live",
+      "capabilityRef": "connector.meesho.list_products",
+      "name": "Meesho · Read what is actually live on the catalogue",
+      "purpose": "What a buyer sees today, taken from the seller panel rather than from what you last remember uploading.",
+      "input": {
+        "status": "active",
+        "limit": 500
+      },
+      "next": "s_drift",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_drift",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out where the live listings disagree with your list",
+      "purpose": "A price left at last month's figure, or a product still on sale after you stopped stocking it, only shows up when someone holds the two lists side by side. The two lists are matched on the product code and the gap in rupees is subtracted, so the figure you correct the listing to is the figure in your own list.",
+      "input": {
+        "expression": "(\n  $num := function($v) {(\n    $s := $trim($string($exists($v) ? $v : ''));\n    $s != '' and $contains($s, /^-?[0-9]+(\\.[0-9]+)?$/) ? $number($s) : 0\n  )};\n  $codeOf := function($r) {\n    $lowercase($trim($string(\n      $exists($r.sku) ? $r.sku\n        : ($exists($r.sku_id) ? $r.sku_id\n          : ($exists($r.product_code) ? $r.product_code\n            : ($exists($r.code) ? $r.code : ''))))))\n  };\n  $priceOf := function($r) {\n    $num($exists($r.price) ? $r.price : ($exists($r.selling_price) ? $r.selling_price : ''))\n  };\n  $stockOf := function($r) {\n    $num($exists($r.stock) ? $r.stock\n      : ($exists($r.quantity) ? $r.quantity\n        : ($exists($r.inventory) ? $r.inventory : '')))\n  };\n  $mrows := $type(master) = 'array' ? master : [];\n  $lrows := $type(live) = 'array' ? live\n    : ($type(live.products) = 'array' ? live.products\n      : ($type(live.data) = 'array' ? live.data\n        : ($type(live.items) = 'array' ? live.items : [])));\n  $onSale := $append([], $map($lrows, function($x) {(\n    $r := $exists($x.values) ? $x.values : $x;\n    $c := $codeOf($r);\n    $c = '' ? undefined : { 'code': $c, 'price': $priceOf($r) }\n  )}));\n  $mine := $append([], $map($mrows, function($x) {(\n    $r := $exists($x.values) ? $x.values : $x;\n    $c := $codeOf($r);\n    $shown := $trim($string(\n      $exists($r.sku) ? $r.sku\n        : ($exists($r.sku_id) ? $r.sku_id\n          : ($exists($r.product_code) ? $r.product_code\n            : ($exists($r.code) ? $r.code : '')))));\n    $c = '' ? undefined : {\n      'code': $c,\n      'shown': $shown,\n      'label': $trim($string($exists($r.name) ? $r.name : $shown)),\n      'price': $priceOf($r),\n      'stock': $stockOf($r)\n    }\n  )}));\n  $m := $count($mine);\n  $matched := $append([], $map($mine, function($p) {(\n    $hit := $onSale[code = $p.code];\n    { 'code': $p.code, 'shown': $p.shown, 'label': $p.label, 'price': $p.price, 'stock': $p.stock,\n      'listed': $count($hit) > 0, 'live_price': $count($hit) > 0 ? $hit[0].price : 0 }\n  )}));\n  $wrongPrice := $sort(\n    $append([], $map($matched, function($p) {(\n      $gap := $abs($p.live_price - $p.price);\n      $p.listed and $gap > 1 ? { 'label': $p.label, 'code': $p.code, 'price': $p.price, 'live': $p.live_price, 'gap': $round($gap, 0) } : undefined\n    )})),\n    function($a, $b) { $a.gap < $b.gap });\n  $liveNoStock := $append([], $map($matched, function($p) {\n    $p.listed and $p.stock <= 0 ? { 'label': $p.label, 'shown': $p.shown } : undefined\n  }));\n  $notLive := $append([], $map($matched, function($p) {\n    $p.listed ? undefined : { 'label': $p.label, 'shown': $p.shown }\n  }));\n  $flagged := $count($append([], $map($matched, function($p) {\n    ($p.listed and $abs($p.live_price - $p.price) > 1) or ($p.listed and $p.stock <= 0) or ($p.listed = false)\n      ? $p.code : undefined\n  })));\n  $show := function($items) {(\n    $arr := $append([], $items);\n    $join($arr[[0..4]], '\\n') & ($count($arr) > 5 ? '\\n- and ' & $string($count($arr) - 5) & ' more' : '')\n  )};\n  $priceBlock := $count($wrongPrice) = 0 ? '' : '\\n\\nPriced differently on Meesho:\\n' & $show($map($wrongPrice, function($p) {\n    '- ' & $p.label & ' — live at ₹' & $inr($p.live) & ', your list says ₹' & $inr($p.price) & ', ₹' & $inr($p.gap) & ' out'\n  }));\n  $stockBlock := $count($liveNoStock) = 0 ? '' : '\\n\\nStill on sale but showing no stock in your list:\\n' & $show($map($liveNoStock, function($p) {\n    '- ' & $p.label & ' (' & $p.shown & ')'\n  }));\n  $goneBlock := $count($notLive) = 0 ? '' : '\\n\\nIn your list but not live at all:\\n' & $show($map($notLive, function($p) {\n    '- ' & $p.label & ' (' & $p.shown & ')'\n  }));\n  {\n    \"summary\": $m = 0\n      ? 'Your master list came back with no products this morning, so there was nothing to compare.'\n      : ($flagged = 0\n          ? ($m = 1 ? 'Your one product matches' : 'All ' & $string($m) & ' products on your list match') & ' what is live on Meesho.'\n          : ($m = 1\n              ? 'Your one product does not match'\n              : ($flagged = 1 ? '1 of your ' & $string($m) & ' products does not match' : $string($flagged) & ' of your ' & $string($m) & ' products do not match'))\n            & ' what is live on Meesho.' & $priceBlock & $stockBlock & $goneBlock),\n    \"flagged_count\": $flagged,\n    \"total_count\": $m\n  }\n)",
+        "data": {
+          "master": "{{$.steps.s_master.output.rows}}",
+          "live": "{{$.steps.s_live.output.result}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything out of line?",
+      "purpose": "On the mornings the two lists agree, nobody needs a message.",
+      "input": {
+        "left": "{{$.steps.s_drift.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the seller what is out of line",
+      "purpose": "Catching a wrong price before the day's orders come in is the difference between correcting a listing and eating the loss on every unit sold.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.seller_whatsapp}}",
+        "text": "Your Meesho catalogue does not match your master list this morning.\n\n{{$.steps.s_drift.output.summary}}\n\nProducts to correct: {{$.steps.s_drift.output.flagged_count}} of {{$.steps.s_drift.output.total_count}}. Please fix these on the seller panel before the day's orders build up."
+      },
+      "when": {
+        "ref": "steps.s_any.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "drift_report": "{{$.steps.s_drift.output.summary}}",
+    "products_out_of_line": "{{$.steps.s_drift.output.flagged_count}}",
+    "products_checked": "{{$.steps.s_drift.output.total_count}}"
+  }
+}

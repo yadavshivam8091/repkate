@@ -1,0 +1,116 @@
+{
+  "provider": "help_scout",
+  "display_name": "Help Scout",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://secure.helpscout.net/authentication/authorizeClientApplication",
+        "token_url": "https://api.helpscout.net/v2/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Help Scout is a Customer Support platform. This connector enables you to integrate Help Scout into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.help_scout.send_reply",
+  "version": "1",
+  "action": "send_reply",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a reply in an existing conversation.",
+  "tags": [
+    "customer_support",
+    "help_scout"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "description": "Conversation"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Reply Text"
+      },
+      "customer_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Customer Email"
+      },
+      "draft": {
+        "type": "boolean",
+        "description": "Draft"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "pending",
+          "closed",
+          "spam"
+        ],
+        "description": "Conversation Status"
+      },
+      "user_id": {
+        "description": "User (who adds the reply)"
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "CC (emails)"
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "BCC (emails)"
+      }
+    },
+    "required": [
+      "text",
+      "customer_email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "help_scout",
+    "action": "send_reply",
+    "input_map": {
+      "conversation_id": "conversationId",
+      "text": "text",
+      "customer_email": "customerEmail",
+      "draft": "draft",
+      "status": "status",
+      "user_id": "userId",
+      "cc": "cc",
+      "bcc": "bcc"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,88 @@
+{
+  "provider": "savvycal",
+  "display_name": "SavvyCal",
+  "provider_description": "Scheduling tool that lets invitees overlay their calendar when picking a time.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://savvycal.com/oauth/authorize",
+        "token_url": "https://savvycal.com/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SavvyCal is a Scheduling & Calendar platform. Scheduling tool that lets invitees overlay their calendar when picking a time. This connector enables you to integrate SavvyCal into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.savvycal.get_event",
+  "version": "1",
+  "action": "get_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the details of a specific scheduled meeting by its ID.",
+  "tags": [
+    "productivity",
+    "savvycal"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique ID of the event. You can find this in the event URL in SavvyCal, or from the output of a trigger or List Events action."
+      }
+    },
+    "required": [
+      "event_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "savvycal",
+    "action": "get_event",
+    "input_map": {
+      "event_id": "event_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "systeme_io",
+  "display_name": "Systeme.io",
+  "provider_description": "Systeme.io is a CRM platform that allows you to manage your contacts, sales, and marketing campaigns.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Systeme.io is a Marketing platform. Systeme.io is a CRM platform that allows you to manage your contacts, sales, and marketing campaigns. This connector enables you to integrate Systeme.io into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.systeme_io.add_tag_to_contact",
+  "version": "1",
+  "action": "add_tag_to_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Assign a tag to an existing contact - select an existing tag or create a new one",
+  "tags": [
+    "marketing",
+    "systeme_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_id": {
+        "description": "Select a contact by ID"
+      },
+      "tag_source": {
+        "type": "string",
+        "enum": [
+          "existing",
+          "new"
+        ],
+        "description": "Choose whether to use an existing tag or create a new one"
+      },
+      "existing_tag_id": {
+        "description": "Select an existing tag"
+      },
+      "new_tag_name": {
+        "type": "string",
+        "description": "Enter the name for the new tag (only used when \"Create New Tag\" is selected)"
+      }
+    },
+    "required": [
+      "contact_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "systeme_io",
+    "action": "addTagToContact",
+    "input_map": {
+      "contact_id": "contactId",
+      "tag_source": "tagSource",
+      "existing_tag_id": "existingTagId",
+      "new_tag_name": "newTagName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,149 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new task under a project with description, due date, assignee, tags, etc.",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "The project to create the task in."
+      },
+      "tasklist_id": {
+        "description": "The task list to add the task to."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the task."
+      },
+      "responsible_party_id": {
+        "type": "array",
+        "items": {},
+        "description": "The users responsible for the task."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "The start date of the task."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "The due date of the task."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the task."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "",
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "The priority of the task."
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to associate with the task."
+      },
+      "attachment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "A file to attach to the task."
+      },
+      "custom_fields": {
+        "description": "Custom fields for this task."
+      }
+    },
+    "required": [
+      "project_id",
+      "tasklist_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "create_task",
+    "input_map": {
+      "project_id": "projectId",
+      "tasklist_id": "tasklistId",
+      "content": "content",
+      "responsible_party_id": "responsible-party-id",
+      "start_date": "start-date",
+      "due_date": "due-date",
+      "description": "description",
+      "priority": "priority",
+      "tag_ids": "tagIds",
+      "attachment": "attachment",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

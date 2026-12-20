@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_preventive_maintenance_dispatch",
+  "version": "1.2.0",
+  "name": "Preventive Maintenance Dispatch with Spares Check",
+  "inputs": [
+    {
+      "name": "plan_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Maintenance plan spreadsheet",
+      "description": "Needs columns: machine, task, next_due, spares, technician, technician_phone."
+    },
+    {
+      "name": "plan_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the maintenance plan."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The plant's business number."
+    },
+    {
+      "name": "technician_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Technician job message",
+      "description": "Your approved WhatsApp message. Placeholders filled in: machine, task, why, spares."
+    },
+    {
+      "name": "supervisor_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs maintenance",
+      "description": "WhatsApp number of the maintenance supervisor."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 7 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_plan",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the maintenance plan",
+      "purpose": "Reads every machine, its next service date, the spare it needs and the technician who does it, from wherever the plant already keeps that list.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.plan_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.plan_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_stock",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_stock",
+      "capabilityRef": "connector.tally.stock_summary",
+      "name": "Tally · Get what spares are on the shelf",
+      "purpose": "A job sent out without its part is a technician walking to the store window for nothing, so the shelf is checked before anyone is told to start.",
+      "input": {},
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which jobs fall due inside a week and whether the part is in stock",
+      "purpose": "Picks the jobs that must go out now and marks the ones the store cannot serve, so a shortage is found seven days early instead of on the shop floor.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(plan) = 'array' ? plan : [];\n  $stk := $type(stock) = 'array' ? stock : ($exists(stock.items) ? stock.items : []);\n  $append([], $map($rows, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $due := $exists($v.next_due) and $v.next_due != \"\"\n      ? $floor(($toMillis($string($v.next_due)) - $today) / 86400000) : 9999;\n    $machine := $string($exists($v.machine) ? $v.machine : \"\");\n    $task := $string($exists($v.task) ? $v.task : \"Preventive maintenance\");\n    $spares := $string($exists($v.spares) ? $v.spares : \"\");\n    $code := $substringBefore($spares & \" \", \" \");\n    $have := $stk[$string($exists(sku) ? sku : ($exists(name) ? name : \"\")) = $code][0];\n    $qty := $exists($have.closing_qty) ? $number($have.closing_qty) : 0;\n    $short := $spares != \"\" and $qty <= 0;\n    $why := $due < 0 ? \"overdue by \" & $string($abs($due)) & \" days\" : \"due in \" & $string($due) & \" days\";\n    $due <= 7\n      ? {\n          \"to\": $string($exists($v.technician_phone) ? $v.technician_phone : \"\"),\n          \"fields\": {\n            \"machine\": $machine,\n            \"task\": $task,\n            \"why\": $why,\n            \"spares\": $spares = \"\" ? \"none needed\" : ($short ? $spares & \" (NOT in store — raise it first)\" : $spares & \" (in store)\")\n          },\n          \"machine\": $machine,\n          \"task\": $task,\n          \"why\": $why,\n          \"part\": $code,\n          \"on_hand\": $qty,\n          \"part_short\": $short,\n          \"technician\": $string($exists($v.technician) ? $v.technician : \"\")\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "plan": "{{$.steps.s_plan.output.rows}}",
+          "stock": "{{$.steps.s_stock.output.result}}"
+        }
+      },
+      "next": "s_dispatch",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dispatch",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each technician their own job",
+      "purpose": "Puts the machine, the task and the part on the phone the technician already carries, instead of on a notice board.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.technician_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}",
+        "stop_on_error": false
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the day's maintenance position together",
+      "purpose": "Gives the supervisor the two things they can act on today: how much work is due and which of it the store cannot serve. Counted rather than written, so the number of jobs matches the jobs that went out.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $timing := function($w) { $replace($string($w), \" 1 days\", \" 1 day\") };\n  $late := $append([], $rows[$contains(why, \"overdue\")]);\n  $l := $count($late);\n  $short := $append([], $rows[part_short = true]);\n  $s := $count($short);\n  $nobody := $append([], $rows[technician = \"\" or to = \"\"]);\n  $nb := $count($nobody);\n  $shortLines := $join($map($short[[0..4]], function($j) {\n    \"- \" & $j.machine & \" — \" & ($j.part != \"\" ? \"part \" & $j.part : \"part not named\")\n      & \", \" & $timing($j.why)\n  }), \"\\n\") & ($s > 5 ? \"\\n- and \" & $string($s - 5) & \" more.\" : \"\");\n  $nobodyLines := $join($map($nobody[[0..2]], function($j) {\n    \"- \" & $j.machine & \" — \" & $j.task & \", \" & $timing($j.why)\n  }), \"\\n\") & ($nb > 3 ? \"\\n- and \" & $string($nb - 3) & \" more.\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"No maintenance falls due in the next seven days.\"\n      : ($n = 1 ? \"1 job falls due\" : $string($n) & \" jobs fall due\") & \" in the next seven days\"\n        & ($n = 1\n            ? ($l = 1 ? \" and it is already overdue.\" : \" and it is not yet overdue.\")\n            : ($l = 0\n                ? \", none of them overdue.\"\n                : ($l = 1 ? \", 1 of them already overdue.\" : \", \" & $string($l) & \" of them already overdue.\")))\n        & \"\\n\\n\" & ($s = 0\n            ? ($n = 1 ? \"Nothing is held up at the store.\" : \"Every part these jobs need is on the shelf.\")\n            : ($s = 1 ? \"1 job will stall at the store window\" : $string($s) & \" jobs will stall at the store window\")\n              & \" — the part is not in store:\\n\" & $shortLines)\n        & ($nb = 0\n            ? \"\"\n            : \"\\n\\n\" & ($nb = 1 ? \"1 job has nobody to send it to:\" : $string($nb) & \" jobs have nobody to send them to:\")\n              & \"\\n\" & $nobodyLines),\n    \"flagged_count\": $s,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_supervisor",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_supervisor",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the supervisor the jobs that will stall",
+      "purpose": "Missed maintenance is what unplanned downtime is made of, and the part shortage behind it is fixable while the morning is still young.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.supervisor_whatsapp}}",
+        "text": "Preventive maintenance — today's dispatch\n\n{{$.steps.s_summary.output.summary}}\n\nTechnicians have each been sent their own job. Please arrange the missing parts before the shift starts."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "jobs_due": "{{$.steps.s_due.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "jobs_short_of_parts": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

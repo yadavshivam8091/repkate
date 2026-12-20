@@ -1,0 +1,105 @@
+{
+  "provider": "camb_ai",
+  "display_name": "Camb.AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Camb.AI is a AI / ML platform. This connector enables you to integrate Camb.AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.camb_ai.create_transcription",
+  "version": "1",
+  "action": "create_transcription",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a task to process speech into readable text.",
+  "tags": [
+    "artificial_intelligence",
+    "camb_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "language": {
+        "description": "Select the original language of the input text."
+      },
+      "source_type": {
+        "type": "string",
+        "enum": [
+          "file",
+          "url"
+        ],
+        "description": "Choose whether to upload a file or provide a URL."
+      },
+      "media": {
+        "description": "Media"
+      },
+      "project_name": {
+        "type": "string",
+        "description": "A memorable name for your project to help organize tasks in your Camb.ai workspace."
+      },
+      "project_description": {
+        "type": "string",
+        "description": "Provide details about your project's goals and specifications for documentation purposes."
+      },
+      "folder_id": {
+        "description": "Select the folder to save the task in."
+      }
+    },
+    "required": [
+      "language",
+      "media"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "camb_ai",
+    "action": "create_transcription",
+    "input_map": {
+      "language": "language",
+      "source_type": "source_type",
+      "media": "media",
+      "project_name": "project_name",
+      "project_description": "project_description",
+      "folder_id": "folder_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

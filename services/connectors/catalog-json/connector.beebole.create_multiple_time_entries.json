@@ -1,0 +1,120 @@
+{
+  "provider": "beebole",
+  "display_name": "Beebole",
+  "provider_description": "Time tracking and project management. Create companies, projects, people, and log time entries.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Beebole is a Project Management platform. Time tracking and project management. Create companies, projects, people, and log time entries. This connector enables you to integrate Beebole into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.beebole.create_multiple_time_entries",
+  "version": "1",
+  "action": "create_multiple_time_entries",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates time entries (working time or absence) across multiple days in Beebole.",
+  "tags": [
+    "productivity",
+    "human_resources",
+    "beebole"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entry_type": {
+        "type": "string",
+        "enum": [
+          "working_time",
+          "absence"
+        ],
+        "description": "Choose whether you are logging working time on a subproject or an absence (e.g. vacation, sick leave)."
+      },
+      "absence": {
+        "description": "The absence type (e.g. Vacation, Sick Leave) to log on the selected dates."
+      },
+      "company": {
+        "description": "The company that owns the project."
+      },
+      "project": {
+        "description": "The project containing the subproject."
+      },
+      "subproject": {
+        "description": "The subproject to log working time against."
+      },
+      "dates": {
+        "type": "array",
+        "items": {},
+        "description": "The dates to create time entries for, each in YYYY-MM-DD format (e.g. \"2026-05-21\")."
+      },
+      "hours": {
+        "type": "number",
+        "description": "The number of hours to log for each date (e.g. 8 for a full working day)."
+      },
+      "comment": {
+        "type": "string",
+        "description": "Optional comment applied to every created time entry."
+      },
+      "continue_on_error": {
+        "type": "boolean",
+        "description": "If enabled, a failure on one date will not stop creation for the remaining dates."
+      }
+    },
+    "required": [
+      "dates"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "beebole",
+    "action": "create_multiple_time_entries",
+    "input_map": {
+      "entry_type": "entryType",
+      "absence": "absence",
+      "company": "company",
+      "project": "project",
+      "subproject": "subproject",
+      "dates": "dates",
+      "hours": "hours",
+      "comment": "comment",
+      "continue_on_error": "continueOnError"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

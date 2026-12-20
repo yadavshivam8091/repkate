@@ -1,0 +1,113 @@
+{
+  "provider": "logrocket",
+  "display_name": "LogRocket",
+  "provider_description": "Get AI-generated summaries of user sessions to understand customer behavior and troubleshoot issues faster.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "LogRocket is a Communication platform. Get AI-generated summaries of user sessions to understand customer behavior and troubleshoot issues faster. This connector enables you to integrate LogRocket into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.logrocket.request_highlights",
+  "version": "1",
+  "action": "request_highlights",
+  "type": "action",
+  "category": "connector",
+  "description": "Request session highlights for a user. Results will be sent to the webhook URL when ready.",
+  "tags": [
+    "developer_tools",
+    "logrocket"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "org_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your LogRocket organization ID (found in Settings > General Settings, or in your App ID before the slash)"
+      },
+      "project_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your LogRocket project ID (found in Settings > General Settings, or in your App ID after the slash)"
+      },
+      "user_email": {
+        "type": "string",
+        "description": "The email of the user to get highlights for"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "The ID of the user from LogRocket.identify() calls"
+      },
+      "time_range_start": {
+        "type": "string",
+        "description": "Start of the time range for sessions (optional)"
+      },
+      "time_range_end": {
+        "type": "string",
+        "description": "End of the time range for sessions (optional)"
+      },
+      "webhook_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL where highlights results will be posted when ready. You can get this from the \"Highlights Ready\" trigger."
+      }
+    },
+    "required": [
+      "org_id",
+      "project_id",
+      "webhook_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "logrocket",
+    "action": "requestHighlights",
+    "input_map": {
+      "org_id": "orgId",
+      "project_id": "projectId",
+      "user_email": "userEmail",
+      "user_id": "userId",
+      "time_range_start": "timeRangeStart",
+      "time_range_end": "timeRangeEnd",
+      "webhook_url": "webhookUrl"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_warranty_claim_recovery",
+  "version": "1.2.0",
+  "name": "Unrecovered OEM Warranty Claim Watch",
+  "inputs": [
+    {
+      "name": "stale_days",
+      "type": "number",
+      "required": true,
+      "default": 30,
+      "label": "Chase a silent claim after (days)",
+      "description": "Past this many days with no answer from the maker, treat the claim as unanswered and chase it."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who can appeal a claim",
+      "description": "Email address of the service manager. They get a mail only in the weeks something is actually unrecovered."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_monday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_claims",
+      "capabilityRef": "connector.dealer_dms.list_warranty_claims",
+      "name": "Dealer DMS · Read the warranty claims on record",
+      "purpose": "Every claim the workshop has raised, with what was claimed against what the maker actually approved. That gap is the whole point and it appears on no report anyone reads.",
+      "input": {
+        "from_date": "2015-01-01",
+        "to_date": "2099-12-31",
+        "status": "all"
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the claims the maker has not paid in full",
+      "purpose": "Three different failures with the same effect on your bank balance: outright rejected, quietly paid short, or never answered at all. Which claim and how many rupees has to be exact, because each one becomes an appeal.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(claims) = 'array' ? claims : claims.claims;\n  $append([], $map($rows, function($c) {(\n    $st := $lowercase($string($exists($c.status) ? $c.status : \"\"));\n    $claimed := $exists($c.claimed_amount) ? $number($c.claimed_amount) : 0;\n    $approved := $exists($c.approved_amount) ? $number($c.approved_amount) : 0;\n    $short := $round($claimed - $approved, 0);\n    $age := ($exists($c.submitted_on) and $c.submitted_on != \"\")\n      ? $floor(($todayMs - $toMillis($c.submitted_on)) / 86400000) : -1;\n    (($st = \"rejected\") or ($st = \"settled\" and $short > 0)\n      or ($st = \"submitted\" and $age > $number(stale_days))) ? {\n      \"claim\": $string($exists($c.claim_id) ? $c.claim_id : \"\"),\n      \"vehicle\": $string($exists($c.registration_number) ? $c.registration_number : \"\"),\n      \"claimed\": $claimed,\n      \"still_owed\": $st = \"settled\" ? $short : $claimed,\n      \"days_since_submitted\": $age,\n      \"what_happened\": $st = \"rejected\"\n        ? \"rejected: \" & $string($exists($c.rejection_reason) ? $c.rejection_reason : \"no reason given\")\n        : ($st = \"settled\" ? \"paid short by Rs \" & $string($short)\n                           : \"no answer in \" & $string($age) & \" days\")\n    } : undefined\n  )}))\n)",
+        "data": {
+          "claims": "{{$.steps.s_claims.output.claims}}",
+          "stale_days": "{{$.inputs.stale_days}}"
+        }
+      },
+      "next": "s_anything",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_anything",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything still unrecovered?",
+      "purpose": "In a good week every claim has been settled in full and nobody needs a mail. A weekly report that always arrives stops being opened.",
+      "input": {
+        "left": "{{$.steps.s_open.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the recovery list",
+      "purpose": "The rupee total is what gets an appeal actually raised; a list of claim numbers gets filed and forgotten. The total is added up from the claims themselves, so it is the figure the workshop can hold the maker to.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $text := function($v) { $string($exists($v) ? $v : \"\") };\n  $num := function($v) { $exists($v) and $v != \"\" ? $number($v) : 0 };\n  $tidy := $append([], $map($rows, function($c) {(\n    $w := $lowercase($text($c.what_happened));\n    {\n      \"claim\": $text($c.claim) != \"\" ? $text($c.claim) : \"claim number not recorded\",\n      \"vehicle\": $text($c.vehicle),\n      \"claimed\": $num($c.claimed),\n      \"owed\": $num($c.still_owed),\n      \"days\": $num($c.days_since_submitted),\n      \"reason\": $trim($replace($text($c.what_happened), /^[Rr]ejected: */, \"\")),\n      \"state\": $contains($w, \"rejected\") ? \"rejected\"\n        : ($contains($w, \"short\") ? \"short\"\n        : ($contains($w, \"no answer\") ? \"silent\" : \"other\"))\n    }\n  )}));\n  $n := $count($tidy);\n  $owed := $sum($append([0], $map($tidy, function($c) { $c.owed })));\n  $rejected := $sort($append([], $filter($tidy, function($c) { $c.state = \"rejected\" })), function($a, $b) { $a.owed < $b.owed });\n  $short := $sort($append([], $filter($tidy, function($c) { $c.state = \"short\" })), function($a, $b) { $a.owed < $b.owed });\n  $silent := $sort($append([], $filter($tidy, function($c) { $c.state = \"silent\" })), function($a, $b) { $a.owed < $b.owed });\n  $other := $sort($append([], $filter($tidy, function($c) { $c.state = \"other\" })), function($a, $b) { $a.owed < $b.owed });\n  $sub := function($set) { $sum($append([0], $map($set, function($c) { $c.owed }))) };\n  $named := function($c) { $c.claim & ($c.vehicle != \"\" ? \" (\" & $c.vehicle & \")\" : \"\") };\n  $block := function($label, $set, $tail) {\n    $count($set) = 0 ? \"\" :\n      \"\\n\\n\" & $label & \" — ₹\" & $inr($sub($set)) & \" across \" & ($count($set) = 1 ? \"1 claim:\" : $string($count($set)) & \" claims:\") & \"\\n\"\n      & $join($map($set[[0..3]], function($c) { \"- \" & $named($c) & \" — ₹\" & $inr($c.owed) & $tail($c) }), \"\\n\")\n      & ($count($set) > 4 ? \"\\n- and \" & $string($count($set) - 4) & \" more\" : \"\")\n  };\n  {\n    \"summary\": $n = 0\n      ? \"The maker has paid every claim in full. Nothing is left to recover.\"\n      : \"₹\" & $inr($owed) & \" is still to be recovered from the maker, across \"\n        & ($n = 1 ? \"1 claim.\" : $string($n) & \" claims.\")\n        & $block(\"Rejected outright\", $rejected, function($c) { $c.reason != \"\" ? \", \" & $c.reason : \", no reason given\" })\n        & $block(\"Paid short\", $short, function($c) { $c.claimed > 0 ? \" short of the ₹\" & $inr($c.claimed) & \" claimed\" : \" short\" })\n        & $block(\"No answer at all\", $silent, function($c) { $c.days > 0 ? \", waiting \" & ($c.days = 1 ? \"1 day\" : $string($c.days) & \" days\") : \", still waiting\" })\n        & $block(\"Still unrecovered\", $other, function($c) { \"\" }),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_open.output.result}}"
+        }
+      },
+      "next": "s_mail",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_mail",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email the service manager",
+      "purpose": "Warranty recovery is margin the workshop has already earned and simply not collected. It only gets collected if somebody is handed the list.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Warranty money still to be recovered from the maker",
+        "body_type": "plain_text",
+        "body": "Here are the warranty claims the maker has not paid in full.\n\n{{$.steps.s_write.output.summary}}\n\nMost makers close the appeal window a set number of days after they answer, so the rejected and short-paid ones are worth taking up first.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "unrecovered": "{{$.steps.s_open.output.result}}",
+    "total_claimed": "{{$.steps.s_claims.output.total_claimed}}",
+    "total_approved": "{{$.steps.s_claims.output.total_approved}}"
+  }
+}

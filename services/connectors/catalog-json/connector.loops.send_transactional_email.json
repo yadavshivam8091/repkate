@@ -1,0 +1,98 @@
+{
+  "provider": "loops",
+  "display_name": "Loops",
+  "provider_description": "Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Loops is a Email platform. Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows. This connector enables you to integrate Loops into your workflows for automation of email tasks.",
+  "capability_ref": "connector.loops.send_transactional_email",
+  "version": "1",
+  "action": "send_transactional_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a transactional email to a contact using a pre-built template in Loops.",
+  "tags": [
+    "communication",
+    "marketing",
+    "loops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The recipient's email address."
+      },
+      "transactional_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the transactional email template in Loops (find it in your Loops dashboard)."
+      },
+      "add_to_audience": {
+        "type": "boolean",
+        "description": "If true, the recipient will be added to your Loops audience if they are not already a contact."
+      },
+      "data_variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs to populate dynamic variables in your email template (e.g. { \"name\": \"Alice\", \"resetUrl\": \"https://...\" })."
+      }
+    },
+    "required": [
+      "email",
+      "transactional_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "loops",
+    "action": "send_transactional_email",
+    "input_map": {
+      "email": "email",
+      "transactional_id": "transactionalId",
+      "add_to_audience": "addToAudience",
+      "data_variables": "dataVariables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

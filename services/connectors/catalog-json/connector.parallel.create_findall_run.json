@@ -1,0 +1,112 @@
+{
+  "provider": "parallel",
+  "display_name": "Parallel",
+  "provider_description": "Web research APIs for AI: search, extract, multi-hop research tasks, entity discovery (FindAll), and web monitoring.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Parallel is a Developer Tools platform. Web research APIs for AI: search, extract, multi-hop research tasks, entity discovery (FindAll), and web monitoring. This connector enables you to integrate Parallel into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.parallel.create_findall_run",
+  "version": "1",
+  "action": "create_findall_run",
+  "type": "action",
+  "category": "connector",
+  "description": "Discover and verify entities matching plain-language criteria. Match conditions can be supplied directly or auto-generated from the objective.",
+  "tags": [
+    "artificial_intelligence",
+    "parallel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "objective": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Natural-language description of the target entities. e.g. \"AI companies that raised Series A funding in 2024\"."
+      },
+      "entity_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Type of entities to find (e.g. \"company\", \"people\")."
+      },
+      "match_conditions": {
+        "description": "Array of `{ \"name\": \"...\", \"description\": \"...\" }` objects describing the criteria each match must satisfy. Leave empty to auto-generate from the objective."
+      },
+      "generator": {
+        "type": "string",
+        "enum": [
+          "base",
+          "core",
+          "pro",
+          "preview"
+        ],
+        "description": "Generator tier — higher tiers use deeper search at higher cost."
+      },
+      "match_limit": {
+        "type": "number",
+        "description": "Maximum number of matches to find (5–1000). Defaults to 100."
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional key/value metadata stored with the run."
+      }
+    },
+    "required": [
+      "objective",
+      "entity_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "parallel",
+    "action": "create_findall_run",
+    "input_map": {
+      "objective": "objective",
+      "entity_type": "entity_type",
+      "match_conditions": "match_conditions",
+      "generator": "generator",
+      "match_limit": "match_limit",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,195 @@
+{
+  "provider": "airtop",
+  "display_name": "Airtop",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Airtop is a AI / ML platform. This connector enables you to integrate Airtop into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.airtop.type",
+  "version": "1",
+  "action": "type",
+  "type": "action",
+  "category": "connector",
+  "description": "Type into a browser window at the specified field.",
+  "tags": [
+    "airtop"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "description": "Select an active Airtop session to use for browser automation"
+      },
+      "window_id": {
+        "description": "Select a browser window within the chosen session"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to type into the browser window."
+      },
+      "element_description": {
+        "type": "string",
+        "description": "Describe the element (e.g., \"search box\", \"username field\")."
+      },
+      "clear_input_field": {
+        "type": "boolean",
+        "description": "Clear the input field before typing text."
+      },
+      "press_enter_key": {
+        "type": "boolean",
+        "description": "Press Enter key after typing text."
+      },
+      "press_tab_key": {
+        "type": "boolean",
+        "description": "Press Tab key after typing text (after Enter if both enabled)."
+      },
+      "wait_for_navigation": {
+        "type": "boolean",
+        "description": "Wait for page navigation to complete after typing (default: false)."
+      },
+      "navigation_timeout_seconds": {
+        "type": "number",
+        "description": "Max time to wait for navigation after typing (default: 30)."
+      },
+      "navigation_wait_until": {
+        "type": "string",
+        "enum": [
+          "load",
+          "domcontentloaded",
+          "networkidle0",
+          "networkidle2"
+        ],
+        "description": "Condition to consider navigation complete (default: load)."
+      },
+      "analysis_scope": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "viewport",
+          "page",
+          "scan"
+        ],
+        "description": "Controls how much of the page is analyzed to find the input (default: auto)."
+      },
+      "visual_analysis_max_scrolls": {
+        "type": "number",
+        "description": "Maximum number of scrolls in scan mode (default: 50)."
+      },
+      "visual_analysis_overlap": {
+        "type": "number",
+        "description": "Percentage of overlap between visual chunks (default: 30)."
+      },
+      "visual_analysis_direction": {
+        "type": "string",
+        "enum": [
+          "vertical",
+          "horizontal",
+          "bidirectional"
+        ],
+        "description": "Direction to partition screenshots (default: vertical)."
+      },
+      "visual_analysis_strategy": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "first",
+          "bestMatch"
+        ],
+        "description": "How to select from multiple matches (default: auto)."
+      },
+      "visual_analysis_scroll_delay": {
+        "type": "number",
+        "description": "Delay between scrolls in scan mode (default: 1000ms)."
+      },
+      "scroll_within": {
+        "type": "string",
+        "description": "Describe the scrollable container (e.g., \"table body\", \"product list\")."
+      },
+      "client_request_id": {
+        "type": "string",
+        "description": "Optional request ID for traceability."
+      },
+      "cost_threshold_credits": {
+        "type": "number",
+        "description": "Cancel if this limit is exceeded. Set 0 to disable."
+      },
+      "time_threshold_seconds": {
+        "type": "number",
+        "description": "Cancel if exceeded. Set 0 to disable."
+      }
+    },
+    "required": [
+      "session_id",
+      "window_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtop",
+    "action": "type",
+    "input_map": {
+      "session_id": "sessionId",
+      "window_id": "windowId",
+      "text": "text",
+      "element_description": "elementDescription",
+      "clear_input_field": "clearInputField",
+      "press_enter_key": "pressEnterKey",
+      "press_tab_key": "pressTabKey",
+      "wait_for_navigation": "waitForNavigation",
+      "navigation_timeout_seconds": "navigationTimeoutSeconds",
+      "navigation_wait_until": "navigationWaitUntil",
+      "analysis_scope": "analysisScope",
+      "visual_analysis_max_scrolls": "visualAnalysisMaxScrolls",
+      "visual_analysis_overlap": "visualAnalysisOverlap",
+      "visual_analysis_direction": "visualAnalysisDirection",
+      "visual_analysis_strategy": "visualAnalysisStrategy",
+      "visual_analysis_scroll_delay": "visualAnalysisScrollDelay",
+      "scroll_within": "scrollWithin",
+      "client_request_id": "clientRequestId",
+      "cost_threshold_credits": "costThresholdCredits",
+      "time_threshold_seconds": "timeThresholdSeconds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

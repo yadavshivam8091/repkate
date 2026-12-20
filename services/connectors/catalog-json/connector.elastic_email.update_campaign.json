@@ -1,0 +1,128 @@
+{
+  "provider": "elastic_email",
+  "display_name": "Elastic Email",
+  "provider_description": "Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Elastic Email is a Email platform. Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments. This connector enables you to integrate Elastic Email into your workflows for automation of email tasks.",
+  "capability_ref": "connector.elastic_email.update_campaign",
+  "version": "1",
+  "action": "update_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing campaign in Elastic Email.",
+  "tags": [
+    "marketing",
+    "elastic_email"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign": {
+        "description": "Select an existing campaign by name."
+      },
+      "name": {
+        "type": "string",
+        "description": "New name for the campaign. Leave empty to keep existing."
+      },
+      "from": {
+        "type": "string",
+        "description": "Sender email with optional name. Leave empty to keep existing."
+      },
+      "recipient_list_names": {
+        "type": "array",
+        "items": {},
+        "description": "Select mailing lists."
+      },
+      "recipient_segment_names": {
+        "type": "array",
+        "items": {},
+        "description": "Select segments."
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Reply-to email address. Leave empty to keep existing."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Email subject. Leave empty to keep existing."
+      },
+      "template_name": {
+        "description": "Select an email template."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Deleted",
+          "Active",
+          "Processing",
+          "Sending",
+          "Completed",
+          "Paused",
+          "Cancelled",
+          "Draft"
+        ],
+        "description": "Campaign status. Leave empty to keep existing."
+      }
+    },
+    "required": [
+      "campaign"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "elastic_email",
+    "action": "update_campaign",
+    "input_map": {
+      "campaign": "campaign",
+      "name": "name",
+      "from": "from",
+      "recipient_list_names": "recipientListNames",
+      "recipient_segment_names": "recipientSegmentNames",
+      "reply_to": "replyTo",
+      "subject": "subject",
+      "template_name": "templateName",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

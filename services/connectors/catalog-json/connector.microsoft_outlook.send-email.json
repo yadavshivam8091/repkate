@@ -1,0 +1,132 @@
+{
+  "provider": "microsoft_outlook",
+  "display_name": "Microsoft Outlook",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/{tenant}/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/{tenant}/oauth2/v2.0/token",
+        "scopes": [
+          "{accessMode}"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Microsoft Outlook is a Email platform. This connector enables you to integrate Microsoft Outlook into your workflows for automation of email tasks.",
+  "capability_ref": "connector.microsoft_outlook.send-email",
+  "version": "1",
+  "action": "send-email",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends an email using Microsoft Outlook.",
+  "tags": [
+    "productivity",
+    "microsoft_outlook"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "recipients": {
+        "type": "array",
+        "items": {},
+        "description": "To Email(s)"
+      },
+      "cc_recipients": {
+        "type": "array",
+        "items": {},
+        "description": "CC Email(s)"
+      },
+      "bcc_recipients": {
+        "type": "array",
+        "items": {},
+        "description": "BCC Email(s)"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "body_format": {
+        "type": "string",
+        "enum": [
+          "html",
+          "text"
+        ],
+        "description": "Body Format"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Body"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File"
+            },
+            "fileName": {
+              "type": "string",
+              "description": "File Name"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Attachments"
+      }
+    },
+    "required": [
+      "recipients",
+      "subject",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_outlook",
+    "action": "send-email",
+    "input_map": {
+      "recipients": "recipients",
+      "cc_recipients": "ccRecipients",
+      "bcc_recipients": "bccRecipients",
+      "subject": "subject",
+      "body_format": "bodyFormat",
+      "body": "body",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

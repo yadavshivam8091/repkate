@@ -1,0 +1,120 @@
+{
+  "provider": "octopush_sms",
+  "display_name": "Octopush SMS",
+  "provider_description": "Send bulk messaging for your promotions, order tracking, appointment reminders, voice messages, one-time passwords (OTP), 2-way chat sms and much more!",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_login",
+          "label": "API Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Octopush SMS is a Communication platform. Send bulk messaging for your promotions, order tracking, appointment reminders, voice messages, one-time passwords (OTP), 2-way chat sms and much more!. This connector enables you to integrate Octopush SMS into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.octopush_sms.add_contact",
+  "version": "1",
+  "action": "add_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Add one or more contacts to a contact list",
+  "tags": [
+    "communication",
+    "octopush_sms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number in international format (e.g., +33612345678)"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First name of the contact"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last name of the contact"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address of the contact"
+      },
+      "list_name": {
+        "type": "string",
+        "description": "Name of the contact list to add the contact to (optional, max 30 chars)"
+      },
+      "tag_name": {
+        "type": "string",
+        "description": "Tag to attach to the contact (optional, max 20 chars)"
+      },
+      "do_not_overwrite": {
+        "type": "boolean",
+        "description": "If enabled, will skip the contact if it already exists instead of updating it"
+      },
+      "auto_remove_blacklisted": {
+        "type": "boolean",
+        "description": "If enabled, blacklisted numbers will be automatically removed from the list"
+      }
+    },
+    "required": [
+      "phone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "octopush_sms",
+    "action": "addContact",
+    "input_map": {
+      "phone_number": "phone_number",
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "email": "email",
+      "list_name": "list_name",
+      "tag_name": "tag_name",
+      "do_not_overwrite": "do_not_overwrite",
+      "auto_remove_blacklisted": "auto_remove_blacklisted"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

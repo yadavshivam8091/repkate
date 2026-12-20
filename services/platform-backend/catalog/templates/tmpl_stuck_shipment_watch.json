@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_stuck_shipment_watch",
+  "version": "1.2.0",
+  "name": "Shiprocket Stuck Shipment Watch",
+  "inputs": [
+    {
+      "name": "quiet_days",
+      "type": "number",
+      "required": true,
+      "default": 3,
+      "label": "Days without a scan before it counts as stuck",
+      "description": "Three days of silence is long enough to be a real problem and short enough that the courier can still find the parcel."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who chases the courier",
+      "description": "Email address. They hear from this only on mornings when something has actually gone quiet."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_morning",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_orders",
+      "capabilityRef": "connector.shiprocket.list_orders",
+      "name": "Shiprocket · Read the shipments still in transit",
+      "purpose": "Everything handed to a courier and not yet closed. These are the parcels your money and your customer are both sitting inside.",
+      "input": {
+        "status": "shipped",
+        "per_page": 200
+      },
+      "next": "s_awbs",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_awbs",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which shipments to track",
+      "purpose": "Collects the tracking numbers so the whole book can be checked in one go. An order with no tracking number was never actually handed over, which is a different problem and is left out here.",
+      "input": {
+        "expression": "(\n  $rows := $type(orders) = 'array' ? orders\n    : ($exists(orders.data) ? orders.data : ($exists(orders.orders) ? orders.orders : []));\n  $append([], $map($rows, function($o) {\n    $exists($o.awb) and $string($o.awb) != \"\" ? $string($o.awb) : undefined\n  }))\n)",
+        "data": {
+          "orders": "{{$.steps.s_orders.output.result}}"
+        }
+      },
+      "next": "s_track",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_track",
+      "capabilityRef": "connector.shiprocket.track_shipments",
+      "name": "Shiprocket · Track them all in one go",
+      "purpose": "The current scan on every open parcel, in a single call rather than one per shipment. What matters is not where each one is but when it last moved.",
+      "input": {
+        "awbs": "{{$.steps.s_awbs.output.result}}"
+      },
+      "next": "s_stuck",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_stuck",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write which shipments stopped moving and where",
+      "purpose": "A parcel sitting at the same scan for days is lost, misrouted or held at a hub, and the courier will not tell you. This counts those out and says where each one went quiet, which is the detail a carrier escalation actually needs — measured off the scans themselves, so the age of the silence is exact.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows\n    : ($type(rows) = 'object'\n        ? ($type(rows.result) = 'array' ? rows.result : [rows])\n        : []);\n  $q := $exists(quiet_days) ? $number(quiet_days) : 3;\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $text := function($v) { $string($exists($v) ? $v : \"\") };\n  $dayMs := function($v) {(\n    $s := $text($v);\n    $contains($s, /^[0-9]{4}-[0-9]{2}-[0-9]{2}/) ? $toMillis($substring($s, 0, 10)) : -1\n  )};\n  $all := $append([], $map($rows, function($e) {(\n    $inner := $exists($e.tracking_data) ? $e.tracking_data : ($exists($e.*.tracking_data) ? $e.*.tracking_data : {});\n    $tr := $exists($inner.shipment_track) ? $inner.shipment_track[0] : {};\n    $acts := $append([], $exists($inner.shipment_track_activities) ? $inner.shipment_track_activities : []);\n    $awb := $text($tr.awb_code) != \"\" ? $text($tr.awb_code)\n      : ($text($e.awb) != \"\" ? $text($e.awb)\n      : ($text($e.awb_code) != \"\" ? $text($e.awb_code)\n      : ($count($keys($e)) = 1 ? $text($keys($e)[0]) : \"\")));\n    $status := $text($tr.current_status) != \"\" ? $text($tr.current_status)\n      : ($text($e.current_status) != \"\" ? $text($e.current_status) : $text($e.status));\n    $seen := $max($append($append([], $map($acts, function($a) { $dayMs($a.date) })),\n      [$dayMs($tr.updated_time), $dayMs($e.last_scan_at), $dayMs($e.last_update), $dayMs($e.updated_at), $dayMs($e.updated_time)]));\n    $told := $exists($e.days_since_last_scan) ? $number($e.days_since_last_scan)\n      : ($exists($e.days_quiet) ? $number($e.days_quiet) : -1);\n    $days := $told >= 0 ? $told : ($seen < 0 ? -1 : $floor(($today - $seen) / 86400000));\n    $act := $count($acts) = 0 ? {} : ($exists($acts[$dayMs(date) = $seen]) ? $acts[$dayMs(date) = $seen][0] : $acts[0]);\n    $where := $text($act.location) != \"\" ? $text($act.location)\n      : ($text($e.location) != \"\" ? $text($e.location)\n      : ($text($tr.delivered_to) != \"\" ? $text($tr.delivered_to) : $text($tr.destination)));\n    $low := $lowercase($status);\n    {\n      \"awb\": $awb,\n      \"days\": $days,\n      \"status\": $status != \"\" ? $status : \"nothing reported\",\n      \"where\": $where,\n      \"closed\": $contains($low, \"deliver\") or $contains($low, \"return\") or $contains($low, \"rto\") or $contains($low, \"cancel\")\n    }\n  )}));\n  $open := $append([], $filter($all, function($r) { $r.closed = false }));\n  $quiet := $append([], $filter($open, function($r) { $r.days >= $q }));\n  $blank := $append([], $filter($open, function($r) { $r.days < 0 }));\n  $n := $count($rows);\n  $k := $count($quiet);\n  $b := $count($blank);\n  $ordered := $sort($quiet, function($a, $b) { $a.days < $b.days });\n  $lines := $join($map($ordered[[0..4]], function($r) {\n    \"- \" & ($r.awb != \"\" ? $r.awb : \"a parcel with no tracking number\")\n      & \" — \" & ($r.days = 1 ? \"1 day\" : $string($r.days) & \" days\") & \" with no scan, last reported as \" & $r.status\n      & ($r.where != \"\" ? \" at \" & $r.where : \"\")\n  }), \"\\n\") & ($k > 5 ? \"\\n- and \" & $string($k - 5) & \" more\" : \"\");\n  $note := $b = 0 ? \"\"\n    : \"\\n\\n\" & ($b = 1 ? \"One parcel carries no scan date at all, so it is\" : $string($b) & \" parcels carry no scan date at all, so they are\")\n      & \" not counted above — worth asking the courier about separately.\";\n  {\n    \"summary\": $n = 0\n      ? \"No open shipments came back to check this morning.\"\n      : ($k = 0\n          ? \"Nothing has gone quiet — every parcel with a scan on it was seen in the last \" & $string($q) & \" days.\" & $note\n          : ($k = 1 ? \"1 shipment has\" : $string($k) & \" shipments have\")\n            & \" not been scanned in \" & $string($q) & \" days or more.\\n\\nLongest silent first:\\n\" & $lines & $note),\n    \"flagged_count\": $k,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_track.output.result}}",
+          "quiet_days": "{{$.inputs.quiet_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything stuck?",
+      "purpose": "A daily all-clear is a mail people stop opening, and then they miss the morning it matters. Silence is the normal morning.",
+      "input": {
+        "left": "{{$.steps.s_stuck.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_ops",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_ops",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell whoever chases the courier",
+      "purpose": "A carrier escalation works on the tracking number and the age of the silence, and both are in this mail. Raised on day three it is a trace request; raised on day fifteen it is a claim.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Shipments that have stopped moving",
+        "body_type": "plain_text",
+        "body": "Good morning.\n\n{{$.steps.s_stuck.output.summary}}\n\nOf {{$.steps.s_stuck.output.total_count}} open shipments checked, {{$.steps.s_stuck.output.flagged_count}} have gone quiet.\n\nRaise these with the courier today, quoting the tracking number and the date of the last scan. Then call the customers on the worst ones yourself before they call you — the ones who hear from you first stay customers.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_stuck.output.summary}}",
+    "stuck_count": "{{$.steps.s_stuck.output.flagged_count}}"
+  }
+}

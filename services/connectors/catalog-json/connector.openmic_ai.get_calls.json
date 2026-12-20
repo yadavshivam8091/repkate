@@ -1,0 +1,130 @@
+{
+  "provider": "openmic_ai",
+  "display_name": "OpenMic AI",
+  "provider_description": "An AI-powered platform that automates phone calls using advanced language models.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "openmic_ai_api_key",
+          "label": "Openmic AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "openmic_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenMic AI is a AI / ML platform. An AI-powered platform that automates phone calls using advanced language models. This connector enables you to integrate OpenMic AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openmic_ai.get_calls",
+  "version": "1",
+  "action": "get_calls",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve all calls with optional filtering and pagination",
+  "tags": [
+    "communication",
+    "openmic_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "string",
+        "description": "Filter by customer ID"
+      },
+      "from_number": {
+        "type": "string",
+        "description": "Filter by originating phone number"
+      },
+      "to_number": {
+        "type": "string",
+        "description": "Filter by destination phone number"
+      },
+      "bot_id": {
+        "type": "string",
+        "description": "Filter by bot ID"
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Filter calls from this date (ISO 8601 format)"
+      },
+      "to_date": {
+        "type": "string",
+        "description": "Filter calls to this date (ISO 8601 format)"
+      },
+      "call_status": {
+        "type": "string",
+        "enum": [
+          "registered",
+          "ongoing",
+          "ended",
+          "error"
+        ],
+        "description": "Filter by call status"
+      },
+      "call_type": {
+        "type": "string",
+        "enum": [
+          "phonecall",
+          "webcall"
+        ],
+        "description": "Filter by call type"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of calls to return (1-100)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of calls to skip for pagination"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openmic_ai",
+    "action": "getCalls",
+    "input_map": {
+      "customer_id": "customerId",
+      "from_number": "fromNumber",
+      "to_number": "toNumber",
+      "bot_id": "botId",
+      "from_date": "fromDate",
+      "to_date": "toDate",
+      "call_status": "callStatus",
+      "call_type": "callType",
+      "limit": "limit",
+      "offset": "offset"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

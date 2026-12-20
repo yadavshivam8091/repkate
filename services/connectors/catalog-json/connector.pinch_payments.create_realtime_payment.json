@@ -1,0 +1,166 @@
+{
+  "provider": "pinch_payments",
+  "display_name": "Pinch Payments",
+  "provider_description": "Australian payment processing platform for direct debits, credit cards, and recurring payments. Create payers, process payments, manage subscriptions, and handle payment sources with comprehensive webhook support.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Application ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Secret Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "username"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Pinch Payments is a Payments platform. Australian payment processing platform for direct debits, credit cards, and recurring payments. Create payers, process payments, manage subscriptions, and handle payment sources with comprehensive webhook support. This connector enables you to integrate Pinch Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.pinch_payments.create_realtime_payment",
+  "version": "1",
+  "action": "create_realtime_payment",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a real-time payment against a credit card or bank account",
+  "tags": [
+    "payment_processing",
+    "pinch_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payer_id": {
+        "description": "Select an existing payer for this payment"
+      },
+      "use_existing_payer": {
+        "type": "boolean",
+        "description": "Check if you want to use an existing payer instead of creating a new one"
+      },
+      "full_name": {
+        "type": "string",
+        "description": "Full name of the payer (use this OR First Name + Last Name)"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First name of the payer (use this OR Full Name)"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last name of the payer (use this OR Full Name)"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address of the payer"
+      },
+      "mobile_number": {
+        "type": "string",
+        "description": "Australian 10-digit mobile number (non-international)"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Payment amount in cents (e.g., $10.50 = 1050)"
+      },
+      "application_fee": {
+        "type": "number",
+        "description": "Optional additional fee in cents (Managed Merchants Only)"
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description for the payment (visible to payer, max 1000 characters)"
+      },
+      "source_id": {
+        "type": "string",
+        "description": "Existing payment source ID to use (leave empty to use default or create new source)"
+      },
+      "token": {
+        "type": "string",
+        "description": "Credit card or bank account token from capture script (for new payment source)"
+      },
+      "surcharge": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "bank-account",
+            "credit-card"
+          ]
+        },
+        "description": "Select source types to surcharge (pass fees to customer)"
+      },
+      "nonce": {
+        "type": "string",
+        "description": "Optional one-time-use reference to prevent double submissions"
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Free text field for storing state or accounting integration data"
+      }
+    },
+    "required": [
+      "amount"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinch_payments",
+    "action": "create_realtime_payment",
+    "input_map": {
+      "payer_id": "payerId",
+      "use_existing_payer": "useExistingPayer",
+      "full_name": "fullName",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "mobile_number": "mobileNumber",
+      "amount": "amount",
+      "application_fee": "applicationFee",
+      "description": "description",
+      "source_id": "sourceId",
+      "token": "token",
+      "surcharge": "surcharge",
+      "nonce": "nonce",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

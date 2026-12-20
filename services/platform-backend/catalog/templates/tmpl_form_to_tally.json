@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_form_to_tally",
+  "version": "1.1.0",
+  "name": "Google Forms Expense Entry into Tally",
+  "inputs": [
+    {
+      "name": "expense_form_id",
+      "type": "string",
+      "required": true,
+      "label": "Your expense form",
+      "description": "The Google Form your staff use to submit a bill they have paid or received."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "form_submission",
+      "capabilityRef": "connector.google_forms.new_response",
+      "input": {
+        "form_id": "{{$.inputs.expense_form_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_parse",
+      "capabilityRef": "agent.document.parse_form",
+      "name": "Work out the bill details from what was submitted",
+      "purpose": "People fill a form in their own words, so the supplier, bill number, date, amount and tax have to be read out of it rather than assumed.",
+      "input": {
+        "submission": "{{$.steps.form_submission.output.result}}",
+        "target_schema": {
+          "type": "object",
+          "properties": {
+            "party": "string",
+            "party_gstin": "string",
+            "bill_number": "string",
+            "date": "string",
+            "amount": "number",
+            "gst_rate": "number",
+            "narration": "string"
+          }
+        }
+      },
+      "next": "s_bill",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_bill",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Lay the entry out as a purchase voucher",
+      "purpose": "Puts the read fields into the exact shape a purchase voucher needs, so nothing has to be re-typed on the Tally side.",
+      "input": {
+        "expression": "(\n  $e := $type(entry) = 'array' ? entry[0] : entry;\n  $amt := $exists($e.amount) ? $number($e.amount) : 0;\n  [{\n    \"party\": $string($exists($e.party) ? $e.party : \"Unnamed supplier\"),\n    \"party_gstin\": $string($exists($e.party_gstin) ? $e.party_gstin : \"\"),\n    \"bill_number\": $string($exists($e.bill_number) ? $e.bill_number : \"\"),\n    \"date\": $string($exists($e.date) ? $e.date : $fromMillis($millis(), '[Y0001]-[M01]-[D01]')),\n    \"gst_rate\": $exists($e.gst_rate) ? $number($e.gst_rate) : 0,\n    \"items\": [ { \"name\": $string($exists($e.narration) ? $e.narration : \"Expense\"), \"amount\": $amt } ],\n    \"narration\": $string($exists($e.narration) ? $e.narration : \"Submitted through the expense form\")\n  }]\n)",
+        "data": {
+          "entry": "{{$.steps.s_parse.output.parsed}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the voucher before it posts",
+      "purpose": "One look on your phone is all that stands between a form somebody filled in and an entry in your books.",
+      "input": {
+        "title": "Post this expense into Tally?",
+        "detail": "An expense form has been submitted and read into a purchase voucher. Check the supplier, the bill number and the amount, then approve and it goes straight into Tally. Anything the form did not say clearly is listed below.",
+        "context": {
+          "read_from_the_form": "{{$.steps.s_parse.output.parsed}}",
+          "could_not_be_read": "{{$.steps.s_parse.output.errors}}"
+        }
+      },
+      "next": "s_post",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_post",
+      "capabilityRef": "connector.tally.create_purchase_vouchers",
+      "name": "Tally · Post the approved purchase voucher",
+      "purpose": "The bill is in the books the day it was submitted, typed once by the person who spent the money rather than twice by your accountant.",
+      "input": {
+        "bills": "{{$.steps.s_bill.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "read_from_the_form": "{{$.steps.s_parse.output.parsed}}",
+    "voucher_prepared": "{{$.steps.s_bill.output.result}}",
+    "could_not_be_read": "{{$.steps.s_parse.output.errors}}"
+  }
+}

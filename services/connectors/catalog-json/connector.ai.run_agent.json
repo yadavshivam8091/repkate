@@ -1,0 +1,167 @@
+{
+  "provider": "ai",
+  "display_name": "AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AI is a AI / ML platform. This connector enables you to integrate AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.ai.run_agent",
+  "version": "1",
+  "action": "run_agent",
+  "type": "action",
+  "category": "connector",
+  "description": "Handles complex, multi-step tasks by reasoning through problems, using tools accurately, and iterating until the job is done.",
+  "tags": [
+    "artificial_intelligence",
+    "universal_ai",
+    "ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Describe what you want the assistant to do."
+      },
+      "ai_provider_model": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "AI Model"
+      },
+      "agent_tools": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tool Type"
+            },
+            "toolName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tool Name"
+            },
+            "pieceMetadata": {
+              "description": "Piece Metadata"
+            },
+            "externalFlowId": {
+              "type": "string",
+              "description": "Flow External ID"
+            },
+            "serverUrl": {
+              "type": "string",
+              "description": "MCP Server URL"
+            },
+            "protocol": {
+              "type": "string",
+              "description": "Protocol"
+            },
+            "auth": {
+              "description": "Auth Configuration"
+            },
+            "sourceType": {
+              "type": "string",
+              "description": "Source Type"
+            },
+            "sourceId": {
+              "type": "string",
+              "description": "Source ID"
+            },
+            "sourceName": {
+              "type": "string",
+              "description": "Source Name"
+            }
+          },
+          "required": [
+            "type",
+            "toolName"
+          ]
+        },
+        "description": "Agent Tools"
+      },
+      "structured_output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Display Name"
+            },
+            "description": {
+              "type": "string",
+              "description": "Description"
+            },
+            "type": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Type"
+            }
+          },
+          "required": [
+            "displayName",
+            "type"
+          ]
+        },
+        "description": "Structured Output"
+      },
+      "max_steps": {
+        "type": "number",
+        "description": "The number of iterations the agent can do"
+      },
+      "web_search": {
+        "type": "boolean",
+        "description": "Whether to use web search to find information for the AI to use."
+      },
+      "web_search_options": {
+        "description": "Web Search Options"
+      }
+    },
+    "required": [
+      "prompt",
+      "ai_provider_model"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ai",
+    "action": "run_agent",
+    "input_map": {
+      "prompt": "prompt",
+      "ai_provider_model": "aiProviderModel",
+      "agent_tools": "agentTools",
+      "structured_output": "structuredOutput",
+      "max_steps": "maxSteps",
+      "web_search": "webSearch",
+      "web_search_options": "webSearchOptions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

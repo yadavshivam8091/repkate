@@ -1,0 +1,85 @@
+{
+  "provider": "teamhood",
+  "display_name": "Teamhood",
+  "provider_description": "Visual project management for boards, tasks, and timelogs in Teamhood.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamhood is a Project Management platform. Visual project management for boards, tasks, and timelogs in Teamhood. This connector enables you to integrate Teamhood into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamhood.completed_item",
+  "version": "1",
+  "action": "completed_item",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a Teamhood item is marked as completed.",
+  "tags": [
+    "productivity",
+    "teamhood"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "Select a Teamhood workspace."
+      },
+      "board_id": {
+        "description": "Select a board in the chosen workspace."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamhood",
+    "action": "completed_item",
+    "input_map": {
+      "workspace_id": "workspaceId",
+      "board_id": "boardId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

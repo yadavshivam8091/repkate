@@ -1,0 +1,113 @@
+{
+  "provider": "goodmem",
+  "display_name": "GoodMem",
+  "provider_description": "Store documents as memories with vector embeddings and perform similarity-based semantic retrieval using GoodMem",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "GoodMem is a Storage & File Management platform. Store documents as memories with vector embeddings and perform similarity-based semantic retrieval using GoodMem. This connector enables you to integrate GoodMem into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.goodmem.create_memory",
+  "version": "1",
+  "action": "create_memory",
+  "type": "action",
+  "category": "connector",
+  "description": "Store a document as a new memory in a space. The memory is processed asynchronously - chunked into searchable pieces and embedded into vectors. Accepts a file or plain text.",
+  "tags": [
+    "artificial_intelligence",
+    "goodmem"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Select a space to use"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "A file to store as memory (PDF, DOCX, image, etc.). Connect the output of a trigger or action that provides a file. Content type is auto-detected from the file extension."
+      },
+      "text_content": {
+        "type": "string",
+        "description": "Plain text content to store as memory (sent as text/plain). If both File and Text Content are provided, the file takes priority."
+      },
+      "source": {
+        "type": "string",
+        "description": "Where this memory came from (e.g., \"google-drive\", \"gmail\", \"manual upload\"). Stored in metadata.source"
+      },
+      "author": {
+        "type": "string",
+        "description": "The author or creator of the content. Stored in metadata.author"
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma-separated tags for categorization (e.g., \"legal,research,important\"). Stored in metadata.tags as an array"
+      },
+      "metadata": {
+        "description": "Extra key-value metadata as JSON. Merged with Source, Author, and Tags fields above"
+      }
+    },
+    "required": [
+      "space_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "goodmem",
+    "action": "create_memory",
+    "input_map": {
+      "space_id": "spaceId",
+      "file": "file",
+      "text_content": "textContent",
+      "source": "source",
+      "author": "author",
+      "tags": "tags",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

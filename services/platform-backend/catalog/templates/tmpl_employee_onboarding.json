@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_employee_onboarding",
+  "version": "1.2.0",
+  "name": "New Joiner Document Request",
+  "inputs": [
+    {
+      "name": "joiners_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "New joiners sheet",
+      "description": "The spreadsheet you add every new hire to. Useful columns: employee_name, employee_email, employee_phone, role, department, start_date, manager."
+    },
+    {
+      "name": "joiners_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab you add joiners to."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "new_joiner",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.joiners_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.joiners_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_joiner",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Read the new joiner's details off the row",
+      "purpose": "Pulls the name, role, start date and manager out of whatever the row was filled in with, and notes anything that was left blank.",
+      "input": {
+        "expression": "(\n  $r := row;\n  $g := function($a, $b) { $exists($a) and $string($a) != \"\" ? $trim($string($a)) : $b };\n  $name := $g($r.employee_name, $g($r.name, \"\"));\n  $email := $lowercase($g($r.employee_email, $g($r.email, $g($r.personal_email, \"\"))));\n  $phone := $g($r.employee_phone, $g($r.phone, $g($r.mobile, \"\")));\n  $role := $g($r.role, $g($r.designation, \"\"));\n  $start := $g($r.start_date, $g($r.joining_date, $g($r.date_of_joining, \"\")));\n  [{\n    \"name\": $name,\n    \"email\": $email,\n    \"phone\": $phone,\n    \"role\": $role,\n    \"department\": $g($r.department, \"\"),\n    \"start_date\": $start,\n    \"manager\": $g($r.manager, $g($r.reporting_manager, \"\")),\n    \"missing\": $append($append($append(\n      $name = \"\" ? [\"their name\"] : [],\n      $email = \"\" ? [\"an email address\"] : []),\n      $start = \"\" ? [\"a start date\"] : []),\n      $role = \"\" ? [\"a role\"] : [])\n  }]\n)",
+        "data": {
+          "row": "{{$.steps.new_joiner.output.values}}"
+        }
+      },
+      "next": "s_email",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_email",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the address to send the joining pack to",
+      "purpose": "Takes whichever email column the row was filled in with, so the pack still goes out when the sheet is labelled differently.",
+      "input": {
+        "expression": "(\n  $r := row;\n  $raw := $string(\n    $exists($r.employee_email) and $r.employee_email != \"\" ? $r.employee_email\n    : $exists($r.email) and $r.email != \"\" ? $r.email\n    : $exists($r.personal_email) and $r.personal_email != \"\" ? $r.personal_email\n    : \"\"\n  );\n  $lowercase($trim($raw))\n)",
+        "data": {
+          "row": "{{$.steps.new_joiner.output.values}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the joining note together",
+      "purpose": "Every joiner gets the same complete list of papers, with their own name, role and start date filled in from the sheet, so nothing is left out because of who wrote the email that week.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $j := $n = 0 ? {} : $rows[0];\n  $name := $exists($j.name) ? $trim($string($j.name)) : \"\";\n  $role := $exists($j.role) ? $trim($string($j.role)) : \"\";\n  $dept := $exists($j.department) ? $trim($string($j.department)) : \"\";\n  $start := $exists($j.start_date) ? $trim($string($j.start_date)) : \"\";\n  $mis := $type($j.missing) = 'array' ? $j.missing : [];\n  $c := $count($mis);\n  $asked := $map($mis, function($x) { $replace($string($x), \"their \", \"your \") });\n  $phrase := $c = 0\n    ? \"\"\n    : $c = 1\n      ? $asked[0]\n      : $c = 2\n        ? $asked[0] & \" and \" & $asked[1]\n        : $join($asked[[0..($c - 2)]], \", \") & \" and \" & $asked[$c - 1];\n  $post := $role = \"\" ? \"\" : $role & ($dept = \"\" ? \"\" : \" in \" & $dept);\n  $opening := $post != \"\" and $start != \"\"\n    ? \"You are joining us as \" & $post & \", starting on \" & $start & \".\"\n    : $post != \"\"\n      ? \"You are joining us as \" & $post & \".\"\n      : $start != \"\"\n        ? \"You start with us on \" & $start & \".\"\n        : \"We are glad to have you with us.\";\n  $docs := $join([\n    \"- Aadhaar\",\n    \"- PAN card\",\n    \"- A cancelled cheque, or the first page of your bank passbook, for your salary account\",\n    \"- The relieving or experience letter from your last employer\",\n    \"- Two passport photographs\"\n  ], \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"The new joiner row came through with no details on it, so there is nothing to send yet.\"\n      : \"Hello\" & ($name = \"\" ? \"\" : \" \" & $name) & \",\"\n        & \"\\n\\nWelcome to the team. \" & $opening\n        & \"\\n\\nBefore your first day, please send us:\\n\" & $docs\n        & ($c = 0\n            ? \"\"\n            : \"\\n\\nWe are also short of \" & $phrase & \" at our end — please confirm \"\n              & ($c = 1 ? \"that\" : \"those\") & \" when you reply.\"),\n    \"flagged_count\": $c,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_joiner.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to check the details before the pack goes out",
+      "purpose": "One glance from you stops a joining pack reaching a stranger because an address was mistyped into the sheet — an email cannot be pulled back once it has gone.",
+      "input": {
+        "title": "New joiner — send the joining pack?",
+        "detail": "{{$.steps.s_note.output.summary}}\n\nThis is what will be emailed, and it will go to {{$.steps.s_email.output.result}}. Check the address, the role and the start date before you approve.",
+        "context": {
+          "joiner": "{{$.steps.s_joiner.output.result}}",
+          "send_to": "{{$.steps.s_email.output.result}}"
+        }
+      },
+      "next": "s_ok",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ok",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved?",
+      "purpose": "Nothing leaves until you have said yes.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_pack",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_pack",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Send the joining pack to the new hire",
+      "purpose": "Goes out the day you hire them rather than the week they join, so the papers are in before payroll needs them.",
+      "input": {
+        "receiver": [
+          "{{$.steps.s_email.output.result}}"
+        ],
+        "subject": "Your joining formalities — what to send us before day one",
+        "body_type": "plain_text",
+        "body": "{{$.steps.s_note.output.summary}}\n\nPlease reply to this email with the documents attached. Photographs of the originals taken on your phone are fine as long as all four corners and every line are readable.\n\nIf any of these will take you time to arrange, tell us now rather than on your first morning — we can start you without one of them so long as we know it is coming.\n\nAnd if anything above is wrong, just reply and say so.\n\nSee you on day one."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "joiner": "{{$.steps.s_joiner.output.result}}",
+    "sent_to": "{{$.steps.s_email.output.result}}",
+    "joining_note": "{{$.steps.s_note.output.summary}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

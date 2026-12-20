@@ -1,0 +1,105 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.get_deal",
+  "version": "1",
+  "action": "get_deal",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a deal by its UID, or by the email of the contact associated with the deal plus the pipeline.",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lookup_by": {
+        "type": "string",
+        "enum": [
+          "uid",
+          "email"
+        ],
+        "description": "How to find the deal to retrieve."
+      },
+      "deal_uid": {
+        "type": "string",
+        "description": "Used when \"Lookup by\" is set to Deal UID."
+      },
+      "contact_email": {
+        "type": "string",
+        "description": "Used when \"Lookup by\" is set to Contact email + pipeline."
+      },
+      "pipeline_uid": {
+        "description": "Used when \"Lookup by\" is set to Contact email + pipeline. Required in that mode."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "get_deal",
+    "input_map": {
+      "lookup_by": "lookupBy",
+      "deal_uid": "dealUid",
+      "contact_email": "contactEmail",
+      "pipeline_uid": "pipelineUid"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

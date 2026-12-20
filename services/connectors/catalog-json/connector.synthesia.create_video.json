@@ -1,0 +1,153 @@
+{
+  "provider": "synthesia",
+  "display_name": "Synthesia",
+  "provider_description": "Create AI videos from text in minutes using Synthesia",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Synthesia is a AI / ML platform. Create AI videos from text in minutes using Synthesia. This connector enables you to integrate Synthesia into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.synthesia.create_video",
+  "version": "1",
+  "action": "create_video",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a video within your Synthesia account with one or more scenes",
+  "tags": [
+    "artificial_intelligence",
+    "synthesia"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "input_script_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "An array of scenes to be included in the video"
+      },
+      "input_script_audio_url": {
+        "type": "string",
+        "description": "URL of the audio file to be used for the video script (optional)"
+      },
+      "input_avatar": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The avatar to be used in the video https://docs.synthesia.io/reference/avatars) "
+      },
+      "input_background": {
+        "type": "string",
+        "enum": [
+          "green_screen",
+          "off_white",
+          "warm_white",
+          "light_pink",
+          "soft_pink",
+          "light_blue",
+          "dark_blue",
+          "soft_cyan",
+          "strong_cyan",
+          "light_orange",
+          "soft_orange",
+          "white_studio",
+          "white_cafe",
+          "luxury_lobby",
+          "large_window",
+          "white_meeting_room",
+          "open_office"
+        ],
+        "description": "Background for the video. Can be a stock background, custom asset ID, or URL"
+      },
+      "test": {
+        "type": "boolean",
+        "description": "If enabled, creates a test video with a watermark"
+      },
+      "title": {
+        "type": "string",
+        "description": "Custom title for the video (displayed on the share page)"
+      },
+      "description": {
+        "type": "string",
+        "description": "Custom description for the video (displayed on the share page)"
+      },
+      "visibility": {
+        "type": "string",
+        "enum": [
+          "private",
+          "public"
+        ],
+        "description": "Video visibility setting"
+      },
+      "brand_kit_id": {
+        "type": "string",
+        "description": "The ID of the brand kit to use (use \"workspace_default\" for default)"
+      },
+      "callback_id": {
+        "type": "string",
+        "description": "Arbitrary metadata/identifier for the video"
+      },
+      "push_service_url": {
+        "type": "string",
+        "description": "Webhook URL for push notifications when video completes"
+      }
+    },
+    "required": [
+      "input_script_text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "synthesia",
+    "action": "createVideo",
+    "input_map": {
+      "input_script_text": "input_scriptText",
+      "input_script_audio_url": "input_scriptAudioUrl",
+      "input_avatar": "input_avatar",
+      "input_background": "input_background",
+      "test": "test",
+      "title": "title",
+      "description": "description",
+      "visibility": "visibility",
+      "brand_kit_id": "brandKitId",
+      "callback_id": "callbackId",
+      "push_service_url": "pushServiceUrl"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "pocketbase",
+  "display_name": "Pocketbase",
+  "provider_description": "Interact with your PocketBase instance using superuser credentials.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Superuser Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Superuser Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Pocketbase is a Developer Tools platform. Interact with your PocketBase instance using superuser credentials. This connector enables you to integrate Pocketbase into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.pocketbase.update_record",
+  "version": "1",
+  "action": "update_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a single record in a collection",
+  "tags": [
+    "developer_tools",
+    "pocketbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the PocketBase collection"
+      },
+      "record_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the record to update"
+      },
+      "record_data": {
+        "description": "JSON object with the fields to update. E.g.: { \"title\": \"test\", \"score\": 123 }"
+      },
+      "expand": {
+        "type": "string",
+        "description": "Auto expand relations. E.g.: relField1,relField2.subRelField"
+      },
+      "fields": {
+        "type": "string",
+        "description": "Comma separated fields to return. E.g.: *,expand.relField.name"
+      }
+    },
+    "required": [
+      "collection",
+      "record_id",
+      "record_data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pocketbase",
+    "action": "updateRecord",
+    "input_map": {
+      "collection": "collection",
+      "record_id": "recordId",
+      "record_data": "recordData",
+      "expand": "expand",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

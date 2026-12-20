@@ -1,0 +1,91 @@
+{
+  "provider": "extracta_ai",
+  "display_name": "Extracta.ai",
+  "provider_description": "An AI document extraction & content analysis platform that transforms unstructured files (PDFs, images, URLs, etc.) into structured data.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Extracta.ai is a Forms & Surveys platform. An AI document extraction & content analysis platform that transforms unstructured files (PDFs, images, URLs, etc.) into structured data. This connector enables you to integrate Extracta.ai into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.extracta_ai.get_extraction_results",
+  "version": "1",
+  "action": "get_extraction_results",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetches successful data from extraction. Note: The API recommends a 2-second delay between requests to avoid rate-limiting.",
+  "tags": [
+    "artificial_intelligence",
+    "extracta_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "extraction_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the extraction"
+      },
+      "batch_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the batch"
+      },
+      "file_id": {
+        "type": "string",
+        "description": "The ID of the file (optional). If provided, filters results to only that file."
+      }
+    },
+    "required": [
+      "extraction_id",
+      "batch_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "extracta_ai",
+    "action": "get_extraction_results",
+    "input_map": {
+      "extraction_id": "extractionId",
+      "batch_id": "batchId",
+      "file_id": "fileId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

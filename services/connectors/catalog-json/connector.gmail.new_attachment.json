@@ -1,0 +1,208 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.new_attachment",
+  "version": "1",
+  "action": "new_attachment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when an email with an attachment arrives.",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "Filter by sender email."
+      },
+      "to": {
+        "type": "string",
+        "description": "Filter by recipient email."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Only trigger for emails containing this text in the subject."
+      },
+      "label": {
+        "description": "Filter by Gmail label."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "social",
+          "promotions",
+          "updates",
+          "forums",
+          "reservations",
+          "purchases"
+        ],
+        "description": "Filter by Gmail category."
+      },
+      "filename_extension": {
+        "type": "string",
+        "description": "Only trigger for attachments with this file extension (e.g., pdf, jpg, docx)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "attachment": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "description": "File Name"
+          },
+          "mimeType": {
+            "description": "MIME Type"
+          },
+          "size": {
+            "description": "Size"
+          },
+          "data": {
+            "type": "string",
+            "description": "File"
+          }
+        },
+        "description": "Attachment"
+      },
+      "subject": {
+        "description": "Subject"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "from": {
+        "description": "From"
+      },
+      "to": {
+        "description": "To"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "id": {
+        "description": "Gmail Message ID"
+      },
+      "from_details": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Address"
+            },
+            "name": {
+              "description": "Name"
+            }
+          }
+        },
+        "description": "From Details"
+      },
+      "to_details": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Address"
+            },
+            "name": {
+              "description": "Name"
+            }
+          }
+        },
+        "description": "To Details"
+      },
+      "html": {
+        "description": "HTML Body"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "new_attachment",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "subject": "subject",
+      "label": "label",
+      "category": "category",
+      "filename_extension": "filenameExtension"
+    },
+    "output_map": {
+      "attachment": "attachment",
+      "subject": "subject",
+      "date": "date",
+      "from": "from",
+      "to": "to",
+      "message_id": "messageId",
+      "id": "id",
+      "from_details": "fromDetails",
+      "to_details": "toDetails",
+      "html": "html"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

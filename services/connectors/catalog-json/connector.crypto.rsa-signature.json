@@ -1,0 +1,94 @@
+{
+  "provider": "crypto",
+  "display_name": "Crypto",
+  "provider_description": "Generate random passwords and hash existing text",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Automation & Utility",
+  "long_description": "Crypto is a Automation & Utility platform. Generate random passwords and hash existing text. This connector enables you to integrate Crypto into your workflows for automation of automation & utility tasks.",
+  "capability_ref": "connector.crypto.rsa-signature",
+  "version": "1",
+  "action": "rsa-signature",
+  "type": "action",
+  "category": "connector",
+  "description": "Signs text with an RSA private key using SHA-256, SHA-384, or SHA-512 (RSA-SHA256 by default)",
+  "tags": [
+    "core",
+    "crypto"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "private_key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The RSA private key in PEM format (PKCS#1 or PKCS#8)"
+      },
+      "passphrase": {
+        "type": "string",
+        "description": "The passphrase protecting the private key, leave empty if it is not encrypted"
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "sha256",
+          "sha384",
+          "sha512"
+        ],
+        "description": "The hashing algorithm to use"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to be signed"
+      },
+      "output_encoding": {
+        "type": "string",
+        "enum": [
+          "base64",
+          "hex"
+        ],
+        "description": "The encoding of the output signature"
+      }
+    },
+    "required": [
+      "private_key",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "crypto",
+    "action": "rsa-signature",
+    "input_map": {
+      "private_key": "privateKey",
+      "passphrase": "passphrase",
+      "method": "method",
+      "text": "text",
+      "output_encoding": "outputEncoding"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

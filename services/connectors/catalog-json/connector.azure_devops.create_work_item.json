@@ -1,0 +1,115 @@
+{
+  "provider": "azure_devops",
+  "display_name": "Azure DevOps",
+  "provider_description": "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "organization_url",
+          "label": "Organization URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "pat",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pat"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Azure DevOps is a Developer Tools platform. Track work, code, and ship software with Azure Boards, Repos, and Pipelines. This connector enables you to integrate Azure DevOps into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.azure_devops.create_work_item",
+  "version": "1",
+  "action": "create_work_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new work item (Bug, Task, User Story, etc.) in Azure DevOps",
+  "tags": [
+    "developer_tools",
+    "azure_devops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select the Azure DevOps project"
+      },
+      "work_item_type": {
+        "description": "Select the type of work item (e.g. Bug, Task, User Story)"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the work item"
+      },
+      "description": {
+        "type": "string",
+        "description": "Detailed description of the work item (supports HTML)"
+      },
+      "assigned_to": {
+        "description": "Select the person to assign this work item to. Only project team members are listed — use the Custom API Call action if you need to assign a user outside your teams."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "description": "The priority of the work item"
+      }
+    },
+    "required": [
+      "project",
+      "work_item_type",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_devops",
+    "action": "create_work_item",
+    "input_map": {
+      "project": "project",
+      "work_item_type": "work_item_type",
+      "title": "title",
+      "description": "description",
+      "assigned_to": "assigned_to",
+      "priority": "priority"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

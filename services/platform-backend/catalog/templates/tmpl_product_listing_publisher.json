@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_product_listing_publisher",
+  "version": "1.2.0",
+  "name": "Product Photo to Meesho and Flipkart Listing",
+  "inputs": [
+    {
+      "name": "product_image_url",
+      "type": "string",
+      "required": true,
+      "label": "Link to the product photo",
+      "description": "The main photo of the product, the one a buyer would see first."
+    },
+    {
+      "name": "product_category",
+      "type": "string",
+      "required": true,
+      "label": "What kind of product it is",
+      "description": "The category it belongs under, such as Kitchen Storage or Cotton Kurti. Meesho will not accept a listing without one."
+    },
+    {
+      "name": "flipkart_sku",
+      "type": "string",
+      "required": true,
+      "label": "Your product code for Flipkart",
+      "description": "The code you want to give this product in your Flipkart catalogue. Make it one you will recognise later."
+    },
+    {
+      "name": "selling_price",
+      "type": "number",
+      "required": true,
+      "label": "What you will sell it for",
+      "description": "The price the buyer pays, in rupees. The same price goes on both channels."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "step_ai_vision",
+      "capabilityRef": "agent.catalog.read_image",
+      "name": "Read the product photo and check it against the listing rules",
+      "purpose": "Pulls colour, material and size out of the picture and warns you about anything the marketplace will reject, before the listing goes up rather than a week later.",
+      "input": {
+        "image_url": "{{$.inputs.product_image_url}}",
+        "marketplace": "Meesho and Flipkart"
+      },
+      "next": "step_copy",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "step_copy",
+      "capabilityRef": "agent.listing_writer.describe",
+      "name": "Write the listing title and description",
+      "purpose": "Writes the wording that makes a buyer stop scrolling — the part most sellers never find time for, and the reason a good product sits unsold.",
+      "input": {
+        "product": {
+          "what_it_is": "{{$.steps.step_ai_vision.output.description}}",
+          "details": "{{$.steps.step_ai_vision.output.attributes}}",
+          "category": "{{$.inputs.product_category}}",
+          "price": "{{$.inputs.selling_price}}"
+        },
+        "marketplace": "Meesho and Flipkart",
+        "tone": "Plain, factual and confident. Written for an Indian shopper on a phone, no exaggerated claims."
+      },
+      "next": "step_human_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "step_human_review",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the listing before it goes live",
+      "purpose": "The listing goes out under your shop's name at a price buyers can order at, so nothing goes up until you have read it.",
+      "input": {
+        "title": "Approve the new listing for {{$.inputs.product_category}}",
+        "detail": "This is what will be created on Meesho and Flipkart. Approve it and both listings go live at Rs {{$.inputs.selling_price}}; reject it and nothing is created.\n\nTitle:\n{{$.steps.step_copy.output.title}}\n\nDescription:\n{{$.steps.step_copy.output.description}}\n\nSelling points:\n{{$.steps.step_copy.output.bullets}}\n\nWhat the photo shows: {{$.steps.step_ai_vision.output.description}}\nPhoto passes the marketplace rules: {{$.steps.step_ai_vision.output.compliant}}\nProblems found with the photo: {{$.steps.step_ai_vision.output.issues}}\n\nFix a bad photo before approving. A listing pulled down for a rejected image loses its ranking and does not get it back.",
+        "context": {
+          "flipkart_sku": "{{$.inputs.flipkart_sku}}",
+          "category": "{{$.inputs.product_category}}",
+          "selling_price": "{{$.inputs.selling_price}}",
+          "photo": "{{$.inputs.product_image_url}}"
+        }
+      },
+      "next": "step_meesho_publish",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "step_meesho_publish",
+      "capabilityRef": "connector.meesho.create_product",
+      "name": "Meesho · Create the listing",
+      "purpose": "Puts the approved product on your biggest volume channel with the photo and the wording already in place.",
+      "input": {
+        "title": "{{$.steps.step_copy.output.title}}",
+        "description": "{{$.steps.step_copy.output.description}}",
+        "category": "{{$.inputs.product_category}}",
+        "selling_price": "{{$.inputs.selling_price}}",
+        "images": [
+          "{{$.inputs.product_image_url}}"
+        ]
+      },
+      "when": {
+        "ref": "steps.step_human_review.output.approved",
+        "equals": true
+      },
+      "next": "step_flipkart_publish",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "step_flipkart_publish",
+      "capabilityRef": "connector.flipkart.update_listing",
+      "name": "Flipkart · Put the same listing live at the same price",
+      "purpose": "The product reads and prices the same wherever a buyer finds it, which stops one channel undercutting the other by accident.",
+      "input": {
+        "sku_id": "{{$.inputs.flipkart_sku}}",
+        "title": "{{$.steps.step_copy.output.title}}",
+        "selling_price": "{{$.inputs.selling_price}}"
+      },
+      "when": {
+        "ref": "steps.step_human_review.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "listing_title": "{{$.steps.step_copy.output.title}}",
+    "listing_description": "{{$.steps.step_copy.output.description}}",
+    "photo_passes_rules": "{{$.steps.step_ai_vision.output.compliant}}",
+    "photo_problems": "{{$.steps.step_ai_vision.output.issues}}"
+  }
+}

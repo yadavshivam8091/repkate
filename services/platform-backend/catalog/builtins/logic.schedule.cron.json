@@ -1,0 +1,80 @@
+{
+  "provider": "schedule",
+  "display_name": "Schedule",
+  "provider_description": "Start a workflow on a repeating schedule.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": false,
+  "featured": "f3",
+  "display_category": "Logic",
+  "long_description": "The platform's own recurring trigger. `WorkflowJson` projects it onto `scheduler`, which the activator and the scheduler table read, so the run is driven by our scheduler rather than a connector poller. The stored value is a cron expression; the product never shows one — `lib/schedule` reads it into words and writes it back, in both directions.",
+  "capability_ref": "logic.schedule.cron",
+  "version": "1",
+  "action": "cron",
+  "type": "trigger",
+  "category": "logic",
+  "description": "Runs the workflow on a repeating schedule you choose — every day, every weekday, once a week or once a month, at a time you set.",
+  "tags": [
+    "logic",
+    "schedule",
+    "trigger"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "cron_expression"
+    ],
+    "properties": {
+      "cron_expression": {
+        "type": "string",
+        "title": "When it should run",
+        "description": "How often, and at what time — for example every weekday at 9:00 AM."
+      },
+      "timezone": {
+        "type": "string",
+        "title": "Time zone",
+        "description": "Which clock the time is read on. India time unless you change it.",
+        "default": "Asia/Kolkata"
+      },
+      "input_json": {
+        "type": "object",
+        "description": "Values to run the workflow with, for inputs a scheduled run cannot ask a person for."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "result"
+    ],
+    "properties": {
+      "result": {
+        "description": "Fired-at details for this scheduled run."
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "WorkflowExecutionRunner",
+    "provider": "schedule",
+    "action": "cron",
+    "trigger_type": "POLLING",
+    "input_map": {
+      "cron_expression": "cron_expression",
+      "timezone": "timezone",
+      "input_json": "input_json"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true,
+  "capability_class": "logic"
+}

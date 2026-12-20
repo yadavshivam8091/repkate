@@ -1,0 +1,115 @@
+{
+  "provider": "qwilr",
+  "display_name": "Qwilr",
+  "provider_description": "Create beautiful, interactive sales documents and proposals with Qwilr. Automate page creation, track views, and handle acceptance events.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qwilr is a Storage & File Management platform. Create beautiful, interactive sales documents and proposals with Qwilr. Automate page creation, track views, and handle acceptance events. This connector enables you to integrate Qwilr into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qwilr.create_page",
+  "version": "1",
+  "action": "create_page",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new Qwilr page from saved blocks or template.",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "qwilr"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the template to use for the page"
+      },
+      "name": {
+        "type": "string",
+        "description": "Title of the page, visible as the browser page title"
+      },
+      "published": {
+        "type": "boolean",
+        "description": "Whether the page is publicly available; false means the page will be in Draft status"
+      },
+      "owner_id": {
+        "type": "string",
+        "description": "ID of the user that should own the page. If not specified, the owner of the access token will be the owner of the page."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "The tags for your page. Tags are case-sensitive."
+      },
+      "metadata": {
+        "description": "Data you provide, that will be returned as part of all Webhooks."
+      },
+      "substitutions": {
+        "description": "Mapping of token API reference keys to substitution values used throughout the page."
+      },
+      "accept_settings": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Configures settings for the accept block in the template being used. Only relevant if you have an accept block."
+      }
+    },
+    "required": [
+      "template_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qwilr",
+    "action": "create_page",
+    "input_map": {
+      "template_id": "templateId",
+      "name": "name",
+      "published": "published",
+      "owner_id": "ownerId",
+      "tags": "tags",
+      "metadata": "metadata",
+      "substitutions": "substitutions",
+      "accept_settings": "acceptSettings"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

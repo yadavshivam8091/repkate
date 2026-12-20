@@ -1,0 +1,84 @@
+{
+  "provider": "foreplay_co",
+  "display_name": "Foreplay",
+  "provider_description": "Competitive advertising data and creative insights platform. Search, filter, and analyze ads and brands with live and historical ad creatives, metadata, and competitive intelligence.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Foreplay is a Forms & Surveys platform. Competitive advertising data and creative insights platform. Search, filter, and analyze ads and brands with live and historical ad creatives, metadata, and competitive intelligence. This connector enables you to integrate Foreplay into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.foreplay_co.find_brands",
+  "version": "1",
+  "action": "find_brands",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for brands by name with fuzzy matching.",
+  "tags": [
+    "marketing",
+    "foreplay_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Brand name to search for (e.g., \"Nike\", \"Apple\"). Supports fuzzy matching for partial names."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of brands to return (max 10)."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "foreplay_co",
+    "action": "findBrands",
+    "input_map": {
+      "query": "query",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

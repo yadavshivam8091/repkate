@@ -1,0 +1,108 @@
+{
+  "provider": "blackbaud",
+  "display_name": "Blackbaud",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.blackbaud.com/oauth/authorize",
+        "token_url": "https://oauth2.sky.blackbaud.com/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Blackbaud is a Other platform. This connector enables you to integrate Blackbaud into your workflows for automation of other tasks.",
+  "capability_ref": "connector.blackbaud.get_fundraising_list",
+  "version": "1",
+  "action": "get_fundraising_list",
+  "type": "action",
+  "category": "connector",
+  "description": "Get Fundraising List",
+  "tags": [
+    "blackbaud"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subscription_key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subscription Key"
+      },
+      "fundraiser_list": {
+        "type": "string",
+        "enum": [
+          "campaigns",
+          "appeals",
+          "funds"
+        ],
+        "description": "Select the List"
+      },
+      "last_modified_date": {
+        "type": "string",
+        "description": "The date to search for appeal modified after | 2021-01-01T00:00:00.000Z"
+      },
+      "date_added": {
+        "type": "string",
+        "description": "The date to search for contacts modified after | 2021-01-01T00:00:00.000Z"
+      },
+      "sort_token": {
+        "type": "string",
+        "description": "Represents a token filter to provide the next stable-sorted list of appeals"
+      },
+      "include_inactive": {
+        "type": "boolean",
+        "description": "Include inactive appeals in the response"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Represents the number of records to return. The default is 500. The maximum is 5000"
+      }
+    },
+    "required": [
+      "subscription_key",
+      "fundraiser_list"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "blackbaud",
+    "action": "get_fundraising_list",
+    "input_map": {
+      "subscription_key": "subscription_key",
+      "fundraiser_list": "fundraiser_list",
+      "last_modified_date": "last_modified_date",
+      "date_added": "date_added",
+      "sort_token": "sort_token",
+      "include_inactive": "include_inactive",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

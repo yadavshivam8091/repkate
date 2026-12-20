@@ -1,0 +1,97 @@
+{
+  "provider": "time_ops",
+  "display_name": "TimeOps",
+  "provider_description": "Time tracking and project management for teams and freelancers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "TimeOps is a Project Management platform. Time tracking and project management for teams and freelancers. This connector enables you to integrate TimeOps into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.time_ops.start_timer",
+  "version": "1",
+  "action": "start_timer",
+  "type": "action",
+  "category": "connector",
+  "description": "Starts the timer by creating a new Registration.",
+  "tags": [
+    "productivity",
+    "time_ops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "description": "The user to start the timer for."
+      },
+      "project_id": {
+        "description": "The project to associate with this timer."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the time entry."
+      },
+      "billable": {
+        "type": "boolean",
+        "description": "Whether this time entry is billable."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tag IDs to associate with this timer."
+      }
+    },
+    "required": [
+      "user_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "time_ops",
+    "action": "start_timer",
+    "input_map": {
+      "user_id": "userId",
+      "project_id": "projectId",
+      "description": "description",
+      "billable": "billable",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

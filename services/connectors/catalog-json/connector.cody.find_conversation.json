@@ -1,0 +1,101 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.find_conversation",
+  "version": "1",
+  "action": "find_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a conversation based on its name and/or the bot it belongs to.",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "bot_id": {
+        "description": "Bot"
+      },
+      "name": {
+        "type": "string",
+        "description": "The name of the conversation to search for (partial match)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean",
+        "description": "Found"
+      },
+      "conversations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Conversation ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "bot_id": {
+              "description": "Bot ID"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            }
+          }
+        },
+        "description": "Conversations"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "find_conversation",
+    "input_map": {
+      "bot_id": "bot_id",
+      "name": "name"
+    },
+    "output_map": {
+      "found": "found",
+      "conversations": "conversations"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

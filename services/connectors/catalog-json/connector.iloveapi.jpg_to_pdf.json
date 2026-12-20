@@ -1,0 +1,130 @@
+{
+  "provider": "iloveapi",
+  "display_name": "iLoveAPI",
+  "provider_description": "Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_public_key",
+          "label": "Project Public Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_public_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "iLoveAPI is a Documents & E-Sign platform. Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign. This connector enables you to integrate iLoveAPI into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.iloveapi.jpg_to_pdf",
+  "version": "1",
+  "action": "jpg_to_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert one or more images (JPG/PNG) into a PDF document.",
+  "tags": [
+    "content_and_files",
+    "iloveapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Image"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Images to include in the PDF, in order."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "portrait",
+          "landscape"
+        ],
+        "description": "Orientation"
+      },
+      "margin": {
+        "type": "number",
+        "description": "Page margin in pixels around each image. Default 0."
+      },
+      "pagesize": {
+        "type": "string",
+        "enum": [
+          "fit",
+          "A4",
+          "letter"
+        ],
+        "description": "Page Size"
+      },
+      "merge_after": {
+        "type": "boolean",
+        "description": "When enabled (default), produces one PDF for all images. When disabled, produces one PDF per image."
+      },
+      "output_filename": {
+        "type": "string",
+        "description": "Output file name without extension. Use {date}, {n} or {filename} placeholders."
+      },
+      "packaged_filename": {
+        "type": "string",
+        "description": "Name of the ZIP archive when the result contains multiple files. No extension."
+      }
+    },
+    "required": [
+      "images"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "iloveapi",
+    "action": "jpg_to_pdf",
+    "input_map": {
+      "images": "images",
+      "orientation": "orientation",
+      "margin": "margin",
+      "pagesize": "pagesize",
+      "merge_after": "merge_after",
+      "output_filename": "output_filename",
+      "packaged_filename": "packaged_filename"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

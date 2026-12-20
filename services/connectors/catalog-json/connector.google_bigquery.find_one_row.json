@@ -1,0 +1,121 @@
+{
+  "provider": "google_bigquery",
+  "display_name": "Google BigQuery",
+  "provider_description": "Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instructions",
+          "label": "Markdown",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "service_account_json",
+          "label": "Service Account JSON",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instructions"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Google BigQuery is a Database platform. Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse. This connector enables you to integrate Google BigQuery into your workflows for automation of database tasks.",
+  "capability_ref": "connector.google_bigquery.find_one_row",
+  "version": "1",
+  "action": "find_one_row",
+  "type": "action",
+  "category": "connector",
+  "description": "Find a single row by specifying a WHERE clause and an optional ORDER BY. Returns the first matching row, or empty if none found.",
+  "tags": [
+    "business_intelligence",
+    "google_bigquery"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select your Google Cloud project"
+      },
+      "dataset_id": {
+        "description": "Select the BigQuery dataset"
+      },
+      "table_id": {
+        "description": "Select the BigQuery table"
+      },
+      "where_clause": {
+        "type": "string",
+        "minLength": 1,
+        "description": "SQL condition to filter rows. Do not include the WHERE keyword. Example: `email = \"user@example.com\"`"
+      },
+      "order_by": {
+        "type": "string",
+        "description": "Optional column(s) to sort results before picking the first row. Example: `created_at DESC`"
+      },
+      "location": {
+        "type": "string",
+        "description": "Dataset location (e.g. US, EU). Leave blank to use the default."
+      }
+    },
+    "required": [
+      "project_id",
+      "dataset_id",
+      "table_id",
+      "where_clause"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_bigquery",
+    "action": "find_one_row",
+    "input_map": {
+      "project_id": "project_id",
+      "dataset_id": "dataset_id",
+      "table_id": "table_id",
+      "where_clause": "where_clause",
+      "order_by": "order_by",
+      "location": "location"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

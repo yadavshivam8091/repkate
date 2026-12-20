@@ -1,0 +1,116 @@
+{
+  "provider": "productboard",
+  "display_name": "Productboard",
+  "provider_description": "Productboard is a product management tool that helps you manage your product roadmap and features.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Productboard is a Analytics platform. Productboard is a product management tool that helps you manage your product roadmap and features. This connector enables you to integrate Productboard into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.productboard.create_feature",
+  "version": "1",
+  "action": "create_feature",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new feature in Productboard",
+  "tags": [
+    "productivity",
+    "productboard"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the feature"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Description of the feature"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "feature",
+          "subfeature"
+        ],
+        "description": "Type of the feature"
+      },
+      "status": {
+        "description": "Current status of the feature"
+      },
+      "parent_type": {
+        "description": "Parent Type"
+      },
+      "parent_id": {
+        "description": "Parent"
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "A flag denoting if the feature is archived. If null, it will default to `false`."
+      }
+    },
+    "required": [
+      "name",
+      "description",
+      "type",
+      "status",
+      "parent_type",
+      "parent_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "productboard",
+    "action": "create_feature",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "type": "type",
+      "status": "status",
+      "parent_type": "parent_type",
+      "parent_id": "parent_id",
+      "archived": "archived"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

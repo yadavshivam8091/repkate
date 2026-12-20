@@ -1,0 +1,147 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.create_event",
+  "version": "1",
+  "action": "create_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a calendar event linked to contact. Schedule advisory meetings on behalf of clients.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the event (e.g., \"Client Meeting\", \"Portfolio Review\")"
+      },
+      "starts_at": {
+        "type": "string",
+        "description": "When the event starts (yyyy-mm-dd hh:mm format)"
+      },
+      "ends_at": {
+        "type": "string",
+        "description": "When the event ends (yyyy-mm-dd hh:mm format)"
+      },
+      "location": {
+        "type": "string",
+        "description": "Where the event takes place (e.g., \"Conference Room\", \"Client Office\", \"Zoom Meeting\")"
+      },
+      "description": {
+        "type": "string",
+        "description": "A detailed explanation of the event purpose and agenda"
+      },
+      "all_day": {
+        "type": "boolean",
+        "description": "Check if this is an all-day event"
+      },
+      "repeats": {
+        "type": "boolean",
+        "description": "Check if this event repeats"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "unconfirmed",
+          "confirmed",
+          "tentative",
+          "completed",
+          "cancelled"
+        ],
+        "description": "The current state of the event"
+      },
+      "contact_id": {
+        "description": "Select the contact to link this event to"
+      },
+      "invitees": {
+        "description": "Add people to invite to this event"
+      },
+      "event_category": {
+        "description": "Select the category for this event"
+      },
+      "email_invitees": {
+        "type": "boolean",
+        "description": "Send email invitations to invitees"
+      },
+      "visible_to": {
+        "description": "Select who can view this event"
+      },
+      "custom_fields": {
+        "description": "Add custom fields to this event"
+      }
+    },
+    "required": [
+      "title",
+      "starts_at",
+      "ends_at"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "create_event",
+    "input_map": {
+      "title": "title",
+      "starts_at": "starts_at",
+      "ends_at": "ends_at",
+      "location": "location",
+      "description": "description",
+      "all_day": "all_day",
+      "repeats": "repeats",
+      "state": "state",
+      "contact_id": "contact_id",
+      "invitees": "invitees",
+      "event_category": "event_category",
+      "email_invitees": "email_invitees",
+      "visible_to": "visible_to",
+      "custom_fields": "custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,143 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.merge_pull_request",
+  "version": "1",
+  "action": "merge_pull_request",
+  "type": "action",
+  "category": "connector",
+  "description": "Merges an open pull request into its base branch.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "pull_number": {
+        "type": "number",
+        "description": "The pull request number. Resolve via List Pull Requests."
+      },
+      "merge_method": {
+        "type": "string",
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ],
+        "description": "Merge Method"
+      },
+      "commit_title": {
+        "type": "string",
+        "description": "Commit Title"
+      },
+      "commit_message": {
+        "type": "string",
+        "description": "Commit Message"
+      },
+      "sha": {
+        "type": "string",
+        "description": "If set, the merge only proceeds when the PR head still matches this SHA (get via Get Pull Request)."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "pull_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "merge_pull_request",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "pull_number": "pull_number",
+      "merge_method": "merge_method",
+      "commit_title": "commit_title",
+      "commit_message": "commit_message",
+      "sha": "sha"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

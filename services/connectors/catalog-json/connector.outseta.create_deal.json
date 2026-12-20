@@ -1,0 +1,120 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.create_deal",
+  "version": "1",
+  "action": "create_deal",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new deal in the CRM.",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Deal Name"
+      },
+      "pipeline_uid": {
+        "description": "Select the deal pipeline."
+      },
+      "pipeline_stage_uid": {
+        "description": "Pipeline stage for the deal."
+      },
+      "contact_email": {
+        "type": "string",
+        "description": "Email of the person to associate with this deal."
+      },
+      "amount": {
+        "type": "number",
+        "description": "Amount"
+      },
+      "account_uid": {
+        "type": "string",
+        "description": "UID of the account to associate with this deal."
+      },
+      "custom_properties": {
+        "description": "Custom properties defined on Deal in your Outseta workspace. The widget for each field is automatically inferred from the property's ControlType (text, date, single-select, multi-select)."
+      }
+    },
+    "required": [
+      "name",
+      "pipeline_uid",
+      "pipeline_stage_uid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "create_deal",
+    "input_map": {
+      "name": "name",
+      "pipeline_uid": "pipelineUid",
+      "pipeline_stage_uid": "pipelineStageUid",
+      "contact_email": "contactEmail",
+      "amount": "amount",
+      "account_uid": "accountUid",
+      "custom_properties": "customProperties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

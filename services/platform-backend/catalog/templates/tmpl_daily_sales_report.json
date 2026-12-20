@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_daily_sales_report",
+  "version": "1.2.0",
+  "name": "Evening Flipkart and Meesho Sales Brief",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "notify_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who gets the brief",
+      "description": "WhatsApp number of the owner, or whoever watches the day's selling."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 21 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_day",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Set the brief to today's selling",
+      "purpose": "Holds the brief to the day that is closing, so late-evening orders are counted and yesterday sales are not counted twice.",
+      "input": {
+        "expression": "$fromMillis($millis(), '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_flipkart",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_flipkart",
+      "capabilityRef": "connector.flipkart.search_shipments",
+      "name": "Flipkart · Read today's orders",
+      "purpose": "Today's selling on your bigger marketplace, taken from the seller panel rather than from what anybody remembers packing.",
+      "input": {
+        "from_date": "{{$.steps.s_day.output.result}}",
+        "to_date": "2099-12-31",
+        "limit": 500
+      },
+      "next": "s_meesho",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_meesho",
+      "capabilityRef": "connector.meesho.list_orders",
+      "name": "Meesho · Read today's orders",
+      "purpose": "The other half of the day's selling, so the brief is the whole business and not one channel.",
+      "input": {
+        "from_date": "{{$.steps.s_day.output.result}}",
+        "to_date": "2099-12-31",
+        "limit": 500
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "agent.briefing.morning",
+      "name": "Work out how the day went across both marketplaces",
+      "purpose": "Turns two long order lists into the four or five lines an owner actually wants at the end of a day.",
+      "input": {
+        "sources": {
+          "flipkart_orders": "{{$.steps.s_flipkart.output.result}}",
+          "meesho_orders": "{{$.steps.s_meesho.output.result}}"
+        },
+        "audience": "the owner of a small business, reading this on a phone at the end of the day",
+        "max_length": 450
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the owner the evening sales brief",
+      "purpose": "Closing the day with the numbers in hand is what stops a bad week being noticed only when the payout lands.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.notify_whatsapp}}",
+        "text": "Today's selling on Flipkart and Meesho.\n\n{{$.steps.s_brief.output.brief}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "brief": "{{$.steps.s_brief.output.brief}}",
+    "highlights": "{{$.steps.s_brief.output.highlights}}",
+    "worth_a_look": "{{$.steps.s_brief.output.alerts}}"
+  }
+}

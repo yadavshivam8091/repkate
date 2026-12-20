@@ -1,0 +1,130 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.create_person",
+  "version": "1",
+  "action": "create_person",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new user/contact (name, email, invite options).",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user's first name."
+      },
+      "last_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user's last name."
+      },
+      "email_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user's email address."
+      },
+      "user_type": {
+        "type": "string",
+        "enum": [
+          "account",
+          "collaborator",
+          "contact"
+        ],
+        "description": "The type of user to create."
+      },
+      "company_id": {
+        "description": "The company to associate the user with."
+      },
+      "send_invite": {
+        "type": "boolean",
+        "description": "Send an invitation email to the new user."
+      },
+      "title": {
+        "type": "string",
+        "description": "The user's job title."
+      }
+    },
+    "required": [
+      "first_name",
+      "last_name",
+      "email_address",
+      "user_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "create_person",
+    "input_map": {
+      "first_name": "first-name",
+      "last_name": "last-name",
+      "email_address": "email-address",
+      "user_type": "user-type",
+      "company_id": "company-id",
+      "send_invite": "sendInvite",
+      "title": "title"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

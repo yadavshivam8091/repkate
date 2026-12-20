@@ -1,0 +1,33 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+tmp/
+.cache/
+*.log
+backups/
+.secrets/
+*.dump
+*.backup
+*.sql
+*.pem
+*.key
+# age private keys. The keygen script writes .txt, which *.key does not catch —
+# a break-glass key was staged by `git add -A` before this line existed.
+*age-key*.txt
+keys.txt
+
+# Secret bundles. `secrets/*` rather than `secrets/` because git cannot
+# re-include a file whose parent directory is excluded — the negations below
+# only work against an excluded *contents* pattern.
+#
+# What is committed here is SOPS ciphertext. The CI check refuses any file
+# under prod/ or stg/ that is not actually encrypted, so a plaintext slip fails
+# the build instead of reaching the remote.
+secrets/*
+!secrets/templates/
+!secrets/prod/
+!secrets/stg/
+
+# Decrypted output never belongs in the repo — it lives on tmpfs at deploy time.
+secrets/**/*.dec

@@ -1,0 +1,167 @@
+{
+  "provider": "copper",
+  "display_name": "Copper",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Copper is a CRM platform. This connector enables you to integrate Copper into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.copper.search_for_aproject",
+  "version": "1",
+  "action": "search_for_aproject",
+  "type": "action",
+  "category": "connector",
+  "description": "Lookup a project.",
+  "tags": [
+    "sales_and_crm",
+    "productivity",
+    "copper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Full name of the Opportunity to search for."
+      },
+      "assignee_ids": {
+        "type": "array",
+        "items": {},
+        "description": "select assignees"
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "Open",
+            "Completed"
+          ]
+        },
+        "description": "Filter by Opportunity status"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Filter People to those that match at least one of the tags specified."
+      },
+      "followed": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2"
+        ],
+        "description": "Filter by followed state"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Default 50. Max 200."
+      },
+      "page_number": {
+        "type": "number",
+        "description": "Page Number"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "name",
+          "assigned_to",
+          "related_to",
+          "status",
+          "date_modified",
+          "date_created"
+        ],
+        "description": "The field on which to sort the results"
+      },
+      "sort_direction": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "The direction in which to sort the result"
+      },
+      "minimum_created_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the earliest date Opportunity are created."
+      },
+      "maximum_created_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the latest date Opportunity are Created."
+      },
+      "minimum_modified_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the earliest date Opportunity are Modified."
+      },
+      "maximum_modified_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the latest date Opportunity are Modified."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "copper",
+    "action": "searchForAProject",
+    "input_map": {
+      "name": "name",
+      "assignee_ids": "assignee_ids",
+      "statuses": "statuses",
+      "tags": "tags",
+      "followed": "followed",
+      "page_size": "page_size",
+      "page_number": "page_number",
+      "sort_by": "sort_by",
+      "sort_direction": "sort_direction",
+      "minimum_created_date": "minimum_created_date",
+      "maximum_created_date": "maximum_created_date",
+      "minimum_modified_date": "minimum_modified_date",
+      "maximum_modified_date": "maximum_modified_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

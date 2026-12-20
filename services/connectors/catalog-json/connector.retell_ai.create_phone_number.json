@@ -1,0 +1,137 @@
+{
+  "provider": "retell_ai",
+  "display_name": "Retell AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Retell AI is a AI / ML platform. This connector enables you to integrate Retell AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.retell_ai.create_phone_number",
+  "version": "1",
+  "action": "create_phone_number",
+  "type": "action",
+  "category": "connector",
+  "description": "Buys a new phone number and binds agents.",
+  "tags": [
+    "business_intelligence",
+    "productivity",
+    "communication",
+    "retell_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "inbound_agent_id": {
+        "description": "Select the Retell AI agent."
+      },
+      "outbound_agent_id": {
+        "description": "Select the Retell AI agent."
+      },
+      "inbound_agent_version": {
+        "type": "number",
+        "description": "Version of the inbound agent to bind to the number. If not provided, will default to latest version."
+      },
+      "outbound_agent_version": {
+        "type": "number",
+        "description": "Version of the outbound agent to bind to the number. If not provided, will default to latest version."
+      },
+      "area_code": {
+        "type": "number",
+        "description": "Area code of the number to obtain. Format is a 3 digit integer. Currently only supports US area code."
+      },
+      "nickname": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Nickname of the number. This is for your reference only."
+      },
+      "inbound_webhook_url": {
+        "type": "string",
+        "description": "If set, will send a webhook for inbound calls, where you can to override agent id, set dynamic variables and other fields specific to that call."
+      },
+      "number_provider": {
+        "type": "string",
+        "enum": [
+          "twilio",
+          "telnyx"
+        ],
+        "description": "The provider to purchase the phone number from."
+      },
+      "country_code": {
+        "type": "string",
+        "enum": [
+          "US",
+          "CA"
+        ],
+        "description": "The country code for the phone number"
+      },
+      "toll_free": {
+        "type": "boolean",
+        "description": "Whether to purchase a toll-free number. Toll-free numbers incur higher costs."
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "The number you are trying to purchase in E.164 format of the number (+country code then number with no space and no special characters)."
+      }
+    },
+    "required": [
+      "nickname"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "retell_ai",
+    "action": "create_phone_number",
+    "input_map": {
+      "inbound_agent_id": "inboundAgentId",
+      "outbound_agent_id": "outboundAgentId",
+      "inbound_agent_version": "inboundAgentVersion",
+      "outbound_agent_version": "outboundAgentVersion",
+      "area_code": "areaCode",
+      "nickname": "nickname",
+      "inbound_webhook_url": "inboundWebhookUrl",
+      "number_provider": "numberProvider",
+      "country_code": "countryCode",
+      "toll_free": "tollFree",
+      "phone_number": "phoneNumber"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

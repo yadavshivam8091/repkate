@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_room_booking",
+  "version": "1.1.0",
+  "name": "Meeting Room Booking from WhatsApp Requests",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number that takes requests",
+      "description": "The office number people message to ask for a room. Replies are sent from it too."
+    },
+    {
+      "name": "room_calendar_id",
+      "type": "string",
+      "required": true,
+      "label": "The room's calendar",
+      "description": "The Google Calendar that holds this room's bookings."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "booking",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_diary",
+      "capabilityRef": "connector.google_calendar.google_calendar_list_events",
+      "name": "Google Calendar · Get what the room is already booked for",
+      "purpose": "Reads the room's existing bookings, because a double booking is only found later, when two groups arrive at the same door.",
+      "input": {
+        "calendar_id": "{{$.inputs.room_calendar_id}}",
+        "single_events": true
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "agent.report.summarise",
+      "name": "Read the request and check the room is free",
+      "purpose": "Works out the day, time and size being asked for from an ordinary message, then says whether anything already sits in that slot.",
+      "input": {
+        "rows": "{{$.steps.s_diary.output.items}}",
+        "as_of": "{{$.steps.booking.output.timestamp}}",
+        "focus": "A booking request came in on WhatsApp from {{$.steps.booking.output.sender_name}}. Their message was: \"{{$.steps.booking.output.message}}\". Each row is an existing booking in this room with summary, startDateTime and endDateTime. First state, in one line, what is being asked for — the day, the start and end time, and how many people, filling in anything the message left vague and saying that you have assumed it. Then check the rows for any booking that overlaps that slot and name it with its title and times. Say plainly whether the room is free. If it clashes, suggest the nearest free slot on the same day from the gaps between the rows. Count a row as flagged when it overlaps the requested slot.",
+        "audience": "the office administrator who will approve or refuse this booking",
+        "max_length": 500
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the room booking",
+      "purpose": "A room is given out by a person, not by a rule, so the clash check is done for you and the decision stays yours.",
+      "input": {
+        "title": "Give the room to {{$.steps.booking.output.sender_name}}?",
+        "detail": "{{$.steps.s_check.output.summary}}",
+        "context": {
+          "request": "{{$.steps.booking.output.message}}",
+          "requested_by": "{{$.steps.booking.output.sender_phone}}"
+        }
+      },
+      "next": "s_book",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_book",
+      "capabilityRef": "connector.google_calendar.create_quick_event",
+      "name": "Google Calendar · Put the booking in the room's diary",
+      "purpose": "Writes the slot into the room's calendar the moment it is approved, so the next request is checked against it.",
+      "input": {
+        "calendar_id": "{{$.inputs.room_calendar_id}}",
+        "text": "{{$.steps.booking.output.message}} (booked by {{$.steps.booking.output.sender_name}})"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_confirm",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_confirm",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Confirm the room to whoever asked",
+      "purpose": "Tells the person their room is held, with the times as the calendar recorded them, so a misread request is caught before the day.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.booking.output.sender_phone}}",
+        "text": "Your room booking is confirmed.\n\n{{$.steps.s_book.output.summary}}\nFrom {{$.steps.s_book.output.start.dateTime}} to {{$.steps.s_book.output.end.dateTime}}\n\nIf any of that is wrong, reply here and we will change it. Please tell us if you no longer need the room."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_decline",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_decline",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell them the room could not be given",
+      "purpose": "Closes the loop on a refused request the same day, instead of leaving someone to assume the room is theirs.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.booking.output.sender_phone}}",
+        "text": "Sorry — we could not give you the room for that slot.\n\n{{$.steps.s_approve.output.note}}\n\nReply here with another day or time and we will check again."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": false
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "availability": "{{$.steps.s_check.output.summary}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

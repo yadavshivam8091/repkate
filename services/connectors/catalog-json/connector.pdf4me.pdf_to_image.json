@@ -1,0 +1,100 @@
+{
+  "provider": "pdf4me",
+  "display_name": "PDF4me",
+  "provider_description": "Convert, merge, split, compress, and protect PDF documents.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PDF4me is a Storage & File Management platform. Convert, merge, split, compress, and protect PDF documents. This connector enables you to integrate PDF4me into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pdf4me.pdf_to_image",
+  "version": "1",
+  "action": "pdf_to_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Converts one or more pages of a PDF file to an image.",
+  "tags": [
+    "content_and_files",
+    "pdf4me"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The PDF file to convert to an image."
+      },
+      "page_nrs": {
+        "type": "string",
+        "description": "Pages to convert. Examples: \"1\" (first page only), \"1,3,5\" (specific pages), \"2-5\" (range), \"all\" (every page). Defaults to the first page."
+      },
+      "image_format": {
+        "type": "string",
+        "enum": [
+          "PNG",
+          "JPG",
+          "TIF",
+          "BMP"
+        ],
+        "description": "The output image format."
+      },
+      "width_pixel": {
+        "type": "number",
+        "description": "Output image width in pixels. Height is calculated automatically to maintain the page aspect ratio."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf4me",
+    "action": "pdf_to_image",
+    "input_map": {
+      "file": "file",
+      "page_nrs": "pageNrs",
+      "image_format": "imageFormat",
+      "width_pixel": "widthPixel"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

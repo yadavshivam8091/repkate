@@ -1,0 +1,114 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.create_tag",
+  "version": "1",
+  "action": "create_tag",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new custom tag, or rename / re-style an existing one (pass the tag ID to edit).",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tag_id": {
+        "type": "number",
+        "description": "Numeric tag ID to edit. Omit to create a new tag."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Display name (max 32 chars)."
+      },
+      "badge": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "secondary",
+          "success",
+          "danger",
+          "warning",
+          "info",
+          "light",
+          "dark"
+        ],
+        "description": "Bootstrap badge color used to render the tag."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "create_tag",
+    "input_map": {
+      "tag_id": "tagId",
+      "name": "name",
+      "badge": "badge"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,216 @@
+{
+  "provider": "pubrio",
+  "display_name": "Pubrio",
+  "provider_description": "Enrich company and people data, monitor changes, and get notified with Pubrio.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Pubrio is a Other platform. Enrich company and people data, monitor changes, and get notified with Pubrio. This connector enables you to integrate Pubrio into your workflows for automation of other tasks.",
+  "capability_ref": "connector.pubrio.create_monitor",
+  "version": "1",
+  "action": "create_monitor",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new signal monitor for jobs, news, or advertisements",
+  "tags": [
+    "pubrio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Monitor name"
+      },
+      "detection_mode": {
+        "type": "string",
+        "enum": [
+          "company_first",
+          "signal_first"
+        ],
+        "description": "Detection Mode"
+      },
+      "signal_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "jobs",
+            "news",
+            "advertisements"
+          ]
+        },
+        "description": "Signal Types"
+      },
+      "destination_type": {
+        "type": "string",
+        "enum": [
+          "webhook",
+          "email",
+          "sequences"
+        ],
+        "description": "Destination Type"
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "Required when destination type is webhook"
+      },
+      "email": {
+        "type": "string",
+        "description": "Required when destination type is email"
+      },
+      "sequence_identifier": {
+        "type": "string",
+        "description": "Required when destination type is sequences"
+      },
+      "record_type": {
+        "type": "string",
+        "description": "Required when destination type is sequences"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "frequency_minute": {
+        "type": "number",
+        "description": "Frequency (minutes)"
+      },
+      "max_daily_trigger": {
+        "type": "number",
+        "description": "Max Daily Triggers"
+      },
+      "max_records_per_trigger": {
+        "type": "number",
+        "description": "Max Records Per Trigger"
+      },
+      "companies": {
+        "type": "array",
+        "items": {},
+        "description": "Company names"
+      },
+      "domains": {
+        "type": "array",
+        "items": {},
+        "description": "Domains"
+      },
+      "linkedin_urls": {
+        "type": "array",
+        "items": {},
+        "description": "LinkedIn URLs"
+      },
+      "company_filters": {
+        "type": "string",
+        "description": "Advanced company filters as JSON string"
+      },
+      "signal_filters": {
+        "type": "string",
+        "description": "Signal-specific filters as JSON array string"
+      },
+      "people_enrichment_configs": {
+        "type": "string",
+        "description": "People enrichment configs as JSON array string"
+      },
+      "is_company_enrichment": {
+        "type": "boolean",
+        "description": "Company Enrichment"
+      },
+      "is_people_enrichment": {
+        "type": "boolean",
+        "description": "People Enrichment"
+      },
+      "max_failure_trigger": {
+        "type": "number",
+        "description": "1-10"
+      },
+      "max_retry_per_trigger": {
+        "type": "number",
+        "description": "0-3"
+      },
+      "retry_delay_second": {
+        "type": "number",
+        "description": "1-5"
+      },
+      "notification_email": {
+        "type": "string",
+        "description": "Notification Email"
+      }
+    },
+    "required": [
+      "name",
+      "detection_mode",
+      "signal_types",
+      "destination_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pubrio",
+    "action": "create_monitor",
+    "input_map": {
+      "name": "name",
+      "detection_mode": "detection_mode",
+      "signal_types": "signal_types",
+      "destination_type": "destination_type",
+      "webhook_url": "webhook_url",
+      "email": "email",
+      "sequence_identifier": "sequence_identifier",
+      "record_type": "record_type",
+      "description": "description",
+      "frequency_minute": "frequency_minute",
+      "max_daily_trigger": "max_daily_trigger",
+      "max_records_per_trigger": "max_records_per_trigger",
+      "companies": "companies",
+      "domains": "domains",
+      "linkedin_urls": "linkedin_urls",
+      "company_filters": "company_filters",
+      "signal_filters": "signal_filters",
+      "people_enrichment_configs": "people_enrichment_configs",
+      "is_company_enrichment": "is_company_enrichment",
+      "is_people_enrichment": "is_people_enrichment",
+      "max_failure_trigger": "max_failure_trigger",
+      "max_retry_per_trigger": "max_retry_per_trigger",
+      "retry_delay_second": "retry_delay_second",
+      "notification_email": "notification_email"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

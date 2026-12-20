@@ -1,0 +1,124 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.create_milestone",
+  "version": "1",
+  "action": "create_milestone",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a milestone with due date, description, responsible user, etc.",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "The project to create the milestone in."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the milestone."
+      },
+      "deadline": {
+        "type": "string",
+        "description": "The due date of the milestone."
+      },
+      "responsible_party_ids": {
+        "type": "array",
+        "items": {},
+        "description": "The users responsible for the milestone."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the milestone."
+      },
+      "notify": {
+        "type": "boolean",
+        "description": "Notify responsible parties about the milestone."
+      },
+      "private": {
+        "type": "boolean",
+        "description": "Set to true to make the milestone private."
+      }
+    },
+    "required": [
+      "project_id",
+      "title",
+      "deadline",
+      "responsible_party_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "create_milestone",
+    "input_map": {
+      "project_id": "projectId",
+      "title": "title",
+      "deadline": "deadline",
+      "responsible_party_ids": "responsible-party-ids",
+      "description": "description",
+      "notify": "notify",
+      "private": "private"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

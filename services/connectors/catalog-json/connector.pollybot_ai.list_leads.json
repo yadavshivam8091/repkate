@@ -1,0 +1,109 @@
+{
+  "provider": "pollybot_ai",
+  "display_name": "PollyBot AI",
+  "provider_description": "Automate lead management with PollyBot AI chatbot integration.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "PollyBot API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "chatbot_id",
+          "label": "Chatbot ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "PollyBot AI is a AI / ML platform. Automate lead management with PollyBot AI chatbot integration. This connector enables you to integrate PollyBot AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.pollybot_ai.list_leads",
+  "version": "1",
+  "action": "list_leads",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a list of leads with filtering.",
+  "tags": [
+    "artificial_intelligence",
+    "pollybot_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page": {
+        "type": "number",
+        "description": "Page"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Max 100"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "new",
+          "contacted",
+          "qualified",
+          "converted",
+          "lost",
+          "follow_up"
+        ],
+        "description": "Status"
+      },
+      "source": {
+        "type": "string",
+        "description": "Source"
+      },
+      "search": {
+        "type": "string",
+        "description": "Search in name and email fields"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pollybot_ai",
+    "action": "list_leads",
+    "input_map": {
+      "page": "page",
+      "limit": "limit",
+      "status": "status",
+      "source": "source",
+      "search": "search"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

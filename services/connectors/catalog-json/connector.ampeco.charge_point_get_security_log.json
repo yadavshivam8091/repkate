@@ -1,0 +1,117 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.charge_point_get_security_log",
+  "version": "1",
+  "action": "charge_point_get_security_log",
+  "type": "action",
+  "category": "connector",
+  "description": "Charge Point / Get Security Log. ",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "charge_point": {
+        "type": "number",
+        "description": "Charge Point"
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the location at the remote system where the log should be stored."
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Reason kept in the action logs for future reference."
+      },
+      "retries": {
+        "type": "number",
+        "description": "This specifies how many times the Charge Point must try to upload the log before giving up. If this field is not present, it is left to Charge Point to decide how many times it wants to retry."
+      },
+      "interval": {
+        "type": "number",
+        "description": "The interval in seconds after which a retry may be attempted. If this field is not present, it is left to Charge Point to decide how long to wait between attempts."
+      },
+      "start_time": {
+        "type": "string",
+        "description": "This contains the date and time of the oldest logging information to include in the diagnostics. Please provide the value in the following format `Y-m-d H:i:s`."
+      },
+      "stop_time": {
+        "type": "string",
+        "description": "This contains the date and time of the latest logging information to include in the diagnostics. Please provide the value in the following format `Y-m-d H:i:s`."
+      }
+    },
+    "required": [
+      "charge_point",
+      "url",
+      "reason"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "chargePointGetSecurityLog",
+    "input_map": {
+      "charge_point": "chargePoint",
+      "url": "url",
+      "reason": "reason",
+      "retries": "retries",
+      "interval": "interval",
+      "start_time": "startTime",
+      "stop_time": "stopTime"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

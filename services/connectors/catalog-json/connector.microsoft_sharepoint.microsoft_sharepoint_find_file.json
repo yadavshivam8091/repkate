@@ -1,0 +1,108 @@
+{
+  "provider": "microsoft_sharepoint",
+  "display_name": "Microsoft SharePoint",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "Sites.Read.All",
+          "Sites.ReadWrite.All",
+          "Sites.Manage.All",
+          "Files.ReadWrite.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft SharePoint is a Storage & File Management platform. This connector enables you to integrate Microsoft SharePoint into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_sharepoint.microsoft_sharepoint_find_file",
+  "version": "1",
+  "action": "microsoft_sharepoint_find_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up a file by its name or path.",
+  "tags": [
+    "content_and_files",
+    "microsoft_sharepoint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Site"
+      },
+      "drive_id": {
+        "description": "Drive"
+      },
+      "find_method": {
+        "type": "string",
+        "enum": [
+          "path",
+          "search"
+        ],
+        "description": "Choose how to find the file."
+      },
+      "file_path": {
+        "type": "string",
+        "description": "The exact path to the file from the drive's root. **Required if finding by path.** Example: `Documents/Reports/Q1-Report.docx`"
+      },
+      "search_query": {
+        "type": "string",
+        "description": "The file name or keyword to search for. **Required if searching by name.** Example: `Q1-Report.docx`"
+      },
+      "search_folder_id": {
+        "description": "The folder to search within. If not specified, the entire drive will be searched. **Only applies when searching by name.**"
+      }
+    },
+    "required": [
+      "site_id",
+      "drive_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_sharepoint",
+    "action": "microsoft_sharepoint_find_file",
+    "input_map": {
+      "site_id": "siteId",
+      "drive_id": "driveId",
+      "find_method": "findMethod",
+      "file_path": "filePath",
+      "search_query": "searchQuery",
+      "search_folder_id": "searchFolderId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

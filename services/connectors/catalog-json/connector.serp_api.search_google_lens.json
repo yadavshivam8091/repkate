@@ -1,0 +1,154 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_lens",
+  "version": "1",
+  "action": "search_google_lens",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a reverse-image (visual) search on Google Lens for an image URL.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Publicly accessible URL of the image to analyze, e.g. \"https://example.com/photo.jpg\"."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional text query to refine the visual search."
+      },
+      "country": {
+        "type": "string",
+        "description": "Two-letter country code for results, e.g. \"us\", \"gb\". Optional."
+      },
+      "type": {
+        "type": "string",
+        "description": "Lens search type, e.g. \"all\" (default), \"products\", or \"visual_matches\". Optional."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "ai_overview": {
+            "type": "object",
+            "properties": {
+              "page_token": {
+                "description": "AI Overview Page Token"
+              }
+            },
+            "description": "AI Overview"
+          },
+          "visual_matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "source": {
+                  "description": "Source"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                }
+              }
+            },
+            "description": "Visual Matches"
+          },
+          "knowledge_graph": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "description": "Title"
+              },
+              "subtitle": {
+                "description": "Subtitle"
+              },
+              "link": {
+                "type": "string",
+                "description": "Link"
+              },
+              "thumbnail": {
+                "description": "Thumbnail"
+              }
+            },
+            "description": "Knowledge Graph"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_lens",
+    "input_map": {
+      "url": "url",
+      "query": "query",
+      "country": "country",
+      "type": "type"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

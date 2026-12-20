@@ -1,0 +1,114 @@
+{
+  "provider": "microsoft_excel_365",
+  "display_name": "Microsoft Excel 365",
+  "provider_description": "Spreadsheet software by Microsoft",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Files.ReadWrite",
+          "Sites.ReadWrite.All",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Microsoft Excel 365 is a Productivity platform. Spreadsheet software by Microsoft. This connector enables you to integrate Microsoft Excel 365 into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.microsoft_excel_365.clear_range",
+  "version": "1",
+  "action": "clear_range",
+  "type": "action",
+  "category": "connector",
+  "description": "Clear a block of cells (range) content or formatting.",
+  "tags": [
+    "productivity",
+    "microsoft_excel_365"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "storage_source": {
+        "type": "string",
+        "enum": [
+          "onedrive",
+          "sharepoint"
+        ],
+        "description": "Excel File Source"
+      },
+      "site_id": {
+        "description": "Sharepoint Site"
+      },
+      "document_id": {
+        "description": "Sharepoint Document Library"
+      },
+      "workbook_id": {
+        "description": "Workbook"
+      },
+      "worksheet_id": {
+        "description": "Worksheet"
+      },
+      "range": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The range of cells to clear, in A1 notation (e.g., \"A1:C5\")."
+      },
+      "apply_to": {
+        "type": "string",
+        "enum": [
+          "All",
+          "Contents",
+          "Formats"
+        ],
+        "description": "Specify what to clear from the range."
+      }
+    },
+    "required": [
+      "workbook_id",
+      "worksheet_id",
+      "range"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_excel_365",
+    "action": "clear_range",
+    "input_map": {
+      "storage_source": "storageSource",
+      "site_id": "siteId",
+      "document_id": "documentId",
+      "workbook_id": "workbookId",
+      "worksheet_id": "worksheetId",
+      "range": "range",
+      "apply_to": "applyTo"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

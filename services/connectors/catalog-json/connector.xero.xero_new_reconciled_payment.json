@@ -1,0 +1,133 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_new_reconciled_payment",
+  "version": "1",
+  "action": "xero_new_reconciled_payment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a payment is reconciled for the first time.",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "payment_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "ACCRECPAYMENT",
+            "ACCPAYPAYMENT"
+          ]
+        },
+        "description": "Payment Types"
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "AUTHORISED",
+            "DELETED"
+          ]
+        },
+        "description": "Statuses"
+      },
+      "invoice_id": {
+        "description": "Select an invoice"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Reference"
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Date From (YYYY-MM-DD)"
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Date To (YYYY-MM-DD)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Page Size (1-1000)"
+      }
+    },
+    "required": [
+      "tenant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_new_reconciled_payment",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "payment_types": "payment_types",
+      "statuses": "statuses",
+      "invoice_id": "invoice_id",
+      "reference": "reference",
+      "date_from": "date_from",
+      "date_to": "date_to",
+      "page_size": "page_size"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

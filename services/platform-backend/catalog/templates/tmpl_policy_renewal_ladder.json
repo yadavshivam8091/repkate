@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_policy_renewal_ladder",
+  "version": "1.1.0",
+  "name": "Insurance Policy Renewal Reminder Ladder",
+  "inputs": [
+    {
+      "name": "policy_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Policy register spreadsheet",
+      "description": "Needs columns: policy_number, customer, phone, insurer, expiry_date, premium, status."
+    },
+    {
+      "name": "policy_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number",
+      "description": "The business number reminders are sent from."
+    },
+    {
+      "name": "customer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Customer reminder message",
+      "description": "Your approved reminder, with places for customer, policy, insurer, expires, days and premium. Put your payment link in it."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_policies",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your policy register",
+      "purpose": "Every policy and the day it runs out, from the register the agency already keeps.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.policy_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.policy_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who is exactly 45, 30, 15 or 7 days from expiry",
+      "purpose": "Four nudges spread across the run-up, so a customer hears from you four times and not forty-five times.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $pick := function($a, $b) { $exists($a) and $a != \"\" ? $a : $b };\n  $append([], $map(($type(policies) = 'array' ? policies : policies.rows), function($p) {(\n    $v := $exists($p.values) ? $p.values : $p;\n    $left := $exists($v.expiry_date) and $v.expiry_date != \"\" ? $floor(($toMillis($v.expiry_date) - $todayMs) / 86400000) : -999;\n    $st := $lowercase($pick($v.status, \"live\"));\n    $st != \"renewed\" and $st != \"cancelled\" and ($left = 45 or $left = 30 or $left = 15 or $left = 7) ? {\n      \"to\": $string($v.phone),\n      \"fields\": {\n        \"customer\": $pick($v.customer, \"customer\"),\n        \"policy\": $pick($v.policy_number, \"\"),\n        \"insurer\": $pick($v.insurer, \"\"),\n        \"expires\": $pick($v.expiry_date, \"\"),\n        \"days\": $string($left),\n        \"premium\": $string($pick($v.premium, \"\"))\n      }\n    } : undefined\n  )}))\n)",
+        "data": {
+          "policies": "{{$.steps.s_policies.output.rows}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone due a reminder today?",
+      "purpose": "This runs every morning, and on most mornings nobody lands on a rung.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's renewal reminders",
+      "purpose": "You see the customers, their policies and the premium at stake before a single paid message leaves your number.",
+      "input": {
+        "title": "Send today's renewal reminders?",
+        "detail": "These customers reach 45, 30, 15 or 7 days from expiry today. Approve and each of them gets their own policy details, their expiry date and your payment link. Anyone you would rather ring yourself, take out of the register first.",
+        "context": {
+          "customers_today": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_remind",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_remind",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each customer their renewal reminder",
+      "purpose": "Their own policy, their own date and a link that lets them pay without a phone call — a customer renews with whoever reaches them first.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.customer_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "due_today": "{{$.steps.s_due.output.result}}"
+  }
+}

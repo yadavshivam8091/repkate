@@ -1,0 +1,104 @@
+{
+  "provider": "documerge",
+  "display_name": "DocuMerge",
+  "provider_description": "Merge and generate documents with dynamic data",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "DocuMerge is a Storage & File Management platform. Merge and generate documents with dynamic data. This connector enables you to integrate DocuMerge into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.documerge.combine_files",
+  "version": "1",
+  "action": "combine_files",
+  "type": "action",
+  "category": "connector",
+  "description": "Combine multiple files into a single PDF or DOCX",
+  "tags": [
+    "content_and_files",
+    "documerge"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "output": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "docx"
+        ],
+        "description": "The format of the combined file"
+      },
+      "files": {
+        "type": "array",
+        "items": {},
+        "description": "Array of file identifiers to combine"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name for the combined file"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL of a file to include (must be a valid URL)"
+      },
+      "contents": {
+        "type": "string",
+        "description": "Additional content to include"
+      }
+    },
+    "required": [
+      "output",
+      "files"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "documerge",
+    "action": "combine_files",
+    "input_map": {
+      "output": "output",
+      "files": "files",
+      "name": "name",
+      "url": "url",
+      "contents": "contents"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

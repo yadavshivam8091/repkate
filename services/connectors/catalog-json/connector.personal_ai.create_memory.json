@@ -1,0 +1,106 @@
+{
+  "provider": "personal_ai",
+  "display_name": "Personal AI",
+  "provider_description": "Manage memory storage, messaging, and documents through AI integration.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Personal AI is a AI / ML platform. Manage memory storage, messaging, and documents through AI integration. This connector enables you to integrate Personal AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.personal_ai.create_memory",
+  "version": "1",
+  "action": "create_memory",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload memories to your AI assistant stack.",
+  "tags": [
+    "artificial_intelligence",
+    "personal_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Plain text memories to upload to your stack"
+      },
+      "source_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The source or application of memory to help you recall where it is from"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Time (including timezone) of the memory (e.g., Wed, 19 Sep 2023 13:31:00 PDT)"
+      },
+      "raw_feed_text": {
+        "type": "string",
+        "description": "The formatted text that can be stored as it is"
+      },
+      "domain_name": {
+        "type": "string",
+        "description": "The domain identifier for the AI persona"
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma delimited list of tags for the memory"
+      }
+    },
+    "required": [
+      "text",
+      "source_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "personal_ai",
+    "action": "create_memory",
+    "input_map": {
+      "text": "text",
+      "source_name": "sourceName",
+      "created_time": "createdTime",
+      "raw_feed_text": "rawFeedText",
+      "domain_name": "domainName",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

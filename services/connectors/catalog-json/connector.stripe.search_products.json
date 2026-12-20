@@ -1,0 +1,149 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.search_products",
+  "version": "1",
+  "action": "search_products",
+  "type": "action",
+  "category": "connector",
+  "description": "Search products with a Stripe search query.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A Stripe search query (e.g. name~'shirt')."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number to return (1-100, default 10)."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Product ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "active": {
+              "type": "boolean",
+              "description": "Active"
+            },
+            "default_price": {
+              "description": "Default Price"
+            },
+            "images": {
+              "description": "Images"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "unit_label": {
+              "description": "Unit Label"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "updated": {
+              "type": "string",
+              "description": "Updated"
+            },
+            "livemode": {
+              "type": "boolean",
+              "description": "Live Mode"
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Results"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "next_page": {
+        "description": "Next Page"
+      },
+      "url": {
+        "description": "URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "search_products",
+    "input_map": {
+      "query": "query",
+      "limit": "limit"
+    },
+    "output_map": {
+      "data": "data",
+      "has_more": "has_more",
+      "next_page": "next_page",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

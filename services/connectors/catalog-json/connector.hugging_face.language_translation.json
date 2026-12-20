@@ -1,0 +1,118 @@
+{
+  "provider": "hugging_face",
+  "display_name": "Hugging Face",
+  "provider_description": "Run inference on 100,000+ open ML models for NLP, vision, and audio tasks",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hugging Face is a AI / ML platform. Run inference on 100,000+ open ML models for NLP, vision, and audio tasks. This connector enables you to integrate Hugging Face into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hugging_face.language_translation",
+  "version": "1",
+  "action": "language_translation",
+  "type": "action",
+  "category": "connector",
+  "description": "Translate text between languages using specialized Hugging Face translation models",
+  "tags": [
+    "artificial_intelligence",
+    "hugging_face"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "Select a translation model or search from 7000+ available models"
+      },
+      "custom_model": {
+        "type": "string",
+        "description": "Alternative: Enter any Hugging Face translation model ID directly (e.g., Helsinki-NLP/opus-mt-ja-en)"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content you want to translate"
+      },
+      "source_language": {
+        "type": "string",
+        "description": "Source language code (e.g., \"en\", \"es\", \"fr\"). Only needed for multilingual models that support multiple language pairs."
+      },
+      "target_language": {
+        "type": "string",
+        "description": "Target language code (e.g., \"fr\", \"de\", \"zh\"). Only needed for multilingual models that support multiple language pairs."
+      },
+      "clean_up_spaces": {
+        "type": "boolean",
+        "description": "Remove potential extra spaces in the translation output"
+      },
+      "max_length": {
+        "type": "number",
+        "description": "Maximum length of the translated text (leave empty for default)"
+      },
+      "use_cache": {
+        "type": "boolean",
+        "description": "Use cached results if available for faster responses"
+      },
+      "wait_for_model": {
+        "type": "boolean",
+        "description": "Wait for model to load if not immediately available"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hugging_face",
+    "action": "language_translation",
+    "input_map": {
+      "model": "model",
+      "custom_model": "customModel",
+      "text": "text",
+      "source_language": "sourceLanguage",
+      "target_language": "targetLanguage",
+      "clean_up_spaces": "cleanUpSpaces",
+      "max_length": "maxLength",
+      "use_cache": "useCache",
+      "wait_for_model": "waitForModel"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

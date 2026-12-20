@@ -1,0 +1,190 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create task",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Task project ID. If not set, task is put to user's Inbox."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The task's content. It may contain some markdown-formatted text and hyperlinks"
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the task. This value may contain some markdown-formatted text and hyperlinks."
+      },
+      "labels": {
+        "type": "array",
+        "items": {},
+        "description": "The task's labels (a list of names that may represent either personal or shared labels)"
+      },
+      "priority": {
+        "type": "number",
+        "description": "Task priority from 1 (normal) to 4 (urgent)"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Can be either a specific date in YYYY-MM-DD format relative to user's timezone, a specific date and time in RFC3339 format, or a human defined date (e.g. 'next Monday') using local time"
+      },
+      "section_id": {
+        "description": "Section"
+      }
+    },
+    "required": [
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Task ID"
+      },
+      "content": {
+        "description": "Content"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "project_id": {
+        "description": "Project ID"
+      },
+      "section_id": {
+        "description": "Section ID"
+      },
+      "parent_id": {
+        "description": "Parent Task ID"
+      },
+      "labels": {
+        "description": "Labels"
+      },
+      "priority": {
+        "type": "number",
+        "description": "Priority"
+      },
+      "due": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date"
+          },
+          "string": {
+            "description": "Human-Readable Date"
+          },
+          "is_recurring": {
+            "type": "boolean",
+            "description": "Is Recurring"
+          },
+          "timezone": {
+            "description": "Timezone"
+          }
+        },
+        "description": "Due"
+      },
+      "checked": {
+        "type": "boolean",
+        "description": "Completed"
+      },
+      "is_deleted": {
+        "type": "boolean",
+        "description": "Is Deleted"
+      },
+      "added_at": {
+        "type": "string",
+        "description": "Added At"
+      },
+      "updated_at": {
+        "type": "string",
+        "description": "Updated At"
+      },
+      "completed_at": {
+        "type": "string",
+        "description": "Completed At"
+      },
+      "added_by_uid": {
+        "description": "Added By User ID"
+      },
+      "completed_by_uid": {
+        "description": "Completed By User ID"
+      },
+      "responsible_uid": {
+        "description": "Assigned To User ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "create_task",
+    "input_map": {
+      "project_id": "project_id",
+      "content": "content",
+      "description": "description",
+      "labels": "labels",
+      "priority": "priority",
+      "due_date": "due_date",
+      "section_id": "section_id"
+    },
+    "output_map": {
+      "id": "id",
+      "content": "content",
+      "description": "description",
+      "project_id": "project_id",
+      "section_id": "section_id",
+      "parent_id": "parent_id",
+      "labels": "labels",
+      "priority": "priority",
+      "due": "due",
+      "checked": "checked",
+      "is_deleted": "is_deleted",
+      "added_at": "added_at",
+      "updated_at": "updated_at",
+      "completed_at": "completed_at",
+      "added_by_uid": "added_by_uid",
+      "completed_by_uid": "completed_by_uid",
+      "responsible_uid": "responsible_uid"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

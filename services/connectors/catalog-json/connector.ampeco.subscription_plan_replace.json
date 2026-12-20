@@ -1,0 +1,101 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.subscription_plan_replace",
+  "version": "1",
+  "action": "subscription_plan_replace",
+  "type": "action",
+  "category": "connector",
+  "description": "Replace a subscription plan with another one.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subscription_plan": {
+        "type": "number",
+        "description": "Subscription Plan"
+      },
+      "plan_id": {
+        "type": "number",
+        "description": "The ID of the subscription plan that replaces the current one. The new Subscription plan will be added to the Subscription plans Restrictions for the Tariffs, where the old plan is present. Also it will be added to all Charge points that require the current Subscription plan."
+      },
+      "replace_at": {
+        "type": "string",
+        "description": "The date from which the new Subscription Plan replaces the current one. If left empty, it is replaced immediately."
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Internal note for tracking changes and the reasons for those changes."
+      }
+    },
+    "required": [
+      "subscription_plan",
+      "plan_id",
+      "reason"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "subscriptionPlanReplace",
+    "input_map": {
+      "subscription_plan": "subscriptionPlan",
+      "plan_id": "planId",
+      "replace_at": "replaceAt",
+      "reason": "reason"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

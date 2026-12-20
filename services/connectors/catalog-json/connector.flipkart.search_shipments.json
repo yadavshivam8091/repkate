@@ -1,0 +1,103 @@
+{
+  "provider": "flipkart",
+  "display_name": "Flipkart Seller",
+  "provider_description": "Manage Flipkart Marketplace orders, listings, returns, and reports. India's #1 e-commerce marketplace seller API.",
+  "icon_url": "/icons/flipkart.png",
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.flipkart.net/oauth-service/oauth/authorize",
+        "token_url": "https://api.flipkart.net/oauth-service/oauth/token",
+        "scopes": [
+          "Seller_Api"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "Application ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "app_secret",
+          "label": "Application Secret",
+          "secret": true,
+          "required": true
+        }
+      ]
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f1",
+  "display_category": "E-Commerce",
+  "long_description": "Flipkart Seller is an E-Commerce platform. Manage Flipkart Marketplace orders, listings, returns, and reports. India's #1 e-commerce marketplace. This connector enables you to integrate Flipkart Seller into your workflows for automation of e-commerce tasks.",
+  "capability_ref": "connector.flipkart.search_shipments",
+  "version": "1",
+  "action": "search_shipments",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and filter orders/shipments by status, date range, or location.",
+  "tags": [
+    "commerce",
+    "flipkart"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string"
+      },
+      "from_date": {
+        "type": "string"
+      },
+      "to_date": {
+        "type": "string"
+      },
+      "location_id": {
+        "type": "string"
+      },
+      "limit": {
+        "type": "number"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "RepkateRunner",
+    "provider": "flipkart",
+    "action": "search_shipments",
+    "input_map": {
+      "status": "status",
+      "from_date": "from_date",
+      "to_date": "to_date",
+      "location_id": "location_id",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

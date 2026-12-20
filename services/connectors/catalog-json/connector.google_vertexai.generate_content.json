@@ -1,0 +1,151 @@
+{
+  "provider": "google_vertexai",
+  "display_name": "Google Vertex AI",
+  "provider_description": "Generate content and images using Gemini and Imagen models on Google Vertex AI.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account_json",
+          "label": "Service Account JSON",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account_json"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Google Vertex AI is a AI / ML platform. Generate content and images using Gemini and Imagen models on Google Vertex AI. This connector enables you to integrate Google Vertex AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.google_vertexai.generate_content",
+  "version": "1",
+  "action": "generate_content",
+  "type": "action",
+  "category": "connector",
+  "description": "Call a Gemini model on Vertex AI to generate a text response.",
+  "tags": [
+    "artificial_intelligence",
+    "google_vertexai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "description": "Google Cloud region where your Vertex AI resources are hosted."
+      },
+      "model": {
+        "description": "Gemini model to use for content generation."
+      },
+      "system_message": {
+        "type": "string",
+        "description": "Instructions that guide the model's behavior throughout the conversation."
+      },
+      "user_message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The prompt to send to the model."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Optional files to include in the prompt (images, PDFs, text, audio, video)"
+      },
+      "youtube_url": {
+        "type": "string",
+        "description": "Optional public YouTube video URL for the AI to use as a reference."
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {},
+        "description": "Public image URLs to include alongside the user message. The model will analyze these images."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness. Lower values are more deterministic (0–2). Leave empty to use the model default."
+      },
+      "max_output_tokens": {
+        "type": "number",
+        "description": "Maximum number of tokens to generate. Leave empty to use the model default."
+      },
+      "thinking_level": {
+        "type": "string",
+        "enum": [
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ],
+        "description": "Controls how much the model thinks before responding. Supported on Gemini 2.5 and later models."
+      },
+      "thinking_budget": {
+        "type": "number",
+        "description": "Maximum number of tokens the model can use for internal reasoning. Set to 0 to disable thinking. Supported on Gemini 2.5 and later models."
+      },
+      "include_thoughts": {
+        "type": "boolean",
+        "description": "When enabled, the model's reasoning is returned alongside the final response. Supported on Gemini 2.5 and later models."
+      }
+    },
+    "required": [
+      "user_message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_vertexai",
+    "action": "generate_content",
+    "input_map": {
+      "location": "location",
+      "model": "model",
+      "system_message": "systemMessage",
+      "user_message": "userMessage",
+      "files": "files",
+      "youtube_url": "youtubeUrl",
+      "image_urls": "imageUrls",
+      "temperature": "temperature",
+      "max_output_tokens": "maxOutputTokens",
+      "thinking_level": "thinkingLevel",
+      "thinking_budget": "thinkingBudget",
+      "include_thoughts": "includeThoughts"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

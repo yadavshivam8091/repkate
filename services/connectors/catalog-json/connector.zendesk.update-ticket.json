@@ -1,0 +1,223 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.update-ticket",
+  "version": "1",
+  "action": "update-ticket",
+  "type": "action",
+  "category": "connector",
+  "description": "Modify ticket fields or status via API call.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "description": "Select the ticket to work with"
+      },
+      "subject": {
+        "type": "string",
+        "description": "Update the subject of the ticket"
+      },
+      "comment_body": {
+        "type": "string",
+        "description": "Add a comment to the ticket (plain text)"
+      },
+      "comment_html_body": {
+        "type": "string",
+        "description": "Add a comment to the ticket (HTML). If provided, this takes precedence over Comment Body."
+      },
+      "comment_public": {
+        "type": "boolean",
+        "description": "Whether the comment is public (visible to the requester). Defaults to true."
+      },
+      "assignee_email": {
+        "type": "string",
+        "description": "Email address of the agent to assign the ticket to"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "urgent"
+        ],
+        "description": "Update the priority of the ticket"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "problem",
+          "incident",
+          "question",
+          "task"
+        ],
+        "description": "Update the type of ticket"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "new",
+          "open",
+          "pending",
+          "hold",
+          "solved",
+          "closed"
+        ],
+        "description": "Update the status of the ticket"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Replace all tags with this array. Use \"Add Tag to Ticket\" action to add tags without replacing existing ones."
+      },
+      "organization_id": {
+        "description": "Select the organization to work with"
+      },
+      "group_id": {
+        "description": "Select the group to assign"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Update the external ID for the ticket"
+      },
+      "due_at": {
+        "type": "string",
+        "description": "Update the date and time when the ticket is due"
+      },
+      "custom_fields": {
+        "description": "Update custom ticket field values"
+      },
+      "custom_status_id": {
+        "type": "number",
+        "description": "Set a custom status ID for the ticket"
+      },
+      "forum_topic_id": {
+        "type": "number",
+        "description": "Update the forum topic associated with the ticket"
+      },
+      "collaborator_emails": {
+        "type": "array",
+        "items": {},
+        "description": "Replace collaborators with this array of email addresses"
+      },
+      "follower_emails": {
+        "type": "array",
+        "items": {},
+        "description": "Replace followers with this array of email addresses"
+      },
+      "requester_email": {
+        "type": "string",
+        "description": "Update the requester of the ticket"
+      },
+      "safe_update": {
+        "type": "boolean",
+        "description": "Prevent update collisions by checking timestamp"
+      },
+      "updated_stamp": {
+        "type": "string",
+        "description": "Ticket timestamp from updated_at field for collision prevention"
+      },
+      "brand_id": {
+        "description": "Select the brand to work with"
+      },
+      "problem_id": {
+        "description": "Select the problem ticket this ticket is an incident of"
+      }
+    },
+    "required": [
+      "ticket_id",
+      "organization_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "update-ticket",
+    "input_map": {
+      "ticket_id": "ticket_id",
+      "subject": "subject",
+      "comment_body": "comment_body",
+      "comment_html_body": "comment_html_body",
+      "comment_public": "comment_public",
+      "assignee_email": "assignee_email",
+      "priority": "priority",
+      "type": "type",
+      "status": "status",
+      "tags": "tags",
+      "organization_id": "organization_id",
+      "group_id": "group_id",
+      "external_id": "external_id",
+      "due_at": "due_at",
+      "custom_fields": "custom_fields",
+      "custom_status_id": "custom_status_id",
+      "forum_topic_id": "forum_topic_id",
+      "collaborator_emails": "collaborator_emails",
+      "follower_emails": "follower_emails",
+      "requester_email": "requester_email",
+      "safe_update": "safe_update",
+      "updated_stamp": "updated_stamp",
+      "brand_id": "brand_id",
+      "problem_id": "problem_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

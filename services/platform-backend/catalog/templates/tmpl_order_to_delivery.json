@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_order_to_delivery",
+  "version": "1.1.0",
+  "name": "Shopify Order Address & COD Confirmation on WhatsApp",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number your customers will see the message come from."
+    },
+    {
+      "name": "confirm_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Confirmation message",
+      "description": "Your approved WhatsApp message asking the buyer to check their order before it is packed. Wording that works: 'Hi {name}, thank you for order {order}. Amount {amount}, {payment}. We will send it to: {address}. Reply YES to confirm, or send us the correction and we will change it before packing.' It needs placeholders for name, order, amount, payment and address."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "new_order",
+      "capabilityRef": "connector.shopify.new_order",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_who",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which number to message",
+      "purpose": "The number on the delivery address is the one the courier will actually ring, so that is the number worth confirming with. Where the order has no delivery number it falls back to the buyer's account number.",
+      "input": {
+        "expression": "(\n  $o := order;\n  $p := $exists($o.shipping_address.phone) and $string($o.shipping_address.phone) != \"\"\n        ? $o.shipping_address.phone\n        : ($exists($o.customer.phone) ? $o.customer.phone : ($exists($o.phone) ? $o.phone : \"\"));\n  $string($p)\n)",
+        "data": {
+          "order": "{{$.steps.new_order.output.result}}"
+        }
+      },
+      "next": "s_reachable",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reachable",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Did the buyer leave a phone number?",
+      "purpose": "Plenty of online orders arrive with an email address and nothing else. Those cannot be confirmed on WhatsApp at all, and the run should pass over them quietly rather than report a failed message on every one.",
+      "input": {
+        "left": "{{$.steps.s_who.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_fields",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_fields",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Pull together what the buyer has to check",
+      "purpose": "Their name, the order number, the amount, whether it is prepaid or cash on delivery, and the address as it will be printed on the label. Those five things are what a buyer can actually spot a mistake in.",
+      "input": {
+        "expression": "(\n  $o := order;\n  $a := $exists($o.shipping_address) ? $o.shipping_address : {};\n  {\n    \"name\": $string($exists($a.name) ? $a.name : ($exists($o.customer.first_name) ? $o.customer.first_name : \"there\")),\n    \"order\": $string($exists($o.order_number) ? $o.order_number : ($exists($o.name) ? $o.name : \"\")),\n    \"amount\": \"Rs \" & $string($exists($o.total_price) ? $o.total_price : \"0\"),\n    \"payment\": $lowercase($string($exists($o.financial_status) ? $o.financial_status : \"\")) = \"paid\"\n                 ? \"already paid\" : \"cash on delivery\",\n    \"address\": $trim($string($exists($a.address1) ? $a.address1 : \"\") & \" \" &\n                      $string($exists($a.address2) ? $a.address2 : \"\") & \", \" &\n                      $string($exists($a.city) ? $a.city : \"\") & \" \" &\n                      $string($exists($a.zip) ? $a.zip : \"\"))\n  }\n)",
+        "data": {
+          "order": "{{$.steps.new_order.output.result}}"
+        }
+      },
+      "next": "s_ask",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ask",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Ask the buyer to confirm before you pack",
+      "purpose": "A wrong flat number or an unconfirmed cash-on-delivery order is what comes back as a return, and by then you have paid freight both ways. Asking once, before the parcel is packed, is the cheapest point at which that can be fixed. It runs on the order itself, so each buyer hears from you once.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_who.output.result}}",
+        "message_template_id": "{{$.inputs.confirm_template_id}}",
+        "message_template_fields": "{{$.steps.s_fields.output.result}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "confirmed_with": "{{$.steps.s_who.output.result}}"
+  }
+}

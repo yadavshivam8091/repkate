@@ -1,0 +1,137 @@
+{
+  "provider": "wufoo",
+  "display_name": "Wufoo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wufoo is a Forms & Surveys platform. This connector enables you to integrate Wufoo into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wufoo.find-submission-by-field",
+  "version": "1",
+  "action": "find-submission-by-field",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for form submissions by field value for deduplication and lookup operations.",
+  "tags": [
+    "wufoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_identifier": {
+        "description": "Select a Wufoo form to work with."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "xml"
+        ],
+        "description": "Choose the format for the API response. JSON is recommended for most workflows."
+      },
+      "field_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The form field to search in (e.g., Field1 for first name, Field218 for email). You can find Field IDs in the form builder or via the Form Fields API."
+      },
+      "search_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The value to search for in the specified field. For exact matches, use the complete value."
+      },
+      "match_type": {
+        "type": "string",
+        "enum": [
+          "Is_equal_to",
+          "Contains",
+          "Begins_with",
+          "Ends_with",
+          "Does_not_contain",
+          "Is_not_equal_to"
+        ],
+        "description": "How to match the search value with field data. Choose based on your use case."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Limit the number of results returned (1-50). Lower numbers are faster for deduplication checks."
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "DESC",
+          "ASC"
+        ],
+        "description": "Order to return results. \"Newest First\" is best for finding recent duplicates."
+      },
+      "include_metadata": {
+        "type": "boolean",
+        "description": "Include additional information like submission date, IP address, and creation details."
+      }
+    },
+    "required": [
+      "form_identifier",
+      "field_id",
+      "search_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wufoo",
+    "action": "find-submission-by-field",
+    "input_map": {
+      "form_identifier": "formIdentifier",
+      "format": "format",
+      "field_id": "fieldId",
+      "search_value": "searchValue",
+      "match_type": "matchType",
+      "max_results": "maxResults",
+      "sort_order": "sortOrder",
+      "include_metadata": "includeMetadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

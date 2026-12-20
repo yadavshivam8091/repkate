@@ -1,0 +1,84 @@
+{
+  "provider": "senja",
+  "display_name": "Senja",
+  "provider_description": "Collect, manage, and share testimonials with Senja.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Senja is a Marketing platform. Collect, manage, and share testimonials with Senja. This connector enables you to integrate Senja into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.senja.testimonial_event",
+  "version": "1",
+  "action": "testimonial_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a testimonial is created, updated, or deleted in Senja.",
+  "tags": [
+    "marketing",
+    "senja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "testimonial_created",
+            "testimonial_updated",
+            "testimonial_deleted"
+          ]
+        },
+        "description": "Only trigger for the selected event types. Leave empty to trigger on all events. Make sure the matching events are enabled in Senja."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "senja",
+    "action": "testimonial_event",
+    "input_map": {
+      "events": "events"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

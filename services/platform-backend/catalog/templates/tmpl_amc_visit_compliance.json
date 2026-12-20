@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_amc_visit_compliance",
+  "version": "1.2.0",
+  "name": "AMC Visit Shortfall Alert",
+  "inputs": [
+    {
+      "name": "contract_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "AMC contract spreadsheet",
+      "description": "Needs columns: contract_id, customer, contact_phone, expiry_date, visits_per_year, visits_done, annual_value, status."
+    },
+    {
+      "name": "contract_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding contracts."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business WhatsApp number."
+    },
+    {
+      "name": "service_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who schedules technicians",
+      "description": "WhatsApp number of the service manager who books the visits."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_contracts",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the AMC contract list",
+      "purpose": "Reads every contract with the visits promised and the visits actually done, so delivery can be checked against what was sold.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.contract_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.contract_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_behind",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_behind",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which contracts are behind on their visits",
+      "purpose": "Each live contract is measured against how much of its year has already gone, so a shortfall is caught mid-term instead of at renewal when it becomes a refund argument. Counted from the contracts themselves, so the shortfall you quote is the shortfall in your sheet.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $year := 31536000000;\n  $day := 86400000;\n  $checked := $append([], $map($type(rows) = 'array' ? rows : [], function($x) {(\n    $r := $exists($x.values) ? $x.values : $x;\n    $status := $lowercase($trim($string($exists($r.status) ? $r.status : 'live')));\n    $exp := $exists($r.expiry_date) ? $trim($string($r.expiry_date)) : '';\n    $per := $exists($r.visits_per_year) ? $number($r.visits_per_year) : 0;\n    $status = 'live' and $exp != '' and $per > 0\n      ? (\n          $end := $toMillis($exp);\n          $gone := $floor(($today - ($end - $year)) / $day);\n          $part := $gone < 0 ? 0 : ($gone > 365 ? 365 : $gone);\n          $due := $floor($part * $per / 365);\n          $done := $exists($r.visits_done) ? $number($r.visits_done) : 0;\n          {\n            'customer': $string($exists($r.customer) ? $r.customer : 'a customer'),\n            'contract': $string($exists($r.contract_id) ? $r.contract_id : ''),\n            'expires': $exp,\n            'days_to_expiry': $floor(($end - $today) / $day),\n            'per_year': $per,\n            'done': $done,\n            'short': $due - $done,\n            'value': $exists($r.annual_value) ? $number($r.annual_value) : 0\n          }\n        )\n      : undefined\n  )}));\n  $total := $count($checked);\n  $behind := $sort($append([], $checked[short > 0]), function($a, $b) { $a.short < $b.short });\n  $n := $count($behind);\n  $value := $sum($append([0], $behind.value));\n  $soon := $append([], $behind[days_to_expiry <= 60]);\n  $e := $count($soon);\n  $lines := $join($map($behind[[0..4]], function($c) {\n    \"- \" & $c.customer & ($c.contract = '' ? \"\" : \" (\" & $c.contract & \")\") & \" — \" & $string($c.done) & \" of \" & $string($c.per_year)\n      & \" visits done, \" & $string($c.short) & ($c.short = 1 ? \" visit\" : \" visits\") & \" behind, ₹\" & $inr($c.value) & \" a year\"\n  }), \"\\n\");\n  $soonLines := $join($map($soon[[0..4]], function($c) {\n    \"- \" & $c.customer & \" — renews \" & $c.expires & ($c.days_to_expiry < 0 ? \" (already past)\" : \", \" & $string($c.days_to_expiry) & ($c.days_to_expiry = 1 ? \" day\" : \" days\") & \" away\")\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? ($total = 0 ? \"No live contract to check this week.\" : \"Every live contract is on schedule for its visits.\")\n      : ($n = 1\n          ? \"1 of \" & $string($total) & \" live contract\" & ($total = 1 ? \"\" : \"s\") & \" is behind on its visits\"\n          : $string($n) & \" of \" & $string($total) & \" live contracts are behind on visits\")\n        & \", ₹\" & $inr($value) & \" a year at stake.\"\n        & \"\\n\\nFurthest behind:\\n\" & $lines\n        & ($e = 0\n            ? \"\"\n            : \"\\n\\nRenewing within 60 days, so those renewals go first:\\n\" & $soonLines),\n    \"flagged_count\": $n,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_contracts.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any contract behind?",
+      "purpose": "Stays silent in a week when every contract is on schedule, so the alert keeps its meaning.",
+      "input": {
+        "left": "{{$.steps.s_behind.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_service",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_service",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the service manager the week's list",
+      "purpose": "Puts the shortfall in front of the one person who can book a technician, while there is still contract year left to do the visits in.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.service_whatsapp}}",
+        "text": "AMC visit check — this week\n\n{{$.steps.s_behind.output.summary}}\n\nPlease get slots booked for these customers this week. A visit we sold and never made is the reason a renewal is lost."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_behind.output.summary}}",
+    "contracts_behind": "{{$.steps.s_behind.output.flagged_count}}"
+  }
+}

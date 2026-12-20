@@ -1,0 +1,127 @@
+{
+  "provider": "eden_ai",
+  "display_name": "Eden AI",
+  "provider_description": "Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "eden_ai_api_key",
+          "label": "Eden AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "eden_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Eden AI is a AI / ML platform. Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more. This connector enables you to integrate Eden AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.eden_ai.text_to_speech",
+  "version": "1",
+  "action": "text_to_speech",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert text to spoken audio using Eden AI. Supports multiple providers, languages, and voice customization.",
+  "tags": [
+    "artificial_intelligence",
+    "eden_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "description": "The AI provider to use for text-to-speech synthesis."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to convert to speech."
+      },
+      "language": {
+        "description": "The language and locale for the speech synthesis (defaults to en-US if not specified)."
+      },
+      "option": {
+        "description": "Choose the voice gender for speech synthesis (defaults to Female if not specified)."
+      },
+      "rate": {
+        "type": "number",
+        "description": "Adjust speaking rate (-100 to 100, where 0 is normal speed)."
+      },
+      "pitch": {
+        "type": "number",
+        "description": "Adjust voice pitch (-100 to 100, where 0 is normal pitch)."
+      },
+      "volume": {
+        "type": "number",
+        "description": "Adjust audio volume (-100 to 100, where 0 is normal volume)."
+      },
+      "audio_format": {
+        "description": "The audio format for the generated speech (default: MP3)."
+      },
+      "sampling_rate": {
+        "type": "number",
+        "description": "Audio sampling rate in Hz (0-200000, 0 for provider default)."
+      },
+      "fallback_providers": {
+        "type": "array",
+        "items": {},
+        "description": "Alternative providers to try if the main provider fails (up to 5)."
+      },
+      "show_original_response": {
+        "type": "boolean",
+        "description": "Include the raw provider response in the output for debugging."
+      }
+    },
+    "required": [
+      "provider",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "eden_ai",
+    "action": "text_to_speech",
+    "input_map": {
+      "provider": "provider",
+      "text": "text",
+      "language": "language",
+      "option": "option",
+      "rate": "rate",
+      "pitch": "pitch",
+      "volume": "volume",
+      "audio_format": "audio_format",
+      "sampling_rate": "sampling_rate",
+      "fallback_providers": "fallback_providers",
+      "show_original_response": "show_original_response"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

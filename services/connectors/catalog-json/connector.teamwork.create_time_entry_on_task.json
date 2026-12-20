@@ -1,0 +1,122 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.create_time_entry_on_task",
+  "version": "1",
+  "action": "create_time_entry_on_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Log time spent on a task with duration, description.",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "description": "Task"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date of the time entry (yyyy-mm-dd)"
+      },
+      "time": {
+        "type": "string",
+        "description": "Time of the entry (hh:mm:ss)"
+      },
+      "hours": {
+        "type": "number",
+        "description": "Hours"
+      },
+      "minutes": {
+        "type": "number",
+        "description": "Duration in minutes"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "is_billable": {
+        "type": "boolean",
+        "description": "Is Billable"
+      }
+    },
+    "required": [
+      "task_id",
+      "date",
+      "hours",
+      "minutes"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "create_time_entry_on_task",
+    "input_map": {
+      "task_id": "taskId",
+      "date": "date",
+      "time": "time",
+      "hours": "hours",
+      "minutes": "minutes",
+      "description": "description",
+      "is_billable": "isBillable"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

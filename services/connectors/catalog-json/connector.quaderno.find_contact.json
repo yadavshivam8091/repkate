@@ -1,0 +1,91 @@
+{
+  "provider": "quaderno",
+  "display_name": "Quaderno",
+  "provider_description": "Quaderno is a tax software that handles sales tax, VAT, and GST for your online business. Automatically calculates tax, sends receipts and invoices, and provides instant multi-channel tax reports for your sales around the world.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_name",
+          "label": "Account Name",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Quaderno is a Payments platform. Quaderno is a tax software that handles sales tax, VAT, and GST for your online business. Automatically calculates tax, sends receipts and invoices, and provides instant multi-channel tax reports for your sales around the world. This connector enables you to integrate Quaderno into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.quaderno.find_contact",
+  "version": "1",
+  "action": "find_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and list contacts from Quaderno",
+  "tags": [
+    "commerce",
+    "quaderno"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_query": {
+        "type": "string",
+        "description": "Search for contacts by name, email, or tax ID (optional)"
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "Filter by processor ID (optional)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results to return (default: 25, max: 100)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quaderno",
+    "action": "findContact",
+    "input_map": {
+      "search_query": "searchQuery",
+      "processor_id": "processorId",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

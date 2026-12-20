@@ -1,0 +1,202 @@
+{
+  "provider": "klaviyo",
+  "display_name": "Klaviyo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "private_api_key",
+          "label": "Private API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_api_key"
+      }
+    },
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.klaviyo.com/oauth/authorize",
+        "token_url": "https://a.klaviyo.com/oauth/token",
+        "scopes": [
+          "profiles:read",
+          "profiles:write",
+          "lists:read",
+          "lists:write",
+          "tags:read",
+          "segments:read",
+          "events:read",
+          "events:write",
+          "subscriptions:read",
+          "subscriptions:write",
+          "accounts:read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Klaviyo is a Marketing platform. This connector enables you to integrate Klaviyo into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.klaviyo.create_profile",
+  "version": "1",
+  "action": "create_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Add new user profile with email/SMS subscription options",
+  "tags": [
+    "marketing",
+    "klaviyo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Email address (recommended identifier)"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Phone number in E.164 format (e.g., +15005550006)"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Unique identifier from external system"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "organization": {
+        "type": "string",
+        "description": "Company name"
+      },
+      "locale": {
+        "type": "string",
+        "description": "Language tag (e.g., en-US)"
+      },
+      "title": {
+        "type": "string",
+        "description": "Job Title"
+      },
+      "image": {
+        "type": "string",
+        "description": "Profile image URL"
+      },
+      "address1": {
+        "type": "string",
+        "description": "Street address line 1"
+      },
+      "address2": {
+        "type": "string",
+        "description": "Street address line 2"
+      },
+      "city": {
+        "type": "string",
+        "description": "City"
+      },
+      "country": {
+        "type": "string",
+        "description": "Country"
+      },
+      "region": {
+        "type": "string",
+        "description": "Region/State"
+      },
+      "zip": {
+        "type": "string",
+        "description": "Zip Code"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone (e.g., America/New_York)"
+      },
+      "ip": {
+        "type": "string",
+        "description": "IP Address"
+      },
+      "latitude": {
+        "type": "number",
+        "description": "Latitude coordinate (4 decimal places recommended)"
+      },
+      "longitude": {
+        "type": "number",
+        "description": "Longitude coordinate (4 decimal places recommended)"
+      },
+      "custom_properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs for segmentation and personalization"
+      },
+      "include_subscriptions": {
+        "type": "boolean",
+        "description": "Return subscription data in response"
+      },
+      "include_predictive_analytics": {
+        "type": "boolean",
+        "description": "Return predictive analytics in response"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "klaviyo",
+    "action": "createProfile",
+    "input_map": {
+      "email": "email",
+      "phone_number": "phone_number",
+      "external_id": "external_id",
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "organization": "organization",
+      "locale": "locale",
+      "title": "title",
+      "image": "image",
+      "address1": "address1",
+      "address2": "address2",
+      "city": "city",
+      "country": "country",
+      "region": "region",
+      "zip": "zip",
+      "timezone": "timezone",
+      "ip": "ip",
+      "latitude": "latitude",
+      "longitude": "longitude",
+      "custom_properties": "custom_properties",
+      "include_subscriptions": "include_subscriptions",
+      "include_predictive_analytics": "include_predictive_analytics"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

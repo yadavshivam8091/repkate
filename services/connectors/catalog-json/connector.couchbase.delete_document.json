@@ -1,0 +1,117 @@
+{
+  "provider": "couchbase",
+  "display_name": "Couchbase",
+  "provider_description": "NoSQL document database for modern applications",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "connection_string",
+          "label": "Connection String",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Couchbase is a Database platform. NoSQL document database for modern applications. This connector enables you to integrate Couchbase into your workflows for automation of database tasks.",
+  "capability_ref": "connector.couchbase.delete_document",
+  "version": "1",
+  "action": "delete_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Remove a document by its ID",
+  "tags": [
+    "couchbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "description": "Select the bucket"
+      },
+      "scope": {
+        "description": "Select the scope (leave empty for default)"
+      },
+      "collection": {
+        "description": "Select the collection (leave empty for default)"
+      },
+      "document_id": {
+        "description": "Select an existing document or type a custom ID"
+      },
+      "durability_level": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "description": "How durable the write should be before returning success"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Operation timeout in milliseconds"
+      }
+    },
+    "required": [
+      "bucket",
+      "document_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "couchbase",
+    "action": "delete_document",
+    "input_map": {
+      "bucket": "bucket",
+      "scope": "scope",
+      "collection": "collection",
+      "document_id": "documentId",
+      "durability_level": "durabilityLevel",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

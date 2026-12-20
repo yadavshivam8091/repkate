@@ -1,0 +1,108 @@
+{
+  "provider": "youtrack",
+  "display_name": "YouTrack",
+  "provider_description": "JetBrains project management and issue tracking for agile teams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "Permanent Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "YouTrack is a Project Management platform. JetBrains project management and issue tracking for agile teams. This connector enables you to integrate YouTrack into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.youtrack.upload_attachment",
+  "version": "1",
+  "action": "upload_attachment",
+  "type": "action",
+  "category": "connector",
+  "description": "Uploads one or more files as attachments to an existing issue.",
+  "tags": [
+    "developer_tools",
+    "youtrack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "issue": {
+        "description": "Select the issue to work with."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "fileName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name the file will have in YouTrack (e.g. \"screenshot.png\")."
+            },
+            "fileContent": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "The file content as a Base64 string. Use the Text Helper piece to encode files."
+            }
+          },
+          "required": [
+            "fileName",
+            "fileContent"
+          ]
+        },
+        "description": "Add files to attach. Each needs a file name and base64-encoded content."
+      }
+    },
+    "required": [
+      "issue",
+      "files"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtrack",
+    "action": "upload_attachment",
+    "input_map": {
+      "issue": "issue",
+      "files": "files"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

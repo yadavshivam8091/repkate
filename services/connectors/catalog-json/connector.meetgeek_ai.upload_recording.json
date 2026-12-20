@@ -1,0 +1,90 @@
+{
+  "provider": "meetgeek_ai",
+  "display_name": "Meetgeek",
+  "provider_description": "AI-powered meeting assistant that automates note-taking, summarization, and insights generation for your meetings.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Meetgeek is a Communication platform. AI-powered meeting assistant that automates note-taking, summarization, and insights generation for your meetings. This connector enables you to integrate Meetgeek into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.meetgeek_ai.upload_recording",
+  "version": "1",
+  "action": "upload_recording",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a video or audio file for analysis and receive a notification upon completion via webhook",
+  "tags": [
+    "artificial_intelligence",
+    "communication",
+    "meetgeek_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "download_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A publicly accessible URL that initiates a direct download when accessed (e.g., S3 signed URL)"
+      },
+      "language_code": {
+        "type": "string",
+        "description": "Language code for the recording (e.g., en-US, es-ES, fr-FR). See MeetGeek documentation for all available options."
+      },
+      "template_name": {
+        "type": "string",
+        "description": "Meeting template to use for analysis (e.g., \"General meeting\", \"Sales call\", \"Interview\"). See MeetGeek documentation for all available templates."
+      }
+    },
+    "required": [
+      "download_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "meetgeek_ai",
+    "action": "uploadRecording",
+    "input_map": {
+      "download_url": "download_url",
+      "language_code": "language_code",
+      "template_name": "template_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

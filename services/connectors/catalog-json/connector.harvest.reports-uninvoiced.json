@@ -1,0 +1,97 @@
+{
+  "provider": "harvest",
+  "display_name": "Harvest",
+  "provider_description": "Time Tracking Software with Invoicing",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://id.getharvest.com/oauth2/authorize",
+        "token_url": "https://id.getharvest.com/api/v2/oauth2/token",
+        "scopes": [
+          "harvest:all"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Harvest is a HR & Recruiting platform. Time Tracking Software with Invoicing. This connector enables you to integrate Harvest into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.harvest.reports-uninvoiced",
+  "version": "1",
+  "action": "reports-uninvoiced",
+  "type": "action",
+  "category": "connector",
+  "description": "Uninvoiced hours and expenses for all billable projects",
+  "tags": [
+    "productivity",
+    "harvest"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Only report on time entries and expenses with a spent_date on or after the given date. (YYYY-MM-DD)"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Only report on time entries and expenses with a spent_date on or before the given date. (YYYY-MM-DD)"
+      },
+      "include_fixed_fee": {
+        "type": "string",
+        "description": "Whether or not to include fixed-fee projects in the response. (Default: true)"
+      },
+      "page": {
+        "type": "string",
+        "description": "The page number to use in pagination."
+      },
+      "per_page": {
+        "type": "string",
+        "description": "The number of records to return per page. (1-2000)"
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "harvest",
+    "action": "reports-uninvoiced",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "include_fixed_fee": "include_fixed_fee",
+      "page": "page",
+      "per_page": "per_page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

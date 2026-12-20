@@ -1,0 +1,88 @@
+{
+  "provider": "respaid",
+  "display_name": "Respaid",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Respaid is a AI / ML platform. This connector enables you to integrate Respaid into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.respaid.create_new_campaign",
+  "version": "1",
+  "action": "create_new_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Action for creating a new campaign.",
+  "tags": [
+    "respaid"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Campaign Name"
+      },
+      "is_agency_collection": {
+        "type": "boolean",
+        "description": "Agency collection?"
+      },
+      "import_data": {
+        "description": "Provide an array of invoice objects with the following example structure:\n      [{\n          \"unique_identifier\": \"123\",\n          \"company_name\": \"Company XYZ\",\n          \"email\": \"john@example.com\",\n          \"invoice_number\": \"INV123\",\n          \"invoice_date\": \"01/01/2025\",\n          \"description\": \"Invoice for service\"\n          \"due_amount\": 1000,\n          \"invoicing_entity_name\": \"Creditor ABC\",\n          \"invoicing_entity_address\": \"456 Avenue, City\",\n          \"full_name\": \"John Doe\",\n          \"phone_number\": \"1234567890\",\n          \"address\": \"123 Street, City\",\n        }]"
+      }
+    },
+    "required": [
+      "campaign_name",
+      "import_data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "respaid",
+    "action": "create_new_campaign",
+    "input_map": {
+      "campaign_name": "campaign_name",
+      "is_agency_collection": "is_agency_collection",
+      "import_data": "importData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

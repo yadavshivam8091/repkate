@@ -1,0 +1,101 @@
+{
+  "provider": "meistertask",
+  "display_name": "MeisterTask",
+  "provider_description": "Intuitive online task manager for teams, personal productivity, and everything in between.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.mindmeister.com/oauth2/authorize",
+        "token_url": "https://www.mindmeister.com/oauth2/token",
+        "scopes": [
+          "userinfo.profile",
+          "userinfo.email",
+          "meistertask"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "MeisterTask is a Communication platform. Intuitive online task manager for teams, personal productivity, and everything in between. This connector enables you to integrate MeisterTask into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.meistertask.find_or_create_task",
+  "version": "1",
+  "action": "find_or_create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a task by searching, or creates one if it doesn't exist",
+  "tags": [
+    "productivity",
+    "meistertask"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Project"
+      },
+      "section": {
+        "description": "Section"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Task Name"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Notes for the task (used if creating)"
+      },
+      "assigned_to": {
+        "description": "Person"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Due date for the task (used if creating)"
+      }
+    },
+    "required": [
+      "project",
+      "section",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "meistertask",
+    "action": "find_or_create_task",
+    "input_map": {
+      "project": "project",
+      "section": "section",
+      "name": "name",
+      "notes": "notes",
+      "assigned_to": "assigned_to",
+      "due_date": "due_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

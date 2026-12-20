@@ -1,0 +1,118 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.create_document_from_markdown",
+  "version": "1",
+  "action": "create_document_from_markdown",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a Google Docs document from Markdown content",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title (and file name) of the new document."
+      },
+      "markdown": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Markdown text. Supports headings (#/##/###), bullet lists (-/*/+), and paragraphs."
+      }
+    },
+    "required": [
+      "title",
+      "markdown"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "title": {
+        "description": "Title"
+      },
+      "url": {
+        "type": "string",
+        "description": "Document URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "create_document_from_markdown",
+    "input_map": {
+      "title": "title",
+      "markdown": "markdown"
+    },
+    "output_map": {
+      "success": "success",
+      "document_id": "documentId",
+      "title": "title",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

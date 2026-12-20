@@ -1,0 +1,100 @@
+{
+  "provider": "promptmate",
+  "display_name": "PromptMate",
+  "provider_description": "AI-powered automation platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "PromptMate is a Forms & Surveys platform. AI-powered automation platform. This connector enables you to integrate PromptMate into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.promptmate.run_app",
+  "version": "1",
+  "action": "run_app",
+  "type": "action",
+  "category": "connector",
+  "description": "Runs a PromptMate app with the specified data",
+  "tags": [
+    "artificial_intelligence",
+    "promptmate"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "app_id": {
+        "description": "Select the PromptMate app to run"
+      },
+      "data": {
+        "type": "array",
+        "items": {},
+        "description": "Array of data objects to process. Each object must contain the required data fields for the selected app."
+      },
+      "call_back_url": {
+        "type": "string",
+        "description": "URL to which the result of the job will be sent (optional)"
+      },
+      "no_mail_on_finish": {
+        "type": "boolean",
+        "description": "Send an email to the user when the job has finished"
+      },
+      "config": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Configuration settings for the job (language, country, etc.)"
+      }
+    },
+    "required": [
+      "app_id",
+      "data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "promptmate",
+    "action": "run_app",
+    "input_map": {
+      "app_id": "appId",
+      "data": "data",
+      "call_back_url": "callBackUrl",
+      "no_mail_on_finish": "noMailOnFinish",
+      "config": "config"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

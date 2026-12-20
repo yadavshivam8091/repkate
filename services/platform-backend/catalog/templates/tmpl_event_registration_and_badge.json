@@ -1,0 +1,121 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_event_registration_and_badge",
+  "version": "1.1.0",
+  "name": "Event Registration Badge on WhatsApp",
+  "inputs": [
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Registration spreadsheet",
+      "description": "Where registrations land. If people sign up on a Google Form, this is the sheet that form fills in."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab registrations are added to. The door works from this same tab."
+    },
+    {
+      "name": "event_name",
+      "type": "string",
+      "required": true,
+      "label": "Event",
+      "description": "As it should read in the message the attendee gets."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "registered",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_phone",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the number to send their badge to",
+      "purpose": "Registration forms label the contact column differently every time, so this takes whichever one the attendee actually filled in.",
+      "input": {
+        "expression": "(\n  $r := registration;\n  $raw := $string(\n    $exists($r.whatsapp) and $r.whatsapp != \"\" ? $r.whatsapp\n    : $exists($r.phone) and $r.phone != \"\" ? $r.phone\n    : $exists($r.mobile) and $r.mobile != \"\" ? $r.mobile\n    : $exists($r.phone_number) and $r.phone_number != \"\" ? $r.phone_number\n    : $exists($r.contact) and $r.contact != \"\" ? $r.contact\n    : \"\"\n  );\n  $trim($replace($raw, /[^0-9+]/, \"\"))\n)",
+        "data": {
+          "registration": "{{$.steps.registered.output.values}}"
+        }
+      },
+      "next": "s_reachable",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reachable",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Did they leave a number?",
+      "purpose": "Someone who registered without a number is still on the door list; there is just nothing to send them.",
+      "input": {
+        "left": "{{$.steps.s_phone.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_badge",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_badge",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send them their badge number",
+      "purpose": "Their badge reaches them the minute they register, so the door reads a number off a phone instead of hunting a printed list.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_phone.output.result}}",
+        "text": "Namaste, your registration for {{$.inputs.event_name}} is confirmed.\n\nYour badge number is {{$.steps.registered.output.row}}.\n\nPlease show this message at the entry desk — that number is how we find you on the list. Save it so you are not searching for it at the gate."
+      },
+      "next": "s_record",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_record",
+      "capabilityRef": "connector.google_sheets.update_row",
+      "name": "Google Sheets · Write the badge number on their row",
+      "purpose": "The door list and the attendee are holding the same number, and the organiser can see at a glance who has been sent theirs.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "row_id": "{{$.steps.registered.output.row}}",
+        "first_row_headers": true,
+        "values": {
+          "event": "{{$.inputs.event_name}}",
+          "badge_no": "{{$.steps.registered.output.row}}",
+          "badge_sent_to": "{{$.steps.s_phone.output.result}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "badge_no": "{{$.steps.registered.output.row}}",
+    "sent_to": "{{$.steps.s_phone.output.result}}"
+  }
+}

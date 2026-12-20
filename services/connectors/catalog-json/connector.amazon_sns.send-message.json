@@ -1,0 +1,101 @@
+{
+  "provider": "amazon_sns",
+  "display_name": "Amazon SNS",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "endpoint",
+          "label": "Endpoint",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Amazon SNS is a Communication platform. This connector enables you to integrate Amazon SNS into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.amazon_sns.send-message",
+  "version": "1",
+  "action": "send-message",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a message to an Amazon SNS topic.",
+  "tags": [
+    "amazon_sns"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "description": "Select a topic"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message"
+      }
+    },
+    "required": [
+      "topic",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_sns",
+    "action": "send-message",
+    "input_map": {
+      "topic": "topic",
+      "message": "message"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

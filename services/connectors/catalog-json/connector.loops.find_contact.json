@@ -1,0 +1,90 @@
+{
+  "provider": "loops",
+  "display_name": "Loops",
+  "provider_description": "Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Loops is a Email platform. Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows. This connector enables you to integrate Loops into your workflows for automation of email tasks.",
+  "capability_ref": "connector.loops.find_contact",
+  "version": "1",
+  "action": "find_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a contact in Loops by their email address or user ID.",
+  "tags": [
+    "communication",
+    "marketing",
+    "loops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_by": {
+        "type": "string",
+        "enum": [
+          "email",
+          "userId"
+        ],
+        "description": "The field to search by. The Loops API only allows one search parameter."
+      },
+      "search_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address or user ID to search for."
+      }
+    },
+    "required": [
+      "search_by",
+      "search_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "loops",
+    "action": "find_contact",
+    "input_map": {
+      "search_by": "searchBy",
+      "search_value": "searchValue"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

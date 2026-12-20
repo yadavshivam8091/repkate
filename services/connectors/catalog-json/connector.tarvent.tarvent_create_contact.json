@@ -1,0 +1,165 @@
+{
+  "provider": "tarvent",
+  "display_name": "Tarvent",
+  "provider_description": "Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "account_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Tarvent is a Forms & Surveys platform. Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more. This connector enables you to integrate Tarvent into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.tarvent.tarvent_create_contact",
+  "version": "1",
+  "action": "tarvent_create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "This action is used to create or update a contact in an audience.",
+  "tags": [
+    "marketing",
+    "forms_and_surveys",
+    "tarvent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "audience_id": {},
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the contacts email. NOTE: If the audience uses a custom contact identifier and overwrite is enabled, then this will update the FIRST contact that matches the email."
+      },
+      "update_action": {
+        "type": "string",
+        "enum": [
+          "Update",
+          "ReturnError"
+        ],
+        "description": "Update the contact's profile if it already exists. Otherwise, return the \"Duplicate\" error."
+      },
+      "group_action": {
+        "type": "string",
+        "enum": [
+          "Replace",
+          "Add"
+        ],
+        "description": "Select whether to replace or only add to contact groups. NOTE: Add only will only add the contact to the groups they are not already in. Replace will remove the contact from all existing groups and add them to the selected groups."
+      },
+      "group_ids": {
+        "type": "array",
+        "items": {}
+      },
+      "tag_action": {
+        "type": "string",
+        "enum": [
+          "Replace",
+          "Add"
+        ],
+        "description": "Select whether to replace or only add to contact tags of an existing contact. NOTE: Add only will only add the tags the contact does not already have. Replace will replace all contact tags with the entered tags."
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select which tags you would like to add to the contact."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "The contacts first name."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "The contacts last name."
+      },
+      "street_address": {
+        "type": "string"
+      },
+      "street_address2": {
+        "type": "string"
+      },
+      "address_locality": {
+        "type": "string"
+      },
+      "address_region": {
+        "type": "string"
+      },
+      "postal_code": {
+        "type": "string"
+      },
+      "address_country": {
+        "type": "string"
+      },
+      "audience_data_fields": {
+        "description": "Data fields"
+      }
+    },
+    "required": [
+      "audience_id",
+      "update_action"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tarvent",
+    "action": "tarvent_create_contact",
+    "input_map": {
+      "audience_id": "audienceId",
+      "email": "email",
+      "update_action": "updateAction",
+      "group_action": "groupAction",
+      "group_ids": "groupIds",
+      "tag_action": "tagAction",
+      "tag_ids": "tagIds",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "street_address": "streetAddress",
+      "street_address2": "streetAddress2",
+      "address_locality": "addressLocality",
+      "address_region": "addressRegion",
+      "postal_code": "postalCode",
+      "address_country": "addressCountry",
+      "audience_data_fields": "audienceDataFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

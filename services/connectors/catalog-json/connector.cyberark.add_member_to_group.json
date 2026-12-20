@@ -1,0 +1,108 @@
+{
+  "provider": "cyberark",
+  "display_name": "CyberArk",
+  "provider_description": "Manage users, groups, and access controls in CyberArk Privileged Access Management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "PVWA Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "server_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "CyberArk is a Security & Identity platform. Manage users, groups, and access controls in CyberArk Privileged Access Management. This connector enables you to integrate CyberArk into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.cyberark.add_member_to_group",
+  "version": "1",
+  "action": "add_member_to_group",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a user as a member to an existing Vault group (requires Add/Update users permissions)",
+  "tags": [
+    "productivity",
+    "cyberark"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "group_id": {
+        "description": "Select a group from the Vault"
+      },
+      "member_id": {
+        "description": "Select a Vault user or enter LDAP group name to add to the group"
+      },
+      "member_type": {
+        "type": "string",
+        "enum": [
+          "Vault",
+          "domain"
+        ],
+        "description": "The type of user being added to the Vault group"
+      },
+      "domain_name": {
+        "type": "string",
+        "description": "The DNS address of the domain (required if memberType is domain)"
+      }
+    },
+    "required": [
+      "group_id",
+      "member_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cyberark",
+    "action": "add_member_to_group",
+    "input_map": {
+      "group_id": "groupId",
+      "member_id": "memberId",
+      "member_type": "memberType",
+      "domain_name": "domainName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

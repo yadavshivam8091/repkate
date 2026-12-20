@@ -1,0 +1,110 @@
+{
+  "provider": "canva",
+  "display_name": "Canva",
+  "provider_description": "Create stunning designs with Canva's powerful design automation tools",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.canva.com/api/oauth/authorize",
+        "token_url": "https://api.canva.com/rest/v1/oauth/token",
+        "scopes": [
+          "design:content:read",
+          "design:content:write",
+          "design:meta:read",
+          "asset:read",
+          "asset:write",
+          "folder:read",
+          "folder:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Canva is a Productivity platform. Create stunning designs with Canva's powerful design automation tools. This connector enables you to integrate Canva into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.canva.create_design",
+  "version": "1",
+  "action": "create_design",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Canva design using preset design types or custom dimensions. Blank designs are automatically deleted if not edited within 7 days.",
+  "tags": [
+    "content_and_files",
+    "canva"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "design_type_option": {
+        "type": "string",
+        "enum": [
+          "preset",
+          "custom"
+        ],
+        "description": "Choose how to create your design - preset templates or custom dimensions"
+      },
+      "preset_name": {
+        "type": "string",
+        "enum": [
+          "doc",
+          "whiteboard",
+          "presentation"
+        ],
+        "description": "⚠️ Only fill this if you selected \"Preset Design Type\" above"
+      },
+      "custom_width": {
+        "type": "number",
+        "description": "⚠️ Only fill this if you selected \"Custom Dimensions\" above. Min: 40, Max: 8000"
+      },
+      "custom_height": {
+        "type": "number",
+        "description": "⚠️ Only fill this if you selected \"Custom Dimensions\" above. Min: 40, Max: 8000"
+      },
+      "title": {
+        "type": "string",
+        "description": "Optional: Name for your design (1-255 characters). If empty, Canva will auto-generate a title."
+      },
+      "asset_id": {
+        "description": "Optional: Select an existing image asset to add to the design"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "canva",
+    "action": "create_design",
+    "input_map": {
+      "design_type_option": "designTypeOption",
+      "preset_name": "presetName",
+      "custom_width": "customWidth",
+      "custom_height": "customHeight",
+      "title": "title",
+      "asset_id": "assetId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

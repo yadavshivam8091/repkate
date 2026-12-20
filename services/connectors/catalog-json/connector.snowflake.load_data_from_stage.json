@@ -1,0 +1,185 @@
+{
+  "provider": "snowflake",
+  "display_name": "Snowflake",
+  "provider_description": "Data warehouse built for the cloud",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{account}.snowflakecomputing.com/oauth/authorize",
+        "token_url": "https://{account}.snowflakecomputing.com/oauth/token-request",
+        "scopes": [
+          "refresh_token"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account",
+          "label": "Account Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key_passphrase",
+          "label": "Private Key Passphrase",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "database",
+          "label": "Default Database",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "role",
+          "label": "Default Role",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "warehouse",
+          "label": "Default Warehouse",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Snowflake is a Developer Tools platform. Data warehouse built for the cloud. This connector enables you to integrate Snowflake into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.snowflake.load_data_from_stage",
+  "version": "1",
+  "action": "load_data_from_stage",
+  "type": "action",
+  "category": "connector",
+  "description": "Load data into a Snowflake table from a named internal or external stage using COPY INTO.",
+  "tags": [
+    "developer_tools",
+    "snowflake"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "description": "Select the Snowflake database to use. Databases are listed under **Data → Databases** in the Snowflake console."
+      },
+      "schema": {
+        "description": "Select the schema within the chosen database. Schemas are listed under **Data → Databases → [your database]** in the Snowflake console."
+      },
+      "table": {
+        "description": "Select the table to work with."
+      },
+      "stage_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Path to the Snowflake stage (a staging area that holds files before loading). For **internal stages**: use `@stage_name` or `@schema.stage_name/folder/`. For **external stages** (S3, GCS, Azure): use `@schema.stage_name/prefix/`. Example: `@my_stage/data/`. You can find your stage names under **Data → Databases → [your database] → Stages**."
+      },
+      "file_format_type": {
+        "type": "string",
+        "enum": [
+          "CSV",
+          "JSON",
+          "PARQUET",
+          "AVRO",
+          "ORC",
+          "XML"
+        ],
+        "description": "The file format of the data files in the stage."
+      },
+      "file_pattern": {
+        "type": "string",
+        "description": "Optional regular expression to load only files whose names match the pattern (e.g. `.*\\.csv` loads only `.csv` files, `sales_2024.*` loads files that start with `sales_2024`). Leave empty to load all files in the stage path."
+      },
+      "skip_header": {
+        "type": "number",
+        "description": "Number of rows to skip at the top of each CSV file (e.g. `1` to skip a column-header row). Only applies to CSV files. Defaults to 0."
+      },
+      "error_on_column_count_mismatch": {
+        "type": "boolean",
+        "description": "When enabled, the load fails if the number of columns in a file does not match the number of columns in the target table. Disable to allow files with fewer columns."
+      },
+      "on_error": {
+        "type": "string",
+        "enum": [
+          "ABORT_STATEMENT",
+          "CONTINUE",
+          "SKIP_FILE"
+        ],
+        "description": "What to do when a row fails validation during loading."
+      }
+    },
+    "required": [
+      "database",
+      "schema",
+      "table",
+      "stage_path"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "snowflake",
+    "action": "load_data_from_stage",
+    "input_map": {
+      "database": "database",
+      "schema": "schema",
+      "table": "table",
+      "stage_path": "stage_path",
+      "file_format_type": "file_format_type",
+      "file_pattern": "file_pattern",
+      "skip_header": "skip_header",
+      "error_on_column_count_mismatch": "error_on_column_count_mismatch",
+      "on_error": "on_error"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

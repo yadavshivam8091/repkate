@@ -1,0 +1,98 @@
+{
+  "provider": "robolly",
+  "display_name": "Robolly",
+  "provider_description": "Robolly is the all‑in‑one service for personalized image, video & PDF generation with API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Robolly is a Marketing platform. Robolly is the all‑in‑one service for personalized image, video & PDF generation with API. This connector enables you to integrate Robolly into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.robolly.generate_image",
+  "version": "1",
+  "action": "generate_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an image using Robolly",
+  "tags": [
+    "marketing",
+    "robolly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "description": "Select your template. (If you want to use Template ID. Click on the \"(x)\" above this field. Template ID can be found by opening a template and going to “Render”. Being there copy the template ID from the top right.)"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "jpg",
+          "png",
+          "pdf"
+        ],
+        "description": "The format of the image to generate."
+      },
+      "fields": {
+        "description": "The values to apply to the fields in the template."
+      },
+      "modifications": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The extra modifications to apply to the image. See \"Detailed dynamic modifications\" in https://robolly.com/docs/api-reference/"
+      }
+    },
+    "required": [
+      "template_id",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "robolly",
+    "action": "generate_image",
+    "input_map": {
+      "template_id": "template_id",
+      "format": "format",
+      "fields": "fields",
+      "modifications": "modifications"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

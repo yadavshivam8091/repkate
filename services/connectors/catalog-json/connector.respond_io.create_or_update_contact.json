@@ -1,0 +1,137 @@
+{
+  "provider": "respond_io",
+  "display_name": "Respond.io",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Respond.io is a Other platform. This connector enables you to integrate Respond.io into your workflows for automation of other tasks.",
+  "capability_ref": "connector.respond_io.create_or_update_contact",
+  "version": "1",
+  "action": "create_or_update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact or update an existing one by email, phone, or ID.",
+  "tags": [
+    "respond_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "identifier": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Identifier for the contact. Use format: `id:123`, `email:user@example.com`, or `phone:+60123456789`. If contact exists, it will be updated; if not, a new one will be created."
+      },
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "email": {
+        "type": "string",
+        "description": "The email address of the contact."
+      },
+      "phone": {
+        "type": "string",
+        "description": "The phone number of the contact (in E.164 format)."
+      },
+      "language": {
+        "type": "string",
+        "description": "Language code (e.g., \"en\", \"es\") following ISO 639-1."
+      },
+      "profile_pic": {
+        "type": "string",
+        "description": "A direct URL to the contact's profile picture."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "Country code (e.g., \"US\", \"MY\") following ISO 3166-1 alpha-2."
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the custom field (e.g., \"Company Website\", \"Department\")."
+            },
+            "value": {
+              "type": "string",
+              "description": "Value of the custom field. Format based on field type:\n- Text: \"string\" (use quotation marks)\n- Number: 123 (without quotation marks)\n- Email: \"user@domain.com\"\n- URL: \"https://example.com\"\n- Date: \"yyyy-mm-dd\"\n- Time: \"HH:MM\" (24H format)\n- Checkbox: \"true\" or \"false\""
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "Add custom fields for the contact."
+      }
+    },
+    "required": [
+      "identifier",
+      "first_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "respond_io",
+    "action": "create_or_update_contact",
+    "input_map": {
+      "identifier": "identifier",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "phone": "phone",
+      "language": "language",
+      "profile_pic": "profilePic",
+      "country_code": "countryCode",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,105 @@
+{
+  "provider": "bitly",
+  "display_name": "Bitly",
+  "provider_description": "URL shortening and link management platform with analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Bitly is a Developer Tools platform. URL shortening and link management platform with analytics. This connector enables you to integrate Bitly into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.bitly.new_bitlink_created",
+  "version": "1",
+  "action": "new_bitlink_created",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new Bitlink is created.",
+  "tags": [
+    "marketing",
+    "bitly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "polling_interval": {
+        "type": "string",
+        "enum": [
+          "1",
+          "5",
+          "15",
+          "30",
+          "60"
+        ],
+        "description": "How frequently to check for new Bitlinks."
+      },
+      "group_guid": {
+        "description": "The group where the item will be managed."
+      },
+      "title_filter": {
+        "type": "string",
+        "description": "Only trigger for Bitlinks containing this text in their title."
+      },
+      "tag_filter": {
+        "type": "string",
+        "description": "Only trigger for Bitlinks containing this tag."
+      },
+      "include_archived": {
+        "type": "boolean",
+        "description": "Include archived Bitlinks in monitoring."
+      }
+    },
+    "required": [
+      "group_guid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bitly",
+    "action": "new_bitlink_created",
+    "input_map": {
+      "polling_interval": "pollingInterval",
+      "group_guid": "group_guid",
+      "title_filter": "titleFilter",
+      "tag_filter": "tagFilter",
+      "include_archived": "includeArchived"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

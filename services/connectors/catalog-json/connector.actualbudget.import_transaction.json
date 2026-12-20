@@ -1,0 +1,143 @@
+{
+  "provider": "actualbudget",
+  "display_name": "Actual Budget",
+  "provider_description": "Personal finance app",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "sync_id",
+          "label": "Sync ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "encryption_password",
+          "label": "End-to-end encryption password",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Actual Budget is a Finance & Accounting platform. Personal finance app. This connector enables you to integrate Actual Budget into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.actualbudget.import_transaction",
+  "version": "1",
+  "action": "import_transaction",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a transaction",
+  "tags": [
+    "accounting",
+    "actualbudget"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the account you want to import a transaction to"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date the transaction took place"
+      },
+      "payee_name": {
+        "type": "string",
+        "description": "Name of the payee"
+      },
+      "amount": {
+        "type": "number",
+        "description": "The dollar value of the transaction"
+      },
+      "category": {
+        "type": "string",
+        "description": "ID of the transaction category"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Additional notes about the transaction"
+      },
+      "imported_id": {
+        "type": "string",
+        "description": "Unique ID given by the bank for importing"
+      },
+      "transfer_id": {
+        "type": "string",
+        "description": "ID of the transaction in the other account for the transfer"
+      },
+      "cleared": {
+        "type": "boolean",
+        "description": "Flag indicating if the transaction has cleared or not"
+      },
+      "imported_payee": {
+        "type": "string",
+        "description": "Raw description when importing, representing the original value"
+      }
+    },
+    "required": [
+      "account_id",
+      "date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "actualbudget",
+    "action": "import_transaction",
+    "input_map": {
+      "account_id": "account_id",
+      "date": "date",
+      "payee_name": "payee_name",
+      "amount": "amount",
+      "category": "category",
+      "notes": "notes",
+      "imported_id": "imported_id",
+      "transfer_id": "transfer_id",
+      "cleared": "cleared",
+      "imported_payee": "imported_payee"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

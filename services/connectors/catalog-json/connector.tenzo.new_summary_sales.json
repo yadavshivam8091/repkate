@@ -1,0 +1,136 @@
+{
+  "provider": "tenzo",
+  "display_name": "Tenzo",
+  "provider_description": "Extract data and insights from the Tenzo platform for sales, forecasting, and analytics.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.gotenzo.com/o/authorize/",
+        "token_url": "https://auth.gotenzo.com/o/token/",
+        "scopes": [
+          "tenzo/area:read",
+          "tenzo/location:read",
+          "tenzo/sales:read",
+          "tenzo/sales/day:read",
+          "tenzo/sales/day/location:read",
+          "tenzo/sales/day/area:read",
+          "tenzo/sales/product:read",
+          "tenzo/sales/product/category:read",
+          "tenzo/sales/product/item:read",
+          "tenzo/sales/product/location:read",
+          "tenzo/sales/product/area:read",
+          "tenzo/sales/order:read",
+          "tenzo/sales/order/location:read",
+          "tenzo/sales/order/area:read",
+          "tenzo/sales/time_of_day:read",
+          "tenzo/sales/time_of_day/location:read",
+          "tenzo/sales/time_of_day/area:read",
+          "tenzo/forecast:read",
+          "tenzo/forecast/day/location:read",
+          "tenzo/forecast/time_of_day/location:read",
+          "tenzo/forecast/product/location:read",
+          "tenzo/schedule/calendar:read",
+          "tenzo/schedule/calendar:write",
+          "tenzo/schedule/event:read",
+          "tenzo/schedule/event:write",
+          "tenzo/analytics:read"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "Application ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Tenzo is a Forms & Surveys platform. Extract data and insights from the Tenzo platform for sales, forecasting, and analytics. This connector enables you to integrate Tenzo into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.tenzo.new_summary_sales",
+  "version": "1",
+  "action": "new_summary_sales",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when there is new daily sales data.",
+  "tags": [
+    "business_intelligence",
+    "tenzo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "location_id": {
+        "description": "Select the location to filter data"
+      },
+      "area_id": {
+        "description": "Select the area to filter data"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tenzo",
+    "action": "new_summary_sales",
+    "input_map": {
+      "location_id": "location_id",
+      "area_id": "area_id"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

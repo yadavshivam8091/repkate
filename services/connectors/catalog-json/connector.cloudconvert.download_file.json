@@ -1,0 +1,88 @@
+{
+  "provider": "cloudconvert",
+  "display_name": "CloudConvert",
+  "provider_description": "File conversion and processing platform supporting 200+ formats",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://cloudconvert.com/oauth/authorize",
+        "token_url": "https://cloudconvert.com/oauth/token",
+        "scopes": [
+          "task.read",
+          "task.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "CloudConvert is a Developer Tools platform. File conversion and processing platform supporting 200+ formats. This connector enables you to integrate CloudConvert into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cloudconvert.download_file",
+  "version": "1",
+  "action": "download_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Downloads output from a completed task",
+  "tags": [
+    "developer_tools",
+    "content_and_files",
+    "cloudconvert"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the CloudConvert task to retrieve"
+      },
+      "include": {
+        "type": "array",
+        "items": {},
+        "description": "Additional data to include in the response"
+      },
+      "store_file": {
+        "type": "boolean",
+        "description": "Download and store the output files in Activepieces"
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloudconvert",
+    "action": "download_file",
+    "input_map": {
+      "task_id": "task_id",
+      "include": "include",
+      "store_file": "store_file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

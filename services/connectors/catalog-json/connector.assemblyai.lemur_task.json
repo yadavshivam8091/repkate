@@ -1,0 +1,122 @@
+{
+  "provider": "assemblyai",
+  "display_name": "AssemblyAI",
+  "provider_description": "Transcribe and extract data from audio using AssemblyAI's Speech AI.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AssemblyAI is a AI / ML platform. Transcribe and extract data from audio using AssemblyAI's Speech AI. This connector enables you to integrate AssemblyAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.assemblyai.lemur_task",
+  "version": "1",
+  "action": "lemur_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Use the LeMUR task endpoint to input your own LLM prompt.",
+  "tags": [
+    "artificial_intelligence",
+    "assemblyai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your text to prompt the model to produce a desired output, including any context you want to pass into the model."
+      },
+      "transcript_ids": {
+        "type": "array",
+        "items": {},
+        "description": "A list of completed transcripts with text. Up to a maximum of 100 files or 100 hours, whichever is lower.\nUse either transcript_ids or input_text as input into LeMUR.\n"
+      },
+      "input_text": {
+        "type": "string",
+        "description": "Custom formatted transcript data. Maximum size is the context limit of the selected model, which defaults to 100000.\nUse either transcript_ids or input_text as input into LeMUR.\n"
+      },
+      "context": {
+        "type": "string",
+        "description": "Context to provide the model. This can be a string or a free-form JSON value."
+      },
+      "final_model": {
+        "type": "string",
+        "enum": [
+          "anthropic/claude-3-5-sonnet",
+          "anthropic/claude-3-opus",
+          "anthropic/claude-3-haiku",
+          "anthropic/claude-3-sonnet",
+          "anthropic/claude-2-1",
+          "anthropic/claude-2",
+          "default",
+          "anthropic/claude-instant-1-2",
+          "basic",
+          "assemblyai/mistral-7b"
+        ],
+        "description": "The model that is used for the final prompt after compression is performed.\n"
+      },
+      "max_output_size": {
+        "type": "number",
+        "description": "Max output size in tokens, up to 4000"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "The temperature to use for the model.\nHigher values result in answers that are more creative, lower values are more conservative.\nCan be any value between 0.0 and 1.0 inclusive.\n"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "assemblyai",
+    "action": "lemurTask",
+    "input_map": {
+      "prompt": "prompt",
+      "transcript_ids": "transcript_ids",
+      "input_text": "input_text",
+      "context": "context",
+      "final_model": "final_model",
+      "max_output_size": "max_output_size",
+      "temperature": "temperature"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

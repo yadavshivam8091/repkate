@@ -1,0 +1,89 @@
+{
+  "provider": "voipstudio",
+  "display_name": "VoIPstudio",
+  "provider_description": "VoIPstudio is a complete business phone system and scalable call center",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "VoIPstudio is a SMS & Telephony platform. VoIPstudio is a complete business phone system and scalable call center. This connector enables you to integrate VoIPstudio into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.voipstudio.make_acall",
+  "version": "1",
+  "action": "make_acall",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a call to a number in e164 format",
+  "tags": [
+    "communication",
+    "voipstudio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Destination number in e164 format"
+      },
+      "from": {
+        "type": "string",
+        "description": "User ID from which call should originate"
+      },
+      "caller_id": {
+        "type": "string",
+        "description": "Caller ID to use for the call. E164 number or 'anonymous'"
+      }
+    },
+    "required": [
+      "to"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "voipstudio",
+    "action": "makeACall",
+    "input_map": {
+      "to": "to",
+      "from": "from",
+      "caller_id": "caller_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

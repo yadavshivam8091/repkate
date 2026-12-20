@@ -1,0 +1,132 @@
+{
+  "provider": "famulor",
+  "display_name": "Famulor AI - Voice Agent",
+  "provider_description": "AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Famulor AI - Voice Agent is a SMS & Telephony platform. AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics. This connector enables you to integrate Famulor AI - Voice Agent into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.famulor.list_calls",
+  "version": "1",
+  "action": "list_calls",
+  "type": "action",
+  "category": "connector",
+  "description": "List calls with optional filters.",
+  "tags": [
+    "sales_and_crm",
+    "famulor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "initiated",
+          "ringing",
+          "busy",
+          "in-progress",
+          "ended",
+          "completed",
+          "ended_by_customer",
+          "ended_by_assistant",
+          "no-answer",
+          "failed"
+        ],
+        "description": "Filter by call status (optional)"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "inbound",
+          "outbound",
+          "web"
+        ],
+        "description": "Inbound, outbound, or web (optional)"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Filter by client phone number"
+      },
+      "assistant_id": {
+        "type": "number",
+        "description": "Filter by assistant ID"
+      },
+      "campaign_id": {
+        "type": "number",
+        "description": "Filter by campaign ID"
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Start date (YYYY-MM-DD)"
+      },
+      "date_to": {
+        "type": "string",
+        "description": "End date (YYYY-MM-DD)"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Results per page (1–100). API default is 15."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number (default 1)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "famulor",
+    "action": "listCalls",
+    "input_map": {
+      "status": "status",
+      "type": "type",
+      "phone_number": "phone_number",
+      "assistant_id": "assistant_id",
+      "campaign_id": "campaign_id",
+      "date_from": "date_from",
+      "date_to": "date_to",
+      "per_page": "per_page",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

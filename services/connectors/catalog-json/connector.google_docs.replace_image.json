@@ -1,0 +1,120 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.replace_image",
+  "version": "1",
+  "action": "replace_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Replace an existing inline image in a Google Docs document with a new image from a URI.",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document containing the image to replace."
+      },
+      "image_object_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The object ID of the inline image to replace. This is a hidden ID found in the document's inlineObjects map — obtain it by calling Read Document and inspecting the inlineObjects field."
+      },
+      "uri": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A publicly accessible URL of the replacement image. Google must be able to fetch this URL at the time of the call."
+      }
+    },
+    "required": [
+      "document_id",
+      "image_object_id",
+      "uri"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "image_object_id": {
+        "description": "Image Object ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "replace_image",
+    "input_map": {
+      "document_id": "documentId",
+      "image_object_id": "imageObjectId",
+      "uri": "uri"
+    },
+    "output_map": {
+      "success": "success",
+      "document_id": "documentId",
+      "image_object_id": "imageObjectId"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,120 @@
+{
+  "provider": "pinecone",
+  "display_name": "Pinecone",
+  "provider_description": "Manage vector databases, store embeddings, and perform similarity searches",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Pinecone is a Forms & Surveys platform. Manage vector databases, store embeddings, and perform similarity searches. This connector enables you to integrate Pinecone into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.pinecone.delete_vector",
+  "version": "1",
+  "action": "delete_vector",
+  "type": "action",
+  "category": "connector",
+  "description": "Delete vectors by ID from a namespace.",
+  "tags": [
+    "artificial_intelligence",
+    "pinecone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "index_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the index to delete vectors from"
+      },
+      "index_host": {
+        "type": "string",
+        "description": "The unique host for the index (optional, see Pinecone docs for targeting an index)"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "The namespace to delete vectors from (e.g., \"example-namespace\")"
+      },
+      "delete_mode": {
+        "type": "string",
+        "enum": [
+          "one",
+          "many",
+          "all",
+          "filter"
+        ],
+        "description": "Choose how to delete vectors"
+      },
+      "id": {
+        "type": "string",
+        "description": "The ID of the vector to delete (for single vector deletion)"
+      },
+      "ids": {
+        "type": "array",
+        "items": {},
+        "description": "Array of vector IDs to delete (e.g., [\"id-2\", \"id-3\"])"
+      },
+      "confirm_delete_all": {
+        "type": "boolean",
+        "description": "Check this box to confirm you want to delete ALL vectors in the namespace"
+      },
+      "filter": {
+        "description": "Metadata filter expression to select vectors to delete. Examples:\n• {\"genre\": {\"$eq\": \"documentary\"}}\n• {\"year\": {\"$gt\": 2019}}\n• {\"$and\": [{\"genre\": \"comedy\"}, {\"year\": {\"$gte\": 2020}}]}"
+      }
+    },
+    "required": [
+      "index_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinecone",
+    "action": "delete_vector",
+    "input_map": {
+      "index_name": "indexName",
+      "index_host": "indexHost",
+      "namespace": "namespace",
+      "delete_mode": "deleteMode",
+      "id": "id",
+      "ids": "ids",
+      "confirm_delete_all": "confirmDeleteAll",
+      "filter": "filter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

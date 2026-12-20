@@ -1,0 +1,101 @@
+{
+  "provider": "close",
+  "display_name": "Close",
+  "provider_description": "Sales automation and CRM integration for Close",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Close is a CRM platform. Sales automation and CRM integration for Close. This connector enables you to integrate Close into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.close.find_contact",
+  "version": "1",
+  "action": "find_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for contacts by name, email, or other criteria with advanced filtering",
+  "tags": [
+    "close"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "name",
+          "email",
+          "phone",
+          "lead_id"
+        ],
+        "description": "Search Type"
+      },
+      "search_query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search Query"
+      },
+      "match_type": {
+        "type": "string",
+        "enum": [
+          "contains",
+          "exact",
+          "starts",
+          "ends"
+        ],
+        "description": "Match Type"
+      }
+    },
+    "required": [
+      "search_type",
+      "search_query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "close",
+    "action": "find_contact",
+    "input_map": {
+      "search_type": "search_type",
+      "search_query": "search_query",
+      "match_type": "match_type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

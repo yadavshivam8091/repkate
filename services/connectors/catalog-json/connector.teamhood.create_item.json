@@ -1,0 +1,157 @@
+{
+  "provider": "teamhood",
+  "display_name": "Teamhood",
+  "provider_description": "Visual project management for boards, tasks, and timelogs in Teamhood.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamhood is a Project Management platform. Visual project management for boards, tasks, and timelogs in Teamhood. This connector enables you to integrate Teamhood into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamhood.create_item",
+  "version": "1",
+  "action": "create_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new item (task) in a Teamhood board.",
+  "tags": [
+    "productivity",
+    "teamhood"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "Select a Teamhood workspace."
+      },
+      "board_id": {
+        "description": "Select a board in the chosen workspace."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the item."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description for the item. Plain text or HTML."
+      },
+      "row_id": {
+        "description": "Select a swimlane row on the selected board. Rows group items horizontally on a Kanban board."
+      },
+      "status_id": {
+        "description": "The status column on the board (e.g. To Do, In Progress, Done)."
+      },
+      "assigned_user_id": {
+        "description": "The user this item is assigned to."
+      },
+      "owner_id": {
+        "description": "The user who owns this item."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "When work on this item should start."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "When this item is due."
+      },
+      "estimation": {
+        "type": "number",
+        "description": "Estimated effort to complete the item, in hours."
+      },
+      "budget": {
+        "type": "number",
+        "description": "Budget allocated for this item."
+      },
+      "progress": {
+        "type": "number",
+        "description": "Percentage of work completed, between 0 and 100. Leave empty to track progress automatically."
+      },
+      "milestone": {
+        "type": "boolean",
+        "description": "Mark this item as a milestone."
+      },
+      "completed": {
+        "type": "boolean",
+        "description": "Create the item as already completed."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "List of tag names to attach to the item."
+      }
+    },
+    "required": [
+      "workspace_id",
+      "board_id",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamhood",
+    "action": "create_item",
+    "input_map": {
+      "workspace_id": "workspaceId",
+      "board_id": "boardId",
+      "title": "title",
+      "description": "description",
+      "row_id": "rowId",
+      "status_id": "statusId",
+      "assigned_user_id": "assignedUserId",
+      "owner_id": "ownerId",
+      "start_date": "startDate",
+      "due_date": "dueDate",
+      "estimation": "estimation",
+      "budget": "budget",
+      "progress": "progress",
+      "milestone": "milestone",
+      "completed": "completed",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

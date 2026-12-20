@@ -1,0 +1,159 @@
+{
+  "provider": "valyu",
+  "display_name": "Valyu",
+  "provider_description": "Search the web, research papers, and proprietary datasets with intelligent query processing.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Valyu is a AI / ML platform. Search the web, research papers, and proprietary datasets with intelligent query processing. This connector enables you to integrate Valyu into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.valyu.create_batch",
+  "version": "1",
+  "action": "create_batch",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a batch for processing multiple DeepResearch tasks with shared configuration.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "valyu"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Optional name for the batch."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "fast",
+          "standard",
+          "heavy"
+        ],
+        "description": "DeepResearch mode for all tasks in this batch."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "markdown_pdf",
+          "structured"
+        ],
+        "description": "Default output format for all tasks."
+      },
+      "structured_options": {
+        "description": "Structured Output Options"
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "web",
+          "proprietary"
+        ],
+        "description": "Search type for all tasks."
+      },
+      "included_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "web",
+            "academic",
+            "finance",
+            "patent",
+            "transportation",
+            "politics",
+            "legal"
+          ]
+        },
+        "description": "Restrict search to specific source types."
+      },
+      "excluded_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "web",
+            "academic",
+            "finance",
+            "patent",
+            "transportation",
+            "politics",
+            "legal"
+          ]
+        },
+        "description": "Exclude specific source types from search."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Filter content published on or after this date (YYYY-MM-DD)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Filter content published on or before this date (YYYY-MM-DD)."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "HTTPS URL to receive notifications when the batch completes."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "valyu",
+    "action": "create_batch",
+    "input_map": {
+      "name": "name",
+      "mode": "mode",
+      "output_format": "output_format",
+      "structured_options": "structuredOptions",
+      "search_type": "search_type",
+      "included_sources": "included_sources",
+      "excluded_sources": "excluded_sources",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "webhook_url": "webhook_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

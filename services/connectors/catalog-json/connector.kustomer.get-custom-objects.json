@@ -1,0 +1,84 @@
+{
+  "provider": "kustomer",
+  "display_name": "Kustomer",
+  "provider_description": "Create and manage Kustomer customers, conversations, and custom objects.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Kustomer is a CRM platform. Create and manage Kustomer customers, conversations, and custom objects. This connector enables you to integrate Kustomer into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.kustomer.get-custom-objects",
+  "version": "1",
+  "action": "get-custom-objects",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves all custom objects (KObjects) for a given class in Kustomer.",
+  "tags": [
+    "customer_support",
+    "kustomer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "klass_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The API name of the custom object class to fetch (e.g. \"order\", \"ticket\"). You can find this in Kustomer under Settings > Custom Objects — it is the lowercase identifier, not the display label."
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Only return objects created or updated on or after this date. Use ISO 8601 format (e.g. \"2024-01-15T00:00:00.000Z\"). Leave empty to return all objects."
+      }
+    },
+    "required": [
+      "klass_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kustomer",
+    "action": "get-custom-objects",
+    "input_map": {
+      "klass_name": "klassName",
+      "from_date": "fromDate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,173 @@
+{
+  "provider": "jina_ai",
+  "display_name": "Jina AI",
+  "provider_description": "AI-powered web content extraction, search, and classification",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Jina AI is a AI / ML platform. AI-powered web content extraction, search, and classification. This connector enables you to integrate Jina AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jina_ai.web_search_summarization",
+  "version": "1",
+  "action": "web_search_summarization",
+  "type": "action",
+  "category": "connector",
+  "description": "Perform a web search and retrieve summarized results using the Reader API.",
+  "tags": [
+    "artificial_intelligence",
+    "jina_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The search query to perform."
+      },
+      "read_full_content": {
+        "type": "boolean",
+        "description": "Visit every URL in the search result and return the full content using Reader. Toggle on to enable more Reader-specific options."
+      },
+      "json_response": {
+        "type": "boolean",
+        "description": "The response will be in JSON format, containing the URL, title, content, and timestamp (if available). In Search mode, it returns a list of five entries, each following the described JSON structure."
+      },
+      "fetch_favicons": {
+        "type": "boolean",
+        "description": "This will fetch the favicon of each URL in the SERP and include them in the response as image URI, useful for UI rendering."
+      },
+      "preferred_country": {
+        "type": "string",
+        "enum": [
+          "Default",
+          "US",
+          "CA",
+          "MX",
+          "GB",
+          "DE",
+          "FR",
+          "JP",
+          "CN",
+          "IN",
+          "BR",
+          "AU",
+          "IT",
+          "ES",
+          "KR",
+          "NL",
+          "CH",
+          "SE",
+          "IE",
+          "SG",
+          "IL",
+          "SA",
+          "ZA",
+          "AE"
+        ],
+        "description": "The country to use for the search. It's a two-letter country code."
+      },
+      "preferred_location": {
+        "type": "string",
+        "description": "From where you want the search query to originate. It is recommended to specify location at the city level in order to simulate a real user's search."
+      },
+      "preferred_language": {
+        "type": "string",
+        "enum": [
+          "Default",
+          "en",
+          "es",
+          "fr",
+          "de",
+          "ja",
+          "zh-cn",
+          "hi",
+          "pt",
+          "it",
+          "ko",
+          "nl",
+          "ar",
+          "sv",
+          "iw",
+          "af"
+        ],
+        "description": "The language to use for the search. It's a two-letter language code."
+      },
+      "pagination": {
+        "type": "number",
+        "description": "The result offset. It skips the given number of results. It's used for pagination."
+      },
+      "in_site_search": {
+        "type": "string",
+        "description": "Returns the search results only from the specified website or domain. By default it searches the entire web."
+      },
+      "bypass_cached_content": {
+        "type": "boolean",
+        "description": "Our API caches URL contents for a certain amount of time. Set it to true to ignore the cached result and fetch the content from the URL directly."
+      },
+      "eu_compliance": {
+        "type": "boolean",
+        "description": "All infrastructure and data processing operations reside entirely within EU jurisdiction."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jina_ai",
+    "action": "web_search_summarization",
+    "input_map": {
+      "query": "query",
+      "read_full_content": "read_full_content",
+      "json_response": "json_response",
+      "fetch_favicons": "fetch_favicons",
+      "preferred_country": "preferred_country",
+      "preferred_location": "preferred_location",
+      "preferred_language": "preferred_language",
+      "pagination": "pagination",
+      "in_site_search": "in_site_search",
+      "bypass_cached_content": "bypass_cached_content",
+      "eu_compliance": "eu_compliance"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

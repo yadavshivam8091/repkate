@@ -1,0 +1,100 @@
+{
+  "provider": "bluesky",
+  "display_name": "Bluesky",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "pds_host",
+          "label": "PDS Host",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "identifier",
+          "label": "Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Bluesky is a Social Media platform. This connector enables you to integrate Bluesky into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.bluesky.repost_post",
+  "version": "1",
+  "action": "repost_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Share someone else's post to your timeline",
+  "tags": [
+    "communication",
+    "bluesky"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "selection_method": {
+        "type": "string",
+        "enum": [
+          "timeline",
+          "manual"
+        ],
+        "description": "How to choose the post"
+      },
+      "post_selection": {
+        "description": "Choose from your recent timeline posts (only when \"From my timeline\" is selected above)"
+      },
+      "post_url": {
+        "type": "string",
+        "description": "Paste the Bluesky post URL"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bluesky",
+    "action": "repostPost",
+    "input_map": {
+      "selection_method": "selectionMethod",
+      "post_selection": "postSelection",
+      "post_url": "postUrl"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,109 @@
+{
+  "provider": "microsoft_onenote",
+  "display_name": "Microsoft OneNote",
+  "provider_description": "Microsoft OneNote is a note-taking app that allows you to create, edit, and share notes with others.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Notes.ReadWrite",
+          "User.Read",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Microsoft OneNote is a Productivity platform. Microsoft OneNote is a note-taking app that allows you to create, edit, and share notes with others. This connector enables you to integrate Microsoft OneNote into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.microsoft_onenote.create_image_note",
+  "version": "1",
+  "action": "create_image_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a note containing an embedded image via a public image URL.",
+  "tags": [
+    "productivity",
+    "microsoft_onenote"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "notebook_id": {
+        "description": "The notebook to create the image note in."
+      },
+      "section_id": {
+        "description": "The section to create the image note in."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the image note page."
+      },
+      "image_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The public URL of the image to embed (must be publicly accessible)."
+      },
+      "image_width": {
+        "type": "number",
+        "description": "The width of the image in pixels (optional)."
+      },
+      "image_alt_text": {
+        "type": "string",
+        "description": "Alternative text for the image (for accessibility)."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description text to include with the image."
+      }
+    },
+    "required": [
+      "notebook_id",
+      "section_id",
+      "title",
+      "image_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_onenote",
+    "action": "create_image_note",
+    "input_map": {
+      "notebook_id": "notebook_id",
+      "section_id": "section_id",
+      "title": "title",
+      "image_url": "image_url",
+      "image_width": "image_width",
+      "image_alt_text": "image_alt_text",
+      "description": "description"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

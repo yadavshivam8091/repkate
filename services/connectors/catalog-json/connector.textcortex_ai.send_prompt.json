@@ -1,0 +1,225 @@
+{
+  "provider": "textcortex_ai",
+  "display_name": "TextCortex AI",
+  "provider_description": "AI-powered writing assistant for content creation, code generation, translations, and more using multiple AI models.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "TextCortex AI is a AI / ML platform. AI-powered writing assistant for content creation, code generation, translations, and more using multiple AI models. This connector enables you to integrate TextCortex AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.textcortex_ai.send_prompt",
+  "version": "1",
+  "action": "send_prompt",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a custom prompt to TextCortex AI and generate a completion.",
+  "tags": [
+    "artificial_intelligence",
+    "textcortex_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the beginning of your text and AI will complete it (e.g., \"The benefits of renewable energy are\")"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "gpt-4o",
+          "gpt-4-1",
+          "gpt-5",
+          "gpt-4o-mini",
+          "o1-mini",
+          "o1-preview",
+          "o1",
+          "o3-mini",
+          "o3",
+          "o4-mini",
+          "claude-3-haiku",
+          "claude-3-5-sonnet",
+          "claude-3-7-sonnet",
+          "claude-3-7-sonnet-thinking",
+          "claude-4-sonnet",
+          "claude-4-sonnet-thinking",
+          "claude-3-5-haiku",
+          "mistral-small",
+          "mistral-large",
+          "deepseek-r1",
+          "kimi-k2",
+          "gemini-2-0-flash",
+          "gemini-2-5-pro",
+          "gemini-2-5-flash",
+          "gemini-2-5-flash-thinking",
+          "grok-2",
+          "grok-4"
+        ],
+        "description": "The language model to use"
+      },
+      "formality": {
+        "type": "string",
+        "enum": [
+          "default",
+          "more",
+          "less",
+          "prefer_more",
+          "prefer_less"
+        ],
+        "description": "The formality of the generated text"
+      },
+      "source_lang": {
+        "type": "string",
+        "enum": [
+          "en",
+          "auto",
+          "es",
+          "fr",
+          "de",
+          "it",
+          "pt",
+          "nl",
+          "ro",
+          "uk",
+          "ru",
+          "pl",
+          "tr",
+          "cs",
+          "hu",
+          "bg",
+          "hr",
+          "sr",
+          "sk",
+          "sl",
+          "sv",
+          "no",
+          "da",
+          "fi",
+          "el",
+          "ar",
+          "he",
+          "hi",
+          "zh",
+          "ja",
+          "ko",
+          "th",
+          "vi",
+          "id",
+          "ms"
+        ],
+        "description": "The language of the source text"
+      },
+      "target_lang": {
+        "type": "string",
+        "enum": [
+          "en",
+          "en-gb",
+          "es",
+          "fr",
+          "de",
+          "pt-br",
+          "pt",
+          "it",
+          "nl",
+          "ro",
+          "uk",
+          "ru",
+          "pl",
+          "tr",
+          "cs",
+          "hu",
+          "bg",
+          "hr",
+          "sr",
+          "sk",
+          "sl",
+          "sv",
+          "no",
+          "da",
+          "fi",
+          "el",
+          "ar",
+          "he",
+          "hi",
+          "zh",
+          "ja",
+          "ko",
+          "th",
+          "vi",
+          "id",
+          "ms"
+        ],
+        "description": "The language for the generated text"
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "Maximum length of generated text (1-4096 tokens)"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls creativity (0.0-2.0). Higher values = more creative, lower = more focused."
+      },
+      "n": {
+        "type": "number",
+        "description": "How many completions to generate (1-5)"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "textcortex_ai",
+    "action": "send_prompt",
+    "input_map": {
+      "text": "text",
+      "model": "model",
+      "formality": "formality",
+      "source_lang": "source_lang",
+      "target_lang": "target_lang",
+      "max_tokens": "max_tokens",
+      "temperature": "temperature",
+      "n": "n"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

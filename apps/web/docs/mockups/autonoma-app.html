@@ -1,0 +1,595 @@
+<title>Autonoma</title>
+<style>
+  :root{
+    --canvas:#FBFAF7; --panel:#F3F1EA; --card:#FFFFFF;
+    --ink:#1C1B18; --muted:#75706A; --faint:#9A958C;
+    --line:#EAE6DE; --line-soft:#F2EFE8;
+    --accent:#0F766E; --accent-ink:#0C5E58; --accent-wash:#E7F2F0; --accent-wash2:#D2E7E3;
+    --green:#15803D; --green-wash:#E9F7EE; --amber:#B45309; --amber-wash:#FAF0DF; --red:#B42318; --red-wash:#FBEBE9;
+    --r:14px; --r-sm:10px;
+    --sh:0 1px 2px rgba(28,27,24,.04),0 10px 30px -16px rgba(28,27,24,.16);
+    --sh-pop:0 18px 50px -16px rgba(28,27,24,.30);
+    --f:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --m:"SFMono-Regular","SF Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:var(--f);color:var(--ink);background:var(--canvas);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .app{display:flex;height:100vh;overflow:hidden}
+  button{font-family:var(--f);cursor:pointer}
+  .hide{display:none!important}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#e2ddd2;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+  /* buttons */
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px/1 var(--f);padding:10px 16px;border-radius:var(--r-sm);display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:var(--panel)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-ink)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:var(--panel)}
+  .btn.sm{padding:8px 12px;font-size:12.5px}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 var(--f);padding:4px 9px;border-radius:20px}
+  .pill .d{width:6px;height:6px;border-radius:50%}
+  .pill.ok{background:var(--green-wash);color:var(--green)}.pill.ok .d{background:var(--green)}
+  .pill.run{background:var(--accent-wash);color:var(--accent-ink)}.pill.run .d{background:var(--accent)}
+  .pill.warn{background:var(--amber-wash);color:var(--amber)}.pill.warn .d{background:var(--amber)}
+  .pill.err{background:var(--red-wash);color:var(--red)}.pill.err .d{background:var(--red)}
+  .pill.idle{background:var(--line-soft);color:var(--muted)}.pill.idle .d{background:var(--faint)}
+
+  /* ============ SIDEBAR ============ */
+  .side{flex:0 0 248px;background:var(--canvas);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+  .brand{display:flex;align-items:center;gap:11px;padding:6px 8px 18px;font-weight:700;font-size:16.5px;letter-spacing:-.02em}
+  .brand .mk{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+  .brand .mk b{display:block;width:13px;height:13px;border-radius:50% 50% 50% 2px;background:var(--accent);transform:rotate(8deg)}
+  .newbtn{width:100%;justify-content:center;margin-bottom:18px}
+  .nav{display:flex;flex-direction:column;gap:2px;list-style:none;margin:0;padding:0}
+  .nav a{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:var(--r-sm);color:var(--muted);text-decoration:none;font-weight:550;font-size:14px}
+  .nav a:hover{background:var(--panel);color:var(--ink)}
+  .nav a.on{background:var(--accent-wash);color:var(--accent-ink);font-weight:650}
+  .nav a svg{width:18px;height:18px;flex:0 0 18px}
+  .nav .sec{font:700 11px/1 var(--f);text-transform:uppercase;letter-spacing:.07em;color:var(--faint);padding:16px 11px 6px}
+  .side .grow{flex:1}
+  .uc{display:flex;align-items:center;gap:10px;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--card)}
+  .uc .av{width:30px;height:30px;border-radius:8px;background:var(--accent-wash2);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .uc .nm{font-weight:650;font-size:13px}.uc .em{font-size:12px;color:var(--faint)}
+
+  /* ============ MAIN ============ */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--canvas)}
+  .top{display:flex;align-items:center;gap:14px;height:64px;flex:0 0 64px;padding:0 28px;border-bottom:1px solid var(--line)}
+  .top h1{font-size:18px;font-weight:680;letter-spacing:-.02em;margin:0}
+  .top .crumb{color:var(--faint);font-weight:550}
+  .top .sp{flex:1}
+  .scrollarea{flex:1;overflow-y:auto}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 28px 60px}
+  .page{display:none}.page.on{display:block}
+
+  .h-disp{font-size:30px;font-weight:600;letter-spacing:-.03em;margin:0 0 4px}
+  .h-sub{color:var(--muted);font-size:15px;margin:0 0 28px}
+  .sec-h{display:flex;align-items:center;margin:30px 0 14px}
+  .sec-h h2{font-size:15px;font-weight:680;margin:0;letter-spacing:-.01em}
+  .sec-h .sp{flex:1}
+  .sec-h a{color:var(--accent-ink);font-weight:600;font-size:13px;text-decoration:none}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{padding:18px 18px 16px}
+  .stat .k{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .stat .k svg{width:16px;height:16px;color:var(--accent)}
+  .stat .v{font-size:28px;font-weight:680;letter-spacing:-.02em;margin-top:10px}
+  .stat .t{font-size:12.5px;color:var(--faint);margin-top:3px}
+
+  /* table/list */
+  .list{overflow:hidden}
+  .row{display:flex;align-items:center;gap:14px;padding:15px 18px;border-top:1px solid var(--line-soft)}
+  .row:first-child{border-top:0}
+  .row:hover{background:var(--canvas)}
+  .row .nm{font-weight:600;font-size:14px}
+  .row .m-sub{font-size:12.5px;color:var(--faint)}
+  .row .sp{flex:1}
+  .row .col{font-size:13px;color:var(--muted);min-width:96px}
+  .dotmark{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  .thead{display:flex;gap:14px;padding:10px 18px;font:700 11px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+  .thead .sp{flex:1}.thead .col{min-width:96px}
+
+  .bars{height:6px;width:90px;background:var(--line-soft);border-radius:6px;overflow:hidden}
+  .bars i{display:block;height:100%;background:var(--accent);border-radius:6px}
+
+  /* templates */
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tcard{padding:18px}
+  .tcard .ic{width:40px;height:40px;border-radius:11px;background:var(--accent-wash);display:grid;place-items:center;margin-bottom:14px}
+  .tcard .ic svg{width:20px;height:20px;color:var(--accent-ink)}
+  .tcard h3{font-size:14.5px;margin:0 0 4px;font-weight:680}
+  .tcard p{font-size:13px;color:var(--muted);margin:0 0 14px;min-height:38px}
+  .tcard .meta{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:8px}
+
+  /* provider tile */
+  .lg{width:18px;height:18px;border-radius:5px;background:var(--line-soft);display:grid;place-items:center;flex:0 0 18px}
+  .lg svg{width:12px;height:12px;display:block}
+  .lg.big{width:38px;height:38px;border-radius:10px}.lg.big svg{width:21px;height:21px}
+
+  /* ============ BUILD (chat-first) ============ */
+  .chatpage{display:flex;flex-direction:column;height:100%}
+  .chat-scroll{flex:1;overflow-y:auto}
+  .thread{max-width:720px;margin:0 auto;padding:34px 24px 10px}
+  .greet{text-align:center;padding:30px 0 26px}
+  .greet .em{width:46px;height:46px;border-radius:13px;background:var(--ink);display:inline-grid;place-items:center;margin-bottom:16px}
+  .greet .em b{width:18px;height:18px;border-radius:50% 50% 50% 3px;background:var(--accent);display:block;transform:rotate(8deg)}
+  .greet h2{font-size:25px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
+  .greet p{color:var(--muted);margin:0;font-size:15px}
+  .msg{display:flex;gap:13px;margin-bottom:22px}
+  .msg .av{width:28px;height:28px;border-radius:8px;flex:0 0 28px;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+  .msg.bot .av{background:var(--ink);color:#fff}
+  .msg.bot .av b{width:11px;height:11px;border-radius:50% 50% 50% 2px;background:var(--accent);display:block;transform:rotate(8deg)}
+  .msg.user{flex-direction:row-reverse}
+  .msg.user .av{background:var(--accent-wash2);color:var(--accent-ink)}
+  .msg .c{min-width:0;max-width:88%}
+  .msg.user .c{display:flex;flex-direction:column;align-items:flex-end}
+  .who{font-weight:650;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .bubble{font-size:14.5px;color:#34322c}
+  .bubble p{margin:0 0 8px}.bubble p:last-child{margin:0}
+  .msg.user .bubble{background:var(--accent-wash);border:1px solid var(--accent-wash2);color:var(--accent-ink);padding:10px 14px;border-radius:14px;border-top-right-radius:5px}
+  .inlchip{display:inline-flex;align-items:center;gap:5px;background:var(--accent-wash);color:var(--accent-ink);border:1px solid var(--accent-wash2);border-radius:7px;padding:1px 7px 1px 4px;font-weight:600;font-size:13px}
+  .qrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+  .qchip{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:9px 15px;font-weight:600;font-size:13px;color:var(--ink)}
+  .qchip:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
+
+  /* inline workflow summary (collapsed, links to its own page) */
+  .wfsum{border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh);overflow:hidden;margin-top:6px}
+  .wfsum .hh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
+  .wfsum .hh .t{font-weight:680;font-size:14px}
+  .wfsum .hh .sp{flex:1}
+  .wfsum .st{display:flex;align-items:center;gap:11px;padding:11px 16px;border-top:1px solid var(--line-soft);font-size:13.5px}
+  .wfsum .st:first-of-type{border-top:0}
+  .wfsum .st .n{width:20px;height:20px;border-radius:50%;flex:0 0 20px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--line-soft);color:var(--muted)}
+  .wfsum .st.done .n{background:var(--green-wash);color:var(--green)}
+  .wfsum .st .l{font-weight:550;flex:1}
+  .wfsum .foot{padding:12px 16px;display:flex;gap:10px;align-items:center;background:var(--canvas)}
+
+  /* gate card */
+  .gate{border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh);padding:16px;margin-top:6px}
+  .gate .gk{font:700 11px/1 var(--f);text-transform:uppercase;letter-spacing:.05em;color:var(--accent-ink);margin-bottom:11px}
+  .gate .prov{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+  .gate .prov .t{font-weight:650;font-size:14px}.gate .prov .s{font-size:12.5px;color:var(--faint)}
+  .gate .q{font-weight:600;font-size:14.5px;margin-bottom:13px}
+  .gate .opts{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+  .gopt{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;background:var(--card);text-align:left}
+  .gopt:hover{border-color:var(--accent);background:var(--accent-wash)}
+  .gopt .r{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);flex:0 0 17px}
+  .gopt.sel .r{border-color:var(--accent);background:radial-gradient(var(--accent) 42%,#fff 46%)}
+  .gopt .ol{font-weight:600;font-size:13.5px}.gopt .od{font-size:12px;color:var(--faint)}
+  .grow-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+
+  /* composer */
+  .comp-dock{flex:0 0 auto;padding:12px 24px 22px;background:linear-gradient(transparent,var(--canvas) 22%)}
+  .comp{max-width:720px;margin:0 auto;position:relative}
+  .composer{border:1.5px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+  .composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-wash)}
+  .editor{min-height:30px;max-height:150px;overflow-y:auto;padding:15px 16px 6px;font-size:15px;outline:0}
+  .editor:empty:before{content:attr(data-ph);color:var(--faint)}
+  .editor .tok{display:inline-flex;align-items:center;gap:5px;background:var(--accent-wash);color:var(--accent-ink);border:1px solid var(--accent-wash2);border-radius:7px;padding:1px 4px;font-weight:600;font-size:13.5px;margin:0 2px}
+  .editor .tok.warn{background:var(--amber-wash);border-color:#ecd6a8;color:var(--amber)}
+  .editor .tok .x{border:0;background:none;color:inherit;font-weight:800;cursor:pointer;width:18px;height:18px;border-radius:5px}
+  .editor .tok .x:hover{background:rgba(0,0,0,.06)}
+  .crow{display:flex;align-items:center;gap:8px;padding:6px 10px 9px 12px}
+  .crow .pill-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;font:600 12.5px/1 var(--f);color:var(--muted);background:var(--card)}
+  .crow .pill-btn:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
+  .crow .pill-btn svg{width:14px;height:14px}
+  .crow .sp{flex:1}
+  .crow .send{width:34px;height:34px;border-radius:10px;border:0;background:var(--accent);color:#fff;display:grid;place-items:center}
+  .crow .send:hover{background:var(--accent-ink)}
+  .comp-hint{text-align:center;font-size:12px;color:var(--faint);margin-top:10px}
+  .comp-hint b{color:var(--muted)}
+
+  /* skill picker */
+  .picker{position:absolute;left:0;right:0;bottom:calc(100% + 10px);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-pop);overflow:hidden;display:none}
+  .picker.on{display:block}
+  .pk-h{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line-soft);color:var(--faint)}
+  .pk-h input{border:0;outline:0;font:550 14px/1 var(--f);flex:1;color:var(--ink);background:none}
+  .pk-l{max-height:300px;overflow-y:auto;padding:6px}
+  .pk-g{font:700 10.5px/1 var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:9px 11px 5px}
+  .pk-i{display:flex;align-items:center;gap:13px;padding:10px 11px;border-radius:var(--r-sm);width:100%;text-align:left;border:0;background:none}
+  .pk-i.active,.pk-i:hover{background:var(--accent-wash)}
+  .pk-i[aria-disabled=true]{opacity:.62}
+  .pk-i .nm{font-weight:650;font-size:14px;display:flex;align-items:center;gap:8px}
+  .pk-i .ds{font-size:12.5px;color:var(--faint)}
+  .pk-i .m{flex:1;min-width:0}
+  .pk-i .rf{font:500 11px/1 var(--m);color:var(--faint)}
+  .badge{font:650 10.5px/1 var(--f);padding:3px 8px;border-radius:20px}
+  .badge.ok{background:var(--green-wash);color:var(--green)}.badge.need{background:var(--amber-wash);color:var(--amber)}
+  .pk-f{border-top:1px solid var(--line-soft);padding:6px}
+  .pk-new{display:flex;align-items:center;gap:13px;padding:10px 11px;border-radius:var(--r-sm);width:100%;text-align:left;border:0;background:none;font-weight:600;color:var(--accent-ink)}
+  .pk-new:hover{background:var(--accent-wash)}
+  .pk-new .lg{background:var(--accent-wash2);color:var(--accent-ink);font-weight:600;font-size:16px}
+
+  /* ============ GRAPH PAGE ============ */
+  .flow{max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+  .node{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--sh);width:100%;text-align:left}
+  .node:hover{border-color:var(--accent-wash2)}
+  .node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash),var(--sh)}
+  .node .nt{display:flex;align-items:center;gap:13px}
+  .node .ix{width:28px;height:28px;border-radius:9px;flex:0 0 28px;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:var(--line-soft);color:var(--muted)}
+  .node.done .ix{background:var(--green-wash);color:var(--green)}.node.run .ix{background:var(--accent-wash);color:var(--accent-ink)}.node.gate .ix{background:var(--amber-wash);color:var(--amber)}
+  .node .nm{font-weight:650;font-size:14.5px}
+  .node .tl{font:500 12px/1 var(--m);color:var(--faint);margin-top:3px}
+  .node .use{margin-top:11px;margin-left:41px;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:9px;padding:7px 12px;color:var(--faint);font-weight:600;font-size:12.5px;background:var(--card)}
+  .node .use:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
+  .node .use b{color:var(--ink)}
+  .node .filled{margin-top:11px;margin-left:41px;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--accent-wash2);background:var(--accent-wash);color:var(--accent-ink);border-radius:9px;padding:6px 10px;font-weight:600;font-size:12.5px}
+  .edge{width:2px;height:22px;background:var(--line);margin:0 auto}
+  .edge.flow{background:repeating-linear-gradient(var(--accent) 0 5px,transparent 5px 10px);animation:dash .6s linear infinite}
+  @keyframes dash{to{background-position:0 10px}}
+  .gadd{margin:22px auto 0;display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:11px;padding:11px 16px;color:var(--muted);font-weight:600;font-size:13px;background:var(--card)}
+  .gadd:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
+
+  /* ============ RUN PAGE ============ */
+  .runwrap{display:flex;height:100%;min-height:0}
+  .runsteps{flex:0 0 230px;border-right:1px solid var(--line);padding:22px 18px;overflow-y:auto}
+  .runsteps h3{font:700 11px/1 var(--f);text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin:0 0 14px}
+  .rstep{display:flex;gap:12px;padding:10px 9px;border-radius:var(--r-sm)}
+  .rstep.cur{background:var(--accent-wash)}
+  .rstep .rd{width:18px;height:18px;border-radius:50%;flex:0 0 18px;display:grid;place-items:center;margin-top:1px}
+  .rstep.done .rd{background:var(--green);color:#fff}.rstep.cur .rd{background:var(--accent);color:#fff}.rstep.todo .rd{background:var(--card);border:1.5px solid var(--line)}
+  .rstep .rt{font-weight:600;font-size:13.5px}.rstep.cur .rt{color:var(--accent-ink)}
+  .rstep .rdd{font-size:12px;color:var(--faint)}
+  .runstage{flex:1;display:flex;flex-direction:column;min-width:0;padding:22px}
+  .stagehead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .stagehead .t{font-weight:680;font-size:15px}
+  .browser{flex:1;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;background:var(--card);box-shadow:var(--sh)}
+  .brbar{height:40px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px}
+  .brbar i{width:10px;height:10px;border-radius:50%;background:#d8d2c6}
+  .brurl{flex:1;background:var(--card);border:1px solid var(--line);border-radius:8px;height:25px;display:flex;align-items:center;gap:8px;padding:0 11px;font:500 11.5px/1 var(--m);color:var(--muted);margin-left:8px}
+  .brurl .ro{margin-left:auto;font:700 9.5px/1 var(--f);background:var(--line-soft);color:var(--faint);padding:2px 7px;border-radius:5px;letter-spacing:.04em}
+  .brview{flex:1;position:relative;overflow:auto;background:#fff}
+  .brgov{height:48px;background:#0e3b66;color:#fff;display:flex;align-items:center;gap:9px;padding:0 18px;font-weight:600}
+  .brtbl{padding:16px 18px}.brtbl table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .brtbl th{background:#eef2f7;text-align:left;padding:8px 9px;border:1px solid #dde4ee;color:#34465f;font-weight:650}
+  .brtbl td{padding:7px 9px;border:1px solid #e8edf4;color:#46546b}
+  .runfoot{flex:0 0 auto;display:flex;align-items:center;gap:13px;padding:14px 2px 0;color:var(--muted);font-size:13px}
+  .runfoot .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.3s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  .runfoot .sp{flex:1}
+  .runfoot .stop{border:1px solid #e8b9b4;background:var(--card);color:var(--red);font:650 12.5px/1 var(--f);padding:9px 14px;border-radius:9px}
+  .runaction{flex:0 0 300px;border-left:1px solid var(--line);padding:22px 20px;overflow-y:auto}
+  .runaction .ah{font:700 11.5px/1 var(--f);text-transform:uppercase;letter-spacing:.05em;color:var(--amber);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .runaction .as{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .runaction .at{font-weight:680;font-size:16px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .runaction .timer{margin-left:auto;font:600 11.5px/1 var(--m);color:var(--amber);background:var(--amber-wash);padding:3px 8px;border-radius:6px}
+  .runaction fieldset{border:0;margin:0;padding:0}.runaction legend{font-size:13px;color:var(--muted);padding:0}
+  .otp{display:flex;gap:8px;margin:14px 0}
+  .otp input{width:42px;height:50px;border:1.5px solid var(--line);border-radius:10px;text-align:center;font:700 19px/1 var(--f);color:var(--ink)}
+  .otp input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+  .runaction .resume{width:100%;border:0;background:var(--accent);color:#fff;font:680 14px/1 var(--f);padding:13px;border-radius:11px;margin-top:6px}
+  .runaction .resume:hover{background:var(--accent-ink)}
+  .runaction .skip{display:block;width:100%;text-align:center;border:0;background:none;color:var(--muted);font-size:12.5px;margin-top:11px}
+  .wafall{margin-top:18px;border:1px solid #cfe7d4;background:var(--green-wash);border-radius:12px;padding:13px}
+  .wafall .t{font-weight:650;font-size:13px;color:var(--green);display:flex;align-items:center;gap:8px}
+  .wafall .d{font-size:12.5px;color:#3c6b46;margin-top:5px}
+
+  @media (max-width:1100px){.grid4{grid-template-columns:repeat(2,1fr)}.tgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand"><span class="mk"><b></b></span>Autonoma</div>
+    <button class="btn primary newbtn" data-go="build"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New workflow</button>
+    <nav class="nav" id="nav">
+      <a data-go="dashboard" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+      <a data-go="workflows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M6 8.4V12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8.4M12 14v1.4"/></svg>Workflows</a>
+      <a data-go="templates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>Templates</a>
+      <a data-go="runs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>Runs</a>
+      <div class="sec">Workspace</div>
+      <a data-go="run2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Live run</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V20a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 18.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.7 7L4.6 7a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9.3a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9.3a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>Settings</a>
+    </nav>
+    <div class="grow"></div>
+    <div class="uc"><span class="av">RK</span><span style="flex:1"><span class="nm" style="display:block">Rajesh Kumar</span><span class="em">ShopFast Retail</span></span></div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <div class="top" id="topbar"></div>
+    <div class="scrollarea" id="scrollarea">
+
+      <!-- DASHBOARD -->
+      <section class="page on" data-page="dashboard"><div class="wrap">
+        <h2 class="h-disp">Good morning, Rajesh</h2>
+        <p class="h-sub">Here's what your automations did today.</p>
+        <div class="grid4">
+          <div class="card stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a4 4 0 0 1 4 4v6"/></svg>Active workflows</div><div class="v">12</div><div class="t">+2 this week</div></div>
+          <div class="card stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>Runs today</div><div class="v">47</div><div class="t">+18% vs yesterday</div></div>
+          <div class="card stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 4 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/></svg>Awaiting input</div><div class="v">2</div><div class="t">needs you</div></div>
+          <div class="card stat"><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>Success rate</div><div class="v">94.2%</div><div class="t">last 30 days</div></div>
+        </div>
+        <div class="sec-h"><h2>Recent runs</h2><span class="sp"></span><a data-go="runs" href="#">View all</a></div>
+        <div class="card list">
+          <div class="row"><span class="dotmark" style="background:var(--green)"></span><div><div class="nm">GSTR-2B Monthly Download</div><div class="m-sub">3 min ago · 1m 45s</div></div><span class="sp"></span><span class="pill ok"><span class="d"></span>Completed</span></div>
+          <div class="row"><span class="dotmark" style="background:var(--accent)"></span><div><div class="nm">GST Return — Monthly</div><div class="m-sub">running now · step 3 of 5</div></div><span class="sp"></span><span class="pill run"><span class="d"></span>Running</span></div>
+          <div class="row"><span class="dotmark" style="background:var(--amber)"></span><div><div class="nm">Bank Statement Export</div><div class="m-sub">5 min ago · waiting for OTP</div></div><span class="sp"></span><span class="pill warn"><span class="d"></span>Awaiting input</span></div>
+          <div class="row"><span class="dotmark" style="background:var(--red)"></span><div><div class="nm">Tally Data Sync</div><div class="m-sub">1 hr ago · timeout</div></div><span class="sp"></span><span class="pill err"><span class="d"></span>Failed</span></div>
+        </div>
+      </div></section>
+
+      <!-- WORKFLOWS -->
+      <section class="page" data-page="workflows"><div class="wrap">
+        <h2 class="h-disp">Workflows</h2>
+        <p class="h-sub">Your automated tasks.</p>
+        <div class="card list">
+          <div class="thead"><span style="min-width:0;flex:1">Workflow</span><span class="col">Schedule</span><span class="col">Last run</span><span class="col">Success</span><span class="col" style="min-width:90px"></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">GST Return — Monthly</div><div class="m-sub">5 steps · GST &amp; Tax</div></div><span class="col">Monthly · 11th</span><span class="col">2 hrs ago</span><span class="col"><span class="bars"><i style="width:98%"></i></span></span><span class="col" style="min-width:90px"><button class="btn sm" data-go="run2">Run now</button></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">Bank Statement Export</div><div class="m-sub">4 steps · Banking</div></div><span class="col">Daily · 8:00</span><span class="col">5 min ago</span><span class="col"><span class="bars"><i style="width:100%"></i></span></span><span class="col" style="min-width:90px"><button class="btn sm" data-go="run2">Run now</button></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">Tally Data Sync</div><div class="m-sub">3 steps · Accounting</div></div><span class="col">Every 4 hrs</span><span class="col">1 hr ago</span><span class="col"><span class="bars"><i style="width:75%;background:var(--red)"></i></span></span><span class="col" style="min-width:90px"><button class="btn sm" data-go="run2">Run now</button></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">PF Challan Payment</div><div class="m-sub">4 steps · Payroll</div></div><span class="col">Monthly · 10th</span><span class="col">12 days ago</span><span class="col"><span class="bars"><i style="width:100%"></i></span></span><span class="col" style="min-width:90px"><button class="btn sm" data-go="run2">Run now</button></span></div>
+        </div>
+      </div></section>
+
+      <!-- TEMPLATES -->
+      <section class="page" data-page="templates"><div class="wrap">
+        <h2 class="h-disp">Templates</h2>
+        <p class="h-sub">Start from a proven workflow.</p>
+        <div class="tgrid">
+          <div class="card tcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></div><h3>GSTR-2B Monthly Download</h3><p>Logs into the GST portal and downloads your GSTR-2B every month.</p><div class="meta">6,231 runs · <span class="pill ok"><span class="d"></span>GST</span></div></div>
+          <div class="card tcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><h3>Bank Statement Export</h3><p>Downloads yesterday's statement from corporate net banking.</p><div class="meta">4,108 runs · <span class="pill idle"><span class="d"></span>Banking</span></div></div>
+          <div class="card tcard"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 11V7a4 4 0 0 0-8 0v4M5 11h14l-1 9H6z"/></svg></div><h3>PF Challan Payment</h3><p>Generates and files the monthly EPF challan for your team.</p><div class="meta">2,540 runs · <span class="pill idle"><span class="d"></span>Payroll</span></div></div>
+        </div>
+      </div></section>
+
+      <!-- RUNS -->
+      <section class="page" data-page="runs"><div class="wrap">
+        <h2 class="h-disp">Runs</h2>
+        <p class="h-sub">312 runs in the last 7 days.</p>
+        <div class="card list">
+          <div class="thead"><span style="min-width:0;flex:1">Workflow</span><span class="col">Started</span><span class="col">Duration</span><span class="col">Steps</span><span class="col">Status</span></div>
+          <div class="row" data-go="run2"><div style="flex:1"><div class="nm">GST Return — Monthly</div><div class="m-sub">RUN-8492</div></div><span class="col">Just now</span><span class="col">—</span><span class="col">3/5</span><span class="col"><span class="pill run"><span class="d"></span>Running</span></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">Bank Statement Export</div><div class="m-sub">RUN-8488</div></div><span class="col">5 min ago</span><span class="col">1m 12s</span><span class="col">3/4</span><span class="col"><span class="pill warn"><span class="d"></span>Awaiting</span></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">Tally Data Sync</div><div class="m-sub">RUN-8475</div></div><span class="col">1 hr ago</span><span class="col">0m 34s</span><span class="col">2/3</span><span class="col"><span class="pill err"><span class="d"></span>Failed</span></span></div>
+          <div class="row"><div style="flex:1"><div class="nm">GSTR-2B Monthly Download</div><div class="m-sub">RUN-8471</div></div><span class="col">2 hrs ago</span><span class="col">1m 45s</span><span class="col">4/4</span><span class="col"><span class="pill ok"><span class="d"></span>Completed</span></span></div>
+        </div>
+      </div></section>
+
+      <!-- BUILD (chat-first) -->
+      <section class="page" data-page="build">
+        <div class="chatpage">
+          <div class="chat-scroll"><div class="thread" id="thread">
+            <div class="greet">
+              <span class="em"><b></b></span>
+              <h2>What should we automate?</h2>
+              <p>Describe a task in plain English — Priya will build the workflow with you.</p>
+              <div class="qrow">
+                <button class="qchip">Download GSTR-2B monthly</button>
+                <button class="qchip">Export bank statement daily</button>
+                <button class="qchip">File PF challan</button>
+              </div>
+            </div>
+
+            <div class="msg user"><div class="av">RK</div><div class="c"><div class="who">You</div><div class="bubble">File my GSTR-3B every month and message me on WhatsApp when it's filed.</div></div></div>
+
+            <div class="msg bot"><div class="av"><b></b></div><div class="c"><div class="who">Priya</div>
+              <div class="bubble"><p>Got it. I've drafted a 5-step monthly workflow. The last step needs <span class="inlchip"><span class="lg" data-prov="whatsapp"></span>WhatsApp</span> connected — I'll ask for that below.</p></div>
+              <div class="wfsum">
+                <div class="hh"><span class="t">GST Return — Monthly</span><span class="sp"></span><span class="pill idle"><span class="d"></span>Draft · 5 steps</span></div>
+                <div class="st done"><span class="n">✓</span><span class="l">Log in to GST Portal</span></div>
+                <div class="st done"><span class="n">✓</span><span class="l">Fetch GSTR-2B</span></div>
+                <div class="st done"><span class="n">✓</span><span class="l">Prepare &amp; file GSTR-3B</span></div>
+                <div class="st"><span class="n">4</span><span class="l">Approve before payment</span></div>
+                <div class="st"><span class="n">5</span><span class="l">Notify on WhatsApp</span></div>
+                <div class="foot"><button class="btn sm primary" data-go="graph">View workflow →</button><button class="btn sm" data-go="run2">Test run</button></div>
+              </div>
+            </div></div>
+
+            <div class="msg bot"><div class="av"><b></b></div><div class="c"><div class="who">Priya</div>
+              <div class="gate">
+                <div class="gk">Connect to continue</div>
+                <div class="prov"><span class="lg big" data-prov="whatsapp"></span><div><div class="t">WhatsApp Business</div><div class="s">Needed to send the "filed" notification</div></div></div>
+                <div class="grow-actions"><button class="btn primary">Connect →</button><button class="btn ghost">Remove step</button></div>
+              </div>
+            </div></div>
+
+            <div class="msg bot"><div class="av"><b></b></div><div class="c"><div class="who">Priya</div>
+              <div class="gate">
+                <div class="gk">Quick question</div>
+                <div class="q">Which GSTIN should I file for?</div>
+                <div class="opts">
+                  <button class="gopt sel"><span class="r"></span><span><span class="ol" style="display:block">27ABCDE1234F1Z5</span><span class="od">Maharashtra · ShopFast Retail Pvt Ltd</span></span></button>
+                  <button class="gopt"><span class="r"></span><span><span class="ol" style="display:block">29ABCDE1234F1Z2</span><span class="od">Karnataka · ShopFast Logistics</span></span></button>
+                </div>
+              </div>
+            </div></div>
+          </div></div>
+
+          <div class="comp-dock"><div class="comp">
+            <div class="picker" id="picker" role="listbox" aria-label="Skills">
+              <div class="pk-h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A958C" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="pkInput" placeholder="Add a skill — connectors, portals &amp; actions" autocomplete="off"></div>
+              <div class="pk-l" id="pkList"></div>
+              <div class="pk-f"><button class="pk-new"><span class="lg">+</span>Create new connector</button></div>
+            </div>
+            <div class="composer">
+              <div class="editor" id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message Priya" data-ph="Reply to Priya, or type a skill to add…"></div>
+              <div class="crow">
+                <button class="pill-btn" id="addSkill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add skill</button>
+                <span class="sp"></span>
+                <button class="send" aria-label="Send"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <div class="comp-hint">Type to add a skill · Priya configures the rest automatically</div>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- GRAPH -->
+      <section class="page" data-page="graph"><div class="wrap" style="max-width:760px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+          <div><h2 class="h-disp" style="font-size:24px;margin:0">GST Return — Monthly</h2><p class="h-sub" style="margin:2px 0 0">5 steps · runs monthly on the 11th</p></div>
+          <span style="flex:1"></span><button class="btn" data-go="build">Edit in chat</button><button class="btn primary" data-go="run2">Test run</button>
+        </div>
+        <div class="flow" id="flow"></div>
+      </div></section>
+
+      <!-- LIVE RUN -->
+      <section class="page" data-page="run2">
+        <div class="runwrap">
+          <div class="runsteps"><h3>Run steps</h3>
+            <div class="rstep done"><span class="rd"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="rt">Open browser</div><div class="rdd">2s</div></div></div>
+            <div class="rstep done"><span class="rd"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="rt">Navigate to GST Portal</div><div class="rdd">4s</div></div></div>
+            <div class="rstep cur"><span class="rd"></span><div><div class="rt">Log in with OTP</div><div class="rdd">waiting for you…</div></div></div>
+            <div class="rstep todo"><span class="rd"></span><div><div class="rt">Prepare GSTR-3B</div><div class="rdd">pending</div></div></div>
+            <div class="rstep todo"><span class="rd"></span><div><div class="rt">Notify on WhatsApp</div><div class="rdd">pending</div></div></div>
+          </div>
+          <div class="runstage">
+            <div class="stagehead"><span class="pill warn"><span class="d"></span>Live</span><span class="t">Live browser</span><span style="flex:1"></span><span style="font-size:12.5px;color:var(--faint)">correlated to “Log in with OTP”</span></div>
+            <div class="browser">
+              <div class="brbar"><i></i><i></i><i></i><div class="brurl">gst.gov.in/login<span class="ro">READ-ONLY</span></div></div>
+              <div class="brview">
+                <div class="brgov">🏛 Goods &amp; Services Tax — Returns</div>
+                <div class="brtbl"><table><thead><tr><th>Document type</th><th>Number</th><th>Date</th><th>Taxable value</th></tr></thead><tbody>
+                  <tr><td>Invoice</td><td>INV-2026-0420</td><td>11/06/2026</td><td>₹2,80,000</td></tr>
+                  <tr><td>Invoice</td><td>INV-2026-0421</td><td>11/06/2026</td><td>₹3,80,000</td></tr>
+                  <tr><td>Credit note</td><td>CN-2026-009</td><td>10/06/2026</td><td>₹52,500</td></tr>
+                  <tr><td>Invoice</td><td>INV-2026-0422</td><td>10/06/2026</td><td>₹1,90,000</td></tr>
+                </tbody></table></div>
+              </div>
+            </div>
+            <div class="runfoot"><span class="dot"></span>Step 3 of 5 · waiting for OTP · 00:42 elapsed<span class="sp"></span><button class="stop">■ Stop run</button></div>
+          </div>
+          <div class="runaction" role="status" aria-live="polite">
+            <div class="ah"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 4 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/></svg>Action needed</div>
+            <div class="as">Autonoma paused to ask for the one-time password.</div>
+            <div class="at">Enter OTP <span class="timer" aria-hidden="true">01:41</span></div>
+            <fieldset><legend>Sent to ••••7842</legend>
+              <div class="otp" id="otp">
+                <input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1" value="4">
+                <input inputmode="numeric" maxlength="1" aria-label="OTP digit 2" value="9">
+                <input inputmode="numeric" maxlength="1" aria-label="OTP digit 3" value="2">
+                <input inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+                <input inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
+                <input inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+              </div>
+            </fieldset>
+            <button class="resume">Submit &amp; resume</button>
+            <button class="skip">Skip this step</button>
+            <div class="wafall"><div class="t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>Not receiving it?</div><div class="d">Reply to the OTP request on WhatsApp — the run resumes automatically.</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* provider marks (inline svg, neutral tile) */
+const PROV={
+ whatsapp:'<svg viewBox="0 0 24 24" fill="#25d366"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5 0a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.4a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4 5 5 0 0 0 3 .6 2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>',
+ gmail:'<svg viewBox="0 0 24 24"><path fill="#ea4335" d="M3 6.5 12 13l9-6.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path fill="#c5221f" d="M3 6.5V18a2 2 0 0 0 2 2h2V9.8z"/></svg>',
+ gst:'<svg viewBox="0 0 24 24" fill="none" stroke="#0e3b66" stroke-width="2"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M19 10v8M10 10v8M14 10v8M3 20h18"/></svg>',
+ slack:'<svg viewBox="0 0 24 24" fill="none" stroke="#611f69" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v9M15 11v9M4 15h9M11 9h9"/></svg>',
+ gsheets:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="#0f9d58"/><path d="M8 9h8M8 13h8M8 17h8M12 8v10" stroke="#fff" stroke-width="1.4"/></svg>',
+ razorpay:'<svg viewBox="0 0 24 24" fill="none" stroke="#0b3a82" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>',
+ tally:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#c8202f"/><path d="M8 8h8M12 8v9" stroke="#fff" stroke-width="2"/></svg>',
+ drive:'<svg viewBox="0 0 24 24"><path fill="#1a73e8" d="M9 3h6l6 11h-6z"/><path fill="#0f9d58" d="M3 20l3-5h12l-3 5z"/><path fill="#fbbc04" d="M9 3 3 14l3 6 6-11z" opacity=".9"/></svg>',
+};
+const tile=p=>`<span class="lg">${PROV[p]||''}</span>`;
+document.querySelectorAll('[data-prov]').forEach(e=>e.innerHTML=PROV[e.dataset.prov]||'');
+
+/* router */
+const TITLES={dashboard:['Dashboard'],workflows:['Workflows'],templates:['Templates'],runs:['Runs'],
+ build:['Workflows','New workflow'],graph:['Workflows','GST Return — Monthly'],run2:['Runs','Live run · RUN-8492']};
+function go(p){
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.dataset.page===p));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.go===p));
+  const crumbs=TITLES[p]||['']; const tb=document.getElementById('topbar');
+  tb.innerHTML = crumbs.length>1
+    ? `<span class="crumb">${crumbs[0]}</span><span class="crumb">/</span><h1>${crumbs[crumbs.length-1]}</h1>`
+    : `<h1>${crumbs[0]}</h1>`;
+  document.getElementById('scrollarea').scrollTop=0;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go);}});
+go('dashboard');
+
+/* graph render */
+const STEPS=[
+ {n:"Log in to GST Portal",t:"portal · GST Portal",s:"done"},
+ {n:"Fetch GSTR-2B",t:"extraction",s:"done",use:{p:"gst",l:"Fetch GSTR-2B"}},
+ {n:"Prepare & file GSTR-3B",t:"artifact",s:"run",use:{p:"gst",l:"File GSTR-3B"}},
+ {n:"Approve before payment",t:"human · confirm",s:"gate"},
+ {n:"Notify on WhatsApp",t:"connector",s:"queued",useSlot:true},
+];
+const SLBL={done:"Done",run:"Running",queued:"Queued",gate:"Approval"};
+function flow(){
+ const c=document.getElementById('flow');c.innerHTML='';
+ STEPS.forEach((st,i)=>{
+   const n=document.createElement('button');n.className='node '+st.s;
+   const slot = st.use ? `<span class="filled">${tile(st.use.p)}${st.use.l}</span>`
+     : (st.useSlot ? `<button class="use" data-slot="${i}"><b>Use</b> Select connector…</button>` : '');
+   n.innerHTML=`<div class="nt"><span class="ix">${st.s==='done'?'✓':i+1}</span><span style="flex:1"><span class="nm" style="display:block">${st.n}</span><span class="tl">${st.t}</span></span><span class="pill ${st.s==='gate'?'warn':st.s==='done'?'ok':st.s==='run'?'run':'idle'}"><span class="d"></span>${SLBL[st.s]}</span></div>${slot}`;
+   n.addEventListener('click',e=>{if(e.target.closest('.use'))return;document.querySelectorAll('.node').forEach(x=>x.classList.remove('sel'));n.classList.add('sel');});
+   c.appendChild(n);
+   if(i<STEPS.length-1){const e=document.createElement('div');e.className='edge'+(st.s==='done'||st.s==='run'?' flow':'');c.appendChild(e);}
+ });
+ const add=document.createElement('button');add.className='gadd';add.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add step';add.onclick=()=>openPicker(null);c.appendChild(add);
+ c.querySelectorAll('.use').forEach(b=>b.onclick=()=>openPicker(b.dataset.slot));
+}
+flow();
+
+/* skill picker (fin-style type-to-suggest) */
+const CAPS=[
+ {ref:"connector_ref:whatsapp:send_message",kind:"connector",label:"WhatsApp Send Message",desc:"Send a WhatsApp message",p:"whatsapp",status:"connected"},
+ {ref:"connector_ref:gmail:send_email",kind:"connector",label:"Gmail Send Email",desc:"Send an email via Gmail",p:"gmail",status:"connected"},
+ {ref:"connector_ref:slack:post_message",kind:"connector",label:"Slack Notify",desc:"Post to a Slack channel",p:"slack",status:"needs_connect"},
+ {ref:"connector_ref:gsheets:read_rows",kind:"connector",label:"Read Google Sheet",desc:"Read rows from a spreadsheet",p:"gsheets",status:"connected"},
+ {ref:"connector_ref:razorpay:create_payment",kind:"connector",label:"Razorpay Payment Link",desc:"Create a payment link",p:"razorpay",status:"needs_connect"},
+ {ref:"connector_ref:tally:sync",kind:"connector",label:"Tally Data Sync",desc:"Push entries into Tally",p:"tally",status:"connected"},
+ {ref:"portal_ref:gst:file_gstr3b",kind:"portal",label:"File GSTR-3B",desc:"Submit GSTR-3B on the GST portal",p:"gst",status:"connected"},
+ {ref:"portal_ref:gst:gstr2b",kind:"portal",label:"Fetch GSTR-2B",desc:"Download the GSTR-2B statement",p:"gst",status:"connected"},
+];
+const GLBL={connector:"Connectors",portal:"Portals"};
+const picker=document.getElementById('picker'),pkInput=document.getElementById('pkInput'),pkList=document.getElementById('pkList'),addSkill=document.getElementById('addSkill');
+let act=0,matches=CAPS.slice(),slot=null;
+function paint(){
+ if(!matches.length){pkList.innerHTML='<div class="pk-g" style="text-align:center;padding:18px">No matches</div>';return;}
+ const g={};matches.forEach(c=>(g[c.kind]=g[c.kind]||[]).push(c));let i=0,h='';
+ Object.keys(g).forEach(k=>{h+=`<div class="pk-g">${GLBL[k]||k}</div>`;g[k].forEach(c=>{const idx=i++,need=c.status!=='connected';
+  h+=`<button class="pk-i ${idx===act?'active':''}" role="option" ${need?'aria-disabled="true"':''} data-i="${idx}">${tile(c.p)}<span class="m"><span class="nm">${c.label} ${need?'<span class="badge need">Connect →</span>':'<span class="badge ok">Connected</span>'}</span><span class="ds">${c.desc}</span></span><span class="rf">${c.ref.split(':').slice(0,2).join(':')}…</span></button>`;});});
+ pkList.innerHTML=h;[...pkList.querySelectorAll('.pk-i')].forEach((el,k)=>el.onclick=()=>choose(matches[k]));
+}
+function filter(q){q=(q||'').toLowerCase().replace(/^use\s+/,'');
+ matches=CAPS.map(c=>({c,s:!q?1:c.label.toLowerCase().startsWith(q)?-1:(c.label+c.ref+c.desc).toLowerCase().includes(q)?1:0})).filter(x=>x.s).sort((a,b)=>a.s-b.s).map(x=>x.c);act=0;paint();}
+function openPicker(s){slot=s;picker.classList.add('on');pkInput.value='';filter('');pkInput.focus();}
+function closePicker(){picker.classList.remove('on');}
+function choose(c){
+ if(slot!=null){const b=document.querySelector(`.use[data-slot="${slot}"]`);if(b)b.outerHTML=`<span class="filled">${tile(c.p)}${c.label}</span>`;}
+ else{const ed=document.getElementById('editor');ed.innerHTML=ed.innerHTML.replace(/(use\s+)?[\w-]*\s*$/i,'');
+   const t=document.createElement('span');t.className='tok'+(c.status!=='connected'?' warn':'');t.contentEditable='false';
+   t.innerHTML=`${tile(c.p)}${c.label}<button class="x" aria-label="Remove">×</button>`;t.querySelector('.x').onclick=()=>t.remove();
+   ed.appendChild(t);ed.appendChild(document.createTextNode(' '));ed.focus();}
+ closePicker();
+}
+addSkill.onclick=()=>openPicker(null);
+pkInput.oninput=()=>filter(pkInput.value);
+function keys(e){if(!picker.classList.contains('on'))return;
+ if(e.key==='ArrowDown'){e.preventDefault();act=(act+1)%matches.length;paint();}
+ else if(e.key==='ArrowUp'){e.preventDefault();act=(act-1+matches.length)%matches.length;paint();}
+ else if(e.key==='Enter'&&matches.length){e.preventDefault();choose(matches[act]);}
+ else if(e.key==='Escape'){closePicker();}}
+pkInput.addEventListener('keydown',keys);
+const editor=document.getElementById('editor');let amb;
+editor.addEventListener('keydown',e=>{if(picker.classList.contains('on'))keys(e);});
+editor.addEventListener('input',()=>{clearTimeout(amb);amb=setTimeout(()=>{
+ const t=editor.textContent.trim(),m=t.match(/use\s+([\w-]*)$/i),last=t.split(/\s+/).pop()||'',q=m?m[1]:last;
+ const hit=m||(q.length>=3&&CAPS.some(c=>c.label.toLowerCase().includes(q.toLowerCase())));
+ if(hit){if(!picker.classList.contains('on')){slot=null;picker.classList.add('on');}pkInput.value=q;filter(q);}
+ else if(picker.classList.contains('on')&&document.activeElement!==pkInput)closePicker();
+},120);});
+document.addEventListener('click',e=>{if(!e.target.closest('.comp')&&!e.target.closest('.use')&&!e.target.closest('.gadd'))closePicker();});
+
+/* misc cosmetic */
+document.querySelectorAll('.qchip').forEach(q=>q.onclick=()=>{editor.textContent=q.textContent;editor.focus();});
+document.querySelectorAll('.opts').forEach(g=>g.onclick=e=>{const o=e.target.closest('.gopt');if(!o)return;g.querySelectorAll('.gopt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');});
+const otp=document.getElementById('otp');
+otp.addEventListener('input',e=>{const i=[...otp.children].indexOf(e.target);if(e.target.value&&i<5)otp.children[i+1].focus();});
+otp.addEventListener('keydown',e=>{const i=[...otp.children].indexOf(e.target);if(e.key==='Backspace'&&!e.target.value&&i>0)otp.children[i-1].focus();});
+</script>

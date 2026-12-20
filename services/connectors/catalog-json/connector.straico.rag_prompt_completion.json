@@ -1,0 +1,120 @@
+{
+  "provider": "straico",
+  "display_name": "Straico",
+  "provider_description": "All-in-one generative AI platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Straico is a AI / ML platform. All-in-one generative AI platform. This connector enables you to integrate Straico into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.straico.rag_prompt_completion",
+  "version": "1",
+  "action": "rag_prompt_completion",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a prompt to a specific RAG (Retrieval-Augmented Generation) model.",
+  "tags": [
+    "artificial_intelligence",
+    "straico"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "rag_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the RAG base to query"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A text prompt for the RAG model"
+      },
+      "model": {
+        "description": "The specific LLM to be used"
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "similarity",
+          "mmr",
+          "similarity_score_threshold"
+        ],
+        "description": "Type of search to perform"
+      },
+      "k": {
+        "type": "number",
+        "description": "Number of documents to return"
+      },
+      "fetch_k": {
+        "type": "number",
+        "description": "Amount of documents to pass to MMR algorithm"
+      },
+      "lambda_mult": {
+        "type": "number",
+        "description": "Diversity of results return by MMR (1 for minimum and 0 for maximum)"
+      },
+      "score_threshold": {
+        "type": "number",
+        "description": "Minimum relevance threshold for similarity_score_threshold"
+      }
+    },
+    "required": [
+      "rag_id",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "straico",
+    "action": "rag_prompt_completion",
+    "input_map": {
+      "rag_id": "ragId",
+      "prompt": "prompt",
+      "model": "model",
+      "search_type": "searchType",
+      "k": "k",
+      "fetch_k": "fetchK",
+      "lambda_mult": "lambdaMult",
+      "score_threshold": "scoreThreshold"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

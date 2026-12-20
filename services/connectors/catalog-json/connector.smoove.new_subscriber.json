@@ -1,0 +1,124 @@
+{
+  "provider": "smoove",
+  "display_name": "Smoove",
+  "provider_description": "Smoove is a platform for creating and managing your email list and sending emails to your subscribers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "smoove_api_key",
+          "label": "smoove API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "smoove_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Smoove is a Email platform. Smoove is a platform for creating and managing your email list and sending emails to your subscribers. This connector enables you to integrate Smoove into your workflows for automation of email tasks.",
+  "capability_ref": "connector.smoove.new_subscriber",
+  "version": "1",
+  "action": "new_subscriber",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new subscriber is added to your Smoove account",
+  "tags": [
+    "marketing",
+    "smoove"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "fields": {
+        "type": "string",
+        "description": "Comma-separated fields to include (e.g., id,email,firstName,lastName,timestampSignup). Leave empty for default fields."
+      },
+      "include_custom_fields": {
+        "type": "boolean",
+        "description": "Include custom field data in subscriber information"
+      },
+      "include_linked_lists": {
+        "type": "boolean",
+        "description": "Include list associations in subscriber information"
+      },
+      "join_source_filter": {
+        "type": "string",
+        "enum": [
+          "All",
+          "Unknown",
+          "ByHand",
+          "Import",
+          "FaceBook",
+          "API",
+          "LandingPage",
+          "Embed",
+          "Popup",
+          "QR",
+          "SMS",
+          "Whatsapp",
+          "Form",
+          "Automation"
+        ],
+        "description": "Filter subscribers by how they joined (leave as \"All\" to monitor all sources)"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "-timestampSignup",
+          "timestampSignup",
+          "-lastChanged",
+          "-id",
+          "email"
+        ],
+        "description": "How to sort contacts for monitoring new subscribers"
+      },
+      "max_items": {
+        "type": "number",
+        "description": "Maximum number of contacts to check for new subscribers (1-100)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smoove",
+    "action": "newSubscriber",
+    "input_map": {
+      "fields": "fields",
+      "include_custom_fields": "includeCustomFields",
+      "include_linked_lists": "includeLinkedLists",
+      "join_source_filter": "joinSourceFilter",
+      "sort_by": "sortBy",
+      "max_items": "maxItems"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,123 @@
+{
+  "provider": "amazon_textract",
+  "display_name": "AWS Textract",
+  "provider_description": "Extract text, forms, tables, signatures, and structured data from documents using AWS Textract.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AWS Textract is a AI / ML platform. Extract text, forms, tables, signatures, and structured data from documents using AWS Textract. This connector enables you to integrate AWS Textract into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.amazon_textract.analyze-document-async",
+  "version": "1",
+  "action": "analyze-document-async",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract text, forms, tables, and signatures from a PDF or TIFF stored in S3. Works with both single-page and multi-page documents. This action waits for processing to finish and returns all results automatically — no extra steps needed.",
+  "tags": [
+    "developer_tools",
+    "amazon_textract"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "s3_bucket": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the S3 bucket containing your document."
+      },
+      "s3_key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The path to the file in your S3 bucket (e.g. \"reports/contract.pdf\"). Supports JPEG, PNG, PDF, and TIFF. Multi-page PDFs and TIFFs are fully supported."
+      },
+      "feature_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "TABLES",
+            "FORMS",
+            "SIGNATURES",
+            "LAYOUT"
+          ]
+        },
+        "description": "Choose what to extract. Tables: structured grid data. Forms: labelled fields and their values (e.g. \"Name: John\"). Signatures: signature locations. Layout: document structure like titles, headers, and sections."
+      },
+      "queries": {
+        "type": "array",
+        "items": {},
+        "description": "Ask plain-English questions about the document and get direct answers (e.g. \"What is the invoice total?\" or \"What is the patient name?\")."
+      },
+      "client_request_token": {
+        "type": "string",
+        "description": "A unique string (e.g. \"invoice-2024-001\") to prevent accidentally running the same job twice. If you submit the same token again within 5 minutes, AWS returns the original job result instead of starting a new one."
+      }
+    },
+    "required": [
+      "s3_bucket",
+      "s3_key"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_textract",
+    "action": "analyze-document-async",
+    "input_map": {
+      "s3_bucket": "s3Bucket",
+      "s3_key": "s3Key",
+      "feature_types": "featureTypes",
+      "queries": "queries",
+      "client_request_token": "clientRequestToken"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

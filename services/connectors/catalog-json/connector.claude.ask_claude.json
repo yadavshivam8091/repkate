@@ -1,0 +1,115 @@
+{
+  "provider": "claude",
+  "display_name": "Anthropic Claude",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Anthropic Claude is a AI / ML platform. This connector enables you to integrate Anthropic Claude into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.claude.ask_claude",
+  "version": "1",
+  "action": "ask_claude",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask Claude anything you want!",
+  "tags": [
+    "artificial_intelligence",
+    "claude"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The model which will generate the completion. Some models are suitable for natural language tasks, others specialize in code."
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "System Prompt"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness: Lowering results in less random completions. As the temperature approaches zero, the model will become deterministic and repetitive."
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "The maximum number of tokens to generate. Requests can use up to 2,048 or 4,096 tokens shared between prompt and completion, don't set the value to maximum and leave some tokens for the input. The exact limit varies by model. (One token is roughly 4 characters for normal English text)"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Question"
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "URL of image to be used as input for the model."
+      },
+      "roles": {
+        "description": "Array of roles to specify more accurate response.Please check [guide to Input Messages](https://docs.anthropic.com/en/api/messages-examples#vision)."
+      },
+      "thinking_mode": {
+        "type": "boolean",
+        "description": "Uses claude 3.7 sonnet enhanced reasoning capabilities for complex tasks."
+      },
+      "thinking_mode_params": {}
+    },
+    "required": [
+      "model",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "response": {
+        "description": "Response"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "claude",
+    "action": "ask_claude",
+    "input_map": {
+      "model": "model",
+      "system_prompt": "systemPrompt",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens",
+      "prompt": "prompt",
+      "image": "image",
+      "roles": "roles",
+      "thinking_mode": "thinkingMode",
+      "thinking_mode_params": "thinkingModeParams"
+    },
+    "output_map": {
+      "response": "response"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

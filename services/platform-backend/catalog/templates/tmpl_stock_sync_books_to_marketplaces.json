@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_stock_sync_books_to_marketplaces",
+  "version": "1.2.0",
+  "name": "Tally Stock Sync to Meesho and Flipkart",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "The company name as it appears in Tally."
+    },
+    {
+      "name": "safety_buffer",
+      "type": "number",
+      "required": true,
+      "default": 2,
+      "label": "Units held back on every item",
+      "description": "Never offered on a marketplace, so two buyers ordering the same minute cannot oversell you."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number the summary comes from."
+    },
+    {
+      "name": "ops_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who manages your listings",
+      "description": "WhatsApp number of whoever looks after the marketplace catalogue."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "four_times_daily",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8,12,16,20 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_stock",
+      "capabilityRef": "connector.tally.stock_summary",
+      "name": "Tally · Get what you are holding right now",
+      "purpose": "Your books are the one place that knows the real quantity, whichever channel the last order came through.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_offer",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_offer",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how many of each item to offer after the buffer",
+      "purpose": "Takes the held-back units off before the number leaves here, because overselling costs you a penalty and a rating you do not get back quickly.",
+      "input": {
+        "expression": "(\n  $rows := $type(stock) = 'array' ? stock : stock.items;\n  $append([], $map($rows, function($s) {(\n    $sku := $exists($s.sku) ? $s.sku : $s.name;\n    $raw := $exists($s.closing_qty) ? $s.closing_qty : $s.quantity;\n    $qty := $exists($raw) ? $floor($number($raw) - buffer) : 0;\n    $exists($sku) and $exists($raw) ? {\n      \"sku\": $string($sku),\n      \"sku_id\": $string($sku),\n      \"quantity\": $qty < 0 ? 0 : $qty\n    } : undefined\n  )}))\n)",
+        "data": {
+          "stock": "{{$.steps.s_stock.output.result}}",
+          "buffer": "{{$.inputs.safety_buffer}}"
+        }
+      },
+      "next": "s_push_meesho",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_push_meesho",
+      "capabilityRef": "connector.meesho.bulk_update_inventory",
+      "name": "Meesho · Set the stock on every listing",
+      "purpose": "The whole catalogue goes in one go rather than a listing at a time, so the channel is never half updated.",
+      "input": {
+        "updates": "{{$.steps.s_offer.output.result}}"
+      },
+      "next": "s_push_flipkart",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_push_flipkart",
+      "capabilityRef": "connector.flipkart.bulk_update_inventory",
+      "name": "Flipkart · Set the same stock on every listing",
+      "purpose": "Both channels move on the same number, so one cannot keep selling what the other has already sold.",
+      "input": {
+        "updates": "{{$.steps.s_offer.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which items have dropped to zero",
+      "purpose": "Out of the whole catalogue, the items that just stopped selling are the only ones worth anybody's attention this hour — counted off what was actually pushed, so the codes listed are the codes now at zero on the channels.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $held := $exists(buffer) ? $number(buffer) : 0;\n  $recs := $append([], $map($rows, function($r) {\n    {\n      \"code\": $trim($string($exists($r.sku) ? $r.sku : ($exists($r.sku_id) ? $r.sku_id : \"\"))),\n      \"qty\": $exists($r.quantity) ? $number($r.quantity) : 0\n    }\n  }));\n  $n := $count($recs);\n  $gone := $append([], $recs[qty = 0]);\n  $z := $count($gone);\n  $codes := $join($map($gone[[0..9]], function($r) { $r.code != \"\" ? $r.code : \"an item with no code in your books\" }), \", \");\n  $holdback := $held = 0\n    ? \"\"\n    : \" after the \" & $string($held) & ($held = 1 ? \" unit\" : \" units\") & \" held back on every item\";\n  {\n    \"summary\": $n = 0\n      ? \"Nothing came back from your books this time, so no listing was changed.\"\n      : ($n = 1 ? \"Stock set on 1 item\" : \"Stock set on \" & $string($n) & \" items\") & \" across both channels.\"\n        & \"\\n\\n\" & ($z = 0\n            ? \"Nothing has gone out of stock\" & ($holdback = \"\" ? \".\" : $holdback & \".\")\n            : ($z = $n\n                ? ($n = 1 ? \"It is now showing out of stock\" : ($n = 2 ? \"Both are now showing out of stock\" : \"All \" & $string($n) & \" are now showing out of stock\"))\n                : ($z = 1 ? \"1 of them is now showing out of stock\" : $string($z) & \" of them are now showing out of stock\"))\n              & \", the count having fallen to zero\" & $holdback & \":\\n\" & $codes\n              & ($z > 10 ? \"\\nand \" & $string($z - 10) & \" more at zero.\" : \"\")),\n    \"flagged_count\": $z,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_offer.output.result}}",
+          "buffer": "{{$.inputs.safety_buffer}}"
+        }
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the listings owner what was pushed",
+      "purpose": "A sync that has been quietly failing for a week is worse than no sync, so somebody sees every push.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.ops_whatsapp}}",
+        "text": "Stock sync — just now\n\n{{$.steps.s_summary.output.summary}}\n\nAnything showing out of stock stops selling until it is back on the shelf. If the same code sits at zero across several syncs, it is either genuinely finished or its code does not match between your books and the channel."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "stock_pushed": "{{$.steps.s_offer.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "out_of_stock_count": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

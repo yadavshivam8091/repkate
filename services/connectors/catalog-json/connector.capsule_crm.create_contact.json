@@ -1,0 +1,249 @@
+{
+  "provider": "capsule_crm",
+  "display_name": "Capsule CRM",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.capsulecrm.com/oauth/authorise",
+        "token_url": "https://api.capsulecrm.com/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Capsule CRM is a CRM platform. This connector enables you to integrate Capsule CRM into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.capsule_crm.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Person or Organisation in Capsule CRM.",
+  "tags": [
+    "capsule_crm"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "person",
+          "organisation"
+        ],
+        "description": "The type of contact to create."
+      },
+      "contact_fields": {
+        "description": "Details"
+      },
+      "about": {
+        "type": "string",
+        "description": "About"
+      },
+      "owner_id": {
+        "description": "Owner"
+      },
+      "team_id": {
+        "description": "Team"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags"
+      },
+      "custom_fields": {
+        "description": "Custom Fields"
+      },
+      "email_addresses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "Home",
+                "Work"
+              ],
+              "description": "Type"
+            },
+            "address": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Address"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        },
+        "description": "Email Addresses"
+      },
+      "phone_numbers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "Home",
+                "Work",
+                "Mobile",
+                "Fax",
+                "Direct"
+              ],
+              "description": "Type"
+            },
+            "number": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Number"
+            }
+          },
+          "required": [
+            "number"
+          ]
+        },
+        "description": "Phone Numbers"
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "Home",
+                "Postal",
+                "Office",
+                "Billing",
+                "Shipping"
+              ],
+              "description": "Type"
+            },
+            "street": {
+              "type": "string",
+              "description": "Street"
+            },
+            "city": {
+              "type": "string",
+              "description": "City"
+            },
+            "state": {
+              "type": "string",
+              "description": "State"
+            },
+            "country": {
+              "type": "string",
+              "description": "Country"
+            },
+            "zip": {
+              "type": "string",
+              "description": "Zip"
+            }
+          }
+        },
+        "description": "Addresses"
+      },
+      "websites": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "Home",
+                "Work"
+              ],
+              "description": "Type"
+            },
+            "service": {
+              "type": "string",
+              "enum": [
+                "URL",
+                "SKYPE",
+                "TWITTER",
+                "LINKED_IN",
+                "FACEBOOK",
+                "XING",
+                "FEED",
+                "GOOGLE_PLUS",
+                "FLICKR",
+                "GITHUB",
+                "YOUTUBE",
+                "INSTAGRAM",
+                "PINTEREST"
+              ],
+              "description": "Service"
+            },
+            "address": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Address"
+            }
+          },
+          "required": [
+            "service",
+            "address"
+          ]
+        },
+        "description": "Websites"
+      }
+    },
+    "required": [
+      "type",
+      "contact_fields",
+      "custom_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "capsule_crm",
+    "action": "create_contact",
+    "input_map": {
+      "type": "type",
+      "contact_fields": "contactFields",
+      "about": "about",
+      "owner_id": "ownerId",
+      "team_id": "teamId",
+      "tags": "tags",
+      "custom_fields": "customFields",
+      "email_addresses": "emailAddresses",
+      "phone_numbers": "phoneNumbers",
+      "addresses": "addresses",
+      "websites": "websites"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

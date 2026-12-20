@@ -1,0 +1,121 @@
+{
+  "provider": "bluesky",
+  "display_name": "Bluesky",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "pds_host",
+          "label": "PDS Host",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "identifier",
+          "label": "Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Bluesky is a Social Media platform. This connector enables you to integrate Bluesky into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.bluesky.find_thread",
+  "version": "1",
+  "action": "find_thread",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a full conversation thread with replies",
+  "tags": [
+    "communication",
+    "bluesky"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "post_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Paste the Bluesky post URL (e.g., https://bsky.app/profile/username.bsky.social/post/xxx)"
+      },
+      "depth": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "5",
+          "10",
+          "20",
+          "50",
+          "100"
+        ],
+        "description": "How many levels deep to retrieve replies"
+      },
+      "parent_height": {
+        "type": "string",
+        "enum": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "5",
+          "10",
+          "20",
+          "80"
+        ],
+        "description": "How many parent posts to retrieve"
+      }
+    },
+    "required": [
+      "post_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bluesky",
+    "action": "findThread",
+    "input_map": {
+      "post_url": "postUrl",
+      "depth": "depth",
+      "parent_height": "parentHeight"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

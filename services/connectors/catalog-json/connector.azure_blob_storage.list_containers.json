@@ -1,0 +1,84 @@
+{
+  "provider": "azure_blob_storage",
+  "display_name": "Azure Blob Storage",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "connection_string",
+          "label": "Connection String",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "connection_string"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Azure Blob Storage is a Storage & File Management platform. This connector enables you to integrate Azure Blob Storage into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.azure_blob_storage.list_containers",
+  "version": "1",
+  "action": "list_containers",
+  "type": "action",
+  "category": "connector",
+  "description": "List Containers in the Azure Blob Storage account",
+  "tags": [
+    "azure_blob_storage"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_deleted": {
+        "type": "boolean",
+        "description": "Whether to include deleted containers in the list"
+      },
+      "include_system": {
+        "type": "boolean",
+        "description": "Whether to include system containers in the list"
+      },
+      "prefix": {
+        "type": "string",
+        "description": "Filter containers by prefix"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_blob_storage",
+    "action": "listContainers",
+    "input_map": {
+      "include_deleted": "includeDeleted",
+      "include_system": "includeSystem",
+      "prefix": "prefix"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

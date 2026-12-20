@@ -1,0 +1,104 @@
+{
+  "provider": "okta",
+  "display_name": "Okta",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Okta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "Okta is a Security & Identity platform. This connector enables you to integrate Okta into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.okta.new_event",
+  "version": "1",
+  "action": "new_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new Okta event is generated",
+  "tags": [
+    "productivity",
+    "okta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "user.lifecycle.create",
+            "user.lifecycle.activate",
+            "user.lifecycle.deactivate",
+            "user.lifecycle.suspend",
+            "user.lifecycle.unsuspend",
+            "user.lifecycle.delete.completed",
+            "group.user_membership.add",
+            "group.user_membership.remove",
+            "group.lifecycle.create",
+            "group.lifecycle.delete",
+            "user.session.start",
+            "user.session.end"
+          ]
+        },
+        "description": "Select which event types to trigger on"
+      },
+      "hook_name": {
+        "type": "string",
+        "description": "Name for the Okta Event Hook (optional)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "okta",
+    "action": "new_event",
+    "input_map": {
+      "event_types": "eventTypes",
+      "hook_name": "hookName"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

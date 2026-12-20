@@ -1,0 +1,88 @@
+{
+  "provider": "inventory",
+  "display_name": "Inventory Agent",
+  "provider_description": "Reads stock levels and explains variance.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Reads stock levels and explains variance.",
+  "capability_ref": "agent.inventory.analyze",
+  "version": "1",
+  "action": "analyze",
+  "type": "action",
+  "category": "agent",
+  "description": "Summarise stock health and flag what needs action.",
+  "tags": [
+    "agent",
+    "inventory",
+    "analyze"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "inventory": {
+        "type": "array",
+        "description": "Current stock by SKU"
+      },
+      "sales_velocity": {
+        "type": "array",
+        "description": ""
+      }
+    },
+    "required": [
+      "inventory"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "low_stock": {
+        "type": "array",
+        "description": ""
+      },
+      "overstock": {
+        "type": "array",
+        "description": ""
+      },
+      "dead_stock": {
+        "type": "array",
+        "description": ""
+      },
+      "reorder_suggestions": {
+        "type": "array",
+        "description": ""
+      },
+      "summary": {
+        "type": "string",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "inventory",
+    "action": "analyze",
+    "input_map": {
+      "inventory": "inventory",
+      "sales_velocity": "sales_velocity"
+    },
+    "output_map": {
+      "low_stock": "low_stock",
+      "overstock": "overstock",
+      "dead_stock": "dead_stock",
+      "reorder_suggestions": "reorder_suggestions",
+      "summary": "summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

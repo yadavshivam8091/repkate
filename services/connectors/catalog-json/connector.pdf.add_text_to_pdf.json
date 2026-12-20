@@ -1,0 +1,128 @@
+{
+  "provider": "pdf",
+  "display_name": "PDF",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Automation & Utility",
+  "long_description": "PDF is a Automation & Utility platform. This connector enables you to integrate PDF into your workflows for automation of automation & utility tasks.",
+  "capability_ref": "connector.pdf.add_text_to_pdf",
+  "version": "1",
+  "action": "add_text_to_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Stamps one or more text strings at exact pixel distances from the top-left corner.",
+  "tags": [
+    "core",
+    "pdf"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "PDF File or URL"
+      },
+      "text_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Text"
+            },
+            "applyToAllPages": {
+              "type": "boolean",
+              "description": "If checked, this text is stamped on every page."
+            },
+            "pageNumber": {
+              "type": "number",
+              "description": "Which page to stamp? (Leave blank or ignore if applying to all pages)"
+            },
+            "distanceFromLeft": {
+              "type": "number",
+              "description": "0 is the far left edge of the page. Standard A4 width is about 595 pts."
+            },
+            "distanceFromTop": {
+              "type": "number",
+              "description": "0 is the very top edge of the page. Standard A4 height is about 842 pts."
+            },
+            "font": {
+              "type": "string",
+              "enum": [
+                "Courier",
+                "Courier-Bold",
+                "Courier-Oblique",
+                "Courier-BoldOblique",
+                "Helvetica",
+                "Helvetica-Bold",
+                "Helvetica-Oblique",
+                "Helvetica-BoldOblique",
+                "Times-Roman",
+                "Times-Bold",
+                "Times-Italic",
+                "Times-BoldItalic",
+                "Symbol",
+                "ZapfDingbats"
+              ],
+              "description": "Select the exact font variant for this text item."
+            },
+            "fontSize": {
+              "type": "number",
+              "description": "Font Size"
+            },
+            "lineSpacing": {
+              "type": "number",
+              "description": "The vertical spacing multiplier between lines. (Examples: 1.0 = Single, 1.15 = Standard, 2.0 = Double)"
+            }
+          },
+          "required": [
+            "text",
+            "distanceFromLeft",
+            "distanceFromTop"
+          ]
+        },
+        "description": "Add each piece of text you want to stamp."
+      }
+    },
+    "required": [
+      "file",
+      "text_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf",
+    "action": "addTextToPdf",
+    "input_map": {
+      "file": "file",
+      "text_items": "textItems"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

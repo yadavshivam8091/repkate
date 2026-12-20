@@ -1,0 +1,107 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_get_colors",
+  "version": "1",
+  "action": "google_calendar_get_colors",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetch the Google Calendar color palette mapping colorId values to their hex background/foreground colors.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "calendar": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "description": "Background Color"
+          },
+          "foreground": {
+            "description": "Foreground Color"
+          }
+        },
+        "description": "Calendar Colors"
+      },
+      "event": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "description": "Background Color"
+          },
+          "foreground": {
+            "description": "Foreground Color"
+          }
+        },
+        "description": "Event Colors"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_get_colors",
+    "input_map": {},
+    "output_map": {
+      "calendar": "calendar",
+      "event": "event"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

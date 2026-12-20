@@ -1,0 +1,100 @@
+{
+  "provider": "hume_ai",
+  "display_name": "Hume AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hume AI is a AI / ML platform. This connector enables you to integrate Hume AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hume_ai.analyze_emotions_from_url",
+  "version": "1",
+  "action": "analyze_emotions_from_url",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a batch emotion analysis job for media files hosted at URLs",
+  "tags": [
+    "artificial_intelligence",
+    "hume_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {},
+        "description": "URLs to media files to analyze (images, videos, audio). Supports up to 100 URLs or archives (.zip, .tar.gz)"
+      },
+      "models": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Specify which models to use for inference. Leave empty to run all models."
+      },
+      "transcription": {
+        "type": "boolean",
+        "description": "Include speech-to-text transcription in the analysis"
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional webhook URL to receive results when the job completes"
+      },
+      "notify": {
+        "type": "boolean",
+        "description": "Send email notification upon job completion or failure"
+      }
+    },
+    "required": [
+      "urls"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hume_ai",
+    "action": "analyze_emotions_from_url",
+    "input_map": {
+      "urls": "urls",
+      "models": "models",
+      "transcription": "transcription",
+      "callback_url": "callbackUrl",
+      "notify": "notify"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

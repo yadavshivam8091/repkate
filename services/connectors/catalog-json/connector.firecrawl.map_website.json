@@ -1,0 +1,98 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.map_website",
+  "version": "1",
+  "action": "map_website",
+  "type": "action",
+  "category": "connector",
+  "description": "Discover and return the list of URLs reachable from a website.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The website URL to map (e.g. https://example.com)."
+      },
+      "search": {
+        "type": "string",
+        "description": "Optional keyword to filter the discovered URLs (e.g. \"blog\" to return only blog paths)."
+      },
+      "include_subdomains": {
+        "type": "boolean",
+        "description": "Include pages from subdomains (e.g. blog.example.com) in addition to the main domain."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of links to return (max: 100,000)."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "links": {
+        "description": "Links"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "map_website",
+    "input_map": {
+      "url": "url",
+      "search": "search",
+      "include_subdomains": "includeSubdomains",
+      "limit": "limit"
+    },
+    "output_map": {
+      "success": "success",
+      "links": "links"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,94 @@
+{
+  "provider": "reddit",
+  "display_name": "Reddit",
+  "provider_description": "Interact with Reddit - fetch and submit posts.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.reddit.com/api/v1/authorize",
+        "token_url": "https://www.reddit.com/api/v1/access_token",
+        "scopes": [
+          "identity",
+          "read",
+          "submit",
+          "edit",
+          "history",
+          "flair"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Reddit is a Social Media platform. Interact with Reddit - fetch and submit posts. This connector enables you to integrate Reddit into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.reddit.create_reddit_post",
+  "version": "1",
+  "action": "create_reddit_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Submit a new self (text) post to a subreddit.",
+  "tags": [
+    "communication",
+    "reddit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subreddit": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subreddit to post in (without r/)."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the Reddit post."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text content of the post."
+      }
+    },
+    "required": [
+      "subreddit",
+      "title",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "reddit",
+    "action": "createRedditPost",
+    "input_map": {
+      "subreddit": "subreddit",
+      "title": "title",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

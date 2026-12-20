@@ -1,0 +1,96 @@
+{
+  "provider": "ninjapipe",
+  "display_name": "NinjaPipe",
+  "provider_description": "NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "NinjaPipe is a CRM platform. NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery. This connector enables you to integrate NinjaPipe into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.ninjapipe.list_budgets",
+  "version": "1",
+  "action": "list_budgets",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a list of budgets.",
+  "tags": [
+    "sales_and_crm",
+    "ninjapipe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of records to return (1-100)."
+      },
+      "search": {
+        "type": "string",
+        "description": "Search query string."
+      },
+      "return_all": {
+        "type": "boolean",
+        "description": "Retrieve all budgets using pagination."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number when not using Return All."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ninjapipe",
+    "action": "list_budgets",
+    "input_map": {
+      "limit": "limit",
+      "search": "search",
+      "return_all": "returnAll",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,159 @@
+{
+  "provider": "podio",
+  "display_name": "Podio",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://podio.com/oauth/authorize",
+        "token_url": "https://podio.com/oauth/token",
+        "scopes": [
+          "global:read",
+          "global:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Podio is a Project Management platform. This connector enables you to integrate Podio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.podio.update_task",
+  "version": "1",
+  "action": "update_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Modify an existing task's details or status. Only specified fields will be updated.",
+  "tags": [
+    "podio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "description": "Select a Podio task"
+      },
+      "text": {
+        "type": "string",
+        "description": "The updated text (title) for the task"
+      },
+      "description": {
+        "type": "string",
+        "description": "The updated description for the task"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "The new due date for the task (in users timezone)"
+      },
+      "due_time": {
+        "type": "string",
+        "description": "The new due time for the task in local timezone (HH:MM:SS format, e.g., \"14:30:00\")"
+      },
+      "private": {
+        "type": "boolean",
+        "description": "Whether the task should be private (only creator, assignee and assignor can see it)"
+      },
+      "completed": {
+        "type": "boolean",
+        "description": "Mark the task as completed or not completed"
+      },
+      "org_id": {
+        "description": "Select a Podio organization"
+      },
+      "space_id": {
+        "description": "Select a Podio workspace"
+      },
+      "app_id": {
+        "description": "Select a Podio app"
+      },
+      "ref_type": {
+        "description": "The type of object to reference"
+      },
+      "ref_id": {
+        "description": "Select the specific object to reference"
+      },
+      "responsible": {
+        "type": "number",
+        "description": "The user ID of the person responsible for this task"
+      },
+      "labels": {
+        "type": "array",
+        "items": {},
+        "description": "The labels for the task. Either a list of label ids or label texts"
+      },
+      "file_ids": {
+        "type": "array",
+        "items": {},
+        "description": "The list of files that should be attached to the task"
+      },
+      "reminder": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional reminder on this task. Format: {\"remind_delta\": minutes_before_due_date}. If empty, existing reminder is deleted."
+      },
+      "hook": {
+        "type": "boolean",
+        "description": "If false, webhooks and integrations will not be triggered for this operation"
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "If true, notifications will not be triggered and the object will not appear in activity streams"
+      }
+    },
+    "required": [
+      "task_id",
+      "org_id",
+      "space_id",
+      "app_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "podio",
+    "action": "update_task",
+    "input_map": {
+      "task_id": "taskId",
+      "text": "text",
+      "description": "description",
+      "due_date": "dueDate",
+      "due_time": "dueTime",
+      "private": "private",
+      "completed": "completed",
+      "org_id": "orgId",
+      "space_id": "spaceId",
+      "app_id": "appId",
+      "ref_type": "refType",
+      "ref_id": "refId",
+      "responsible": "responsible",
+      "labels": "labels",
+      "file_ids": "fileIds",
+      "reminder": "reminder",
+      "hook": "hook",
+      "silent": "silent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

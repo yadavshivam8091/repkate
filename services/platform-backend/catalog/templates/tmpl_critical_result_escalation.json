@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_critical_result_escalation",
+  "version": "1.2.0",
+  "name": "Unacknowledged Lab Critical Result Escalation",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The lab's business number."
+    },
+    {
+      "name": "duty_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who chases unacknowledged results",
+      "description": "WhatsApp number of the duty pathologist or lab head — the person with the standing to ring a treating clinician."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "*/15 * * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_since",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how far back to check for unread results",
+      "purpose": "One day back. Anything older than that has already been chased by hand and does not belong in a live escalation.",
+      "input": {
+        "expression": "$fromMillis($millis() - 86400000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_results",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_results",
+      "capabilityRef": "connector.crelio.list_critical_results",
+      "name": "Crelio · Read the critical results nobody has acknowledged",
+      "purpose": "Verified results outside critical limits where no clinician has yet confirmed seeing them.",
+      "input": {
+        "from_date": "{{$.steps.s_since.output.result}}",
+        "to_date": "2099-12-31",
+        "acknowledged": false
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any critical result still unread?",
+      "purpose": "This runs every quarter of an hour, and on almost every one of those runs there is nothing to say.",
+      "input": {
+        "left": "{{$.steps.s_results.output.results}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which patients are waiting on a critical value",
+      "purpose": "Every wait is counted from the hour the result was verified, so the longest-waiting patient comes first and the wait in the message is the wait in the record.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $now := $millis();\n  $open := $filter($rows, function($r) { $exists($r.acknowledged) ? $r.acknowledged != true : true });\n  $k := $count($open);\n  $marked := $map($open, function($r) { (\n    $vt := $exists($r.verified_at) and $string($r.verified_at) != \"\" ? $string($r.verified_at) : \"\";\n    $h := $vt = \"\" ? -1 : $floor(($now - $toMillis($vt)) / 3600000);\n    {\n      \"patient\": $exists($r.patient_name) and $string($r.patient_name) != \"\" ? $string($r.patient_name) : \"patient not named\",\n      \"test\": $exists($r.test) and $string($r.test) != \"\" ? $string($r.test) : \"test not named\",\n      \"value\": $exists($r.value) and $string($r.value) != \"\" ? $string($r.value) : \"value not recorded\",\n      \"range\": $exists($r.reference_range) and $string($r.reference_range) != \"\" ? \" (normal \" & $string($r.reference_range) & \")\" : \"\",\n      \"doctor\": $exists($r.clinician) and $string($r.clinician) != \"\" ? $string($r.clinician) : \"treating doctor not named\",\n      \"phone\": $exists($r.clinician_phone) and $string($r.clinician_phone) != \"\" ? \", \" & $string($r.clinician_phone) : \"\",\n      \"hours\": $h,\n      \"wait\": $h < 0\n        ? \"time of the result not recorded\"\n        : \"waiting \" & ($h < 1 ? \"under an hour\" : ($h = 1 ? \"1 hour\" : $string($h) & \" hours\"))\n    }\n  ) });\n  $ordered := $sort($marked, function($a, $b) { $a.hours < $b.hours });\n  $lines := $join($map($ordered[[0..7]], function($x) {\n    \"- \" & $x.patient & \" — \" & $x.test & \" \" & $x.value & $x.range & \", \" & $x.wait & \". \" & $x.doctor & $x.phone\n  }), \"\\n\");\n  {\n    \"summary\": $k = 0\n      ? \"Every critical result has been acknowledged.\"\n      : ($k = 1\n          ? \"1 critical result is still waiting to be acknowledged.\"\n          : $string($k) & \" critical results are still waiting to be acknowledged, longest wait first.\")\n        & \"\\n\\n\" & $lines\n        & \"\\n\\nA critical value nobody has seen is a patient safety event. Ring the doctor named against each one.\",\n    \"flagged_count\": $k,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_results.output.results}}"
+        }
+      },
+      "next": "s_duty",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_duty",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Escalate to the duty pathologist",
+      "purpose": "Closing the loop stops depending on one technician getting through on a phone call, and there is now a time-stamped record that it was escalated.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.duty_whatsapp}}",
+        "text": "Critical results not yet acknowledged\n\n{{$.steps.s_brief.output.summary}}\n\nPlease ring the treating clinician for each of these, then mark the result acknowledged in Crelio once you have actually spoken to them. This check runs every fifteen minutes and will keep coming back until they are closed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "unacknowledged": "{{$.steps.s_results.output.results}}",
+    "count": "{{$.steps.s_results.output.unacknowledged_count}}"
+  }
+}

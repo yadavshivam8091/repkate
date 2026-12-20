@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_marketplace_settlement_reconciliation",
+  "version": "1.2.0",
+  "name": "Meesho Unpaid Order and Over-Deduction Check",
+  "inputs": [
+    {
+      "name": "fee_threshold_pct",
+      "type": "number",
+      "required": false,
+      "default": 25,
+      "label": "Flag deductions above this share of the order",
+      "description": "Commission, shipping and penalties added together, as a share of what the order sold for. Anything above this is worth arguing about."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "finance_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who checks marketplace money",
+      "description": "WhatsApp number of whoever tallies your payouts against your orders."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_tuesday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 11 * * 2",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_orders",
+      "capabilityRef": "connector.meesho.list_orders",
+      "name": "Meesho · Read the recent orders",
+      "purpose": "What you sold, and what each order was worth before the platform took its cut.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_settlements",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_settlements",
+      "capabilityRef": "connector.meesho.list_settlements",
+      "name": "Meesho · Read the recent payout entries",
+      "purpose": "What actually reached your bank account, order by order.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_gaps",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gaps",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which orders went unpaid and where the cut was too deep",
+      "purpose": "An order that shipped and was never paid for is the largest silent loss in marketplace selling, and a deduction is only visible once you work it back as a share of the order.",
+      "input": {
+        "expression": "(\n  $rows := function($r) { $type($r) = 'array' ? $r : $r.data };\n  $orders := $rows(orders);\n  $byOrder := $rows(settlements){ $string(order_id): $ };\n  $append([], $map($orders, function($o) {(\n    $s := $lookup($byOrder, $string($o.order_id));\n    $value := $o.order_value;\n    $cut := $exists($s) and $value > 0 ? $round((($value - $s.net_amount) / $value) * 100, 2) : 100;\n    $exists($s)\n      ? ($cut > threshold ? {\n          \"order_id\": $string($o.order_id),\n          \"issue\": \"deduction above your limit\",\n          \"order_value\": $value,\n          \"amount_received\": $s.net_amount,\n          \"deduction_pct\": $cut\n        } : undefined)\n      : {\n          \"order_id\": $string($o.order_id),\n          \"issue\": \"never paid\",\n          \"order_value\": $value,\n          \"amount_received\": 0,\n          \"deduction_pct\": 100\n        }\n  )}))\n)",
+        "data": {
+          "orders": "{{$.steps.s_orders.output.result}}",
+          "settlements": "{{$.steps.s_settlements.output.result}}",
+          "threshold": "{{$.inputs.fee_threshold_pct}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Say what is still owed and which deductions to argue",
+      "purpose": "The unpaid orders and the amounts held back, added up order by order and ordered by the deepest cut, so what goes to the seller panel is the same figure the orders show.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $val := function($r) { $exists($r.order_value) ? $number($r.order_value) : 0 };\n  $got := function($r) { $exists($r.amount_received) ? $number($r.amount_received) : 0 };\n  $lim := $exists(threshold) ? $string($number(threshold)) & \"%\" : \"your limit\";\n  $unpaid := $append([], $rows[issue = \"never paid\"]);\n  $u := $count($unpaid);\n  $owed := $sum($append([0], $map($unpaid, $val)));\n  $over := $append([], $rows[issue != \"never paid\"]);\n  $o := $count($over);\n  $held := $sum($append([0], $map($over, function($r) { $val($r) - $got($r) })));\n  $unpaidLines := $join($map($unpaid[[0..4]], function($r) {\n    \"- Order \" & $string($r.order_id) & \" — ₹\" & $inr($val($r)) & \", nothing received\"\n  }), \"\\n\");\n  $overLines := $join($map($sort($over, function($a, $b) { $number($a.deduction_pct) < $number($b.deduction_pct) })[[0..2]], function($r) {\n    \"- Order \" & $string($r.order_id) & \" — \" & $string($r.deduction_pct) & \"% deducted, ₹\"\n      & $inr($val($r) - $got($r)) & \" kept out of ₹\" & $inr($val($r))\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Every order was paid, and nothing was deducted past \" & $lim & \". Nothing to raise this week.\"\n      : ($u = 0\n          ? \"Every order was paid for.\"\n          : ($u = 1 ? \"1 order shipped but was never paid\" : $string($u) & \" orders shipped but were never paid\")\n            & \", ₹\" & $inr($owed) & \" owed.\")\n        & \"\\n\"\n        & ($o = 0\n            ? \"No deduction went past \" & $lim & \".\"\n            : ($o = 1 ? \"1 order was paid with more than \" : $string($o) & \" orders were paid with more than \")\n              & $lim & \" deducted, ₹\" & $inr($held) & \" held back.\")\n        & ($u = 0 ? \"\" : \"\\n\\nNever paid:\\n\" & $unpaidLines)\n        & ($o = 0 ? \"\" : \"\\n\\nDeepest cuts first:\\n\" & $overLines),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_gaps.output.result}}",
+          "threshold": "{{$.inputs.fee_threshold_pct}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any money missing this week?",
+      "purpose": "In a week where every order was paid in full and within your limit, nobody needs a message.",
+      "input": {
+        "left": "{{$.steps.s_summary.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the week's payout gaps",
+      "purpose": "Unpaid orders and heavy deductions are argued with the platform together, and only while the week is recent enough for the seller panel to accept a complaint.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.finance_whatsapp}}",
+        "text": "Meesho payouts checked against your orders this week.\n\n{{$.steps.s_summary.output.summary}}\n\nOrders with a money problem: {{$.steps.s_summary.output.flagged_count}} of {{$.steps.s_summary.output.total_count}}. Please raise these on the seller panel before the week closes."
+      },
+      "when": {
+        "ref": "steps.s_any.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "orders_with_a_problem": "{{$.steps.s_gaps.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "problem_count": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.list_registration_folders",
+  "version": "1",
+  "action": "list_registration_folders",
+  "type": "action",
+  "category": "connector",
+  "description": "Liste les dossiers de formation en fonction des critères sélectionnés",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Nom, prénom, N° de dossier, N° de certification etc.."
+      },
+      "period": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "tomorrow",
+          "today",
+          "yesterday",
+          "rollingWeek",
+          "rollingWeekFuture",
+          "nextWeek",
+          "previousWeek",
+          "currentWeek",
+          "rollingMonth",
+          "rollingMonthFuture",
+          "nextMonth",
+          "previousMonth",
+          "currentMonth",
+          "rollingYear",
+          "rollingYearFuture",
+          "nextYear",
+          "previousYear",
+          "currentYear",
+          "wedofInvoice"
+        ],
+        "description": "Période"
+      },
+      "period_form": {},
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "all",
+            "cpf",
+            "kairosAif",
+            "opco",
+            "company",
+            "individual",
+            "poleEmploi"
+          ]
+        },
+        "description": "Financement"
+      },
+      "state": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "notProcessed",
+            "validated",
+            "waitingAcceptation",
+            "accepted",
+            "inTraining",
+            "terminated",
+            "serviceDoneDeclared",
+            "serviceDoneValidated",
+            "canceledByAttendee",
+            "canceledByAttendeeNotRealized",
+            "canceledByOrganism",
+            "canceledByFinancer",
+            "rejectedWithoutTitulaireSuite",
+            "refusedByAttendee",
+            "refusedByOrganism",
+            "refusedByFinancer"
+          ]
+        },
+        "description": "Etat du dossier de formation"
+      },
+      "billing_state": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "all",
+            "notBillable",
+            "depositWait",
+            "depositPaid",
+            "toBill",
+            "billed",
+            "paid"
+          ]
+        },
+        "description": "État de facturation"
+      },
+      "control_state": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "notInControl",
+            "inControl",
+            "released"
+          ]
+        },
+        "description": "Permet de n'obtenir que les dossiers dans l'état de contrôle considéré"
+      },
+      "certification_folder_state": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "all",
+            "toRegister",
+            "registered",
+            "toTake",
+            "toControl",
+            "success",
+            "toRetake",
+            "failed",
+            "refused",
+            "aborted",
+            "toRegister"
+          ]
+        },
+        "description": "État du dossier de certification"
+      },
+      "proposal_code": {
+        "type": "string",
+        "description": "Code de la proposition commercial Wedof associé"
+      },
+      "siret": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers appartenant à l'organisme de siret considéré - par défaut l'organisme de l'utilisateur courant"
+      },
+      "certif_info": {
+        "type": "string",
+        "description": "Filtrer par certification"
+      },
+      "column_id": {
+        "type": "string",
+        "description": "Identifiant pour affichage personnalisé"
+      },
+      "completion_rate": {
+        "type": "string",
+        "enum": [
+          "0",
+          "25<",
+          "25<>80",
+          ">80",
+          "100"
+        ],
+        "description": "Permet de n'obtenir que les dossiers dont le taux d'assiduité choisi"
+      },
+      "days_since_last_updated_completion_rate": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers pour lesquels le taux d'avancement n'a pas été mis à jour depuis plus de X jours"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "csv"
+        ],
+        "description": "Format de sortie"
+      },
+      "message_state": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "notSent",
+          "notSentUnauthorized",
+          "notSentEnforcedConditions",
+          "failed",
+          "scheduled"
+        ],
+        "description": "Permet de n'obtenir que les dossiers liés à l'état d'envoi d'un message considéré - par défaut tous les dossiers sont retournés"
+      },
+      "message_template": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers pour lequels un message issue du modèle considéré a été créé - par défaut aucun filtre"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Ordre de tri"
+      },
+      "organism_type": {
+        "type": "string",
+        "enum": [
+          "self",
+          "partners"
+        ],
+        "description": "Type d’organisme"
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "firstName",
+          "lastName",
+          "lastUpdate",
+          "id"
+        ],
+        "description": "Tri les résultats sur un critère"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Recherche libre sur les tags"
+      },
+      "training_action_id": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers liés à l'action de formation considérée"
+      },
+      "training_id": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers liés à la formation considérée"
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers liés à la session considérée"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Nombre de dossiers de formation maximum qui seront retournés par requête"
+      },
+      "page": {
+        "type": "number",
+        "description": "Par défaut : 1"
+      }
+    },
+    "required": [
+      "period_form"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "listRegistrationFolders",
+    "input_map": {
+      "query": "query",
+      "period": "period",
+      "period_form": "periodForm",
+      "type": "type",
+      "state": "state",
+      "billing_state": "billingState",
+      "control_state": "controlState",
+      "certification_folder_state": "certificationFolderState",
+      "proposal_code": "proposalCode",
+      "siret": "siret",
+      "certif_info": "certifInfo",
+      "column_id": "columnId",
+      "completion_rate": "completionRate",
+      "days_since_last_updated_completion_rate": "daysSinceLastUpdatedCompletionRate",
+      "format": "format",
+      "message_state": "messageState",
+      "message_template": "messageTemplate",
+      "order": "order",
+      "organism_type": "organismType",
+      "sort": "sort",
+      "tags": "tags",
+      "training_action_id": "trainingActionId",
+      "training_id": "trainingId",
+      "session_id": "sessionId",
+      "limit": "limit",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

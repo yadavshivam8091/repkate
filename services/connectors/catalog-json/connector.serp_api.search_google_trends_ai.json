@@ -1,0 +1,341 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_trends_ai",
+  "version": "1",
+  "action": "search_google_trends_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Query Google Trends for interest in a keyword over time and across regions.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The keyword or topic to analyze trends for, e.g. \"artificial intelligence\"."
+      },
+      "data_type": {
+        "type": "string",
+        "description": "Type of trends data: one of \"TIMESERIES\" (interest over time, default), \"GEO_MAP\" (interest by region), \"RELATED_TOPICS\", or \"RELATED_QUERIES\". Optional."
+      },
+      "geo": {
+        "type": "string",
+        "description": "Uppercase two-letter region code to scope the trend to, e.g. \"US\", \"GB\", \"JP\". Leave empty for worldwide. Optional."
+      },
+      "date": {
+        "type": "string",
+        "description": "Trends date range token, e.g. \"today 12-m\" (past 12 months), \"today 5-y\", \"now 7-d\", or \"all\". Optional."
+      },
+      "category": {
+        "type": "number",
+        "description": "Google Trends category id (0 for all categories). Optional."
+      },
+      "gprop": {
+        "type": "string",
+        "description": "Google property to filter by: empty for web, or \"images\", \"news\", \"froogle\" (shopping), \"youtube\". Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\", \"fr\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "interest_over_time": {
+            "type": "object",
+            "properties": {
+              "timeline_data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "description": "Date"
+                    },
+                    "timestamp": {
+                      "description": "Timestamp"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "query": {
+                            "description": "Query"
+                          },
+                          "value": {
+                            "description": "Value"
+                          },
+                          "extracted_value": {
+                            "type": "number",
+                            "description": "Extracted Value"
+                          }
+                        }
+                      },
+                      "description": "Values"
+                    }
+                  }
+                },
+                "description": "Timeline"
+              }
+            },
+            "description": "Interest Over Time"
+          },
+          "related_topics": {
+            "type": "object",
+            "properties": {
+              "top": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Title"
+                        },
+                        "type": {
+                          "description": "Type"
+                        }
+                      },
+                      "description": "Topic"
+                    },
+                    "value": {
+                      "description": "Trend Label"
+                    },
+                    "extracted_value": {
+                      "type": "number",
+                      "description": "Extracted Value"
+                    },
+                    "link": {
+                      "type": "string",
+                      "description": "Google Trends Link"
+                    }
+                  }
+                },
+                "description": "Top Topics"
+              },
+              "rising": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "description": "Title"
+                        },
+                        "type": {
+                          "description": "Type"
+                        }
+                      },
+                      "description": "Topic"
+                    },
+                    "value": {
+                      "description": "Trend Label"
+                    },
+                    "extracted_value": {
+                      "type": "number",
+                      "description": "Extracted Value"
+                    },
+                    "link": {
+                      "type": "string",
+                      "description": "Google Trends Link"
+                    }
+                  }
+                },
+                "description": "Rising Topics"
+              }
+            },
+            "description": "Related Topics"
+          },
+          "related_queries": {
+            "type": "object",
+            "properties": {
+              "top": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "description": "Query"
+                    },
+                    "value": {
+                      "description": "Trend Label"
+                    },
+                    "extracted_value": {
+                      "type": "number",
+                      "description": "Extracted Value"
+                    },
+                    "link": {
+                      "type": "string",
+                      "description": "Google Trends Link"
+                    }
+                  }
+                },
+                "description": "Top Queries"
+              },
+              "rising": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "description": "Query"
+                    },
+                    "value": {
+                      "description": "Trend Label"
+                    },
+                    "extracted_value": {
+                      "type": "number",
+                      "description": "Extracted Value"
+                    },
+                    "link": {
+                      "type": "string",
+                      "description": "Google Trends Link"
+                    }
+                  }
+                },
+                "description": "Rising Queries"
+              }
+            },
+            "description": "Related Queries"
+          },
+          "compared_breakdown_by_region": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "geo": {
+                  "description": "Geo Code"
+                },
+                "location": {
+                  "description": "Location"
+                },
+                "max_value_index": {
+                  "type": "number",
+                  "description": "Max Value Index"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "query": {
+                        "description": "Query"
+                      },
+                      "value": {
+                        "description": "Value"
+                      },
+                      "extracted_value": {
+                        "type": "number",
+                        "description": "Extracted Value"
+                      }
+                    }
+                  },
+                  "description": "Values"
+                }
+              }
+            },
+            "description": "Compared Breakdown By Region"
+          },
+          "interest_by_region": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "geo": {
+                  "description": "Geo Code"
+                },
+                "location": {
+                  "description": "Location"
+                },
+                "max_value_index": {
+                  "type": "number",
+                  "description": "Max Value Index"
+                },
+                "value": {
+                  "description": "Value"
+                },
+                "extracted_value": {
+                  "type": "number",
+                  "description": "Extracted Value"
+                }
+              }
+            },
+            "description": "Interest By Region"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_trends_ai",
+    "input_map": {
+      "query": "query",
+      "data_type": "data_type",
+      "geo": "geo",
+      "date": "date",
+      "category": "category",
+      "gprop": "gprop",
+      "hl": "hl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

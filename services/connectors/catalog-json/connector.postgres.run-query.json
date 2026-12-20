@@ -1,0 +1,142 @@
+{
+  "provider": "postgres",
+  "display_name": "Postgres",
+  "provider_description": "The world's most advanced open-source relational database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "enable_ssl",
+          "label": "Enable SSL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "reject_unauthorized",
+          "label": "Verify server certificate",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "certificate",
+          "label": "Certificate",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Postgres is a Database platform. The world's most advanced open-source relational database. This connector enables you to integrate Postgres into your workflows for automation of database tasks.",
+  "capability_ref": "connector.postgres.run-query",
+  "version": "1",
+  "action": "run-query",
+  "type": "action",
+  "category": "connector",
+  "description": "Run Query",
+  "tags": [
+    "developer_tools",
+    "postgres"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Please use $1, $2, etc. for parameterized queries to avoid SQL injection."
+      },
+      "args": {
+        "type": "array",
+        "items": {},
+        "description": "Arguments to be used in the query"
+      },
+      "query_timeout": {
+        "type": "number",
+        "description": "An integer indicating the maximum number of milliseconds to wait for a query to complete before timing out."
+      },
+      "connection_timeout_ms": {
+        "type": "number",
+        "description": "An integer indicating the maximum number of milliseconds to wait for a connection to be established before timing out."
+      },
+      "application_name": {
+        "type": "string",
+        "description": "A string indicating the name of the client application connecting to the server."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "postgres",
+    "action": "run-query",
+    "input_map": {
+      "query": "query",
+      "args": "args",
+      "query_timeout": "query_timeout",
+      "connection_timeout_ms": "connection_timeout_ms",
+      "application_name": "application_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

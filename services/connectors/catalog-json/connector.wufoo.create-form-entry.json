@@ -1,0 +1,96 @@
+{
+  "provider": "wufoo",
+  "display_name": "Wufoo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wufoo is a Forms & Surveys platform. This connector enables you to integrate Wufoo into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wufoo.create-form-entry",
+  "version": "1",
+  "action": "create-form-entry",
+  "type": "action",
+  "category": "connector",
+  "description": "Submit a new entry to a Wufoo form with dynamic field selection.",
+  "tags": [
+    "wufoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_identifier": {
+        "description": "Select a Wufoo form to work with."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "xml"
+        ],
+        "description": "Choose the format for the API response. JSON is recommended for most use cases."
+      },
+      "form_fields": {
+        "description": "Fill out the form fields with the data you want to submit. Field types and validation are automatically configured based on your form structure."
+      }
+    },
+    "required": [
+      "form_identifier",
+      "form_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wufoo",
+    "action": "create-form-entry",
+    "input_map": {
+      "form_identifier": "formIdentifier",
+      "format": "format",
+      "form_fields": "formFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,192 @@
+{
+  "provider": "wufoo",
+  "display_name": "Wufoo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wufoo is a Forms & Surveys platform. This connector enables you to integrate Wufoo into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wufoo.get-entry-details",
+  "version": "1",
+  "action": "get-entry-details",
+  "type": "action",
+  "category": "connector",
+  "description": "Get form entries with filtering, sorting, and pagination options.",
+  "tags": [
+    "wufoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_identifier": {
+        "description": "Select a Wufoo form to work with."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "xml"
+        ],
+        "description": "Choose the format for the API response. JSON is recommended for most integrations."
+      },
+      "entry_id": {
+        "type": "number",
+        "description": "Enter a specific Entry ID to retrieve just that entry. Leave blank to get multiple entries with other filters."
+      },
+      "filter_field": {
+        "type": "string",
+        "description": "The field ID to filter by (e.g., Field1, Field105, EntryId, DateCreated). Leave blank for no filtering."
+      },
+      "filter_operator": {
+        "type": "string",
+        "enum": [
+          "Is_equal_to",
+          "Is_not_equal_to",
+          "Contains",
+          "Does_not_contain",
+          "Begins_with",
+          "Ends_with",
+          "Is_greater_than",
+          "Is_less_than",
+          "Is_on",
+          "Is_before",
+          "Is_after",
+          "Is_not_NULL"
+        ],
+        "description": "How to compare the filter value with the field data."
+      },
+      "filter_value": {
+        "type": "string",
+        "description": "The value to filter by. For dates, use YYYY-MM-DD format or YYYY-MM-DD HH:MM:SS for specific times."
+      },
+      "additional_filter_field": {
+        "type": "string",
+        "description": "Add a second filter field for more complex queries."
+      },
+      "additional_filter_operator": {
+        "type": "string",
+        "enum": [
+          "Is_equal_to",
+          "Is_not_equal_to",
+          "Contains",
+          "Does_not_contain",
+          "Begins_with",
+          "Ends_with",
+          "Is_greater_than",
+          "Is_less_than",
+          "Is_on",
+          "Is_before",
+          "Is_after",
+          "Is_not_NULL"
+        ],
+        "description": "Operator for the second filter."
+      },
+      "additional_filter_value": {
+        "type": "string",
+        "description": "Value for the second filter."
+      },
+      "filter_logic": {
+        "type": "string",
+        "enum": [
+          "AND",
+          "OR"
+        ],
+        "description": "How to combine multiple filters. Only applies when using multiple filters."
+      },
+      "sort": {
+        "type": "string",
+        "description": "Sort results by field ID (e.g., EntryId, DateCreated, Field1). Leave blank for default order."
+      },
+      "sort_direction": {
+        "type": "string",
+        "enum": [
+          "DESC",
+          "ASC"
+        ],
+        "description": "Order to sort the results."
+      },
+      "page_start": {
+        "type": "number",
+        "description": "Starting entry number for pagination (0 = first entry)."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of entries to return (maximum 100 per request)."
+      },
+      "include_system": {
+        "type": "boolean",
+        "description": "Include additional metadata like IP address, payment status, and completion status."
+      }
+    },
+    "required": [
+      "form_identifier"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wufoo",
+    "action": "get-entry-details",
+    "input_map": {
+      "form_identifier": "formIdentifier",
+      "format": "format",
+      "entry_id": "entryId",
+      "filter_field": "filterField",
+      "filter_operator": "filterOperator",
+      "filter_value": "filterValue",
+      "additional_filter_field": "additionalFilterField",
+      "additional_filter_operator": "additionalFilterOperator",
+      "additional_filter_value": "additionalFilterValue",
+      "filter_logic": "filterLogic",
+      "sort": "sort",
+      "sort_direction": "sortDirection",
+      "page_start": "pageStart",
+      "page_size": "pageSize",
+      "include_system": "includeSystem"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

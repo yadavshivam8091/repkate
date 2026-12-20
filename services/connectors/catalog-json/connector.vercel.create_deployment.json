@@ -1,0 +1,112 @@
+{
+  "provider": "vercel",
+  "display_name": "Vercel",
+  "provider_description": "Deploy projects and manage environment variables on Vercel.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Vercel Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "team_id",
+          "label": "Team ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "slug",
+          "label": "Team Slug",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Vercel is a Developer Tools platform. Deploy projects and manage environment variables on Vercel. This connector enables you to integrate Vercel into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.vercel.create_deployment",
+  "version": "1",
+  "action": "create_deployment",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a deployment for an existing Vercel project using either a redeploy source deployment ID or a git source payload.",
+  "tags": [
+    "developer_tools",
+    "vercel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select a Vercel project."
+      },
+      "deployment_source": {
+        "type": "string",
+        "enum": [
+          "redeploy",
+          "git_source"
+        ],
+        "description": "Choose whether to redeploy a previous deployment or deploy from a connected Git source."
+      },
+      "source_fields": {
+        "description": "Source Configuration"
+      },
+      "force_new": {
+        "type": "boolean",
+        "description": "Create a new deployment even if a previous similar deployment exists."
+      },
+      "skip_auto_detection_confirmation": {
+        "type": "boolean",
+        "description": "Automatically confirm framework detection without prompting."
+      }
+    },
+    "required": [
+      "project"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vercel",
+    "action": "create_deployment",
+    "input_map": {
+      "project": "project",
+      "deployment_source": "deployment_source",
+      "source_fields": "source_fields",
+      "force_new": "force_new",
+      "skip_auto_detection_confirmation": "skip_auto_detection_confirmation"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

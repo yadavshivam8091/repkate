@@ -1,0 +1,118 @@
+{
+  "provider": "convertkit",
+  "display_name": "ConvertKit",
+  "provider_description": "Email marketing for creators",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "ConvertKit is a Email platform. Email marketing for creators. This connector enables you to integrate ConvertKit into your workflows for automation of email tasks.",
+  "capability_ref": "connector.convertkit.subscribers_list_subscribers",
+  "version": "1",
+  "action": "subscribers_list_subscribers",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns a list of all subscribers",
+  "tags": [
+    "marketing",
+    "convertkit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page": {
+        "type": "number",
+        "description": "Page number. Each page of results will contain up to 50 subscribers."
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort order"
+      },
+      "sort_field": {
+        "type": "string",
+        "description": "Sort field"
+      },
+      "from": {
+        "type": "string",
+        "description": "Return subscribers created after this date"
+      },
+      "to": {
+        "type": "string",
+        "description": "Return subscribers created before this date"
+      },
+      "updated_from": {
+        "type": "string",
+        "description": "Return subscribers updated after this date"
+      },
+      "updated_to": {
+        "type": "string",
+        "description": "Return subscribers updated before this date"
+      },
+      "email_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email of the subscriber"
+      }
+    },
+    "required": [
+      "email_address"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "convertkit",
+    "action": "subscribers_list_subscribers",
+    "input_map": {
+      "page": "page",
+      "sort_order": "sortOrder",
+      "sort_field": "sortField",
+      "from": "from",
+      "to": "to",
+      "updated_from": "updatedFrom",
+      "updated_to": "updatedTo",
+      "email_address": "emailAddress"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

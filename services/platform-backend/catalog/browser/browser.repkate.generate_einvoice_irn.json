@@ -1,0 +1,114 @@
+{
+  "provider": "repkate",
+  "display_name": "RepKate Browser",
+  "provider_description": "Drives a real browser session, signed in as you, for portals that have no API.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "Browser",
+  "long_description": "Drives a real browser session, signed in as you, for portals that have no API.",
+  "capability_ref": "browser.repkate.generate_einvoice_irn",
+  "version": "1",
+  "action": "generate_einvoice_irn",
+  "type": "action",
+  "category": "browser",
+  "description": "Sign in to the e-invoice portal and register an invoice, returning the IRN, the signed QR and the acknowledgement. Registration is mandatory above the turnover threshold and an unregistered invoice is not a valid tax invoice.",
+  "tags": [
+    "browser",
+    "portal",
+    "einvoice",
+    "irn",
+    "gst",
+    "qr",
+    "india"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "gstin": {
+        "type": "string",
+        "description": "Supplier GSTIN."
+      },
+      "invoice": {
+        "type": "object",
+        "description": "Invoice header and lines in the e-invoice schema shape."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Validate against the schema without registering.",
+        "default": false
+      }
+    },
+    "required": [
+      "gstin",
+      "invoice"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "irn": {
+        "type": "string",
+        "description": "Invoice Reference Number, blank when registration failed."
+      },
+      "ack_number": {
+        "type": "string"
+      },
+      "ack_date": {
+        "type": "string"
+      },
+      "signed_qr": {
+        "type": "string",
+        "description": "The QR that must be printed on the invoice."
+      },
+      "registered": {
+        "type": "boolean"
+      },
+      "error_code": {
+        "type": "string",
+        "description": "Portal error code when it refused."
+      },
+      "error_message": {
+        "type": "string",
+        "description": "Why it refused, so the fix is obvious."
+      },
+      "cancellable_until": {
+        "type": "string",
+        "description": "The 24-hour cancellation window closes here."
+      }
+    },
+    "required": [
+      "registered"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "high",
+    "requires_approval": true,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "BrowserRunner",
+    "provider": "repkate",
+    "action": "generate_einvoice_irn",
+    "input_map": {
+      "gstin": "gstin",
+      "invoice": "invoice",
+      "dry_run": "dry_run"
+    },
+    "output_map": {
+      "irn": "irn",
+      "ack_number": "ack_number",
+      "ack_date": "ack_date",
+      "signed_qr": "signed_qr",
+      "registered": "registered",
+      "error_code": "error_code",
+      "error_message": "error_message",
+      "cancellable_until": "cancellable_until"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

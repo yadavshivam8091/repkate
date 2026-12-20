@@ -1,0 +1,187 @@
+{
+  "provider": "sap_ariba",
+  "display_name": "SAP Ariba",
+  "provider_description": "Automate procurement, contracts, and invoices with SAP Ariba.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Application Key (APIKey)",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "OAuth Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "OAuth Client Secret",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "oauth_server_url",
+          "label": "OAuth Server URL Prefix",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "SAP Ariba is a Payments platform. Automate procurement, contracts, and invoices with SAP Ariba. This connector enables you to integrate SAP Ariba into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sap_ariba.list_invoices",
+  "version": "1",
+  "action": "list_invoices",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves header information of one or more invoices in Ariba Network.",
+  "tags": [
+    "business_intelligence",
+    "commerce",
+    "sap_ariba"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "an_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Buyer/Supplier Ariba Network ID (ANID)."
+      },
+      "buyer_anid": {
+        "type": "string",
+        "description": "Filter by Buyer's ANID."
+      },
+      "supplier_anid": {
+        "type": "string",
+        "description": "Filter by Supplier's ANID."
+      },
+      "document_number": {
+        "type": "string",
+        "description": "Filter by Invoice Document Number."
+      },
+      "document_status": {
+        "type": "string",
+        "enum": [
+          "Sent",
+          "Acknowledged",
+          "Failed",
+          "Rejected",
+          "Paid",
+          "Approved"
+        ],
+        "description": "Filter by processing status."
+      },
+      "routing_status": {
+        "type": "string",
+        "enum": [
+          "Sent",
+          "Acknowledged",
+          "Failed"
+        ],
+        "description": "Filter by routing status."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Filter by creation date (start)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Filter by creation date (end)."
+      },
+      "document_status_updated_start_date": {
+        "type": "string",
+        "description": "Filter by status updated date (start)."
+      },
+      "document_status_updated_end_date": {
+        "type": "string",
+        "description": "Filter by status updated date (end)."
+      },
+      "document_purpose": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "creditMemo",
+          "debitMemo"
+        ],
+        "description": "Filter by document purpose."
+      },
+      "include_invoice_profile": {
+        "type": "boolean",
+        "description": "Display Invoice Profile related fields (e.g., Address, Tax Id)."
+      },
+      "top": {
+        "type": "number",
+        "description": "Number of items to return (max 100)."
+      },
+      "skip": {
+        "type": "number",
+        "description": "Number of items to skip."
+      }
+    },
+    "required": [
+      "an_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sap_ariba",
+    "action": "list_invoices",
+    "input_map": {
+      "an_id": "anId",
+      "buyer_anid": "buyerANID",
+      "supplier_anid": "supplierANID",
+      "document_number": "documentNumber",
+      "document_status": "documentStatus",
+      "routing_status": "routingStatus",
+      "start_date": "startDate",
+      "end_date": "endDate",
+      "document_status_updated_start_date": "documentStatusUpdatedStartDate",
+      "document_status_updated_end_date": "documentStatusUpdatedEndDate",
+      "document_purpose": "documentPurpose",
+      "include_invoice_profile": "includeInvoiceProfile",
+      "top": "top",
+      "skip": "skip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

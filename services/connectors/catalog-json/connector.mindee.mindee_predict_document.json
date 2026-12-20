@@ -1,0 +1,98 @@
+{
+  "provider": "mindee",
+  "display_name": "Mindee",
+  "provider_description": "Document automation API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Api Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Mindee is a Communication platform. Document automation API. This connector enables you to integrate Mindee into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.mindee.mindee_predict_document",
+  "version": "1",
+  "action": "mindee_predict_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Parse details of a document using OCR.",
+  "tags": [
+    "communication",
+    "mindee"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Refers to your username or organization name with which you signed up with."
+      },
+      "api_name": {
+        "type": "string",
+        "enum": [
+          "bank_account_details/v1",
+          "expense_reports/v4",
+          "passport/v1",
+          "invoices/v3",
+          "proof_of_address/v1",
+          "financial_document/v1"
+        ],
+        "description": "Refers to the name of the API your are using."
+      },
+      "file": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Remote file URL or Base64 string. We currently support .pdf (slower), .jpg, .png, .webp, .tiff and .heic formats"
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mindee",
+    "action": "mindee_predict_document",
+    "input_map": {
+      "account_name": "account_name",
+      "api_name": "api_name",
+      "file": "file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

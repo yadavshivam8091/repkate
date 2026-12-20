@@ -1,0 +1,130 @@
+{
+  "provider": "klaviyo",
+  "display_name": "Klaviyo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "private_api_key",
+          "label": "Private API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_api_key"
+      }
+    },
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.klaviyo.com/oauth/authorize",
+        "token_url": "https://a.klaviyo.com/oauth/token",
+        "scopes": [
+          "profiles:read",
+          "profiles:write",
+          "lists:read",
+          "lists:write",
+          "tags:read",
+          "segments:read",
+          "events:read",
+          "events:write",
+          "subscriptions:read",
+          "subscriptions:write",
+          "accounts:read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Klaviyo is a Marketing platform. This connector enables you to integrate Klaviyo into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.klaviyo.subscribe_profile",
+  "version": "1",
+  "action": "subscribe_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Subscribe profiles to email or SMS marketing on a list.",
+  "tags": [
+    "marketing",
+    "klaviyo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "list_id": {
+        "description": "List Id"
+      },
+      "profile_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more Klaviyo profiles"
+      },
+      "subscribe_email": {
+        "type": "boolean",
+        "description": "Subscribe selected profiles to email marketing."
+      },
+      "subscribe_sms": {
+        "type": "boolean",
+        "description": "Subscribe selected profiles to SMS marketing."
+      },
+      "historical_import": {
+        "type": "boolean",
+        "description": "Bypass double opt-in and mark as a historical import."
+      },
+      "consented_at": {
+        "type": "string",
+        "description": "ISO 8601 datetime when consent was given (required for historical import, e.g. 2024-01-15T10:00:00Z)."
+      },
+      "custom_source": {
+        "type": "string",
+        "description": "Label for the subscription source (e.g. \"Website Form\")."
+      }
+    },
+    "required": [
+      "list_id",
+      "profile_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "klaviyo",
+    "action": "subscribeProfile",
+    "input_map": {
+      "list_id": "list_id",
+      "profile_ids": "profile_ids",
+      "subscribe_email": "subscribe_email",
+      "subscribe_sms": "subscribe_sms",
+      "historical_import": "historical_import",
+      "consented_at": "consented_at",
+      "custom_source": "custom_source"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,192 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_youtube_ai",
+  "version": "1",
+  "action": "search_youtube_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Search YouTube for videos matching a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The YouTube search query, e.g. \"how to bake sourdough\"."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\", \"fr\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\", \"de\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "video_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "video_id": {
+                  "description": "Video ID"
+                },
+                "published_date": {
+                  "description": "Published"
+                },
+                "views": {
+                  "type": "number",
+                  "description": "Views"
+                },
+                "length": {
+                  "description": "Length"
+                },
+                "description": {
+                  "description": "Description"
+                },
+                "channel": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "description": "Channel Name"
+                    },
+                    "link": {
+                      "type": "string",
+                      "description": "Channel Link"
+                    },
+                    "verified": {
+                      "type": "boolean",
+                      "description": "Verified"
+                    },
+                    "thumbnail": {
+                      "description": "Channel Thumbnail"
+                    }
+                  },
+                  "description": "Channel"
+                },
+                "thumbnail": {
+                  "type": "object",
+                  "properties": {
+                    "static": {
+                      "description": "Thumbnail Image"
+                    }
+                  },
+                  "description": "Thumbnail"
+                }
+              }
+            },
+            "description": "Videos"
+          },
+          "shorts_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position_on_page": {
+                  "type": "number",
+                  "description": "Position On Page"
+                },
+                "shorts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Title"
+                      },
+                      "link": {
+                        "type": "string",
+                        "description": "Link"
+                      },
+                      "thumbnail": {
+                        "description": "Thumbnail"
+                      },
+                      "views": {
+                        "type": "number",
+                        "description": "Views"
+                      }
+                    }
+                  },
+                  "description": "Shorts"
+                }
+              }
+            },
+            "description": "Shorts"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_youtube_ai",
+    "input_map": {
+      "query": "query",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

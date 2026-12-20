@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_claim_intake_and_surveyor",
+  "version": "1.1.0",
+  "name": "Insurance Claim Intake with Surveyor Assignment",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number claims come in on",
+      "description": "The business's own WhatsApp number. Replies go out from the same number."
+    },
+    {
+      "name": "claim_checklists",
+      "type": "string",
+      "required": true,
+      "label": "What each kind of claim needs",
+      "description": "Your document list per product. Edit it once here instead of explaining it on every call.",
+      "default": "Motor own damage: copy of the RC, driving licence, policy copy, photographs of the damage, repair estimate, and the FIR if another vehicle or person was involved.\nMotor third party: FIR copy, policy copy, driving licence, and the other vehicle's details.\nHealth cashless: pre-authorisation form, the doctor's advice for admission, policy copy or e-card, and the patient's ID proof.\nHealth reimbursement: discharge summary, all original bills and receipts, investigation reports, prescriptions, and a cancelled cheque.\nProperty: policy copy, photographs of the damage, FIR or fire brigade report, purchase invoices for the damaged items, and a repair estimate.\nMarine: bill of lading, invoice, packing list, survey report, and the claim bill."
+    },
+    {
+      "name": "surveyor_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Surveyor panel spreadsheet",
+      "description": "Needs columns: region, surveyor, surveyor_phone. Your own panel, area by area."
+    },
+    {
+      "name": "surveyor_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the panel."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "intimated",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what kind of claim this is and where it happened",
+      "purpose": "Claims are intimated in whatever words the claimant uses; this settles which policy it falls under and which area it is in, which is what everything after it depends on.",
+      "input": {
+        "message": "{{$.steps.intimated.output.message}}",
+        "intents": [
+          "motor_own_damage",
+          "motor_third_party",
+          "health_cashless",
+          "health_reimbursement",
+          "property",
+          "marine",
+          "not_a_claim"
+        ],
+        "context": {
+          "domain": "general and health insurance claims in India",
+          "wanted": "which product the claim falls under, and the town or area where it happened"
+        }
+      },
+      "next": "s_panel",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_panel",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get your surveyor panel",
+      "purpose": "Who covers which area, exactly as you have arranged it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.surveyor_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.surveyor_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_reply",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reply",
+      "capabilityRef": "agent.support_writer.reply",
+      "name": "Write the claimant the exact documents this claim needs",
+      "purpose": "One complete list, written for what they actually described, beats three rounds of asking — and those rounds are most of what makes a claim feel slow.",
+      "input": {
+        "message": "{{$.steps.intimated.output.message}}",
+        "tone": "calm, plain and reassuring; short numbered list; no insurance jargon",
+        "knowledge": [
+          "{{$.inputs.claim_checklists}}"
+        ],
+        "context": {
+          "claim_type": "{{$.steps.s_read.output.intent}}",
+          "instruction": "List only the documents this particular claim needs, numbered, nothing else."
+        }
+      },
+      "next": "s_surveyor",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_surveyor",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which surveyor covers this claim",
+      "purpose": "Picks the surveyor on your panel for that area, and falls back to the first on the list so no claim is left sitting unassigned.",
+      "input": {
+        "expression": "(\n  $panel := $type(surveyors) = 'array' ? surveyors : surveyors.rows;\n  $area := $lowercase($string($exists(region) ? region : \"\"));\n  $hit := $filter($panel, function($s) {(\n    $v := $exists($s.values) ? $s.values : $s;\n    $r := $lowercase($string($exists($v.region) ? $v.region : \"\"));\n    $r != \"\" and $area != \"\" and ($contains($area, $r) or $contains($r, $area))\n  )});\n  $chosen := $count($hit) > 0 ? $hit[0] : ($count($panel) > 0 ? $panel[0] : {});\n  $v := $exists($chosen.values) ? $chosen.values : $chosen;\n  $string($exists($v.surveyor_phone) ? $v.surveyor_phone : \"\")\n)",
+        "data": {
+          "surveyors": "{{$.steps.s_panel.output.rows}}",
+          "region": "{{$.steps.s_read.output.route_to}}"
+        }
+      },
+      "next": "s_claimant",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_claimant",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the claimant exactly what to send",
+      "purpose": "The first reply is the claimant's whole impression of you, and getting the list right the first time is what stops the complaint that follows a fourth request.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.intimated.output.sender_phone}}",
+        "text": "We have registered your claim. Here is exactly what we need from you:\n\n{{$.steps.s_reply.output.reply}}\n\nPlease send everything on this same chat, in one go if you can. A surveyor will call you shortly. If anything on the list is unclear, just reply here and we will explain."
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Brief the surveyor",
+      "purpose": "The surveyor is on the case within the hour the claim is reported, instead of after a phone call that nobody wrote down.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_surveyor.output.result}}",
+        "text": "New claim for you.\n\nWhat the claimant reported: {{$.steps.intimated.output.message}}\nType of claim: {{$.steps.s_read.output.intent}}\nArea: {{$.steps.s_read.output.route_to}}\nClaimant's number: {{$.steps.intimated.output.sender_phone}}\n\nThey have already been sent the document list. Please call them and fix a survey time today."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "claim_type": "{{$.steps.s_read.output.intent}}",
+    "area": "{{$.steps.s_read.output.route_to}}",
+    "urgency": "{{$.steps.s_read.output.urgency}}",
+    "documents_requested": "{{$.steps.s_reply.output.reply}}",
+    "surveyor_phone": "{{$.steps.s_surveyor.output.result}}"
+  }
+}

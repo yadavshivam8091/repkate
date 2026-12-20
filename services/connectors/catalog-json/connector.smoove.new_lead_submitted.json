@@ -1,0 +1,97 @@
+{
+  "provider": "smoove",
+  "display_name": "Smoove",
+  "provider_description": "Smoove is a platform for creating and managing your email list and sending emails to your subscribers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "smoove_api_key",
+          "label": "smoove API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "smoove_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Smoove is a Email platform. Smoove is a platform for creating and managing your email list and sending emails to your subscribers. This connector enables you to integrate Smoove into your workflows for automation of email tasks.",
+  "capability_ref": "connector.smoove.new_lead_submitted",
+  "version": "1",
+  "action": "new_lead_submitted",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a lead submits via form, popup, or mobile campaign",
+  "tags": [
+    "marketing",
+    "smoove"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "monitoring_mode": {
+        "type": "string",
+        "enum": [
+          "all",
+          "specific"
+        ],
+        "description": "Choose whether to monitor all forms or a specific form"
+      },
+      "landing_page_id": {
+        "description": "Select the andingPage/Form  "
+      },
+      "include_custom_fields": {
+        "type": "boolean",
+        "description": "Include custom field data in the lead submission"
+      },
+      "include_contact_details": {
+        "type": "boolean",
+        "description": "Include complete contact information in the submission data"
+      }
+    },
+    "required": [
+      "landing_page_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smoove",
+    "action": "newLeadSubmitted",
+    "input_map": {
+      "monitoring_mode": "monitoringMode",
+      "landing_page_id": "landingPageId",
+      "include_custom_fields": "includeCustomFields",
+      "include_contact_details": "includeContactDetails"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

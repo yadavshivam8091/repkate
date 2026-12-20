@@ -1,0 +1,227 @@
+{
+  "provider": "pandadoc",
+  "display_name": "PandaDoc",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PandaDoc is a Storage & File Management platform. This connector enables you to integrate PandaDoc into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pandadoc.create_document_from_template",
+  "version": "1",
+  "action": "create_document_from_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a document from a PandaDoc Template.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "pandadoc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_uuid": {
+        "description": "Select a template from your PandaDoc workspace"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name the document you are creating"
+      },
+      "recipients": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "Recipient email address"
+            },
+            "phone": {
+              "type": "string",
+              "description": "Recipient phone number"
+            },
+            "first_name": {
+              "type": "string",
+              "description": "First Name"
+            },
+            "last_name": {
+              "type": "string",
+              "description": "Last Name"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "Client",
+                "Customer",
+                "Signer",
+                "Approver",
+                "Reviewer",
+                "Witness",
+                "Notary",
+                "Vendor",
+                "Supplier",
+                "Contractor",
+                "Partner",
+                "Consultant",
+                "Legal Counsel",
+                "Manager",
+                "Employee",
+                "HR Representative",
+                "Finance Team",
+                "Executive",
+                "Board Member",
+                "Stakeholder",
+                "custom"
+              ],
+              "description": "Select a common recipient role or choose \"Other\" to enter a custom role"
+            },
+            "custom_role": {
+              "type": "string",
+              "description": "Enter a custom recipient role (only used if \"Other\" is selected above)"
+            },
+            "signing_order": {
+              "type": "number",
+              "description": "Set a signing order for recipient"
+            }
+          }
+        },
+        "description": "List of recipients to whom the document will be sent"
+      },
+      "fields": {
+        "description": "Template Fields"
+      },
+      "tokens": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Variable Name"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Variable Value"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        "description": "Pass values for the variables in the template"
+      },
+      "folder_uuid": {
+        "description": "Select a folder from your PandaDoc workspace"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "enum": [
+                "contract",
+                "proposal",
+                "quote",
+                "invoice",
+                "agreement",
+                "nda",
+                "employment",
+                "vendor",
+                "client",
+                "urgent",
+                "priority",
+                "review",
+                "approval",
+                "legal",
+                "finance",
+                "hr",
+                "sales",
+                "marketing",
+                "template",
+                "final",
+                "draft",
+                "custom"
+              ],
+              "description": "Select a common tag or choose \"Custom\" to enter your own"
+            },
+            "custom_tag": {
+              "type": "string",
+              "description": "Enter a custom tag (only used if \"Custom\" is selected above)"
+            }
+          }
+        },
+        "description": "Tag the document for filtering and organization"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional data in key-value format to associate with document"
+      }
+    },
+    "required": [
+      "template_uuid",
+      "name",
+      "recipients"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pandadoc",
+    "action": "createDocumentFromTemplate",
+    "input_map": {
+      "template_uuid": "template_uuid",
+      "name": "name",
+      "recipients": "recipients",
+      "fields": "fields",
+      "tokens": "tokens",
+      "folder_uuid": "folder_uuid",
+      "tags": "tags",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

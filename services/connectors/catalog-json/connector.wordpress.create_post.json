@@ -1,0 +1,164 @@
+{
+  "provider": "wordpress",
+  "display_name": "WordPress",
+  "provider_description": "Open-source website creation software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "website_url",
+          "label": "Website URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "WordPress is a Website & CMS platform. Open-source website creation software. This connector enables you to integrate WordPress into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.wordpress.create_post",
+  "version": "1",
+  "action": "create_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Create new post on WordPress",
+  "tags": [
+    "marketing",
+    "wordpress"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the post about to be added"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Uses the WordPress Text Editor which supports HTML"
+      },
+      "slug": {
+        "type": "string",
+        "description": "Slug"
+      },
+      "date": {
+        "type": "string",
+        "description": "Post publish date (ISO-8601)"
+      },
+      "featured_media_file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "URL of featured media"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Post tags"
+      },
+      "acf_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Provide field name with value.You can find out field name from ACF plugin menu."
+      },
+      "categories": {
+        "type": "array",
+        "items": {},
+        "description": "Post categories"
+      },
+      "featured_media": {
+        "description": "Choose from one of your uploaded media files"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "publish",
+          "future",
+          "draft",
+          "pending",
+          "private",
+          "trash"
+        ],
+        "description": "Choose post status"
+      },
+      "excerpt": {
+        "type": "string",
+        "description": "Uses the WordPress Text Editor which supports HTML"
+      },
+      "comment_status": {
+        "type": "boolean",
+        "description": "Enable Comments"
+      },
+      "ping_status": {
+        "type": "boolean",
+        "description": "Open to Pinging"
+      }
+    },
+    "required": [
+      "title",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wordpress",
+    "action": "create_post",
+    "input_map": {
+      "title": "title",
+      "content": "content",
+      "slug": "slug",
+      "date": "date",
+      "featured_media_file": "featured_media_file",
+      "tags": "tags",
+      "acf_fields": "acfFields",
+      "categories": "categories",
+      "featured_media": "featured_media",
+      "status": "status",
+      "excerpt": "excerpt",
+      "comment_status": "comment_status",
+      "ping_status": "ping_status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

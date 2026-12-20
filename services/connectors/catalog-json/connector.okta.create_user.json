@@ -1,0 +1,114 @@
+{
+  "provider": "okta",
+  "display_name": "Okta",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Okta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "Okta is a Security & Identity platform. This connector enables you to integrate Okta into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.okta.create_user",
+  "version": "1",
+  "action": "create_user",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a user without credentials and sends account creation prompt via email",
+  "tags": [
+    "productivity",
+    "okta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User first name"
+      },
+      "last_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User last name"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User email address"
+      },
+      "login": {
+        "type": "string",
+        "description": "User login (typically same as email)"
+      },
+      "mobile_phone": {
+        "type": "string",
+        "description": "User mobile phone number"
+      },
+      "send_email": {
+        "type": "boolean",
+        "description": "Send account creation email to user"
+      }
+    },
+    "required": [
+      "first_name",
+      "last_name",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "okta",
+    "action": "create_user",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "login": "login",
+      "mobile_phone": "mobilePhone",
+      "send_email": "sendEmail"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

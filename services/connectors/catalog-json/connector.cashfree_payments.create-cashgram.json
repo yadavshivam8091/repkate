@@ -1,0 +1,135 @@
+{
+  "provider": "cashfree_payments",
+  "display_name": "Cashfree Payments",
+  "provider_description": "Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Cashfree Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "Cashfree Client Secret",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Cashfree Payments is a Payments platform. Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams. This connector enables you to integrate Cashfree Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.cashfree_payments.create-cashgram",
+  "version": "1",
+  "action": "create-cashgram",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a Cashgram for instant money transfers using Cashfree",
+  "tags": [
+    "cashfree_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "sandbox",
+          "production"
+        ],
+        "description": "Choose the environment for API calls"
+      },
+      "cashgram_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique ID of the Cashgram. Alphanumeric, underscore (_), and hyphen (-) allowed (35 character limit)"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Amount to be transferred (minimum 1.00)"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the contact"
+      },
+      "phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number of the contact"
+      },
+      "link_expiry": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date to expire the cashgram link. Format: YYYY/MM/DD (maximum 30 days from creation)"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email of the contact"
+      },
+      "remarks": {
+        "type": "string",
+        "description": "Specify remarks, if any"
+      },
+      "notify_customer": {
+        "type": "boolean",
+        "description": "If enabled, a link is sent to customer phone and email"
+      }
+    },
+    "required": [
+      "cashgram_id",
+      "amount",
+      "name",
+      "phone",
+      "link_expiry"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cashfree_payments",
+    "action": "create-cashgram",
+    "input_map": {
+      "environment": "environment",
+      "cashgram_id": "cashgramId",
+      "amount": "amount",
+      "name": "name",
+      "phone": "phone",
+      "link_expiry": "linkExpiry",
+      "email": "email",
+      "remarks": "remarks",
+      "notify_customer": "notifyCustomer"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

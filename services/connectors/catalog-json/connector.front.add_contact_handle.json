@@ -1,0 +1,99 @@
+{
+  "provider": "front",
+  "display_name": "Front",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "front_api_token",
+          "label": "Front API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "front_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Front is a Customer Support platform. This connector enables you to integrate Front into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.front.add_contact_handle",
+  "version": "1",
+  "action": "add_contact_handle",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a handle (email, phone number, etc.) to an existing Contact.",
+  "tags": [
+    "customer_support",
+    "front"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_id": {
+        "description": "Select the contact"
+      },
+      "handle_type": {
+        "type": "string",
+        "enum": [
+          "email",
+          "phone",
+          "twitter",
+          "facebook",
+          "intercom",
+          "front_chat",
+          "custom"
+        ],
+        "description": "Type of handle to add."
+      },
+      "handle_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The value of the handle (e.g., email address, phone number)."
+      }
+    },
+    "required": [
+      "contact_id",
+      "handle_type",
+      "handle_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "front",
+    "action": "addContactHandle",
+    "input_map": {
+      "contact_id": "contact_id",
+      "handle_type": "handle_type",
+      "handle_value": "handle_value"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

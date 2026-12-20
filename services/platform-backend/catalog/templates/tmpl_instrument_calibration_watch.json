@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_instrument_calibration_watch",
+  "version": "1.2.0",
+  "name": "Instrument Calibration Due and Overdue Alert",
+  "inputs": [
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Instrument register spreadsheet",
+      "description": "Your list of gauges and instruments. Needs columns for the instrument number, what it is, where it sits and the date its calibration runs out."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "lead_days",
+      "type": "number",
+      "required": false,
+      "default": 30,
+      "label": "Warn this many days ahead",
+      "description": "Long enough to book the calibration lab and survive its turnaround."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The plant's business number."
+    },
+    {
+      "name": "metrology_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who books the calibration lab",
+      "description": "WhatsApp number of whoever owns calibration, usually the quality engineer."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the instrument register",
+      "purpose": "Every gauge you own and the date its certificate runs out, read from the list quality already keeps.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which instruments have run out and which are about to",
+      "purpose": "An expired gauge is worse than a missing one: it keeps producing readings that look right and are not.",
+      "input": {
+        "expression": "(\n  $lead := $number(lead_days);\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(instruments) = 'array' ? instruments : [];\n  $append([], $map($rows, function($r) {(\n    $i := $exists($r.values) ? $r.values : $r;\n    $id := $string($exists($i.instrument_id) and $i.instrument_id != \"\" ? $i.instrument_id : ($exists($i.name) ? $i.name : \"\"));\n    $dueOn := $string($exists($i.calibration_due) ? $i.calibration_due : \"\");\n    $when := $dueOn != \"\" ? $toMillis($dueOn) : undefined;\n    $days := $exists($when) ? $floor(($when - $todayMs) / 86400000) : undefined;\n    $id = \"\" ? undefined\n      : $exists($days)\n        ? ($days <= $lead ? {\n            \"instrument\": $id,\n            \"what_it_is\": $string($exists($i.description) ? $i.description : \"\"),\n            \"where\": $string($exists($i.location) and $i.location != \"\" ? $i.location : ($exists($i.lab) ? $i.lab : \"\")),\n            \"due_on\": $dueOn,\n            \"standing\": $days < 0 ? \"overdue by \" & $string($abs($days)) & \" days\" : \"due in \" & $string($days) & \" days\",\n            \"withdraw_now\": $days < 0\n          } : undefined)\n        : {\n            \"instrument\": $id,\n            \"what_it_is\": $string($exists($i.description) ? $i.description : \"\"),\n            \"where\": $string($exists($i.location) and $i.location != \"\" ? $i.location : ($exists($i.lab) ? $i.lab : \"\")),\n            \"due_on\": \"\",\n            \"standing\": \"no calibration date recorded\",\n            \"withdraw_now\": true\n          }\n  )}))\n)",
+        "data": {
+          "instruments": "{{$.steps.s_register.output.rows}}",
+          "lead_days": "{{$.inputs.lead_days}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything expired or falling due?",
+      "purpose": "This looks every Monday and stays quiet on the weeks the register is clean.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the calibration list together, withdrawals first",
+      "purpose": "Separates the gauges that must stop being used this morning from the ones that only need a lab booking, so the urgent instruction is not buried in a list. The dates and counts come off the register rather than being written.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $seen := $append([], $map($rows, function($r) {(\n    $d := $r.due_on != \"\" ? $floor(($toMillis($r.due_on) - $today) / 86400000) : undefined;\n    {\n      \"who\": $r.instrument & ($r.what_it_is != \"\" ? \", \" & $r.what_it_is : \"\") & ($r.where != \"\" ? \", \" & $r.where : \"\"),\n      \"days\": $exists($d) ? $d : -99999,\n      \"text\": $exists($d)\n        ? ($d < 0 ? \"certificate ran out \" & $string($abs($d)) & ($d = -1 ? \" day ago\" : \" days ago\")\n            : ($d = 0 ? \"certificate runs out today\" : \"due in \" & $string($d) & ($d = 1 ? \" day\" : \" days\") & \", on \" & $r.due_on))\n        : \"no calibration date on the register\",\n      \"off\": $r.withdraw_now = true\n    }\n  )}));\n  $soonest := function($a, $b) { $a.days > $b.days };\n  $off := $sort($append([], $filter($seen, function($r) { $r.off })), $soonest);\n  $book := $sort($append([], $filter($seen, function($r) { $r.off != true })), $soonest);\n  $o := $count($off);\n  $b := $count($book);\n  $lines := function($list) {\n    $join($map($list[[0..4]], function($r) { \"- \" & $r.who & \" — \" & $r.text }), \"\\n\")\n      & ($count($list) > 5 ? \"\\nand \" & $string($count($list) - 5) & \" more\" : \"\")\n  };\n  $head := $o = 0 and $b = 0\n    ? \"Nothing is out of calibration and nothing falls due inside the warning window.\"\n    : ($o = 0\n        ? ($b = 1 ? \"1 instrument needs the lab booked.\" : $string($b) & \" instruments need the lab booked.\") & \" Nothing has to come off the floor.\"\n        : ($o = 1 ? \"1 instrument must come off the floor this morning.\" : $string($o) & \" instruments must come off the floor this morning.\")\n          & ($b = 0 ? \"\" : ($b = 1 ? \" 1 more needs the lab booked.\" : \" \" & $string($b) & \" more need the lab booked.\")));\n  $secs := $append([], $filter([\n    $o = 0 ? \"\" : ($o = 1 ? \"Take this one out of use today — any reading taken on it does not count:\\n\" : \"Take these out of use today — any reading taken on them does not count:\\n\") & $lines($off),\n    $b = 0 ? \"\" : \"Book the lab for these:\\n\" & $lines($book)\n  ], function($s) { $s != \"\" }));\n  {\n    \"summary\": $head & ($count($secs) = 0 ? \"\" : \"\\n\\n\" & $join($secs, \"\\n\\n\")),\n    \"flagged_count\": $o,\n    \"total_count\": $count($seen)\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell whoever books the calibration lab",
+      "purpose": "Using a gauge whose certificate has expired invalidates every measurement taken with it, which is both a standard audit finding and a real quality risk.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.metrology_whatsapp}}",
+        "text": "Calibration check for this week:\n\n{{$.steps.s_brief.output.summary}}\n\nWithdraw anything listed as expired before the shift uses it, and book the lab for the rest. Update the due date on the register once each certificate comes back."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "due_or_overdue": "{{$.steps.s_due.output.result}}"
+  }
+}

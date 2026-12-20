@@ -1,0 +1,141 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.new_comment",
+  "version": "1",
+  "action": "new_comment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers whenever someone adds a new comment to a specific Notion page. Perfect for notifications, review workflows, or automated responses to team feedback.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page_id": {
+        "description": "Choose the Notion page you want to work with. This list shows your 100 most recently edited pages for easy selection."
+      }
+    },
+    "required": [
+      "page_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Comment ID"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "last_edited_time": {
+        "type": "string",
+        "description": "Last Edited Time"
+      },
+      "discussion_id": {
+        "description": "Discussion ID"
+      },
+      "parent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Type"
+          },
+          "page_id": {
+            "description": "Page ID"
+          }
+        },
+        "description": "Parent"
+      },
+      "created_by_id": {
+        "description": "Created By"
+      },
+      "display_name": {
+        "description": "Display Name"
+      },
+      "rich_text": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "plain_text": {
+              "description": "Plain Text"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "href": {
+              "type": "string",
+              "description": "Link"
+            }
+          }
+        },
+        "description": "Rich Text"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "new_comment",
+    "input_map": {
+      "page_id": "page_id"
+    },
+    "output_map": {
+      "id": "id",
+      "created_time": "created_time",
+      "last_edited_time": "last_edited_time",
+      "discussion_id": "discussion_id",
+      "parent": "parent",
+      "created_by_id": "created_by_id",
+      "display_name": "display_name",
+      "rich_text": "rich_text"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

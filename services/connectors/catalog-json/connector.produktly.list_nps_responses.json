@@ -1,0 +1,98 @@
+{
+  "provider": "produktly",
+  "display_name": "Produktly",
+  "provider_description": "Onboarding, in-app announcements, feedback collection and NPS for SaaS products.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Produktly is a Marketing platform. Onboarding, in-app announcements, feedback collection and NPS for SaaS products. This connector enables you to integrate Produktly into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.produktly.list_nps_responses",
+  "version": "1",
+  "action": "list_nps_responses",
+  "type": "action",
+  "category": "connector",
+  "description": "List individual NPS responses (rating + comment + user info) for a widget.",
+  "tags": [
+    "productivity",
+    "marketing",
+    "produktly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "widget": {
+        "description": "The NPS widget to read responses from."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of responses to return (1-100, default 50)."
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of responses to skip for pagination (default 0)."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Optional ISO 8601 date to filter responses from (e.g. 2024-01-01)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Optional ISO 8601 date to filter responses up to (e.g. 2024-12-31)."
+      }
+    },
+    "required": [
+      "widget"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "produktly",
+    "action": "list_nps_responses",
+    "input_map": {
+      "widget": "widget",
+      "limit": "limit",
+      "offset": "offset",
+      "start_date": "start_date",
+      "end_date": "end_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

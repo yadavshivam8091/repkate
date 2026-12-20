@@ -1,0 +1,144 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_bing",
+  "version": "1",
+  "action": "search_bing",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a Bing web search for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The web search query to execute, e.g. \"climate change report\"."
+      },
+      "cc": {
+        "type": "string",
+        "description": "Two-letter country code to scope results, e.g. \"us\", \"gb\". Optional."
+      },
+      "mkt": {
+        "type": "string",
+        "description": "Market locale in language-country form, e.g. \"en-US\", \"de-DE\". Optional."
+      },
+      "count": {
+        "type": "number",
+        "description": "Number of results to return per page. Optional."
+      },
+      "first": {
+        "type": "number",
+        "description": "One-based index of the first result to return, for pagination. Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "search_information": {
+            "type": "object",
+            "properties": {
+              "total_results": {
+                "type": "number",
+                "description": "Total Results"
+              }
+            },
+            "description": "Search Information"
+          },
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "displayed_link": {
+                  "description": "Displayed Link"
+                },
+                "snippet": {
+                  "description": "Snippet"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                }
+              }
+            },
+            "description": "Results"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_bing",
+    "input_map": {
+      "query": "query",
+      "cc": "cc",
+      "mkt": "mkt",
+      "count": "count",
+      "first": "first"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

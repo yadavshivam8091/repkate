@@ -1,0 +1,124 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.create_field",
+  "version": "1",
+  "action": "create_field",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new field (column) to a table.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name for the new field."
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A valid Airtable field type, e.g. \"singleLineText\", \"number\", \"singleSelect\", \"multipleSelects\", \"date\", \"checkbox\", \"multipleRecordLinks\"."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description for the field."
+      },
+      "options": {
+        "description": "Type-specific options as JSON. Required for select fields, e.g. {\"choices\": [{\"name\": \"Todo\"}, {\"name\": \"Done\"}]}; for number {\"precision\": 0}. Omit for simple text fields."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name",
+      "name",
+      "type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Field ID"
+      },
+      "name": {
+        "description": "Field Name"
+      },
+      "type": {
+        "description": "Field Type"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "options": {
+        "description": "Options"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "create_field",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "name": "name",
+      "type": "type",
+      "description": "description",
+      "options": "options"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "type": "type",
+      "description": "description",
+      "options": "options"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

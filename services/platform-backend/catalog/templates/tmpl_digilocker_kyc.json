@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_digilocker_kyc",
+  "version": "1.1.0",
+  "name": "Customer KYC Check and Audit Register",
+  "inputs": [
+    {
+      "name": "customer_name",
+      "type": "string",
+      "required": true,
+      "label": "Customer name",
+      "description": "Exactly as it appears on the documents they gave you."
+    },
+    {
+      "name": "pan",
+      "type": "string",
+      "required": true,
+      "label": "PAN",
+      "description": "10 characters. An inoperative PAN means you deduct tax at the higher rate."
+    },
+    {
+      "name": "documents_link",
+      "type": "string",
+      "required": true,
+      "label": "Where their documents are",
+      "description": "Link to the folder holding the Aadhaar and PAN copies they shared, from DigiLocker or otherwise."
+    },
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "KYC register spreadsheet",
+      "description": "Where every check is recorded, so the file survives a staff change."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_pan",
+      "capabilityRef": "connector.traces.verify_pan",
+      "name": "TRACES · Check the PAN is operative",
+      "purpose": "Confirms the PAN is real and live, and gives you the name the tax department has against it.",
+      "input": {
+        "pan": "{{$.inputs.pan}}"
+      },
+      "next": "s_docs",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_docs",
+      "capabilityRef": "agent.kyc.verify_documents",
+      "name": "Read the documents they shared",
+      "purpose": "Says which of the documents you need are missing, unreadable, or carry a name or number that does not agree with the rest.",
+      "input": {
+        "documents": [
+          "{{$.inputs.documents_link}}"
+        ],
+        "required": [
+          "identity_proof",
+          "address_proof",
+          "pan_card"
+        ]
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "agent.kyc.report",
+      "name": "Put both checks into one verdict",
+      "purpose": "One answer and a risk band, instead of a portal response and a pile of scans you have to compare yourself.",
+      "input": {
+        "customer": {
+          "name": "{{$.inputs.customer_name}}",
+          "pan": "{{$.inputs.pan}}"
+        },
+        "documents": [
+          "{{$.steps.s_pan.output.result}}",
+          "{{$.steps.s_docs.output.extracted}}"
+        ],
+        "checks": [
+          "pan_operative",
+          "documents_complete",
+          "name_match"
+        ]
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to accept the customer",
+      "purpose": "A KYC file is only worth something if a named person signed it off, and this is where that happens.",
+      "input": {
+        "title": "Accept {{$.inputs.customer_name}} on this KYC?",
+        "detail": "PAN {{$.inputs.pan}} has been checked against the tax records and their documents have been read. Risk band: {{$.steps.s_report.output.risk_band}}. Approve or reject — either way the decision goes into the register with your name on it.",
+        "context": {
+          "verdict": "{{$.steps.s_report.output.report}}",
+          "flags": "{{$.steps.s_report.output.flags}}",
+          "risk_band": "{{$.steps.s_report.output.risk_band}}",
+          "missing_documents": "{{$.steps.s_docs.output.missing}}",
+          "issues": "{{$.steps.s_docs.output.issues}}"
+        }
+      },
+      "next": "s_register",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · File the decision in the KYC register",
+      "purpose": "Records the accepted and the rejected alike, with who decided, so the whole file can be shown to an auditor without reconstructing it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "checked_on": "=TODAY()",
+          "customer": "{{$.inputs.customer_name}}",
+          "pan": "{{$.inputs.pan}}",
+          "risk_band": "{{$.steps.s_report.output.risk_band}}",
+          "flags": "{{$.steps.s_report.output.flags}}",
+          "missing_documents": "{{$.steps.s_docs.output.missing}}",
+          "accepted": "{{$.steps.s_approve.output.approved}}",
+          "decided_by": "{{$.steps.s_approve.output.answered_by}}",
+          "note": "{{$.steps.s_approve.output.note}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "risk_band": "{{$.steps.s_report.output.risk_band}}",
+    "flags": "{{$.steps.s_report.output.flags}}",
+    "verdict": "{{$.steps.s_report.output.report}}",
+    "missing_documents": "{{$.steps.s_docs.output.missing}}",
+    "accepted": "{{$.steps.s_approve.output.approved}}",
+    "decided_by": "{{$.steps.s_approve.output.answered_by}}"
+  }
+}

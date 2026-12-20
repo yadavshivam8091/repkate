@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepKate — Plan Card Design (Phase 5)</title>
+<style>
+  /* RepKate light tokens — copied from app/globals.css, keep in sync */
+  :root{
+    --background:#fcfdfd; --foreground:#181c1c;
+    --card:#ffffff; --border:#bdc9c6; --input:#bdc9c6;
+    --primary:#005c55; --primary-fg:#ffffff;
+    --muted:#ebefed; --muted-fg:#3e4947;
+    --destructive:#ba1a1a; --error-container:#ffdad6; --on-error-container:#93000a;
+    --surface-low:#f1f4f3; --surface:#ebefed; --surface-high:#e5e9e7;
+    --outline:#6e7977; --outline-variant:#bdc9c6;
+    --sidebar-accent:#d4e9e3; --sidebar-accent-fg:#00504a;
+    --amber:#8a5a00; --amber-bg:#fff3d6; --amber-border:#e5c26b;
+    --radius:10px;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "SF Mono", ui-monospace, "Cascadia Code", monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--surface-low);color:var(--foreground);font-family:var(--font);
+       font-size:14px;line-height:1.45;padding:40px 24px 120px}
+  h1{font-size:22px;font-weight:650;letter-spacing:-.01em}
+  h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+     color:var(--muted-fg);margin:56px 0 16px;display:flex;align-items:center;gap:10px}
+  h2::after{content:"";flex:1;height:1px;background:var(--outline-variant)}
+  .sub{color:var(--muted-fg);margin-top:6px;max-width:640px}
+  .wrap{max-width:1160px;margin:0 auto}
+  .note{font-size:11.5px;color:var(--muted-fg);margin-top:8px}
+  .cols{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+
+  /* ── chat column shell ── */
+  .chat{width:520px;background:var(--background);border:1px solid var(--outline-variant);
+        border-radius:16px;padding:20px 18px 16px;display:flex;flex-direction:column;gap:12px}
+  .bubble{background:var(--surface);border-radius:12px;padding:10px 14px;max-width:88%;
+          font-size:13.5px}
+  .bubble.user{align-self:flex-end;background:var(--primary);color:var(--primary-fg)}
+
+  /* ── the stack: separate section cards, not one mega-card ── */
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .card{background:var(--card);border:1px solid var(--outline-variant);
+        border-radius:var(--radius);overflow:hidden}
+  .card.summary{background:var(--sidebar-accent);border-color:transparent;
+        color:var(--sidebar-accent-fg);padding:10px 14px;font-weight:600;font-size:13px;
+        display:flex;gap:8px;align-items:center}
+  .chip{font-size:11px;font-weight:600;background:rgba(255,255,255,.65);
+        border-radius:99px;padding:2px 9px}
+  .sect-head{display:flex;align-items:center;gap:10px;padding:10px 14px;
+        border-bottom:1px solid var(--surface-high)}
+  .sect-head .kind{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.07em;
+        color:var(--outline);text-transform:uppercase}
+  .tile{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+        font-weight:800;font-size:13px;color:#fff;flex:none}
+  .tile svg{width:15px;height:15px}
+  .t-gmail{background:#fff;border:1px solid var(--outline-variant)}
+  .t-slack{background:#fff;border:1px solid var(--outline-variant)}
+  .t-sheets{background:#fff;border:1px solid var(--outline-variant)}
+  .t-generic{background:var(--outline)}
+
+  /* open dropdown + multi-select (ClarificationItem.options / multi_select) */
+  .dd{border:1px solid var(--outline-variant);border-radius:8px;background:#fff;
+      box-shadow:0 6px 16px rgba(0,0,0,.08);overflow:hidden;font-size:13px}
+  .dd .opt{padding:7px 11px;display:flex;gap:8px;align-items:center}
+  .dd .opt:hover,.dd .opt.sel{background:var(--sidebar-accent);color:var(--sidebar-accent-fg)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tag{display:flex;gap:5px;align-items:center;background:var(--sidebar-accent);
+      color:var(--sidebar-accent-fg);border-radius:99px;padding:3px 10px;font-size:12px;
+      font-weight:600}
+  .tag b{opacity:.6;font-weight:700;cursor:pointer}
+  .sect-name{font-weight:600;font-size:13.5px}
+  .sect-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+
+  /* fields */
+  .frow{display:flex;flex-direction:column;gap:4px}
+  .flabel{font-size:11.5px;font-weight:600;color:var(--muted-fg);
+          display:flex;align-items:center;gap:6px}
+  .finput{border:1px solid var(--input);border-radius:8px;padding:7px 10px;font-size:13px;
+          background:var(--card);display:flex;align-items:center;gap:6px}
+  .finput.empty{border-color:var(--amber-border);background:var(--amber-bg)}
+  .finput .ph{color:var(--amber)}
+  .req{font-size:10px;font-weight:700;color:var(--amber);background:var(--amber-bg);
+       border:1px solid var(--amber-border);border-radius:99px;padding:1px 7px}
+  .ai{font-size:10px;font-weight:700;color:var(--sidebar-accent-fg);
+      background:var(--sidebar-accent);border-radius:99px;padding:1px 7px}
+  .you{font-size:10px;font-weight:700;color:var(--muted-fg);background:var(--muted);
+      border-radius:99px;padding:1px 7px}
+  .edit{margin-left:auto;color:var(--outline);font-size:12px}
+  .ref{display:inline-block;background:var(--sidebar-accent);color:var(--sidebar-accent-fg);
+       border-radius:5px;padding:0 5px;font-size:12px;font-weight:600}
+
+  /* TRIGGER sentence archetype */
+  .sentence{font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .sentence .finput{padding:4px 8px}
+
+  /* MESSAGE archetype: slack-style preview */
+  .slackprev{border:1px solid var(--outline-variant);border-radius:8px;padding:10px 12px;
+       display:flex;gap:10px;background:#fff}
+  .slackprev .av{width:34px;height:34px;border-radius:6px;background:var(--primary);flex:none;
+       display:grid;place-items:center;color:#fff;font-weight:800}
+  .slackprev .meta{font-size:12px;font-weight:700}
+  .slackprev .meta .app{font-size:9px;font-weight:700;background:var(--muted);
+       color:var(--muted-fg);border-radius:3px;padding:1px 4px;margin:0 4px}
+  .slackprev .meta .time{color:var(--outline);font-weight:400}
+  .slackprev .txt{font-size:13px;margin-top:2px}
+
+  /* EMAIL archetype */
+  .mail{border:1px solid var(--outline-variant);border-radius:8px;background:#fff}
+  .mail .mrow{display:flex;gap:8px;align-items:center;padding:7px 12px;
+       border-bottom:1px solid var(--surface-high);font-size:13px}
+  .mail .mrow b{color:var(--muted-fg);font-weight:600;font-size:11.5px;width:56px}
+  .mail .mbody{padding:10px 12px;font-size:13px;color:var(--foreground)}
+
+  /* RECORD archetype */
+  .rec{border:1px solid var(--outline-variant);border-radius:8px;overflow:auto;background:#fff}
+  .rec table{border-collapse:collapse;width:100%;font-size:12.5px}
+  .rec th{background:var(--surface-low);font-weight:600;color:var(--muted-fg);
+       text-align:left;padding:6px 10px;border-bottom:1px solid var(--surface-high)}
+  .rec td{padding:7px 10px}
+
+  /* approval bar */
+  .approve{display:flex;gap:10px;align-items:center;padding:4px 2px}
+  .btn{border:none;border-radius:9px;padding:9px 18px;font-size:13.5px;font-weight:600;
+       cursor:pointer;font-family:var(--font)}
+  .btn.primary{background:var(--primary);color:var(--primary-fg)}
+  .btn.ghost{background:transparent;color:var(--muted-fg);border:1px solid var(--outline-variant)}
+  .btn.danger{background:var(--destructive);color:#fff}
+
+  /* composer */
+  .composer{display:flex;gap:8px;align-items:center;border:1px solid var(--outline-variant);
+       border-radius:12px;padding:10px 14px;background:var(--card);color:var(--outline);
+       font-size:13.5px}
+  .composer.locked{background:var(--surface-low);border-style:dashed}
+  .locknote{font-size:11.5px;color:var(--muted-fg);text-align:center;margin-top:-4px}
+
+  /* destructive / connect variants */
+  .card.destructive{border-color:var(--destructive)}
+  .card.destructive .sect-head{background:var(--error-container);border-bottom-color:transparent}
+  .card.destructive .sect-name{color:var(--on-error-container)}
+  .radio{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 2px}
+  .radio .dot{width:14px;height:14px;border-radius:99px;border:2px solid var(--outline);flex:none}
+
+  /* interrupt variants */
+  .mini{width:340px;background:var(--background);border:1px solid var(--outline-variant);
+        border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .variant-label{font-size:12px;font-weight:700;margin-bottom:6px}
+  .pill{display:flex;align-items:center;gap:8px;background:var(--sidebar-accent);
+        color:var(--sidebar-accent-fg);border-radius:99px;padding:7px 14px;font-size:12.5px;
+        font-weight:600}
+  .pill .resume{margin-left:auto;text-decoration:underline;cursor:pointer}
+  .panelmock{display:flex;gap:8px}
+  .panelmock .chatside{flex:1;display:flex;flex-direction:column;gap:8px}
+  .panelmock .panel{width:130px;background:var(--card);border:1px solid var(--outline-variant);
+        border-radius:10px;padding:8px;font-size:10.5px}
+  .panel .ph2{font-weight:700;font-size:10px;text-transform:uppercase;
+        letter-spacing:.05em;color:var(--muted-fg);margin-bottom:6px}
+  .panel .pending{background:var(--amber-bg);border:1px solid var(--amber-border);
+        border-radius:7px;padding:6px;font-size:10px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;
+        color:var(--muted-fg);align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Plan card — Phase 5 design</h1>
+<p class="sub">One renderer, archetype layouts per capability. Sections are <b>separate stacked
+cards</b> (per your call), the preview <b>is</b> the operation's values — editing the Slack bubble
+edits <code>input.text</code>. Amber = the validator's question; teal AI pill = model draft, editable.</p>
+<div class="legend">
+  <span><span class="req">Required</span> empty — user must answer (from validator)</span>
+  <span><span class="ai">✎ AI</span> drafted value — editable suggestion</span>
+  <span><span class="you">you</span> stated by the user — prefilled</span>
+  <span><span class="ref">{{subject}}</span> live reference chip (stored as <code>{{$.steps…}}</code>)</span>
+</div>
+
+<!-- ════════════════ 1. THE MAIN FLOW ════════════════ -->
+<h2>1 · The plan stack — “When a client emails me, post it to Slack”</h2>
+<div class="cols">
+<div class="chat">
+  <div class="bubble user">When a client emails me, post it to our Slack</div>
+  <div class="bubble">Here's the plan — fill in the channel and approve to build it.</div>
+
+  <div class="stack">
+    <div class="card summary">
+      Creates “Client email alerts”
+      <span class="chip">+ Gmail trigger</span><span class="chip">+ Slack step</span>
+    </div>
+
+    <!-- TRIGGER sentence archetype -->
+    <div class="card">
+      <div class="sect-head">
+        <div class="tile t-gmail"><svg viewBox="0 0 24 24"><path d="M2 6.5V18a1.5 1.5 0 0 0 1.5 1.5H6V10l6 4.4L18 10v9.5h2.5A1.5 1.5 0 0 0 22 18V6.5L12 14 2 6.5z" fill="#ea4335"/><path d="M2 6.5 12 14l10-7.5V6a1.5 1.5 0 0 0-2.4-1.2L12 10.4 4.4 4.8A1.5 1.5 0 0 0 2 6v.5z" fill="#c5221f"/></svg></div><div class="sect-name">When an email arrives</div>
+        <span class="kind">trigger · gmail</span>
+      </div>
+      <div class="sect-body">
+        <div class="sentence">When I get an email matching
+          <span class="finput">from:client <span class="ai">✎ AI</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGE archetype -->
+    <div class="card">
+      <div class="sect-head">
+        <div class="tile t-slack"><svg viewBox="0 0 24 24"><path d="M9 3a2 2 0 0 0 0 4h2V5a2 2 0 0 0-2-2zM9 8H5a2 2 0 1 0 0 4h4a2 2 0 1 0 0-4z" fill="#36c5f0"/><path d="M21 9a2 2 0 1 0-4 0v2h2a2 2 0 0 0 2-2zM16 9V5a2 2 0 1 0-4 0v4a2 2 0 1 0 4 0z" fill="#2eb67d"/><path d="M15 21a2 2 0 0 0 0-4h-2v2a2 2 0 0 0 2 2zM15 16h4a2 2 0 1 0 0-4h-4a2 2 0 1 0 0 4z" fill="#ecb22e"/><path d="M3 15a2 2 0 1 0 4 0v-2H5a2 2 0 0 0-2 2zM8 15v4a2 2 0 1 0 4 0v-4a2 2 0 1 0-4 0z" fill="#e01e5a"/></svg></div><div class="sect-name">Notify</div>
+        <span class="kind">step · slack</span>
+      </div>
+      <div class="sect-body">
+        <div class="frow">
+          <div class="flabel">Channel <span class="req">Required</span></div>
+          <div class="finput empty"><span class="ph"># select a channel…</span><span class="edit">▾</span></div>
+          <div class="dd">
+            <div class="opt sel"># finance</div>
+            <div class="opt"># general</div>
+            <div class="opt"># alerts</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="flabel">Mention <span class="ai">✎ AI</span></div>
+          <div class="finput"><span class="tags"><span class="tag">@priya <b>×</b></span><span class="tag">@finance-team <b>×</b></span><span style="color:var(--outline)">add…</span></span></div>
+        </div>
+        <div class="frow">
+          <div class="flabel">Message <span class="ai">✎ AI</span></div>
+          <div class="slackprev">
+            <div class="av">R</div>
+            <div>
+              <div class="meta">RepKate <span class="app">APP</span></div>
+              <div class="txt">New email from <span class="ref">{{sender}}</span>: <span class="ref">{{subject}}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="approve">
+      <button class="btn primary">Approve &amp; build</button>
+      <button class="btn ghost">Interrupt</button>
+    </div>
+  </div>
+
+  <div class="composer locked">🔒 Message RepKate…</div>
+  <div class="locknote">Answer the plan above — or Interrupt to keep chatting</div>
+</div>
+
+<!-- variant: user already said the channel -->
+<div class="chat" style="width:420px">
+  <div class="bubble user">invoice emails → post to <b>#finance</b></div>
+  <div class="bubble">One thing was already answered, nothing left to ask.</div>
+  <div class="stack">
+    <div class="card summary">Creates “Invoice alerts” <span class="chip">+2</span></div>
+    <div class="card">
+      <div class="sect-head"><div class="tile t-slack"><svg viewBox="0 0 24 24"><path d="M9 3a2 2 0 0 0 0 4h2V5a2 2 0 0 0-2-2zM9 8H5a2 2 0 1 0 0 4h4a2 2 0 1 0 0-4z" fill="#36c5f0"/><path d="M21 9a2 2 0 1 0-4 0v2h2a2 2 0 0 0 2-2zM16 9V5a2 2 0 1 0-4 0v4a2 2 0 1 0 4 0z" fill="#2eb67d"/><path d="M15 21a2 2 0 0 0 0-4h-2v2a2 2 0 0 0 2 2zM15 16h4a2 2 0 1 0 0-4h-4a2 2 0 1 0 0 4z" fill="#ecb22e"/><path d="M3 15a2 2 0 1 0 4 0v-2H5a2 2 0 0 0-2 2zM8 15v4a2 2 0 1 0 4 0v-4a2 2 0 1 0-4 0z" fill="#e01e5a"/></svg></div>
+        <div class="sect-name">Notify</div><span class="kind">step · slack</span></div>
+      <div class="sect-body">
+        <div class="frow">
+          <div class="flabel">Channel <span class="you">you</span></div>
+          <div class="finput">#finance</div>
+        </div>
+        <div class="frow">
+          <div class="flabel">Message <span class="ai">✎ AI</span></div>
+          <div class="slackprev"><div class="av">R</div><div>
+            <div class="meta">RepKate <span class="app">APP</span></div>
+            <div class="txt">Invoice received: <span class="ref">{{subject}}</span></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+    <div class="approve"><button class="btn primary">Approve &amp; build</button>
+      <button class="btn ghost">Interrupt</button></div>
+  </div>
+  <p class="note">“Required ≠ must ask” — a stated value renders answered, never re-asked.</p>
+</div>
+</div>
+
+<!-- ════════════════ 2. ARCHETYPES ════════════════ -->
+<h2>2 · Other archetypes — same data, different layout</h2>
+<div class="cols">
+
+  <div class="stack" style="width:360px">
+    <div class="card">
+      <div class="sect-head"><div class="tile t-gmail"><svg viewBox="0 0 24 24"><path d="M2 6.5V18a1.5 1.5 0 0 0 1.5 1.5H6V10l6 4.4L18 10v9.5h2.5A1.5 1.5 0 0 0 22 18V6.5L12 14 2 6.5z" fill="#ea4335"/><path d="M2 6.5 12 14l10-7.5V6a1.5 1.5 0 0 0-2.4-1.2L12 10.4 4.4 4.8A1.5 1.5 0 0 0 2 6v.5z" fill="#c5221f"/></svg></div>
+        <div class="sect-name">Send follow-up</div><span class="kind">step · email</span></div>
+      <div class="sect-body">
+        <div class="mail">
+          <div class="mrow"><b>To</b>
+            <span class="finput empty" style="flex:1"><span class="ph">recipient…</span></span>
+            <span class="req">Required</span></div>
+          <div class="mrow"><b>Subject</b> Following up on <span class="ref">{{subject}}</span>
+            <span class="edit">✎</span></div>
+          <div class="mbody">Hi <span class="ref">{{sender_name}}</span>,<br>
+            Just checking in on the note below — let me know if you need anything.
+            <span class="edit">✎</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">EMAIL archetype — reads like a compose window.</p>
+  </div>
+
+  <div class="stack" style="width:360px">
+    <div class="card">
+      <div class="sect-head"><div class="tile t-sheets"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#188038"/><path d="M14 2l5 5h-5V2z" fill="#8ce0a8"/><path d="M7 11h10v7H7v-7zm1.5 1.5v1.2h3v-1.2h-3zm4.5 0v1.2h3v-1.2h-3zm-4.5 2.6v1.2h3v-1.2h-3zm4.5 0v1.2h3v-1.2h-3z" fill="#fff"/></svg></div>
+        <div class="sect-name">Log to sheet</div><span class="kind">step · sheets</span></div>
+      <div class="sect-body">
+        <div class="frow"><div class="flabel">Spreadsheet <span class="req">Required</span></div>
+          <div class="finput empty"><span class="ph">choose a spreadsheet…</span><span class="edit">▾</span></div></div>
+        <div class="rec"><table>
+          <tr><th>From</th><th>Subject</th><th>Date</th></tr>
+          <tr><td><span class="ref">{{sender}}</span></td>
+              <td><span class="ref">{{subject}}</span></td>
+              <td><span class="ref">{{received_at}}</span></td></tr>
+        </table></div>
+      </div>
+    </div>
+    <p class="note">RECORD archetype (wave 2) — the row you're about to append.</p>
+  </div>
+
+  <div class="stack" style="width:340px">
+    <div class="card">
+      <div class="sect-head"><div class="tile t-generic">?</div>
+        <div class="sect-name">Create ticket</div><span class="kind">step · zendesk</span></div>
+      <div class="sect-body">
+        <div class="frow"><div class="flabel">priority <span class="ai">✎ AI</span></div>
+          <div class="finput">normal</div></div>
+        <div class="frow"><div class="flabel">assignee_id <span class="req">Required</span></div>
+          <div class="finput empty"><span class="ph">enter a value…</span></div></div>
+      </div>
+    </div>
+    <p class="note">GENERIC fallback — any of the 7,691 capabilities renders this with zero new code.</p>
+  </div>
+</div>
+
+<!-- ════════════════ 3. GATES ════════════════ -->
+<h2>3 · Destructive gate &amp; connection — same shell, different body</h2>
+<div class="cols">
+  <div class="stack" style="width:400px">
+    <div class="card destructive">
+      <div class="sect-head"><div class="tile t-slack"><svg viewBox="0 0 24 24"><path d="M9 3a2 2 0 0 0 0 4h2V5a2 2 0 0 0-2-2zM9 8H5a2 2 0 1 0 0 4h4a2 2 0 1 0 0-4z" fill="#36c5f0"/><path d="M21 9a2 2 0 1 0-4 0v2h2a2 2 0 0 0 2-2zM16 9V5a2 2 0 1 0-4 0v4a2 2 0 1 0 4 0z" fill="#2eb67d"/><path d="M15 21a2 2 0 0 0 0-4h-2v2a2 2 0 0 0 2 2zM15 16h4a2 2 0 1 0 0-4h-4a2 2 0 1 0 0 4z" fill="#ecb22e"/><path d="M3 15a2 2 0 1 0 4 0v-2H5a2 2 0 0 0-2 2zM8 15v4a2 2 0 1 0 4 0v-4a2 2 0 1 0-4 0z" fill="#e01e5a"/></svg></div>
+        <div class="sect-name">Removing “Notify” breaks 1 step</div><span class="kind">remove</span></div>
+      <div class="sect-body">
+        <div style="font-size:12.5px;color:var(--muted-fg)">“Log to sheet” reads
+          <span class="ref">Notify → message timestamp</span></div>
+        <div class="radio"><span class="dot"></span> Remove both steps</div>
+        <div class="radio"><span class="dot"></span> Keep “Log to sheet”, drop that field</div>
+        <div class="radio"><span class="dot"></span> Cancel</div>
+        <div class="approve"><button class="btn danger">Remove</button>
+          <button class="btn ghost">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="stack" style="width:400px">
+    <div class="card">
+      <div class="sect-head"><div class="tile t-sheets"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#188038"/><path d="M14 2l5 5h-5V2z" fill="#8ce0a8"/><path d="M7 11h10v7H7v-7zm1.5 1.5v1.2h3v-1.2h-3zm4.5 0v1.2h3v-1.2h-3zm-4.5 2.6v1.2h3v-1.2h-3zm4.5 0v1.2h3v-1.2h-3z" fill="#fff"/></svg></div>
+        <div class="sect-name">Google Sheets isn't connected</div><span class="kind">connection</span></div>
+      <div class="sect-body">
+        <div style="font-size:12.5px;color:var(--muted-fg)">The plan builds now; this step
+          stays paused until the account is connected.</div>
+        <div class="approve"><button class="btn primary">Connect Google Sheets</button>
+          <button class="btn ghost">Later</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ 4. INTERRUPT VARIANTS ════════════════ -->
+<h2>4 · [Interrupt] — three candidates, pick one</h2>
+<div class="cols">
+
+  <div>
+    <div class="variant-label">A — Collapse to a pill above the composer</div>
+    <div class="mini">
+      <div class="bubble user">wait — what does this workflow do so far?</div>
+      <div class="bubble">It watches client emails and posts each one to Slack…</div>
+      <div class="pill">📋 Plan pending · Client email alerts <span class="resume">Resume</span></div>
+      <div class="composer">Message RepKate…</div>
+    </div>
+    <p class="note">Always visible, one line, click reopens the stack. Thread stays clean.</p>
+  </div>
+
+  <div>
+    <div class="variant-label">B — Card stays inline in scrollback</div>
+    <div class="mini">
+      <div class="card" style="opacity:.75">
+        <div class="sect-head"><div class="tile t-slack"><svg viewBox="0 0 24 24"><path d="M9 3a2 2 0 0 0 0 4h2V5a2 2 0 0 0-2-2zM9 8H5a2 2 0 1 0 0 4h4a2 2 0 1 0 0-4z" fill="#36c5f0"/><path d="M21 9a2 2 0 1 0-4 0v2h2a2 2 0 0 0 2-2zM16 9V5a2 2 0 1 0-4 0v4a2 2 0 1 0 4 0z" fill="#2eb67d"/><path d="M15 21a2 2 0 0 0 0-4h-2v2a2 2 0 0 0 2 2zM15 16h4a2 2 0 1 0 0-4h-4a2 2 0 1 0 0 4z" fill="#ecb22e"/><path d="M3 15a2 2 0 1 0 4 0v-2H5a2 2 0 0 0-2 2zM8 15v4a2 2 0 1 0 4 0v-4a2 2 0 1 0-4 0z" fill="#e01e5a"/></svg></div>
+          <div class="sect-name">Notify — plan pending</div><span class="kind">paused</span></div>
+        <div class="sect-body" style="font-size:12px;color:var(--muted-fg)">
+          Channel still needed · <u>Reopen</u></div>
+      </div>
+      <div class="bubble user">what does it do so far?</div>
+      <div class="bubble">It watches client emails…</div>
+      <div class="composer">Message RepKate…</div>
+    </div>
+    <p class="note">Simplest; but the card scrolls away as the chat grows.</p>
+  </div>
+
+  <div>
+    <div class="variant-label">C — Dock into the workflow side panel</div>
+    <div class="mini" style="width:400px">
+      <div class="panelmock">
+        <div class="chatside">
+          <div class="bubble user">what does it do so far?</div>
+          <div class="bubble">It watches client emails…</div>
+          <div class="composer">Message RepKate…</div>
+        </div>
+        <div class="panel">
+          <div class="ph2">Workflow</div>
+          <div class="pending">⏳ Pending plan<br>Channel needed<br><u>Open</u></div>
+          <div style="margin-top:6px;border:1px solid var(--outline-variant);border-radius:7px;padding:6px">
+            ✉️ Gmail → 💬 Slack</div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Chat fully clean; needs the panel open to notice the pending plan.</p>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

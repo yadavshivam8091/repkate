@@ -1,0 +1,183 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.new_labeled_email",
+  "version": "1",
+  "action": "new_labeled_email",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a label is added to an email",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "description": "Optional filteration, leave unselected to filter based on the email label"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "description": "Subject"
+      },
+      "from": {
+        "type": "string",
+        "description": "From"
+      },
+      "to": {
+        "type": "string",
+        "description": "To"
+      },
+      "text": {
+        "description": "Body (Text)"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "id": {
+        "description": "Message ID"
+      },
+      "message_id": {
+        "description": "Internet Message ID"
+      },
+      "added_at": {
+        "type": "string",
+        "description": "Label Added At"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "description": "Filename"
+            },
+            "contentType": {
+              "description": "Content Type"
+            },
+            "size": {
+              "description": "Size"
+            }
+          }
+        },
+        "description": "Attachments"
+      },
+      "thread": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Thread ID"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "snippet": {
+                  "description": "Snippet"
+                },
+                "id": {
+                  "description": "Message ID"
+                },
+                "threadId": {
+                  "description": "Thread ID"
+                },
+                "labelIds": {
+                  "description": "Label IDs"
+                },
+                "internalDate": {
+                  "description": "Internal Date"
+                },
+                "sizeEstimate": {
+                  "description": "Size Estimate"
+                }
+              }
+            },
+            "description": "Messages"
+          }
+        },
+        "description": "Thread"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "new_labeled_email",
+    "input_map": {
+      "label": "label"
+    },
+    "output_map": {
+      "subject": "subject",
+      "from": "from",
+      "to": "to",
+      "text": "text",
+      "date": "date",
+      "id": "id",
+      "message_id": "messageId",
+      "added_at": "addedAt",
+      "attachments": "attachments",
+      "thread": "thread"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

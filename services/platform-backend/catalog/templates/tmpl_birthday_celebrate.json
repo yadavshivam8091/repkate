@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_birthday_celebrate",
+  "version": "1.1.0",
+  "name": "Customer Birthday Greeting with Offer",
+  "inputs": [
+    {
+      "name": "customer_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Customer list spreadsheet",
+      "description": "Needs columns: name, phone, birthday. Dates can be written 1990-08-22 or 22/08/1990."
+    },
+    {
+      "name": "customer_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding your customers."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business's own WhatsApp number."
+    },
+    {
+      "name": "greeting_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Birthday message",
+      "description": "Your approved WhatsApp message with one blank for the customer's name. Suggested wording: 'Happy birthday {name}! Thank you for shopping with us. Show this message at the counter any time this week for 15% off — our small gift to you.'"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_list",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get your customer list",
+      "purpose": "The list you already keep, with each customer's name, number and date of birth.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.customer_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.customer_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_today",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_today",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whose birthday is today",
+      "purpose": "Matches the day and month in your list against today, and keeps only the people who have a number you can actually reach.",
+      "input": {
+        "expression": "(\n  $rows := $type(customers) = 'array' ? customers : customers.rows;\n  $iso := $fromMillis($millis(), '[M01]-[D01]');\n  $dmy := $fromMillis($millis(), '[D01]/[M01]');\n  $append([], $map($rows, function($c) {(\n    $v := $exists($c.values) ? $c.values : $c;\n    $b := $string($exists($v.birthday) ? $v.birthday : ($exists($v.dob) ? $v.dob : \"\"));\n    $phone := $string($exists($v.phone) ? $v.phone : ($exists($v.mobile) ? $v.mobile : \"\"));\n    ($b != \"\" and $phone != \"\" and ($contains($b, $iso) or $contains($b, $dmy)))\n      ? { \"to\": $phone,\n          \"fields\": { \"name\": $string($exists($v.name) ? $v.name : \"\") } }\n      : undefined\n  )}))\n)",
+        "data": {
+          "customers": "{{$.steps.s_list.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone's birthday today?",
+      "purpose": "Keeps the workflow silent on the days nobody has a birthday, which is most days.",
+      "input": {
+        "left": "{{$.steps.s_today.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's birthday messages",
+      "purpose": "The greeting carries a discount, so you see who is getting one before it goes out.",
+      "input": {
+        "title": "Send today's birthday greetings?",
+        "detail": "These customers have a birthday today. Approve and each one gets your birthday message with the offer in it.",
+        "context": {
+          "customers": "{{$.steps.s_today.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each one their birthday greeting",
+      "purpose": "A greeting on the day, with a reason to come back this week, from a business that clearly remembered.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.greeting_template_id}}",
+        "recipients": "{{$.steps.s_today.output.result}}",
+        "stop_on_error": false
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "birthdays_today": "{{$.steps.s_today.output.result}}"
+  }
+}

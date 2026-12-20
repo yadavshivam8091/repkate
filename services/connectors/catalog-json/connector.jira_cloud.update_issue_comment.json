@@ -1,0 +1,111 @@
+{
+  "provider": "jira_cloud",
+  "display_name": "Jira Cloud",
+  "provider_description": "Issue tracking and project management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Jira Cloud is a Project Management platform. Issue tracking and project management. This connector enables you to integrate Jira Cloud into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.jira_cloud.update_issue_comment",
+  "version": "1",
+  "action": "update_issue_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a comment to a specific issue.",
+  "tags": [
+    "productivity",
+    "jira_cloud"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project ID or Key"
+      },
+      "issue_id": {
+        "description": "Issue ID or Key"
+      },
+      "comment_id": {
+        "description": "Comment ID"
+      },
+      "comment": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Comment Body"
+      },
+      "is_adf": {
+        "type": "boolean",
+        "description": "https://developer.atlassian.com/cloud/jira/platform/apis/document/structure"
+      }
+    },
+    "required": [
+      "project_id",
+      "issue_id",
+      "comment_id",
+      "comment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jira_cloud",
+    "action": "update_issue_comment",
+    "input_map": {
+      "project_id": "projectId",
+      "issue_id": "issueId",
+      "comment_id": "commentId",
+      "comment": "comment",
+      "is_adf": "isADF"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

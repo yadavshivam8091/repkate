@@ -1,0 +1,155 @@
+{
+  "provider": "apify",
+  "display_name": "Apify",
+  "provider_description": "Access Apify tools for web scraping, data extraction, and automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "apikey",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "apikey"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Apify is a Developer Tools platform. Access Apify tools for web scraping, data extraction, and automation. This connector enables you to integrate Apify into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.apify.apify_run_task",
+  "version": "1",
+  "action": "apify_run_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Runs a saved Apify Actor task by ID and optionally waits for it to finish.",
+  "tags": [
+    "business_intelligence",
+    "apify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the saved task to run. Obtain it from List Tasks."
+      },
+      "input": {
+        "description": "Optional JSON to override the task's stored input for this run only. If omitted, the task runs with its saved input (see Get Task Input)."
+      },
+      "build": {
+        "type": "string",
+        "description": "Build to run — a build tag or build number. Defaults to the build in the task settings."
+      },
+      "memory": {
+        "type": "number",
+        "description": "Memory limit for the run in megabytes. Defaults to the task settings."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Optional timeout for the run in seconds. Defaults to the task settings."
+      },
+      "wait_for_finish": {
+        "type": "boolean",
+        "description": "If true, block until the run finishes (server-side, capped ~60s) and return its dataset items. For long runs leave false and poll with Get Actor Run."
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "run": {
+        "type": "object",
+        "properties": {
+          "actorTaskId": {
+            "description": "Task ID"
+          },
+          "id": {
+            "description": "Run ID"
+          },
+          "actId": {
+            "description": "Actor ID"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "Started At"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "Finished At"
+          },
+          "buildNumber": {
+            "description": "Build Number"
+          },
+          "exitCode": {
+            "description": "Exit Code"
+          },
+          "defaultDatasetId": {
+            "description": "Dataset ID"
+          },
+          "defaultKeyValueStoreId": {
+            "description": "Key-Value Store ID"
+          },
+          "defaultRequestQueueId": {
+            "description": "Request Queue ID"
+          },
+          "usageTotalUsd": {
+            "description": "Usage (USD)"
+          },
+          "containerUrl": {
+            "type": "string",
+            "description": "Container URL"
+          },
+          "consoleUrl": {
+            "type": "string",
+            "description": "Console URL"
+          }
+        },
+        "description": "Run"
+      },
+      "dataset_items": {
+        "description": "Dataset Items"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apify",
+    "action": "apify_run_task",
+    "input_map": {
+      "task_id": "taskId",
+      "input": "input",
+      "build": "build",
+      "memory": "memory",
+      "timeout": "timeout",
+      "wait_for_finish": "waitForFinish"
+    },
+    "output_map": {
+      "run": "run",
+      "dataset_items": "datasetItems"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

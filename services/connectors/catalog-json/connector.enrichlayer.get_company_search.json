@@ -1,0 +1,226 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_company_search",
+  "version": "1",
+  "action": "get_company_search",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for companies matching a set of criteria across an exhaustive dataset (3 credits per company URL returned)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Filter by company name (boolean search syntax, e.g., \"circle || amelex\")"
+      },
+      "country": {
+        "type": "string",
+        "description": "Filter by country (ISO 3166-1 alpha-2, e.g., US)"
+      },
+      "region": {
+        "type": "string",
+        "description": "Filter by state/province (e.g., Maryland OR \"New York\")"
+      },
+      "city": {
+        "type": "string",
+        "description": "Filter by city (e.g., \"Los Angeles\")"
+      },
+      "industry": {
+        "type": "string",
+        "description": "Filter by industry (boolean search, e.g., \"technology || manufacturing\")"
+      },
+      "primary_industry": {
+        "type": "string",
+        "description": "Filter by primary industry only"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "EDUCATIONAL",
+          "GOVERNMENT_AGENCY",
+          "NON_PROFIT",
+          "PARTNERSHIP",
+          "PRIVATELY_HELD",
+          "PUBLIC_COMPANY",
+          "SELF_EMPLOYED",
+          "SELF_OWNED"
+        ],
+        "description": "Filter by company type"
+      },
+      "employee_count_category": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "startup",
+          "small",
+          "medium",
+          "large",
+          "enterprise"
+        ],
+        "description": "Filter by employee count category (takes precedence over min/max)"
+      },
+      "employee_count_min": {
+        "type": "string",
+        "description": "Minimum number of employees"
+      },
+      "employee_count_max": {
+        "type": "string",
+        "description": "Maximum number of employees"
+      },
+      "follower_count_min": {
+        "type": "string",
+        "description": "Minimum follower count"
+      },
+      "follower_count_max": {
+        "type": "string",
+        "description": "Maximum follower count"
+      },
+      "description": {
+        "type": "string",
+        "description": "Filter by company description (boolean search)"
+      },
+      "specialities": {
+        "type": "string",
+        "description": "Filter by speciality (boolean search)"
+      },
+      "founded_after_year": {
+        "type": "string",
+        "description": "Filter companies founded after this year"
+      },
+      "founded_before_year": {
+        "type": "string",
+        "description": "Filter companies founded before this year"
+      },
+      "funding_amount_min": {
+        "type": "string",
+        "description": "Minimum funding raised"
+      },
+      "funding_amount_max": {
+        "type": "string",
+        "description": "Maximum funding raised"
+      },
+      "funding_raised_after": {
+        "type": "string",
+        "description": "Filter companies that raised funding after this date (YYYY-MM-DD)"
+      },
+      "funding_raised_before": {
+        "type": "string",
+        "description": "Filter companies that raised funding before this date (YYYY-MM-DD)"
+      },
+      "domain_name": {
+        "type": "string",
+        "description": "Filter by domain name (e.g., pfizer.com)"
+      },
+      "public_identifier_in_list": {
+        "type": "string",
+        "description": "Comma-separated list of public identifiers the company must be in"
+      },
+      "public_identifier_not_in_list": {
+        "type": "string",
+        "description": "Comma-separated list of public identifiers the company must not be in"
+      },
+      "page_size": {
+        "type": "string",
+        "description": "Maximum results per call (1-100, default: 100)"
+      },
+      "enrich_profiles": {
+        "type": "string",
+        "enum": [
+          "skip",
+          "enrich"
+        ],
+        "description": "Return full profiles instead of just URLs (+1 credit each)"
+      },
+      "use_cache": {
+        "type": "string",
+        "enum": [
+          "if-present",
+          "if-recent"
+        ],
+        "description": "Control how cached data is used"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_company_search",
+    "input_map": {
+      "name": "name",
+      "country": "country",
+      "region": "region",
+      "city": "city",
+      "industry": "industry",
+      "primary_industry": "primary_industry",
+      "type": "type",
+      "employee_count_category": "employee_count_category",
+      "employee_count_min": "employee_count_min",
+      "employee_count_max": "employee_count_max",
+      "follower_count_min": "follower_count_min",
+      "follower_count_max": "follower_count_max",
+      "description": "description",
+      "specialities": "specialities",
+      "founded_after_year": "founded_after_year",
+      "founded_before_year": "founded_before_year",
+      "funding_amount_min": "funding_amount_min",
+      "funding_amount_max": "funding_amount_max",
+      "funding_raised_after": "funding_raised_after",
+      "funding_raised_before": "funding_raised_before",
+      "domain_name": "domain_name",
+      "public_identifier_in_list": "public_identifier_in_list",
+      "public_identifier_not_in_list": "public_identifier_not_in_list",
+      "page_size": "page_size",
+      "enrich_profiles": "enrich_profiles",
+      "use_cache": "use_cache"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

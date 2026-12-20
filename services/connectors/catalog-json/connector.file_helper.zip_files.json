@@ -1,0 +1,95 @@
+{
+  "provider": "file_helper",
+  "display_name": "Files Helper",
+  "provider_description": "Read file content and return it in different formats.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Files Helper is a Forms & Surveys platform. Read file content and return it in different formats. This connector enables you to integrate Files Helper into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.file_helper.zip_files",
+  "version": "1",
+  "action": "zip_files",
+  "type": "action",
+  "category": "connector",
+  "description": "Create compressed zip file from one or many files",
+  "tags": [
+    "core",
+    "file_helper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File"
+            },
+            "filePath": {
+              "type": "string",
+              "description": "\n- You can put files in specific folders eg. foo/test.txt\n- If not specified, the file would be at the top level of the zip file.\n- If the same File Path is specified for different files, the later file would take precedence.\n"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Files"
+      },
+      "output_file_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of zipped file"
+      },
+      "use_password": {
+        "type": "boolean",
+        "description": "Enable password protection for the zip file"
+      },
+      "password_options": {
+        "description": "Password options"
+      }
+    },
+    "required": [
+      "files",
+      "output_file_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "file_helper",
+    "action": "zipFiles",
+    "input_map": {
+      "files": "files",
+      "output_file_name": "outputFileName",
+      "use_password": "usePassword",
+      "password_options": "passwordOptions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

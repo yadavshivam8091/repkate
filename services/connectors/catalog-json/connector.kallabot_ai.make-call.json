@@ -1,0 +1,100 @@
+{
+  "provider": "kallabot_ai",
+  "display_name": "Kallabot",
+  "provider_description": "AI-powered voice agents and conversational interfaces.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Kallabot is a AI / ML platform. AI-powered voice agents and conversational interfaces. This connector enables you to integrate Kallabot into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.kallabot_ai.make-call",
+  "version": "1",
+  "action": "make-call",
+  "type": "action",
+  "category": "connector",
+  "description": "Initiate an outbound call using Kallabot AI agent.",
+  "tags": [
+    "artificial_intelligence",
+    "kallabot_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "agent_id": {
+        "description": "Select the AI agent to use for the call."
+      },
+      "recipient_phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number to call in E.164 format (e.g., +1234567890)."
+      },
+      "sender_phone_number": {
+        "description": "The phone number to make the call from."
+      },
+      "template_variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Variables to be used in the agent template (optional)."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "URL to receive call status updates (optional)."
+      }
+    },
+    "required": [
+      "agent_id",
+      "recipient_phone_number",
+      "sender_phone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kallabot_ai",
+    "action": "make-call",
+    "input_map": {
+      "agent_id": "agent_id",
+      "recipient_phone_number": "recipient_phone_number",
+      "sender_phone_number": "sender_phone_number",
+      "template_variables": "template_variables",
+      "webhook_url": "webhook_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

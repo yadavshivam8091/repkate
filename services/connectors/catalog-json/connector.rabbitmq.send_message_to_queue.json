@@ -1,0 +1,106 @@
+{
+  "provider": "rabbitmq",
+  "display_name": "RabbitMQ",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "vhost",
+          "label": "Virtual Host",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "RabbitMQ is a Developer Tools platform. This connector enables you to integrate RabbitMQ into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.rabbitmq.send_message_to_queue",
+  "version": "1",
+  "action": "send_message_to_queue",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a message on a RabbitMQ queue",
+  "tags": [
+    "rabbitmq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "queue": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the exchange to send the message to"
+      },
+      "data": {
+        "description": "The data to send"
+      }
+    },
+    "required": [
+      "queue"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "rabbitmq",
+    "action": "sendMessageToQueue",
+    "input_map": {
+      "queue": "queue",
+      "data": "data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

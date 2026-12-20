@@ -1,0 +1,131 @@
+{
+  "provider": "modelslab",
+  "display_name": "ModelsLab",
+  "provider_description": "ModelsLab is a developer-first AI API platform for text-to-image generation, video creation, voice cloning, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "ModelsLab is a AI / ML platform. ModelsLab is a developer-first AI API platform for text-to-image generation, video creation, voice cloning, and more. This connector enables you to integrate ModelsLab into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.modelslab.text-to-image",
+  "version": "1",
+  "action": "text-to-image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an image from a text prompt using ModelsLab.",
+  "tags": [
+    "artificial_intelligence",
+    "modelslab"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text prompt to generate an image from."
+      },
+      "negative_prompt": {
+        "type": "string",
+        "description": "Things to exclude from the image."
+      },
+      "model_id": {
+        "type": "string",
+        "enum": [
+          "flux",
+          "sdxl",
+          "stable-diffusion-2-1",
+          "realistic-vision-v5",
+          "dream-shaper-8797"
+        ],
+        "description": "The model to use for image generation."
+      },
+      "width": {
+        "type": "number",
+        "description": "Image width in pixels (256–1024, divisible by 8)."
+      },
+      "height": {
+        "type": "number",
+        "description": "Image height in pixels (256–1024, divisible by 8)."
+      },
+      "num_inference_steps": {
+        "type": "number",
+        "description": "Number of inference steps (20–50)."
+      },
+      "guidance_scale": {
+        "type": "number",
+        "description": "How closely the image follows the prompt (1–20)."
+      },
+      "samples": {
+        "type": "number",
+        "description": "Number of images to generate (1–4)."
+      },
+      "seed": {
+        "type": "number",
+        "description": "Random seed for reproducibility (-1 for random)."
+      },
+      "safety_checker": {
+        "type": "boolean",
+        "description": "Enable safety filter."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "modelslab",
+    "action": "text-to-image",
+    "input_map": {
+      "prompt": "prompt",
+      "negative_prompt": "negative_prompt",
+      "model_id": "model_id",
+      "width": "width",
+      "height": "height",
+      "num_inference_steps": "num_inference_steps",
+      "guidance_scale": "guidance_scale",
+      "samples": "samples",
+      "seed": "seed",
+      "safety_checker": "safety_checker"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

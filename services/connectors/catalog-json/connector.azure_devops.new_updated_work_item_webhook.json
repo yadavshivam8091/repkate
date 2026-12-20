@@ -1,0 +1,101 @@
+{
+  "provider": "azure_devops",
+  "display_name": "Azure DevOps",
+  "provider_description": "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "organization_url",
+          "label": "Organization URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "pat",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pat"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Azure DevOps is a Developer Tools platform. Track work, code, and ship software with Azure Boards, Repos, and Pipelines. This connector enables you to integrate Azure DevOps into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.azure_devops.new_updated_work_item_webhook",
+  "version": "1",
+  "action": "new_updated_work_item_webhook",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires instantly when a work item is created, updated, or commented on in Azure DevOps via a Service Hooks subscription. Requires a public webhook URL reachable from Azure DevOps.",
+  "tags": [
+    "developer_tools",
+    "azure_devops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select the Azure DevOps project"
+      },
+      "work_item_type": {
+        "description": "Filter by work item type. Leave empty to trigger for all types."
+      },
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "workitem.created",
+            "workitem.updated",
+            "workitem.commented"
+          ]
+        },
+        "description": "Which work item lifecycle events should trigger this flow. Select at least one."
+      }
+    },
+    "required": [
+      "project"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_devops",
+    "action": "new_updated_work_item_webhook",
+    "input_map": {
+      "project": "project",
+      "work_item_type": "work_item_type",
+      "events": "events"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

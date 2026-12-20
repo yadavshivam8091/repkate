@@ -1,0 +1,156 @@
+{
+  "provider": "pdf_co",
+  "display_name": "PDF.co",
+  "provider_description": "Automate PDF conversion, editing, extraction",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "PDF.co is a Documents & E-Sign platform. Automate PDF conversion, editing, extraction. This connector enables you to integrate PDF.co into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.pdf_co.convert_html_to_pdf",
+  "version": "1",
+  "action": "convert_html_to_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert HTML code into a downloadable PDF document.",
+  "tags": [
+    "productivity",
+    "content_and_files",
+    "pdf_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The HTML code to convert to PDF."
+      },
+      "name": {
+        "type": "string",
+        "description": "Desired name for the output PDF file (e.g., \"result.pdf\")."
+      },
+      "margins": {
+        "type": "string",
+        "description": "CSS style margins (e.g., \"10px\", \"5mm 5mm 5mm 5mm\" for top, right, bottom, left)."
+      },
+      "paper_size": {
+        "type": "string",
+        "enum": [
+          "A4",
+          "Letter",
+          "Legal",
+          "Tabloid",
+          "Ledger",
+          "A0",
+          "A1",
+          "A2",
+          "A3",
+          "A5",
+          "A6"
+        ],
+        "description": "Select a paper size. For custom sizes, input the value directly (e.g., '200mm 300mm') if your desired size isn't listed. Refer to PDF.co docs."
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "Portrait",
+          "Landscape"
+        ],
+        "description": "Set page orientation."
+      },
+      "print_background": {
+        "type": "boolean",
+        "description": "Set to true to print background graphics and colors (default is true)."
+      },
+      "media_type": {
+        "type": "string",
+        "enum": [
+          "print",
+          "screen",
+          "none"
+        ],
+        "description": "CSS media type to emulate."
+      },
+      "header": {
+        "type": "string",
+        "description": "HTML content for the page header."
+      },
+      "footer": {
+        "type": "string",
+        "description": "HTML content for the page footer."
+      },
+      "do_not_wait_full_load": {
+        "type": "boolean",
+        "description": "Do not wait till full page load ?"
+      },
+      "expiration": {
+        "type": "number",
+        "description": "Set the expiration time for the output link in minutes (default is 60)."
+      },
+      "profiles": {
+        "description": "JSON object for additional configurations."
+      }
+    },
+    "required": [
+      "html"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf_co",
+    "action": "convert_html_to_pdf",
+    "input_map": {
+      "html": "html",
+      "name": "name",
+      "margins": "margins",
+      "paper_size": "paperSize",
+      "orientation": "orientation",
+      "print_background": "printBackground",
+      "media_type": "mediaType",
+      "header": "header",
+      "footer": "footer",
+      "do_not_wait_full_load": "doNotWaitFullLoad",
+      "expiration": "expiration",
+      "profiles": "profiles"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

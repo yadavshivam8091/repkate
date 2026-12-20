@@ -1,0 +1,141 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_local_services",
+  "version": "1",
+  "action": "search_google_local_services",
+  "type": "action",
+  "category": "connector",
+  "description": "Find local-services-ads providers for a service category in a region.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The service category to search for, e.g. \"plumber\" or \"electrician\"."
+      },
+      "data_cid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Opaque region identifier (data_cid) for the local-services area. Must be supplied by the caller; this piece has no resolver for it."
+      }
+    },
+    "required": [
+      "query",
+      "data_cid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "local_ads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "description": "Business Name"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Profile Link"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "Rating"
+                },
+                "reviews": {
+                  "type": "number",
+                  "description": "Review Count"
+                },
+                "phone": {
+                  "description": "Phone"
+                },
+                "type": {
+                  "description": "Service Type"
+                },
+                "service_area": {
+                  "description": "Service Area"
+                },
+                "years_in_business": {
+                  "type": "number",
+                  "description": "Years In Business"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                },
+                "hours": {
+                  "type": "object",
+                  "properties": {
+                    "currently": {
+                      "description": "Currently"
+                    }
+                  },
+                  "description": "Hours"
+                }
+              }
+            },
+            "description": "Local Service Ads"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_local_services",
+    "input_map": {
+      "query": "query",
+      "data_cid": "data_cid"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

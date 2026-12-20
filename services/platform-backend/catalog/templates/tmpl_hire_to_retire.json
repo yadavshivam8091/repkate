@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_hire_to_retire",
+  "version": "1.2.0",
+  "name": "New Hire Request Approval",
+  "inputs": [
+    {
+      "name": "request_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Hiring requests sheet",
+      "description": "The spreadsheet managers add a new hire request to. Useful columns: role, department, experience, monthly_ctc, justification, requested_by, manager_phone, needed_by."
+    },
+    {
+      "name": "request_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab requests are added to."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "new_request",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.request_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.request_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_request",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Read the new hire request off the row",
+      "purpose": "Takes the role, the salary the manager has in mind and their reason for asking, and works the monthly figure up into what the year will actually cost.",
+      "input": {
+        "expression": "(\n  $r := row;\n  $g := function($a, $b) { $exists($a) and $string($a) != \"\" ? $trim($string($a)) : $b };\n  $money := function($a) { $exists($a) and $string($a) != \"\" ? $number($replace($string($a), /[^0-9.]/, \"\")) : 0 };\n  $role := $g($r.role, $g($r.position, $g($r.designation, \"\")));\n  $ctc := $money($exists($r.monthly_ctc) ? $r.monthly_ctc : ($exists($r.ctc) ? $r.ctc : ($exists($r.budget) ? $r.budget : $r.salary)));\n  $why := $g($r.justification, $g($r.reason, \"\"));\n  [{\n    \"role\": $role,\n    \"department\": $g($r.department, \"\"),\n    \"experience\": $g($r.experience, $g($r.experience_years, \"\")),\n    \"monthly_ctc\": $ctc,\n    \"yearly_cost\": $ctc * 12,\n    \"justification\": $why,\n    \"requested_by\": $g($r.requested_by, $g($r.manager, \"\")),\n    \"needed_by\": $g($r.needed_by, $g($r.start_date, \"\")),\n    \"missing\": $append($append(\n      $role = \"\" ? [\"which role this is for\"] : [],\n      $ctc = 0 ? [\"what the salary would be\"] : []),\n      $why = \"\" ? [\"why the role is needed\"] : [])\n  }]\n)",
+        "data": {
+          "row": "{{$.steps.new_request.output.values}}"
+        }
+      },
+      "next": "s_phone",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_phone",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the number to send the decision back to",
+      "purpose": "Whichever column the manager's number was written in, so the answer reaches the person who asked rather than a shared inbox.",
+      "input": {
+        "expression": "(\n  $r := row;\n  $raw := $string(\n    $exists($r.manager_phone) and $r.manager_phone != \"\" ? $r.manager_phone\n    : $exists($r.requested_by_phone) and $r.requested_by_phone != \"\" ? $r.requested_by_phone\n    : $exists($r.whatsapp) and $r.whatsapp != \"\" ? $r.whatsapp\n    : $exists($r.phone) and $r.phone != \"\" ? $r.phone\n    : \"\"\n  );\n  $trim($replace($raw, /[^0-9+]/, \"\"))\n)",
+        "data": {
+          "row": "{{$.steps.new_request.output.values}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the request up with the full year's cost on it",
+      "purpose": "A hire is the largest repeating cost a small business takes on, and it is almost always argued in monthly figures. The yearly figure here is multiplied out from the salary on the row rather than written, so what you are approving is what it actually costs.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $t := $count($rows);\n  $r := $t = 0 ? {} : $rows[0];\n  $said := function($v) { $exists($v) and $string($v) != \"\" };\n  $gaps := $append([], $exists($r.missing) ? $r.missing : []);\n  $g := $count($gaps);\n  $detail := $join($append([], $filter([\n    $said($r.experience) ? \"Experience asked for: \" & $string($r.experience) & ($type($r.experience) = \"number\" ? \" years\" : \"\") : \"\",\n    $said($r.needed_by) ? \"Wanted by: \" & $string($r.needed_by) : \"\"\n  ], function($s) { $s != \"\" })), \"\\n\");\n  $blocks := $append([], $filter([\n    ($said($r.requested_by) ? $string($r.requested_by) : \"A manager\")\n      & \" is asking for one new hire — \"\n      & ($said($r.role)\n          ? $string($r.role) & ($said($r.department) ? \", \" & $string($r.department) : \"\")\n          : ($said($r.department) ? \"the role is not named, in \" & $string($r.department) : \"the role is not named\"))\n      & \".\",\n    $number($exists($r.monthly_ctc) ? $r.monthly_ctc : 0) = 0\n      ? \"No salary has been put on this request yet.\"\n      : \"₹\" & $inr($r.yearly_cost) & \" a year, at ₹\" & $inr($r.monthly_ctc) & \" a month.\",\n    $detail,\n    $said($r.justification) ? \"Their reason, in their words:\\n\" & $string($r.justification) : \"\",\n    $g = 0\n      ? \"\"\n      : ($g = 1 ? \"One thing has not been answered: \" : $string($g) & \" things have not been answered: \")\n        & $join($gaps, \", \") & \". Settle that before you approve the money.\"\n  ], function($s) { $s != \"\" }));\n  {\n    \"summary\": $t = 0\n      ? \"The hiring request came through with nothing on it. Ask the manager to fill the row in again.\"\n      : $join($blocks, \"\\n\\n\"),\n    \"flagged_count\": $g,\n    \"total_count\": $t\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_request.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the new hire",
+      "purpose": "Nothing here starts recruitment on its own — a head is only added when you have said yes to what it costs.",
+      "input": {
+        "title": "Approve this new hire?",
+        "detail": "{{$.steps.s_note.output.summary}}\n\nApprove and the request is marked approved so recruitment can start. If you are turning it down, or you want it at a different salary or later in the year, write that in the note — the manager is sent exactly what you write, so put it in words they can act on.",
+        "context": {
+          "request": "{{$.steps.s_request.output.result}}"
+        }
+      },
+      "next": "s_decision",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_decision",
+      "capabilityRef": "connector.google_sheets.update_row",
+      "name": "Google Sheets · Mark the decision on the request",
+      "purpose": "The answer lands back on the row the manager filled in, so six months later there is a record of what was approved, by whom, and on what reasoning.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.request_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.request_sheet_id}}",
+        "row_id": "{{$.steps.new_request.output.row}}",
+        "first_row_headers": true,
+        "values": {
+          "approved": "{{$.steps.s_approve.output.approved}}",
+          "decided_by": "{{$.steps.s_approve.output.answered_by}}",
+          "decision_note": "{{$.steps.s_approve.output.note}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the manager the decision",
+      "purpose": "The manager who asked gets a straight answer the same day, which is the part that normally turns into a month of silence and a follow-up in a corridor.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_phone.output.result}}",
+        "text": "Your request for a new hire has a decision.\n\n{{$.steps.s_approve.output.answered_by}} says: {{$.steps.s_approve.output.note}}\n\nThe row in the hiring sheet has been marked with this. If it has been approved you can start on the shortlist now. If not, and you want to make the case again, reply here with what has changed since you asked."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "request": "{{$.steps.s_request.output.result}}",
+    "approved": "{{$.steps.s_approve.output.approved}}",
+    "decided_by": "{{$.steps.s_approve.output.answered_by}}"
+  }
+}

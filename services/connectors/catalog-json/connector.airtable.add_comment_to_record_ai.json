@@ -1,0 +1,194 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.add_comment_to_record_ai",
+  "version": "1",
+  "action": "add_comment_to_record_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Post a comment on an Airtable record.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "record_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The record ID (e.g. \"recXXXXXXXXXXXXXX\") to comment on."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The comment content. Mention a user with @[userId] or @[userEmail]."
+      },
+      "parent_comment_id": {
+        "type": "string",
+        "description": "Optional ID of a parent comment to reply to (creates a threaded reply). Find IDs with List Record Comments (Agent)."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name",
+      "record_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Comment ID"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "last_updated_time": {
+        "type": "string",
+        "description": "Last Updated Time"
+      },
+      "text": {
+        "description": "Comment Text"
+      },
+      "parent_comment_id": {
+        "description": "Parent Comment ID"
+      },
+      "author": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "User ID"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          },
+          "name": {
+            "description": "Name"
+          }
+        },
+        "description": "Author"
+      },
+      "mentioned": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "ID"
+          },
+          "type": {
+            "description": "Type"
+          },
+          "displayName": {
+            "description": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Mentioned Users"
+      },
+      "reactions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "emoji": {
+              "type": "object",
+              "properties": {
+                "unicodeCharacter": {
+                  "description": "Character"
+                }
+              },
+              "description": "Emoji"
+            },
+            "reactingUser": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "description": "User ID"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                },
+                "name": {
+                  "description": "Name"
+                }
+              },
+              "description": "Reacting User"
+            }
+          }
+        },
+        "description": "Reactions"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "add_comment_to_record_ai",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "record_id": "record_id",
+      "text": "text",
+      "parent_comment_id": "parent_comment_id"
+    },
+    "output_map": {
+      "id": "id",
+      "created_time": "createdTime",
+      "last_updated_time": "lastUpdatedTime",
+      "text": "text",
+      "parent_comment_id": "parentCommentId",
+      "author": "author",
+      "mentioned": "mentioned",
+      "reactions": "reactions"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

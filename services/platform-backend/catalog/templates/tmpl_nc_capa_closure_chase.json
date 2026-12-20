@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_nc_capa_closure_chase",
+  "version": "1.2.0",
+  "name": "Non-Conformance CAPA Closure Chaser",
+  "inputs": [
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Non-conformance register spreadsheet",
+      "description": "Needs columns: nc_number, description, status, raised_on, owner, owner_phone."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The plant's business number."
+    },
+    {
+      "name": "owner_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Owner reminder message",
+      "description": "Your approved WhatsApp reminder. Placeholders filled in: nc, what, age, stage."
+    },
+    {
+      "name": "qa_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who owns quality",
+      "description": "WhatsApp number of the QA head."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the non-conformance register",
+      "purpose": "Reads every non-conformance raised and where each one has got to, which is the only place the drift shows.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_overdue",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_overdue",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whose root cause is more than 14 days old",
+      "purpose": "Picks out the owners whose investigation has stopped moving, so the reminder goes only to the people who owe one.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(register) = 'array' ? register : [];\n  $append([], $map($rows, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $st := $lowercase($exists($v.status) and $v.status != \"\" ? $string($v.status) : \"open\");\n    $age := $exists($v.raised_on) and $v.raised_on != \"\" ? $floor(($today - $toMillis($string($v.raised_on))) / 86400000) : -1;\n    $st != \"closed\" and $age > 14 and $exists($v.owner_phone) and $string($v.owner_phone) != \"\"\n      ? {\n          \"to\": $string($v.owner_phone),\n          \"fields\": {\n            \"nc\": $string($v.nc_number),\n            \"what\": $string($v.description),\n            \"age\": $string($age),\n            \"stage\": $st\n          }\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "register": "{{$.steps.s_register.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone overdue this week?",
+      "purpose": "Keeps the workflow silent in a week when every investigation is on time, so the reminder keeps its weight.",
+      "input": {
+        "left": "{{$.steps.s_overdue.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Remind each owner about their own item",
+      "purpose": "Sends every owner their own non-conformance with its age attached, because a named item moves and a group message does not.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.owner_template_id}}",
+        "recipients": "{{$.steps.s_overdue.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the week's quality position",
+      "purpose": "The few figures the quality head is asked for in an audit — how many findings are still open, how many are past the fourteen-day root-cause deadline and which are the oldest — counted straight off the register rather than written up.",
+      "input": {
+        "expression": "(\n  $raw := $type(rows) = 'array' ? rows : [];\n  $recs := $append([], $map($raw, function($r) { $exists($r.values) ? $r.values : $r }));\n  $total := $count($recs);\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $age := function($v) {(\n    $d := $exists($v) ? $trim($string($v)) : \"\";\n    $d != \"\" and $count($split($d, \"-\")) = 3\n      ? $floor(($today - $toMillis($substring($d, 0, 10))) / 86400000)\n      : -1\n  )};\n  $open := $append([], $map($recs, function($r) {(\n    $st := $lowercase($trim($string($exists($r.status) ? $r.status : \"open\")));\n    $st = \"\" or $st != \"closed\" ? {\n      \"nc\": $trim($string($exists($r.nc_number) ? $r.nc_number : \"\")),\n      \"owner\": $trim($string($exists($r.owner) ? $r.owner : \"\")),\n      \"stage\": $st = \"\" ? \"open\" : $st,\n      \"age\": $age($r.raised_on)\n    } : undefined\n  )}));\n  $o := $count($open);\n  $late := $append([], $open[age > 14]);\n  $l := $count($late);\n  $unowned := $append([], $open[owner = \"\"]);\n  $u := $count($unowned);\n  $stages := $append([], $map($distinct($open.stage), function($s) {\n    { \"stage\": $s, \"how_many\": $count($append([], $open[stage = $s])) }\n  }));\n  $top := $sort($stages, function($a, $b) { $a.how_many < $b.how_many })[0];\n  $ordered := $sort($open, function($a, $b) { $a.age < $b.age });\n  $lines := $join($map($ordered[[0..2]], function($r) {(\n    $who := $r.owner != \"\" ? $r.owner : \"no owner recorded\";\n    $old := $r.age >= 0 ? $string($r.age) & ($r.age = 1 ? \" day old\" : \" days old\") : \"date raised not recorded\";\n    \"- \" & ($r.nc != \"\" ? $r.nc : \"number not recorded\") & \" — \" & $who & \", \" & $old\n  )}), \"\\n\");\n  {\n    \"summary\": $total = 0\n      ? \"The register has nothing in it this week.\"\n      : ($total = 1 ? \"1 finding in the register\" : $string($total) & \" findings in the register\")\n        & \", \" & ($o = 0 ? \"and every one of them is closed.\" : ($o = 1 ? \"1 still open.\" : $string($o) & \" still open.\"))\n        & ($o = 0 ? \"\" :\n            \"\\n\" & ($l = 0\n              ? ($o = 1 ? \"It is not past the fourteen-day root-cause deadline.\"\n                        : \"None of the open ones is past the fourteen-day root-cause deadline.\")\n              : ($o = 1 ? \"It was raised more than fourteen days ago and is past the root-cause deadline.\"\n                        : ($l = 1\n                            ? \"1 of them was raised more than fourteen days ago and is past the root-cause deadline.\"\n                            : $string($l) & \" of them were raised more than fourteen days ago and are past the root-cause deadline.\")))\n            & \"\\n\" & ($o = 1 ? \"It is at this stage: \" : \"Most of them are at this stage: \") & $top.stage & \".\"\n            & ($u = 0 ? \"\" : \"\\n\" & ($u = 1 ? \"1 open finding has\" : $string($u) & \" open findings have\")\n                & \" no owner recorded, and an unowned finding never closes.\")\n            & \"\\n\\nOldest open first:\\n\" & $lines),\n    \"flagged_count\": $l,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_register.output.rows}}"
+        }
+      },
+      "next": "s_qa",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_qa",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the QA head the week's position",
+      "purpose": "Gives quality one weekly number for how far the register has drifted, which is what an audit finding is made of.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.qa_whatsapp}}",
+        "text": "Non-conformance register — Monday check\n\n{{$.steps.s_summary.output.summary}}\n\nOwners of the overdue ones have been reminded individually. An item that stays open is the reason the same defect comes back next quarter."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "overdue_owners": "{{$.steps.s_overdue.output.result}}"
+  }
+}

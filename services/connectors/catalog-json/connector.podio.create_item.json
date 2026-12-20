@@ -1,0 +1,142 @@
+{
+  "provider": "podio",
+  "display_name": "Podio",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://podio.com/oauth/authorize",
+        "token_url": "https://podio.com/oauth/token",
+        "scopes": [
+          "global:read",
+          "global:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Podio is a Project Management platform. This connector enables you to integrate Podio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.podio.create_item",
+  "version": "1",
+  "action": "create_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new record in a Podio app with specified field values.",
+  "tags": [
+    "podio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "org_id": {
+        "description": "Select an organization to filter apps by workspace. Leave empty to see all apps."
+      },
+      "space_id": {
+        "description": "Select a workspace to filter apps. Leave empty to see all apps in the organization."
+      },
+      "app_id": {
+        "description": "Select a Podio app"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "The external id of the item. This can be used to hold a reference to the item in an external system."
+      },
+      "app_fields": {
+        "description": "Configure values for the fields in the selected app"
+      },
+      "legacy_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Advanced: Use this for complex field configurations. Format: {\"field_id\": {\"value\": \"content\"}}. Only use if the dynamic fields above don't meet your needs."
+      },
+      "file_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Temporary files that have been uploaded and should be attached to this item"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "The tags to put on the item"
+      },
+      "reminder": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional reminder on this item. Format: {\"remind_delta\": minutes_before_due_date}"
+      },
+      "recurrence": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The recurrence for the task, if any. Format: {\"name\": \"weekly|monthly|yearly\", \"config\": {...}, \"step\": 1, \"until\": \"date\"}"
+      },
+      "linked_account_id": {
+        "type": "number",
+        "description": "The linked account to use for the meeting"
+      },
+      "ref": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The reference for the new item, if any. Format: {\"type\": \"item\", \"id\": reference_id}"
+      },
+      "hook": {
+        "type": "boolean",
+        "description": "If false, webhooks and integrations will not be triggered for this operation"
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "If true, notifications will not be triggered and the object will not appear in activity streams"
+      }
+    },
+    "required": [
+      "app_id",
+      "app_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "podio",
+    "action": "create_item",
+    "input_map": {
+      "org_id": "orgId",
+      "space_id": "spaceId",
+      "app_id": "appId",
+      "external_id": "externalId",
+      "app_fields": "appFields",
+      "legacy_fields": "legacyFields",
+      "file_ids": "fileIds",
+      "tags": "tags",
+      "reminder": "reminder",
+      "recurrence": "recurrence",
+      "linked_account_id": "linkedAccountId",
+      "ref": "ref",
+      "hook": "hook",
+      "silent": "silent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

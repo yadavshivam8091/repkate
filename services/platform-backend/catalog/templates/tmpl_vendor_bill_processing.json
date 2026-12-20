@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_vendor_bill_processing",
+  "version": "1.1.0",
+  "name": "Supplier Bills from WhatsApp into Tally",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number suppliers send bills to",
+      "description": "Your business number. Bills arrive here and the acknowledgement goes back on the same thread."
+    },
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "bill_message",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read the bill the supplier sent",
+      "purpose": "Supplier name, GSTIN, bill number, date, value and the tax split, read straight off the photo or the PDF they sent.",
+      "input": {
+        "file_url": "{{$.steps.bill_message.output.media_url}}",
+        "document_type": "supplier bill"
+      },
+      "next": "s_po",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_po",
+      "capabilityRef": "connector.tally.purchase_orders",
+      "name": "Tally · Read the open purchase orders",
+      "purpose": "The quantity and rate that were actually agreed with this supplier, so a bill can be checked against the order rather than taken on trust.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "status": "open"
+      },
+      "next": "s_match",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_match",
+      "capabilityRef": "agent.reconciliation.match_po_bill",
+      "name": "Check the bill against the order it belongs to",
+      "purpose": "Finds the order this bill is against and names anything that does not tie — a quantity above what was ordered, a rate above what was agreed, tax charged the wrong way.",
+      "input": {
+        "bill": {
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "gstin": "{{$.steps.s_read.output.gstin}}",
+          "invoice_number": "{{$.steps.s_read.output.invoice_number}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "total": "{{$.steps.s_read.output.total}}",
+          "tax": "{{$.steps.s_read.output.tax}}",
+          "cgst": "{{$.steps.s_read.output.cgst}}",
+          "sgst": "{{$.steps.s_read.output.sgst}}",
+          "igst": "{{$.steps.s_read.output.igst}}",
+          "line_items": "{{$.steps.s_read.output.line_items}}"
+        },
+        "purchase_order": {
+          "orders": "{{$.steps.s_po.output.orders}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the bill for the books",
+      "purpose": "Posting a purchase bill creates a payable and claims the input tax credit on it. Someone should see the amount and anything that did not tie before that happens.",
+      "input": {
+        "title": "Post this supplier bill to Tally?",
+        "detail": "The bill below arrived on WhatsApp and has been checked against your open orders. Approve and it is posted as a purchase bill and the supplier is told it is in. Reject and nothing is written.",
+        "context": {
+          "supplier": "{{$.steps.s_read.output.vendor}}",
+          "bill_number": "{{$.steps.s_read.output.invoice_number}}",
+          "bill_date": "{{$.steps.s_read.output.date}}",
+          "amount": "{{$.steps.s_read.output.total}}",
+          "ties_to_the_order": "{{$.steps.s_match.output.matched}}",
+          "what_does_not_tie": "{{$.steps.s_match.output.discrepancies}}"
+        }
+      },
+      "next": "s_post",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_post",
+      "capabilityRef": "connector.tally.create_purchase_vouchers",
+      "name": "Tally · Post the approved bill",
+      "purpose": "The bill reaches the books the day it arrives, with its tax split intact, instead of sitting in a WhatsApp thread until someone types it at month end.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "bills": [
+          {
+            "party": "{{$.steps.s_read.output.vendor}}",
+            "party_gstin": "{{$.steps.s_read.output.gstin}}",
+            "bill_number": "{{$.steps.s_read.output.invoice_number}}",
+            "date": "{{$.steps.s_read.output.date}}",
+            "items": "{{$.steps.s_read.output.line_items}}",
+            "narration": "Bill sent on WhatsApp by the supplier and approved for posting."
+          }
+        ],
+        "stop_on_error": true
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the supplier the bill is in",
+      "purpose": "Stops the phone call that always follows — whether the bill reached you and whether it is entered. They get the answer on the thread they sent it in.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.bill_message.output.sender_phone}}",
+        "text": "Thank you — your bill {{$.steps.s_read.output.invoice_number}} for Rs {{$.steps.s_read.output.total}} has been received and entered in our books.\n\nIt will be taken up in our next payment run as per the agreed credit period. Please quote this bill number in any follow-up.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "supplier": "{{$.steps.s_read.output.vendor}}",
+    "bill_number": "{{$.steps.s_read.output.invoice_number}}",
+    "amount": "{{$.steps.s_read.output.total}}",
+    "what_does_not_tie": "{{$.steps.s_match.output.discrepancies}}"
+  }
+}

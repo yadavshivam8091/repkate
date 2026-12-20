@@ -1,0 +1,162 @@
+{
+  "provider": "teamleader",
+  "display_name": "Teamleader",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://focus.teamleader.eu/oauth2/authorize",
+        "token_url": "https://focus.teamleader.eu/oauth2/access_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Teamleader is a CRM platform. This connector enables you to integrate Teamleader into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.teamleader.search_deals",
+  "version": "1",
+  "action": "search_deals",
+  "type": "action",
+  "category": "connector",
+  "description": "List or filter deals",
+  "tags": [
+    "sales_and_crm",
+    "business_intelligence",
+    "teamleader"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "term": {
+        "type": "string",
+        "description": "Search by title, reference or customer name"
+      },
+      "customer_type": {
+        "type": "string",
+        "enum": [
+          "company",
+          "contact"
+        ],
+        "description": "Type of customer to filter by"
+      },
+      "customer_id": {
+        "description": "Filter deals by specific customer"
+      },
+      "phase_id": {
+        "description": "Filter by deal phase or stage"
+      },
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "open",
+            "won",
+            "lost"
+          ]
+        },
+        "description": "Filter by deal status (multiple selection)"
+      },
+      "responsible_user_id": {
+        "description": "Filter by user responsible for deals"
+      },
+      "estimated_closing_date": {
+        "type": "string",
+        "description": "Filter by specific estimated closing date"
+      },
+      "estimated_closing_date_from": {
+        "type": "string",
+        "description": "Filter deals closing after this date (inclusive)"
+      },
+      "estimated_closing_date_until": {
+        "type": "string",
+        "description": "Filter deals closing before this date (inclusive)"
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "Only deals updated after this date (inclusive)"
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Only deals created before this date (inclusive)"
+      },
+      "sort_field": {
+        "type": "string",
+        "enum": [
+          "created_at",
+          "weighted_value"
+        ],
+        "description": "Field to sort by"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort direction"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of results per page (default: 20)"
+      },
+      "page_number": {
+        "type": "number",
+        "description": "Page number to retrieve (default: 1)"
+      },
+      "include_custom_fields": {
+        "type": "boolean",
+        "description": "Include custom field data in results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamleader",
+    "action": "search_deals",
+    "input_map": {
+      "term": "term",
+      "customer_type": "customer_type",
+      "customer_id": "customer_id",
+      "phase_id": "phase_id",
+      "status": "status",
+      "responsible_user_id": "responsible_user_id",
+      "estimated_closing_date": "estimated_closing_date",
+      "estimated_closing_date_from": "estimated_closing_date_from",
+      "estimated_closing_date_until": "estimated_closing_date_until",
+      "updated_since": "updated_since",
+      "created_before": "created_before",
+      "sort_field": "sort_field",
+      "sort_order": "sort_order",
+      "page_size": "page_size",
+      "page_number": "page_number",
+      "include_custom_fields": "include_custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

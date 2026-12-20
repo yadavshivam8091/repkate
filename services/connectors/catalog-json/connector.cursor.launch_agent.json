@@ -1,0 +1,154 @@
+{
+  "provider": "cursor",
+  "display_name": "Cursor",
+  "provider_description": "AI-powered code editor with cloud agents that can work on your repositories. Launch agents, monitor their status, and automate code-related tasks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Cursor is a Developer Tools platform. AI-powered code editor with cloud agents that can work on your repositories. Launch agents, monitor their status, and automate code-related tasks. This connector enables you to integrate Cursor into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cursor.launch_agent",
+  "version": "1",
+  "action": "launch_agent",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a new cloud agent to work on your repository",
+  "tags": [
+    "developer_tools",
+    "cursor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The instruction text for the agent"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Image file"
+            },
+            "width": {
+              "type": "number",
+              "description": "Image width in pixels"
+            },
+            "height": {
+              "type": "number",
+              "description": "Image height in pixels"
+            }
+          },
+          "required": [
+            "image",
+            "width",
+            "height"
+          ]
+        },
+        "description": "Optional images to include with the prompt (max 5)"
+      },
+      "model": {
+        "type": "string",
+        "description": "The LLM to use (e.g., claude-4-sonnet). Leave empty to use the default model."
+      },
+      "repository": {
+        "type": "string",
+        "minLength": 1,
+        "description": "GitHub repository URL (e.g., https://github.com/your-org/your-repo)"
+      },
+      "ref": {
+        "type": "string",
+        "description": "Git ref (branch name, tag, or commit hash) to use as the base branch"
+      },
+      "auto_create_pr": {
+        "type": "boolean",
+        "description": "Automatically create a pull request when the agent completes"
+      },
+      "open_as_cursor_github_app": {
+        "type": "boolean",
+        "description": "Open the pull request as the Cursor GitHub App instead of as the user. Only applies if auto-create PR is enabled."
+      },
+      "skip_reviewer_request": {
+        "type": "boolean",
+        "description": "Skip adding the user as a reviewer to the pull request. Only applies if auto-create PR is enabled and opened as Cursor GitHub App."
+      },
+      "branch_name": {
+        "type": "string",
+        "description": "Custom branch name for the agent to create"
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "URL to receive webhook notifications about agent status changes"
+      },
+      "webhook_secret": {
+        "type": "string",
+        "description": "Secret key for webhook payload verification (minimum 32 characters)"
+      }
+    },
+    "required": [
+      "prompt_text",
+      "repository"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cursor",
+    "action": "launch_agent",
+    "input_map": {
+      "prompt_text": "promptText",
+      "images": "images",
+      "model": "model",
+      "repository": "repository",
+      "ref": "ref",
+      "auto_create_pr": "autoCreatePr",
+      "open_as_cursor_github_app": "openAsCursorGithubApp",
+      "skip_reviewer_request": "skipReviewerRequest",
+      "branch_name": "branchName",
+      "webhook_url": "webhookUrl",
+      "webhook_secret": "webhookSecret"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

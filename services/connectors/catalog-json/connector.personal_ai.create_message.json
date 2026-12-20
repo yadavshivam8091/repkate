@@ -1,0 +1,114 @@
+{
+  "provider": "personal_ai",
+  "display_name": "Personal AI",
+  "provider_description": "Manage memory storage, messaging, and documents through AI integration.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Personal AI is a AI / ML platform. Manage memory storage, messaging, and documents through AI integration. This connector enables you to integrate Personal AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.personal_ai.create_message",
+  "version": "1",
+  "action": "create_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a message to the AI assistant for a response.",
+  "tags": [
+    "artificial_intelligence",
+    "personal_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message to send to your AI for a response"
+      },
+      "context": {
+        "type": "string",
+        "description": "Additional context for the AI response (Similar to Reply function)"
+      },
+      "domain_name": {
+        "type": "string",
+        "description": "The domain identifier for the AI profile"
+      },
+      "user_name": {
+        "type": "string",
+        "description": "Name of the user sending the request"
+      },
+      "session_id": {
+        "type": "string",
+        "description": "Use the same sessionId to continue conversation on that session"
+      },
+      "source_name": {
+        "type": "string",
+        "description": "Name of the source app of the inbound message"
+      },
+      "is_stack": {
+        "type": "boolean",
+        "description": "Flag to also add the user message to memory"
+      },
+      "is_draft": {
+        "type": "boolean",
+        "description": "Flag to create a copilot message for the AI"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "personal_ai",
+    "action": "create_message",
+    "input_map": {
+      "text": "text",
+      "context": "context",
+      "domain_name": "domainName",
+      "user_name": "userName",
+      "session_id": "sessionId",
+      "source_name": "sourceName",
+      "is_stack": "isStack",
+      "is_draft": "isDraft"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

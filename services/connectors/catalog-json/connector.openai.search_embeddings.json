@@ -1,0 +1,101 @@
+{
+  "provider": "openai",
+  "display_name": "OpenAI",
+  "provider_description": "Use the many tools ChatGPT has to offer.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenAI is a AI / ML platform. Use the many tools ChatGPT has to offer. This connector enables you to integrate OpenAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openai.search_embeddings",
+  "version": "1",
+  "action": "search_embeddings",
+  "type": "action",
+  "category": "connector",
+  "description": "Matches a query string to a list of document strings for best results.",
+  "tags": [
+    "artificial_intelligence",
+    "openai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "text-embedding-3-small",
+          "text-embedding-3-large",
+          "text-embedding-ada-002"
+        ],
+        "description": "The embedding model to use for both query and documents."
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to match against the documents."
+      },
+      "documents": {
+        "type": "array",
+        "items": {},
+        "description": "The list of document strings to search."
+      },
+      "top_k": {
+        "type": "number",
+        "description": "Return only the top K best matches. Leave empty to return all documents ranked by score."
+      }
+    },
+    "required": [
+      "query",
+      "documents"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openai",
+    "action": "search_embeddings",
+    "input_map": {
+      "model": "model",
+      "query": "query",
+      "documents": "documents",
+      "top_k": "topK"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

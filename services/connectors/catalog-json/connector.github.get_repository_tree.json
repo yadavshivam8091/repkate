@@ -1,0 +1,163 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.get_repository_tree",
+  "version": "1",
+  "action": "get_repository_tree",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists the full file tree at a given ref.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "tree_sha": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A tree SHA or branch name (e.g. \"main\")."
+      },
+      "recursive": {
+        "type": "boolean",
+        "description": "Return the full nested tree instead of just the top level."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "tree_sha"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "sha": {
+        "description": "SHA"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL"
+      },
+      "truncated": {
+        "type": "boolean",
+        "description": "Truncated"
+      },
+      "tree": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "description": "Path"
+            },
+            "mode": {
+              "description": "Mode"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "sha": {
+              "description": "SHA"
+            },
+            "size": {
+              "type": "number",
+              "description": "Size"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            }
+          }
+        },
+        "description": "Tree"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "get_repository_tree",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "tree_sha": "tree_sha",
+      "recursive": "recursive"
+    },
+    "output_map": {
+      "sha": "sha",
+      "url": "url",
+      "truncated": "truncated",
+      "tree": "tree"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,124 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.adjust_filament_weight",
+  "version": "1",
+  "action": "adjust_filament_weight",
+  "type": "action",
+  "category": "connector",
+  "description": "Update the remaining filament on a spool. Provide ONE of \"grams remaining\" / \"percent remaining\" / \"weighed gross\" — the other two derive from it.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filament_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric spool ID, OR the 4-character short ID (`uid`) printed on the QR sticker / NFC tag."
+      },
+      "grams_remaining": {
+        "type": "number",
+        "description": "Net grams of filament left on the spool."
+      },
+      "percent_remaining": {
+        "type": "number",
+        "description": "Alternative to grams — share of the spool still on the reel."
+      },
+      "weighed_gross": {
+        "type": "number",
+        "description": "Total weight including the empty spool. Combine with \"subtract empty spool\" to compute net."
+      },
+      "empty_spool_weight": {
+        "type": "number",
+        "description": "Override the empty spool weight used for the gross calculation."
+      },
+      "subtract_empty_spool": {
+        "type": "boolean",
+        "description": "Subtract empty spool from gross"
+      },
+      "save_empty_spool_weight": {
+        "type": "boolean",
+        "description": "Persist empty spool weight on spool record"
+      }
+    },
+    "required": [
+      "filament_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "adjust_filament_weight",
+    "input_map": {
+      "filament_id": "filamentId",
+      "grams_remaining": "gramsRemaining",
+      "percent_remaining": "percentRemaining",
+      "weighed_gross": "weighedGross",
+      "empty_spool_weight": "emptySpoolWeight",
+      "subtract_empty_spool": "subtractEmptySpool",
+      "save_empty_spool_weight": "saveEmptySpoolWeight"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

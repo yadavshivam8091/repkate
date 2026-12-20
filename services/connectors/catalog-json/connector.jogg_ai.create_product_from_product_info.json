@@ -1,0 +1,128 @@
+{
+  "provider": "jogg_ai",
+  "display_name": "JoggAI",
+  "provider_description": "AI-powered content creation platform for generating avatar photos, videos, and product content using advanced AI technology.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "JoggAI is a AI / ML platform. AI-powered content creation platform for generating avatar photos, videos, and product content using advanced AI technology. This connector enables you to integrate JoggAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jogg_ai.create_product_from_product_info",
+  "version": "1",
+  "action": "create_product_from_product_info",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a product from product information",
+  "tags": [
+    "artificial_intelligence",
+    "marketing",
+    "jogg_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "URL of the product to crawl for information"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name of the product"
+      },
+      "description": {
+        "type": "string",
+        "description": "Product introduction and selling points"
+      },
+      "target_audience": {
+        "type": "string",
+        "description": "Target audience for the product"
+      },
+      "media": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "number",
+              "enum": [
+                1,
+                2
+              ],
+              "description": "Type of media"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name/filename of the media"
+            },
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "URL of the media file"
+            },
+            "description": {
+              "type": "string",
+              "description": "Description of the media"
+            }
+          },
+          "required": [
+            "type",
+            "name",
+            "url"
+          ]
+        },
+        "description": "Media resources for the product"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jogg_ai",
+    "action": "createProductFromProductInfo",
+    "input_map": {
+      "url": "url",
+      "name": "name",
+      "description": "description",
+      "target_audience": "target_audience",
+      "media": "media"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,140 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.id_tags_listing",
+  "version": "1",
+  "action": "id_tags_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all id tags.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filter_id_tag_uid": {
+        "type": "number",
+        "description": "Only list Id tags with a certain UID"
+      },
+      "filter_id_label": {
+        "type": "string",
+        "description": "Only list Id tags with a certain label"
+      },
+      "filter_user_id": {
+        "type": "number",
+        "description": "Only list Id tags with a certain user id"
+      },
+      "filter_expire_at": {
+        "type": "string",
+        "description": "Only list Id tags that have an expiration date grater or equal to the supplied date"
+      },
+      "filter_status": {
+        "type": "string",
+        "enum": [
+          "enabled",
+          "disabled",
+          "suspended"
+        ],
+        "description": "Only list Id tags in this status"
+      },
+      "filter_type": {
+        "type": "string",
+        "enum": [
+          "rfid",
+          "mac_address",
+          "emaid"
+        ],
+        "description": "Only list Id tags in this type"
+      },
+      "filter_partner_id": {
+        "type": "number",
+        "description": "Only list ID tags assigned to the specified Partner ID. Pass null to list ID tags without a Partner assigned."
+      },
+      "filter_last_updated_after": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the id tags that were last updated on and after this datetime"
+      },
+      "filter_last_updated_before": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the id tags that were last updated on and before this datetime"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "When pagination is enabled: maximum total results across all pages. When pagination is disabled: number of results per API request (max 100)."
+      },
+      "use_pagination": {
+        "type": "boolean",
+        "description": "Whether to automatically paginate to fetch all results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "idTagsListing",
+    "input_map": {
+      "filter_id_tag_uid": "filter__idTagUid",
+      "filter_id_label": "filter__idLabel",
+      "filter_user_id": "filter__userId",
+      "filter_expire_at": "filter__expireAt",
+      "filter_status": "filter__status",
+      "filter_type": "filter__type",
+      "filter_partner_id": "filter__partnerId",
+      "filter_last_updated_after": "filter__lastUpdatedAfter",
+      "filter_last_updated_before": "filter__lastUpdatedBefore",
+      "per_page": "per_page",
+      "use_pagination": "usePagination"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

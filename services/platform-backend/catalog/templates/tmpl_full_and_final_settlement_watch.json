@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_full_and_final_settlement_watch",
+  "version": "1.2.0",
+  "name": "Overdue Full & Final Settlement Watch",
+  "inputs": [
+    {
+      "name": "sla_days",
+      "type": "number",
+      "required": true,
+      "label": "Settle within this many days of the last working day",
+      "description": "Past this it stops being a backlog and becomes a grievance.",
+      "default": 45
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "hr_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who closes settlements",
+      "description": "WhatsApp number of the HR partner who gets the final dues released."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_since",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how far back to look for unsettled exits",
+      "purpose": "Six months. An exit still unsettled beyond that is a dispute somebody already knows about, not a backlog this list will fix.",
+      "input": {
+        "expression": "$fromMillis($millis() - 15552000000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_exits",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_exits",
+      "capabilityRef": "connector.greythr.list_exits",
+      "name": "greytHR · Read everyone who has left in the last six months",
+      "purpose": "Who left, when their last working day was, how long they had served, and whether their dues have been closed off.",
+      "input": {
+        "from_date": "{{$.steps.s_since.output.result}}",
+        "to_date": "2099-12-31"
+      },
+      "next": "s_pending",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_pending",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whose settlement is still open and who is owed gratuity",
+      "purpose": "Counts the days since each last working day and marks anyone who completed five years, because their gratuity is owed by law rather than at your discretion.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysSince := function($d) { $exists($d) and $string($d) != \"\" ? $floor(($today - $toMillis($string($d))) / 86400000) : -1 };\n  $append([], $map($type(exits) = 'array' ? exits : [], function($e) {(\n    $out := $daysSince($e.last_working_day);\n    $st := $lowercase($string($exists($e.settlement_status) ? $e.settlement_status : \"pending\"));\n    $served := $daysSince($e.date_of_joining);\n    $st != \"settled\" and $out >= 0 ? {\n      \"employee\": $string($exists($e.name) and $e.name != \"\" ? $e.name : $e.employee_id),\n      \"employee_id\": $string($exists($e.employee_id) ? $e.employee_id : \"\"),\n      \"department\": $string($exists($e.department) ? $e.department : \"\"),\n      \"days_since_exit\": $out,\n      \"notice_served\": $string($exists($e.notice_served) ? $e.notice_served : \"unknown\"),\n      \"overdue\": $out > sla_days,\n      \"gratuity_due\": $served >= 1825\n    } : undefined\n  )}))\n)",
+        "data": {
+          "exits": "{{$.steps.s_exits.output.exits}}",
+          "sla_days": "{{$.inputs.sla_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any settlement still open?",
+      "purpose": "Nothing is sent in the weeks the desk is clear.",
+      "input": {
+        "left": "{{$.steps.s_pending.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the settlement list together, statutory dues first",
+      "purpose": "Puts the ones owed by law at the top, because those are not a matter of when somebody gets round to them. The counts and the days are worked out from the exit records rather than written.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $window := $number($exists(sla_days) ? sla_days : 45);\n  $t := $count($rows);\n  $longestFirst := function($a, $b) { $a.days_since_exit < $b.days_since_exit };\n  $grat := $sort($append([], $filter($rows, function($r) { $r.gratuity_due = true })), $longestFirst);\n  $late := $sort($append([], $filter($rows, function($r) { $r.overdue = true and $r.gratuity_due != true })), $longestFirst);\n  $flag := $count($grat) + $count($late);\n  $name := function($r) {\n    \"- \" & $r.employee & ($r.department != \"\" ? \", \" & $r.department : \"\")\n      & \" — \" & $string($r.days_since_exit) & ($r.days_since_exit = 1 ? \" day\" : \" days\") & \" since the last working day\"\n  };\n  $block := function($label, $list) {\n    $count($list) = 0 ? \"\" : $label & \"\\n\" & $join($map($list[[0..4]], $name), \"\\n\")\n      & ($count($list) > 5 ? \"\\nand \" & $string($count($list) - 5) & \" more\" : \"\")\n  };\n  $secs := $append([], $filter([\n    $block($count($grat) = 1 ? \"Gratuity is owed by law here — release this one first:\" : \"Gratuity is owed by law on these \" & $string($count($grat)) & \" — release them first:\", $grat),\n    $block(\"Past your own \" & $string($window) & \"-day window:\", $late)\n  ], function($s) { $s != \"\" }));\n  {\n    \"summary\": $t = 0\n      ? \"Every settlement is closed. Nothing is open this week.\"\n      : ($t = 1 ? \"1 settlement is still open.\" : $string($t) & \" settlements are still open.\")\n        & ($flag = 0\n            ? ($t = 1 ? \" It is inside your \" : \" All of them are inside your \") & $string($window) & \"-day window.\"\n            : ($flag = 1 ? \" One needs to move this week.\" : \" \" & $string($flag) & \" need to move this week.\"))\n        & ($count($secs) = 0 ? \"\" : \"\\n\\n\" & $join($secs, \"\\n\\n\")),\n    \"flagged_count\": $flag,\n    \"total_count\": $t\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_pending.output.result}}",
+          "sla_days": "{{$.inputs.sla_days}}"
+        }
+      },
+      "next": "s_hr",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hr",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the list to whoever closes settlements",
+      "purpose": "An unsettled exit only gets louder, and the person who can release the money is the one who needs to see it every Monday until it is closed.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.hr_whatsapp}}",
+        "text": "Full and final settlements still open\n\n{{$.steps.s_summary.output.summary}}\n\nRelease the gratuity ones first and get finance to move on them this week — that one is not a matter of discretion. Anything past your own settlement window is a grievance waiting to be raised, so close those next."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "open_settlements": "{{$.steps.s_pending.output.result}}",
+    "exits_reviewed": "{{$.steps.s_exits.output.count}}"
+  }
+}

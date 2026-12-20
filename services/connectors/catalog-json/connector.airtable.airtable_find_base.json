@@ -1,0 +1,93 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.airtable_find_base",
+  "version": "1",
+  "action": "airtable_find_base",
+  "type": "action",
+  "category": "connector",
+  "description": "Find a base by its name or a keyword.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name or keyword to search for within your base names."
+      }
+    },
+    "required": [
+      "base_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "bases": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Base ID"
+            },
+            "name": {
+              "description": "Base Name"
+            },
+            "permissionLevel": {
+              "description": "Permission Level"
+            }
+          }
+        },
+        "description": "Bases"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "airtable_find_base",
+    "input_map": {
+      "base_name": "baseName"
+    },
+    "output_map": {
+      "bases": "bases"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "savvycal",
+  "display_name": "SavvyCal",
+  "provider_description": "Scheduling tool that lets invitees overlay their calendar when picking a time.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://savvycal.com/oauth/authorize",
+        "token_url": "https://savvycal.com/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SavvyCal is a Scheduling & Calendar platform. Scheduling tool that lets invitees overlay their calendar when picking a time. This connector enables you to integrate SavvyCal into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.savvycal.new_event",
+  "version": "1",
+  "action": "new_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a SavvyCal event occurs. Select one or more event types, or leave empty to trigger on all types.",
+  "tags": [
+    "productivity",
+    "savvycal"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "event.created",
+            "event.requested",
+            "event.approved",
+            "event.declined",
+            "event.rescheduled",
+            "event.changed",
+            "event.canceled",
+            "event.checkout.pending",
+            "event.checkout.expired",
+            "event.checkout.completed",
+            "event.attendee.added",
+            "event.attendee.canceled",
+            "event.attendee.rescheduled"
+          ]
+        },
+        "description": "Select which event types to trigger on. Leave empty to trigger on all event types."
+      },
+      "team_id": {
+        "description": "Filter scheduling links by team. Leave empty to show all teams."
+      },
+      "link_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Only trigger for events on the selected scheduling links. Leave empty to trigger for all links."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "savvycal",
+    "action": "new_event",
+    "input_map": {
+      "event_types": "event_types",
+      "team_id": "team_id",
+      "link_ids": "link_ids"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

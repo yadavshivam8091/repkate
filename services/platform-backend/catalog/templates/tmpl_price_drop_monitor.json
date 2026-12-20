@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_price_drop_monitor",
+  "version": "1.2.0",
+  "name": "Flipkart and Meesho Daily Price Check",
+  "inputs": [
+    {
+      "name": "flipkart_sku",
+      "type": "string",
+      "required": true,
+      "label": "Flipkart product code",
+      "description": "The code of the product you want watched, as it appears in your Flipkart listing."
+    },
+    {
+      "name": "meesho_product_id",
+      "type": "string",
+      "required": true,
+      "label": "The same product on Meesho",
+      "description": "The product's code in your Meesho catalogue."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "notify_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who watches pricing",
+      "description": "WhatsApp number of whoever decides what you charge."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "capabilityRef": "connector.flipkart.get_listing",
+      "name": "Flipkart · Get the price on the product you track",
+      "purpose": "Reads the live listing, so the check is against the price a buyer is seeing today rather than the one in your price list.",
+      "input": {
+        "sku_id": "{{$.inputs.flipkart_sku}}"
+      },
+      "next": "s2",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s2",
+      "capabilityRef": "connector.meesho.get_price",
+      "name": "Meesho · Get the price on the same product",
+      "purpose": "Gives the second price to compare, because the same product drifts to two different prices on two channels without anyone deciding it should.",
+      "input": {
+        "product_id": "{{$.inputs.meesho_product_id}}"
+      },
+      "next": "s3",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s3",
+      "capabilityRef": "agent.pricing.compare",
+      "name": "Work out where your price stands and what to move it to",
+      "purpose": "Says whether you are cheap, dear or level on that product and what price would win the sale back, so the call is made on the number.",
+      "input": {
+        "product": "{{$.steps.s1.output.result}}",
+        "competitor_prices": "{{$.steps.s2.output.result}}"
+      },
+      "next": "s4",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s4",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send you this morning's price position",
+      "purpose": "Being undercut only costs you for as long as it goes unnoticed, so it lands on your phone the same morning.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.notify_whatsapp}}",
+        "text": "Price check — {{$.inputs.flipkart_sku}}\n\nWhere you stand: {{$.steps.s3.output.position}}\nSuggested price: Rs {{$.steps.s3.output.recommended_price}}\n\nWhy: {{$.steps.s3.output.rationale}}\n\nCheck the suggestion against your landed cost before you change anything. Dropping below cost to hold a rank costs more than the rank is worth."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "position": "{{$.steps.s3.output.position}}",
+    "recommended_price": "{{$.steps.s3.output.recommended_price}}",
+    "rationale": "{{$.steps.s3.output.rationale}}"
+  }
+}

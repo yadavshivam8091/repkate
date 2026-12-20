@@ -1,0 +1,157 @@
+{
+  "provider": "omni_co",
+  "display_name": "Omni",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "omni_api_key",
+          "label": "Omni API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "omni_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Omni is a HR & Recruiting platform. This connector enables you to integrate Omni into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.omni_co.edit_schedule",
+  "version": "1",
+  "action": "edit_schedule",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a scheduled task. Only properties included will be updated",
+  "tags": [
+    "business_intelligence",
+    "omni_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "schedule_id": {
+        "description": "Select the schedule"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the schedule/task"
+      },
+      "schedule": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Cron expression for the schedule (e.g., \"0 9 ? * * *\" for 9 AM UTC daily) https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-scheduled-rule-pattern.html"
+      },
+      "timezone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Timezone for the schedule (e.g., \"UTC\", \"America/New_York\") Refer : https://data.iana.org/time-zones/tzdb-2021a/zone1970.tab"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "link_only",
+          "pdf",
+          "png",
+          "csv",
+          "xlsx",
+          "json"
+        ],
+        "description": "Output format for the schedule"
+      },
+      "destination_type": {
+        "type": "string",
+        "enum": [
+          "email",
+          "webhook",
+          "sftp"
+        ],
+        "description": "Type of destination for the schedule"
+      },
+      "url": {
+        "type": "string",
+        "description": "Webhook URL (required when destinationType is webhook)"
+      },
+      "recipients": {
+        "type": "array",
+        "items": {},
+        "description": "Email recipients (required when destinationType is email)"
+      },
+      "subject": {
+        "type": "string",
+        "description": "Subject line for email delivery"
+      },
+      "paper_format": {
+        "type": "string",
+        "enum": [
+          "letter",
+          "a4"
+        ],
+        "description": "Paper format for PDF output"
+      },
+      "paper_orientation": {
+        "type": "string",
+        "enum": [
+          "portrait",
+          "landscape"
+        ],
+        "description": "Paper orientation for PDF output"
+      }
+    },
+    "required": [
+      "schedule_id",
+      "name",
+      "schedule",
+      "timezone",
+      "format",
+      "destination_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omni_co",
+    "action": "editSchedule",
+    "input_map": {
+      "schedule_id": "scheduleId",
+      "name": "name",
+      "schedule": "schedule",
+      "timezone": "timezone",
+      "format": "format",
+      "destination_type": "destinationType",
+      "url": "url",
+      "recipients": "recipients",
+      "subject": "subject",
+      "paper_format": "paperFormat",
+      "paper_orientation": "paperOrientation"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

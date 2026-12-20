@@ -1,0 +1,135 @@
+{
+  "provider": "toggl_track",
+  "display_name": "Toggl Track",
+  "provider_description": "Toggl Track is a time tracking application that allows users to track their daily activities across different platforms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Toggl Track is a Forms & Surveys platform. Toggl Track is a time tracking application that allows users to track their daily activities across different platforms. This connector enables you to integrate Toggl Track into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.toggl_track.find_task",
+  "version": "1",
+  "action": "find_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Find a task by name and status.",
+  "tags": [
+    "productivity",
+    "toggl_track"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The workspace to operate in."
+      },
+      "search": {
+        "type": "string",
+        "description": "Search by task name."
+      },
+      "project_id": {
+        "type": "number",
+        "description": "Filter by project ID."
+      },
+      "active": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          "both"
+        ],
+        "description": "Filter by active state."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Number of items per page (default 50)."
+      },
+      "sort_field": {
+        "type": "string",
+        "enum": [
+          "name",
+          "created_at"
+        ],
+        "description": "Field used for sorting."
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "description": "Sort order."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Smallest boundary date (YYYY-MM-DD)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Biggest boundary date (YYYY-MM-DD)."
+      }
+    },
+    "required": [
+      "workspace_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "toggl_track",
+    "action": "find_task",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "search": "search",
+      "project_id": "project_id",
+      "active": "active",
+      "page": "page",
+      "per_page": "per_page",
+      "sort_field": "sort_field",
+      "sort_order": "sort_order",
+      "start_date": "start_date",
+      "end_date": "end_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

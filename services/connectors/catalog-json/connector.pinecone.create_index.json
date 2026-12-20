@@ -1,0 +1,191 @@
+{
+  "provider": "pinecone",
+  "display_name": "Pinecone",
+  "provider_description": "Manage vector databases, store embeddings, and perform similarity searches",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Pinecone is a Forms & Surveys platform. Manage vector databases, store embeddings, and perform similarity searches. This connector enables you to integrate Pinecone into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.pinecone.create_index",
+  "version": "1",
+  "action": "create_index",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new Pinecone index with custom settings.",
+  "tags": [
+    "artificial_intelligence",
+    "pinecone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You must pass a non-empty string for name in order to create an index"
+      },
+      "dimension": {
+        "type": "number",
+        "description": "You must pass a positive integer for dimension in order to create an index. For dense indexes, this is required."
+      },
+      "index_type": {
+        "type": "string",
+        "enum": [
+          "serverless",
+          "pod"
+        ],
+        "description": "Choose between serverless or pod-based index deployment"
+      },
+      "cloud": {
+        "type": "string",
+        "enum": [
+          "aws",
+          "gcp",
+          "azure"
+        ],
+        "description": "The public cloud where you would like your index hosted (for serverless)"
+      },
+      "region": {
+        "type": "string",
+        "description": "The region where you would like your index to be created (for serverless)"
+      },
+      "environment": {
+        "type": "string",
+        "description": "The environment where the index is hosted (for pod-based indexes)"
+      },
+      "pod_type": {
+        "type": "string",
+        "enum": [
+          "s1.x1",
+          "s1.x2",
+          "s1.x4",
+          "s1.x8",
+          "p1.x1",
+          "p1.x2",
+          "p1.x4",
+          "p1.x8",
+          "p2.x1",
+          "p2.x2",
+          "p2.x4",
+          "p2.x8"
+        ],
+        "description": "The type of pod to use"
+      },
+      "replicas": {
+        "type": "number",
+        "description": "The number of replicas. Replicas duplicate your index for higher availability and throughput."
+      },
+      "shards": {
+        "type": "number",
+        "description": "The number of shards. Shards split your data across multiple pods."
+      },
+      "pods": {
+        "type": "number",
+        "description": "The number of pods to be used in the index. This should be equal to shards x replicas."
+      },
+      "metric": {
+        "type": "string",
+        "enum": [
+          "cosine",
+          "euclidean",
+          "dotproduct"
+        ],
+        "description": "The distance metric to use. Defaults to cosine for dense indexes, dotproduct for sparse indexes."
+      },
+      "vector_type": {
+        "type": "string",
+        "enum": [
+          "dense",
+          "sparse"
+        ],
+        "description": "The type of vectors to store. Dense is default for most use cases."
+      },
+      "deletion_protection": {
+        "type": "boolean",
+        "description": "Enable deletion protection for the index"
+      },
+      "wait_until_ready": {
+        "type": "boolean",
+        "description": "Wait until the index is ready to receive data before completing"
+      },
+      "suppress_conflicts": {
+        "type": "boolean",
+        "description": "Do not throw if you attempt to create an index that already exists"
+      },
+      "tags": {
+        "description": "Optional tags for the index (e.g., {\"team\": \"data-science\"})"
+      },
+      "source_collection": {
+        "type": "string",
+        "description": "The name of the collection to be used as the source for the index"
+      }
+    },
+    "required": [
+      "name",
+      "dimension"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinecone",
+    "action": "create_index",
+    "input_map": {
+      "name": "name",
+      "dimension": "dimension",
+      "index_type": "indexType",
+      "cloud": "cloud",
+      "region": "region",
+      "environment": "environment",
+      "pod_type": "podType",
+      "replicas": "replicas",
+      "shards": "shards",
+      "pods": "pods",
+      "metric": "metric",
+      "vector_type": "vectorType",
+      "deletion_protection": "deletionProtection",
+      "wait_until_ready": "waitUntilReady",
+      "suppress_conflicts": "suppressConflicts",
+      "tags": "tags",
+      "source_collection": "sourceCollection"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

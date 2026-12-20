@@ -1,0 +1,119 @@
+{
+  "provider": "afforai",
+  "display_name": "Afforai",
+  "provider_description": "Helps you search, summarize, and translate knowledge from hundreds of documents to help you produce trustworthy research.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Afforai is a Storage & File Management platform. Helps you search, summarize, and translate knowledge from hundreds of documents to help you produce trustworthy research. This connector enables you to integrate Afforai into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.afforai.afforai_ask_chatbot",
+  "version": "1",
+  "action": "afforai_ask_chatbot",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets AI-generated completions for a given chatbot.",
+  "tags": [
+    "artificial_intelligence",
+    "afforai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You can find Chatbot ID by clicking settings button under **Actions** for given chatbot."
+      },
+      "history": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "user",
+                "assistant"
+              ],
+              "description": "The role of the message sender."
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The content of the message."
+            }
+          },
+          "required": [
+            "role",
+            "content"
+          ]
+        },
+        "description": "Chat History"
+      },
+      "powerful": {
+        "type": "boolean",
+        "description": "AI should search more deeply for information in the given files ?"
+      },
+      "google": {
+        "type": "boolean",
+        "description": "AI to search for information on Google?"
+      }
+    },
+    "required": [
+      "session_id",
+      "history",
+      "powerful",
+      "google"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "afforai",
+    "action": "afforai_ask_chatbot",
+    "input_map": {
+      "session_id": "sessionID",
+      "history": "history",
+      "powerful": "powerful",
+      "google": "google"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

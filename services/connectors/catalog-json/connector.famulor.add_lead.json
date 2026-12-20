@@ -1,0 +1,104 @@
+{
+  "provider": "famulor",
+  "display_name": "Famulor AI - Voice Agent",
+  "provider_description": "AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Famulor AI - Voice Agent is a SMS & Telephony platform. AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics. This connector enables you to integrate Famulor AI - Voice Agent into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.famulor.add_lead",
+  "version": "1",
+  "action": "add_lead",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a lead to an outbound campaign to be called by an AI assistant.",
+  "tags": [
+    "sales_and_crm",
+    "famulor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign": {
+        "description": "Select the campaign"
+      },
+      "phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the phone number of the customer (E.164 format: +1234567890)"
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Variables to pass to the assistant"
+      },
+      "allow_dupplicate": {
+        "type": "boolean",
+        "description": "Allow the same phone number to be added to the campaign more than once"
+      },
+      "num_secondary_contacts": {
+        "type": "number",
+        "description": "How many secondary contacts do you want to add? (Max: 10)"
+      },
+      "secondary_contacts": {
+        "description": "Add secondary contacts for this lead. Each contact can have its own phone number and variables."
+      }
+    },
+    "required": [
+      "campaign",
+      "phone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "famulor",
+    "action": "addLead",
+    "input_map": {
+      "campaign": "campaign",
+      "phone_number": "phone_number",
+      "variables": "variables",
+      "allow_dupplicate": "allow_dupplicate",
+      "num_secondary_contacts": "num_secondary_contacts",
+      "secondary_contacts": "secondary_contacts"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

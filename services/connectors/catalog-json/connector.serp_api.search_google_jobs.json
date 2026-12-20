@@ -1,0 +1,180 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_jobs",
+  "version": "1",
+  "action": "search_google_jobs",
+  "type": "action",
+  "category": "connector",
+  "description": "Find job listings on Google Jobs for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The job role to search for, e.g. \"software engineer\"."
+      },
+      "location": {
+        "type": "string",
+        "description": "Free-text location, e.g. \"New York, NY\". SerpApi resolves it server-side. Optional."
+      },
+      "ltype": {
+        "type": "string",
+        "description": "Set to \"1\" to return only work-from-home jobs. Optional."
+      },
+      "next_page_token": {
+        "type": "string",
+        "description": "Pagination token from the `next_page_token` field of a previous response. Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "jobs_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "description": "Job Title"
+                },
+                "company_name": {
+                  "description": "Company"
+                },
+                "location": {
+                  "description": "Location"
+                },
+                "via": {
+                  "description": "Source"
+                },
+                "description": {
+                  "description": "Description"
+                },
+                "thumbnail": {
+                  "description": "Company Logo"
+                },
+                "job_id": {
+                  "description": "Job ID"
+                },
+                "detected_extensions": {
+                  "type": "object",
+                  "properties": {
+                    "posted_at": {
+                      "description": "Posted At"
+                    },
+                    "schedule_type": {
+                      "description": "Schedule Type"
+                    },
+                    "qualifications": {
+                      "description": "Qualifications"
+                    }
+                  },
+                  "description": "Details"
+                },
+                "apply_options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Source"
+                      },
+                      "link": {
+                        "type": "string",
+                        "description": "Apply Link"
+                      }
+                    }
+                  },
+                  "description": "Apply Options"
+                }
+              }
+            },
+            "description": "Jobs"
+          },
+          "serpapi_pagination": {
+            "type": "object",
+            "properties": {
+              "next_page_token": {
+                "description": "Next Page Token"
+              }
+            },
+            "description": "Pagination"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_jobs",
+    "input_map": {
+      "query": "query",
+      "location": "location",
+      "ltype": "ltype",
+      "next_page_token": "next_page_token",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_nps_feedback_loop",
+  "version": "1.1.0",
+  "name": "Weekly Customer Feedback Score & Fix List",
+  "inputs": [
+    {
+      "name": "feedback_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Feedback spreadsheet",
+      "description": "The sheet your customer feedback form fills. Needs a rating column and a comments column."
+    },
+    {
+      "name": "feedback_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet holding the replies",
+      "description": "The tab the replies land in."
+    },
+    {
+      "name": "score_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet to keep the weekly score in",
+      "description": "A second tab in the same spreadsheet. One row a week is what turns a score into a trend."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number",
+      "description": "The business number the summary is sent from."
+    },
+    {
+      "name": "owner_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who reads the feedback",
+      "description": "WhatsApp number of the owner, or whoever answers for how customers are treated."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_replies",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your customer feedback replies",
+      "purpose": "Everything customers have written back, out of the sheet your feedback form already fills.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.feedback_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.feedback_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_score",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_score",
+      "capabilityRef": "agent.customer.analyze_nps",
+      "name": "Work out your score, what customers keep saying, and what to fix first",
+      "purpose": "Twenty scattered comments are an argument; one score with the repeated complaints under it is a decision.",
+      "input": {
+        "responses": "{{$.steps.s_replies.output.rows}}"
+      },
+      "next": "s_trend",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_trend",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Save this week's score",
+      "purpose": "One score is a number. Fifty-two of them show whether the shop is actually getting better.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.feedback_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.score_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "score": "{{$.steps.s_score.output.nps}}",
+          "happy_customers": "{{$.steps.s_score.output.promoters}}",
+          "unhappy_customers": "{{$.steps.s_score.output.detractors}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send you the score and the fix list",
+      "purpose": "Feedback nobody reads is a form nobody should have sent, so it arrives where you already look.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.owner_whatsapp}}",
+        "text": "Customer feedback, this week.\n\nScore: {{$.steps.s_score.output.nps}}\nHappy customers: {{$.steps.s_score.output.promoters}}\nUnhappy customers: {{$.steps.s_score.output.detractors}}\n\nWhat people keep saying: {{$.steps.s_score.output.themes}}\n\nWorth fixing first: {{$.steps.s_score.output.actions}}\n\nThe unhappy ones are worth a phone call today."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "score": "{{$.steps.s_score.output.nps}}",
+    "promoters": "{{$.steps.s_score.output.promoters}}",
+    "detractors": "{{$.steps.s_score.output.detractors}}",
+    "themes": "{{$.steps.s_score.output.themes}}",
+    "actions": "{{$.steps.s_score.output.actions}}"
+  }
+}

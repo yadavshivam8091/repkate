@@ -1,0 +1,216 @@
+{
+  "provider": "wafeq",
+  "display_name": "Wafeq",
+  "provider_description": "Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Wafeq is a Finance & Accounting platform. Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA). This connector enables you to integrate Wafeq into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.wafeq.create_credit_note",
+  "version": "1",
+  "action": "create_credit_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Issue a credit note to a customer — used when you refund them, correct an overcharge, or take back goods. A credit note reduces how much the customer owes you.",
+  "tags": [
+    "accounting",
+    "wafeq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact": {
+        "description": "Which customer is the credit note for?"
+      },
+      "credit_note_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique number for this credit note (e.g. CN-2024-001)."
+      },
+      "credit_note_date": {
+        "type": "string",
+        "description": "The date shown on the credit note. Usually today."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "AED",
+          "SAR",
+          "USD",
+          "EUR",
+          "GBP",
+          "QAR",
+          "KWD",
+          "BHD",
+          "OMR",
+          "JOD",
+          "EGP",
+          "TRY",
+          "INR",
+          "CNY",
+          "JPY",
+          "CAD",
+          "AUD"
+        ],
+        "description": "Which currency the amounts below are in. Pick AED for UAE, SAR for Saudi Arabia, or any other currency you invoice in."
+      },
+      "default_account": {
+        "description": "The sales account the credit reverses against (usually the same account the original invoice posted to). Applied to every line unless overridden per line."
+      },
+      "default_tax_rate": {
+        "description": "Tax applied to every line by default. Leave blank for no tax."
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What this line is for (e.g. \"Consulting — April\", \"Office chair\"). This is printed on the document."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "How many units. Use 1 if unsure."
+            },
+            "unit_amount": {
+              "type": "number",
+              "description": "Price per single unit, in the currency you chose above (before tax)."
+            },
+            "item": {
+              "type": "string",
+              "description": "Optional. Paste a Wafeq item ID here to link this line to a product in your catalog. You can get item IDs from the \"List Items\" action. Leave blank to just use the description and price."
+            },
+            "account": {
+              "type": "string",
+              "description": "Optional. Paste an account ID to override the default account you chose above — e.g. book this one line to a different sales account. Leave blank to use the default."
+            },
+            "tax_rate": {
+              "type": "string",
+              "description": "Optional. Paste a tax rate ID to override the default tax rate for this line only. Leave blank to use the default or no tax."
+            },
+            "discount": {
+              "type": "number",
+              "description": "Optional per-line discount, as a percentage (e.g. 10 for 10% off)."
+            }
+          },
+          "required": [
+            "description",
+            "unit_amount"
+          ]
+        },
+        "description": "Add one row for each product or service on the document. Each row needs at least a description, quantity, and unit price. Leave the account and tax fields blank to use the defaults you set above."
+      },
+      "prices_include_tax": {
+        "type": "string",
+        "enum": [
+          "TAX_EXCLUSIVE",
+          "TAX_INCLUSIVE"
+        ],
+        "description": "Do the prices above include tax?"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SENT",
+          "FINALIZED"
+        ],
+        "description": "Draft = still editable. Sent = marked as sent to the customer. Finalized = locked and posted to your books."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "ar"
+        ],
+        "description": "Printed Language"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Optional text shown on the credit note (e.g. the original invoice number this refunds)."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Optional notes printed on the credit note (e.g. reason for the credit)."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. the order number from your online store) so you can find this record in Wafeq later."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. If the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "contact",
+      "credit_note_number",
+      "credit_note_date",
+      "currency",
+      "default_account",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wafeq",
+    "action": "create_credit_note",
+    "input_map": {
+      "contact": "contact",
+      "credit_note_number": "credit_note_number",
+      "credit_note_date": "credit_note_date",
+      "currency": "currency",
+      "default_account": "default_account",
+      "default_tax_rate": "default_tax_rate",
+      "line_items": "line_items",
+      "prices_include_tax": "prices_include_tax",
+      "status": "status",
+      "language": "language",
+      "reference": "reference",
+      "notes": "notes",
+      "external_id": "external_id",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

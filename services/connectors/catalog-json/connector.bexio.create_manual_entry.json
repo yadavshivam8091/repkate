@@ -1,0 +1,114 @@
+{
+  "provider": "bexio",
+  "display_name": "Bexio",
+  "provider_description": "Swiss business software for accounting, invoicing, and project management",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/auth",
+        "token_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "contact_show",
+          "contact_edit",
+          "article_show",
+          "article_edit",
+          "kb_invoice_show",
+          "kb_invoice_edit",
+          "kb_offer_show",
+          "kb_offer_edit",
+          "kb_order_show",
+          "kb_order_edit",
+          "project_show",
+          "project_edit",
+          "task_show",
+          "monitoring_edit",
+          "accounting",
+          "file"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Bexio is a Project Management platform. Swiss business software for accounting, invoicing, and project management. This connector enables you to integrate Bexio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.bexio.create_manual_entry",
+  "version": "1",
+  "action": "create_manual_entry",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a manual accounting entry (single, compound, or group)",
+  "tags": [
+    "business_intelligence",
+    "bexio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "manual_single_entry",
+          "manual_compound_entry",
+          "manual_group_entry"
+        ],
+        "description": "Choose the type of manual entry"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date of the booking (YYYY-MM-DD)"
+      },
+      "reference_nr": {
+        "type": "string",
+        "description": "Reference number for the booking"
+      },
+      "entry_fields": {
+        "description": "Configure the entry details based on selected type"
+      }
+    },
+    "required": [
+      "date",
+      "entry_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bexio",
+    "action": "create_manual_entry",
+    "input_map": {
+      "type": "type",
+      "date": "date",
+      "reference_nr": "reference_nr",
+      "entry_fields": "entryFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,39 @@
+# Production: no localhost fallbacks. A missing value fails startup rather than
+# silently pointing a live worker at nothing.
+repkate:
+  # Engine and poller run as separate deployments off this same image.
+  role: ${REPKATE_ROLE}
+  connector-service:
+    base-url: ${CONNECTOR_SERVICE_URL}
+  agent-service:
+    base-url: ${AGENT_SERVICE_URL}
+  backend:
+    base-url: ${BACKEND_URL}
+  service-token: ${SERVICE_TOKEN:${RUNTIME_API_TOKEN}}
+
+  step-report-queue:
+    url: ${QUEUE_URL}
+    key-prefix: ${QUEUE_KEY_PREFIX}
+
+temporal:
+  address: ${TEMPORAL_ADDRESS}
+  worker:
+    max-concurrent-workflow-tasks: ${MAX_CONCURRENT_WORKFLOW_TASKS:80}
+    max-concurrent-activities: ${MAX_CONCURRENT_ACTIVITIES:400}
+    workflow-cache-size: ${WORKFLOW_CACHE_SIZE:2000}
+
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+
+management:
+  otlp.metrics.export:
+    enabled: ${METRICS_ENABLED:true}
+
+logging:
+  level:
+    com.repkate: ${LOG_LEVEL:INFO}

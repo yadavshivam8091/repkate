@@ -1,0 +1,105 @@
+{
+  "provider": "intercom",
+  "display_name": "Intercom",
+  "provider_description": "Customer messaging platform for sales, marketing, and support",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.{region}.com/oauth",
+        "token_url": "https://api.{region}.io/auth/eagle/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Intercom is a Customer Support platform. Customer messaging platform for sales, marketing, and support. This connector enables you to integrate Intercom into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.intercom.find-lead",
+  "version": "1",
+  "action": "find-lead",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds an existing lead.",
+  "tags": [
+    "customer_support",
+    "intercom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_field": {
+        "type": "string",
+        "enum": [
+          "email",
+          "id",
+          "external_id"
+        ],
+        "description": "Search Field"
+      },
+      "search_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search Value"
+      }
+    },
+    "required": [
+      "search_field",
+      "search_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "intercom",
+    "action": "find-lead",
+    "input_map": {
+      "search_field": "searchField",
+      "search_value": "searchValue"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

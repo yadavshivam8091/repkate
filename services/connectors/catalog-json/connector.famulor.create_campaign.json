@@ -1,0 +1,157 @@
+{
+  "provider": "famulor",
+  "display_name": "Famulor AI - Voice Agent",
+  "provider_description": "AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Famulor AI - Voice Agent is a SMS & Telephony platform. AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics. This connector enables you to integrate Famulor AI - Voice Agent into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.famulor.create_campaign",
+  "version": "1",
+  "action": "create_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new outbound calling campaign.",
+  "tags": [
+    "sales_and_crm",
+    "famulor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the outbound campaign (max 255 characters)"
+      },
+      "assistant_id": {
+        "description": "Select the AI assistant to use for the call"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone (e.g. Europe/Berlin, America/New_York). Leave empty for account default."
+      },
+      "max_calls_in_parallel": {
+        "type": "number",
+        "description": "1–10 simultaneous calls (your plan may limit further)"
+      },
+      "allowed_hours_start_time": {
+        "type": "string",
+        "description": "Calling window start (H:i, e.g. 09:00)"
+      },
+      "allowed_hours_end_time": {
+        "type": "string",
+        "description": "Calling window end (H:i, e.g. 17:00)"
+      },
+      "allowed_days": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "monday",
+            "tuesday",
+            "wednesday",
+            "thursday",
+            "friday",
+            "saturday",
+            "sunday"
+          ]
+        },
+        "description": "Leave empty to use API default (all days). Otherwise restrict to selected days."
+      },
+      "max_retries": {
+        "type": "number",
+        "description": "1–5 retry attempts for failed calls"
+      },
+      "retry_interval": {
+        "type": "number",
+        "description": "10–4320 minutes between retries"
+      },
+      "retry_on_voicemail": {
+        "type": "boolean",
+        "description": "Retry when the call reaches voicemail"
+      },
+      "retry_on_goal_incomplete": {
+        "type": "boolean",
+        "description": "Retry when the call goal was not completed"
+      },
+      "goal_completion_variable": {
+        "type": "string",
+        "description": "Name of a boolean variable from the assistant post-call schema (max 255 characters)"
+      },
+      "mark_complete_when_no_leads": {
+        "type": "boolean",
+        "description": "Mark the campaign complete when there are no leads left to call"
+      },
+      "phone_number_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. Caller IDs for this campaign (distinct phone number IDs)."
+      }
+    },
+    "required": [
+      "name",
+      "assistant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "famulor",
+    "action": "createCampaign",
+    "input_map": {
+      "name": "name",
+      "assistant_id": "assistant_id",
+      "timezone": "timezone",
+      "max_calls_in_parallel": "max_calls_in_parallel",
+      "allowed_hours_start_time": "allowed_hours_start_time",
+      "allowed_hours_end_time": "allowed_hours_end_time",
+      "allowed_days": "allowed_days",
+      "max_retries": "max_retries",
+      "retry_interval": "retry_interval",
+      "retry_on_voicemail": "retry_on_voicemail",
+      "retry_on_goal_incomplete": "retry_on_goal_incomplete",
+      "goal_completion_variable": "goal_completion_variable",
+      "mark_complete_when_no_leads": "mark_complete_when_no_leads",
+      "phone_number_ids": "phone_number_ids"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

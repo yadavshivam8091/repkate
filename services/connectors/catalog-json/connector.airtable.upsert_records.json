@@ -1,0 +1,132 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.upsert_records",
+  "version": "1",
+  "action": "upsert_records",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or update up to 10 records in one batch call.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "records": {
+        "description": "A JSON array of up to 10 records, each shaped {\"fields\": {\"Name\": \"Acme\", \"Status\": \"Active\"}}. To update an existing record without merge keys, include its id: {\"id\": \"recXXXX\", \"fields\": {...}}. Use Get Base Schema (Agent) for field names."
+      },
+      "fields_to_merge_on": {
+        "type": "array",
+        "items": {},
+        "description": "Optional list of field names used as the match key for upsert, e.g. [\"Email\"]. When set, records matching on these fields are updated, others created. Leave empty for a plain batch update by id."
+      },
+      "typecast": {
+        "type": "boolean",
+        "description": "When true (default), Airtable coerces string values to the field type and auto-creates select options. Set false for strict typing."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name",
+      "records"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Record Count"
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Record ID"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Fields"
+            }
+          }
+        },
+        "description": "Records"
+      },
+      "created_records": {
+        "description": "Created Record IDs"
+      },
+      "updated_records": {
+        "description": "Updated Record IDs"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "upsert_records",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "records": "records",
+      "fields_to_merge_on": "fields_to_merge_on",
+      "typecast": "typecast"
+    },
+    "output_map": {
+      "count": "count",
+      "records": "records",
+      "created_records": "createdRecords",
+      "updated_records": "updatedRecords"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

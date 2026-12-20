@@ -1,0 +1,179 @@
+{
+  "provider": "ninjapipe",
+  "display_name": "NinjaPipe",
+  "provider_description": "NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "NinjaPipe is a CRM platform. NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery. This connector enables you to integrate NinjaPipe into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.ninjapipe.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new contact. Choose what happens if a contact with the same email already exists.",
+  "tags": [
+    "sales_and_crm",
+    "ninjapipe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the contact."
+      },
+      "phone": {
+        "type": "string",
+        "description": "Phone"
+      },
+      "company": {
+        "type": "string",
+        "description": "Company name or ID."
+      },
+      "status": {
+        "type": "string",
+        "description": "Status"
+      },
+      "owner": {
+        "type": "string",
+        "description": "Owner"
+      },
+      "address": {
+        "type": "string",
+        "description": "Address"
+      },
+      "city": {
+        "type": "string",
+        "description": "City"
+      },
+      "zip": {
+        "type": "string",
+        "description": "ZIP Code"
+      },
+      "country": {
+        "type": "string",
+        "enum": [
+          "DE",
+          "AT",
+          "CH",
+          "BE",
+          "NL",
+          "LU",
+          "FR",
+          "IT",
+          "ES",
+          "PT",
+          "PL",
+          "HU",
+          "GB",
+          "US",
+          "CA"
+        ],
+        "description": "Select a country."
+      },
+      "state": {
+        "type": "string",
+        "description": "State"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Notes"
+      },
+      "custom_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs sent as custom_fields."
+      },
+      "if_contact_exists": {
+        "type": "string",
+        "enum": [
+          "error",
+          "skip",
+          "getExisting",
+          "updateExisting"
+        ],
+        "description": "What to do when a contact with this email already exists."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ninjapipe",
+    "action": "create_contact",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "phone": "phone",
+      "company": "company",
+      "status": "status",
+      "owner": "owner",
+      "address": "address",
+      "city": "city",
+      "zip": "zip",
+      "country": "country",
+      "state": "state",
+      "notes": "notes",
+      "custom_fields": "customFields",
+      "if_contact_exists": "ifContactExists"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,119 @@
+{
+  "provider": "camb_ai",
+  "display_name": "Camb.AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Camb.AI is a AI / ML platform. This connector enables you to integrate Camb.AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.camb_ai.create_translation",
+  "version": "1",
+  "action": "create_translation",
+  "type": "action",
+  "category": "connector",
+  "description": "Translate text from a source language to a target language.",
+  "tags": [
+    "artificial_intelligence",
+    "camb_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "texts": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to be translated. You can enter multiple lines; each line will be treated as a separate text segment."
+      },
+      "source_language": {
+        "description": "Select the original language of the input text."
+      },
+      "target_language": {
+        "description": "Select the language to translate the text into."
+      },
+      "formality": {
+        "type": "number",
+        "enum": [
+          1,
+          2
+        ],
+        "description": "Adjust the formality level to match your context."
+      },
+      "gender": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          0,
+          9
+        ],
+        "description": "Specify grammatical gender preferences when relevant in the target language."
+      },
+      "age": {
+        "type": "number",
+        "description": "Helps adjust vocabulary and expressions to be age-appropriate."
+      },
+      "project_name": {
+        "type": "string",
+        "description": "A memorable name for your project to help organize tasks in your Camb.ai workspace."
+      }
+    },
+    "required": [
+      "texts",
+      "source_language",
+      "target_language"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "camb_ai",
+    "action": "create_translation",
+    "input_map": {
+      "texts": "texts",
+      "source_language": "source_language",
+      "target_language": "target_language",
+      "formality": "formality",
+      "gender": "gender",
+      "age": "age",
+      "project_name": "project_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

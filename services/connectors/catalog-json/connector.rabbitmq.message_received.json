@@ -1,0 +1,108 @@
+{
+  "provider": "rabbitmq",
+  "display_name": "RabbitMQ",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "vhost",
+          "label": "Virtual Host",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "RabbitMQ is a Developer Tools platform. This connector enables you to integrate RabbitMQ into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.rabbitmq.message_received",
+  "version": "1",
+  "action": "message_received",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a message is received on a RabbitMQ queue",
+  "tags": [
+    "rabbitmq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "queue": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the queue to listen to"
+      },
+      "max_messages_per_poll": {
+        "type": "number",
+        "description": "The maximum number of messages to fetch per poll"
+      }
+    },
+    "required": [
+      "queue"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "rabbitmq",
+    "action": "messageReceived",
+    "input_map": {
+      "queue": "queue",
+      "max_messages_per_poll": "maxMessagesPerPoll"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

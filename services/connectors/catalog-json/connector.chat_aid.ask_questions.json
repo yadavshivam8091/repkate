@@ -1,0 +1,89 @@
+{
+  "provider": "chat_aid",
+  "display_name": "Chat Aid",
+  "provider_description": "AI-powered assistant for your knowledge base.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "chat_aid_api_key",
+          "label": "Chat Aid API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "chat_aid_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Chat Aid is a AI / ML platform. AI-powered assistant for your knowledge base. This connector enables you to integrate Chat Aid into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.chat_aid.ask_questions",
+  "version": "1",
+  "action": "ask_questions",
+  "type": "action",
+  "category": "connector",
+  "description": "Query your Chat Aid knowledge base and receive AI-generated answers with source citations",
+  "tags": [
+    "artificial_intelligence",
+    "chat_aid"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The question to ask the knowledge base"
+      },
+      "parent_ts": {
+        "type": "string",
+        "description": "Optional Unix timestamp for conversation threading. Use the same value for related questions in a conversation."
+      },
+      "message_ts": {
+        "type": "string",
+        "description": "Optional Unix timestamp of current message. Use with parentTs for follow-up questions in a conversation."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chat_aid",
+    "action": "askQuestions",
+    "input_map": {
+      "prompt": "prompt",
+      "parent_ts": "parentTs",
+      "message_ts": "messageTs"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

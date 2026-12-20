@@ -1,0 +1,108 @@
+{
+  "provider": "sendr",
+  "display_name": "Sendr",
+  "provider_description": "Create personalized landing pages, dynamic audio, video, and manage campaigns with Sendr.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Sendr is a Marketing platform. Create personalized landing pages, dynamic audio, video, and manage campaigns with Sendr. This connector enables you to integrate Sendr into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.sendr.queue_dynamic_audio",
+  "version": "1",
+  "action": "queue_dynamic_audio",
+  "type": "action",
+  "category": "connector",
+  "description": "Queues a job to generate personalized audio by replacing a target word in a base audio file.",
+  "tags": [
+    "marketing",
+    "sendr"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "audio_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Public URL of the base audio file to personalize."
+      },
+      "target_word": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The word to find and replace in the audio (e.g. \"first_name\" or \"[NAME]\")."
+      },
+      "replacement_word": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The word to insert in place of the target word (e.g. \"Anna\")."
+      },
+      "elevenlabs_id": {
+        "type": "string",
+        "description": "Optional ElevenLabs voice ID for the generated audio."
+      },
+      "language_code": {
+        "type": "string",
+        "description": "Optional language code (e.g. \"en-US\", \"de-DE\")."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "Optional callback URL to receive status updates when the audio job is done."
+      }
+    },
+    "required": [
+      "audio_url",
+      "target_word",
+      "replacement_word"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sendr",
+    "action": "queue_dynamic_audio",
+    "input_map": {
+      "audio_url": "audioUrl",
+      "target_word": "targetWord",
+      "replacement_word": "replacementWord",
+      "elevenlabs_id": "elevenlabsId",
+      "language_code": "languageCode",
+      "webhook_url": "webhookUrl"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

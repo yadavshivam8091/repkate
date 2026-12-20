@@ -1,0 +1,121 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_employee_count",
+  "version": "1",
+  "action": "get_employee_count",
+  "type": "action",
+  "category": "connector",
+  "description": "Get the total number of employees of a company (1 credit)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Professional network company URL (e.g., https://www.linkedin.com/company/apple/)"
+      },
+      "employment_status": {
+        "type": "string",
+        "enum": [
+          "current",
+          "past",
+          "all"
+        ],
+        "description": "Count current, past, or all employees"
+      },
+      "coy_name_match": {
+        "type": "string",
+        "enum": [
+          "include",
+          "exclude"
+        ],
+        "description": "Include profiles that match the company name in addition to URL"
+      },
+      "estimated_employee_count": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Include estimated employee count from the company profile (+1 credit)"
+      },
+      "at_date": {
+        "type": "string",
+        "description": "Get employee count at a specific date (YYYY-MM-DD format). +1-5 credits."
+      },
+      "use_cache": {
+        "type": "string",
+        "enum": [
+          "if-present",
+          "if-recent"
+        ],
+        "description": "Control how cached data is used"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_employee_count",
+    "input_map": {
+      "url": "url",
+      "employment_status": "employment_status",
+      "coy_name_match": "coy_name_match",
+      "estimated_employee_count": "estimated_employee_count",
+      "at_date": "at_date",
+      "use_cache": "use_cache"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

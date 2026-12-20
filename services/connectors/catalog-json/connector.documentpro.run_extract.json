@@ -1,0 +1,146 @@
+{
+  "provider": "documentpro",
+  "display_name": "DocumentPro",
+  "provider_description": "DocumentPro is an AI-powered document processing platform that automates data extraction from various document types using advanced machine learning algorithms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "DocumentPro is a AI / ML platform. DocumentPro is an AI-powered document processing platform that automates data extraction from various document types using advanced machine learning algorithms. This connector enables you to integrate DocumentPro into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.documentpro.run_extract",
+  "version": "1",
+  "action": "run_extract",
+  "type": "action",
+  "category": "connector",
+  "description": "Run an extract/workflow on an uploaded document",
+  "tags": [
+    "artificial_intelligence",
+    "documentpro"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier of the document to parse"
+      },
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier of the Workflow/template to use"
+      },
+      "use_ocr": {
+        "type": "boolean",
+        "description": "Enable OCR processing (required for gpt-3.5-turbo or OCR-related parameters)"
+      },
+      "query_model": {
+        "type": "string",
+        "enum": [
+          "gpt-4o-mini",
+          "gpt-4o",
+          "gpt-3.5-turbo"
+        ],
+        "description": "The AI model to use for parsing"
+      },
+      "detect_layout": {
+        "type": "boolean",
+        "description": "Detect document layout (requires use_ocr=true)"
+      },
+      "detect_tables": {
+        "type": "boolean",
+        "description": "Detect tables in the document (requires use_ocr=true)"
+      },
+      "page_ranges": {
+        "type": "string",
+        "description": "Specify which pages to parse (e.g., \"1-3,5,7-9\")"
+      },
+      "chunk_by_pages": {
+        "type": "number",
+        "description": "Number of pages per segment for method 1 segmentation"
+      },
+      "rolling_window": {
+        "type": "number",
+        "description": "Window size for method 2 segmentation"
+      },
+      "start_regex": {
+        "type": "string",
+        "description": "Regex pattern for where parsing should begin (requires use_ocr=true)"
+      },
+      "end_regex": {
+        "type": "string",
+        "description": "Regex pattern for where parsing should end (requires use_ocr=true)"
+      },
+      "split_regex": {
+        "type": "string",
+        "description": "Regex pattern to split the document into sections (requires use_ocr=true)"
+      },
+      "use_all_matches": {
+        "type": "boolean",
+        "description": "Use all regex matches instead of just the first (requires use_ocr=true)"
+      }
+    },
+    "required": [
+      "document_id",
+      "template_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "documentpro",
+    "action": "runExtract",
+    "input_map": {
+      "document_id": "document_id",
+      "template_id": "template_id",
+      "use_ocr": "use_ocr",
+      "query_model": "query_model",
+      "detect_layout": "detect_layout",
+      "detect_tables": "detect_tables",
+      "page_ranges": "page_ranges",
+      "chunk_by_pages": "chunk_by_pages",
+      "rolling_window": "rolling_window",
+      "start_regex": "start_regex",
+      "end_regex": "end_regex",
+      "split_regex": "split_regex",
+      "use_all_matches": "use_all_matches"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

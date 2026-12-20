@@ -1,0 +1,125 @@
+{
+  "provider": "pdf4me",
+  "display_name": "PDF4me",
+  "provider_description": "Convert, merge, split, compress, and protect PDF documents.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PDF4me is a Storage & File Management platform. Convert, merge, split, compress, and protect PDF documents. This connector enables you to integrate PDF4me into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pdf4me.pdf_to_word",
+  "version": "1",
+  "action": "pdf_to_word",
+  "type": "action",
+  "category": "connector",
+  "description": "Converts a PDF file to an editable Microsoft Word (DOCX) document.",
+  "tags": [
+    "content_and_files",
+    "pdf4me"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The PDF file to convert to Word format."
+      },
+      "quality_type": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "High"
+        ],
+        "description": "Draft processes the entire file in one API call. High uses per-page processing — best for scanned or image-heavy PDFs."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "English",
+          "French",
+          "German",
+          "Spanish",
+          "Italian",
+          "Portuguese",
+          "Dutch",
+          "Russian",
+          "Chinese",
+          "Japanese",
+          "Korean",
+          "Arabic",
+          "Hindi",
+          "Turkish",
+          "Polish",
+          "Swedish",
+          "Danish",
+          "Norwegian",
+          "Finnish",
+          "Czech"
+        ],
+        "description": "Language of the text in the PDF. Used to improve OCR accuracy."
+      },
+      "merge_all_sheets": {
+        "type": "boolean",
+        "description": "Merge all pages into a single Word document sheet."
+      },
+      "ocr_when_needed": {
+        "type": "boolean",
+        "description": "Automatically apply OCR when the PDF contains scanned images instead of selectable text."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf4me",
+    "action": "pdf_to_word",
+    "input_map": {
+      "file": "file",
+      "quality_type": "qualityType",
+      "language": "language",
+      "merge_all_sheets": "mergeAllSheets",
+      "ocr_when_needed": "ocrWhenNeeded"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

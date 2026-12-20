@@ -1,0 +1,124 @@
+{
+  "provider": "mooninvoice",
+  "display_name": "Moon Invoice",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_text",
+          "label": "Secret Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Moon Invoice is a Payments platform. This connector enables you to integrate Moon Invoice into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.mooninvoice.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new task in MoonInvoice",
+  "tags": [
+    "mooninvoice"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company_id": {
+        "description": "Select the company"
+      },
+      "task_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of Task"
+      },
+      "project_id": {
+        "description": "Select the project"
+      },
+      "hours": {
+        "type": "number",
+        "description": "Task hours"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Task notes"
+      },
+      "rate": {
+        "type": "number",
+        "description": "Rate of task"
+      },
+      "task_type": {
+        "type": "string",
+        "description": "Type of task like Hours, Minutes etc."
+      },
+      "sac_code": {
+        "type": "string",
+        "description": "SACCode of task"
+      },
+      "task_tax_json": {
+        "type": "string",
+        "description": "Array of TaxID for task. Example: [\"95A1956E-E60A-4FAC-8EC4-C88EE7431280\", \"CBC0A8DD-EDF5-47B2-B8DB-E7BA953E2C86\"]"
+      }
+    },
+    "required": [
+      "company_id",
+      "task_name",
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mooninvoice",
+    "action": "createTask",
+    "input_map": {
+      "company_id": "companyId",
+      "task_name": "taskName",
+      "project_id": "projectId",
+      "hours": "hours",
+      "notes": "notes",
+      "rate": "rate",
+      "task_type": "taskType",
+      "sac_code": "sacCode",
+      "task_tax_json": "taskTaxJson"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

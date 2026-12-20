@@ -1,0 +1,101 @@
+{
+  "provider": "dub",
+  "display_name": "Dub",
+  "provider_description": "Dub is the modern link attribution platform for creating, managing, and analysing short links, tracking conversions, and running affiliate programmes.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Dub is a Developer Tools platform. Dub is the modern link attribution platform for creating, managing, and analysing short links, tracking conversions, and running affiliate programmes. This connector enables you to integrate Dub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.dub.get_link",
+  "version": "1",
+  "action": "get_link",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve details of a specific Dub link by its ID, external ID, or domain + key.",
+  "tags": [
+    "marketing",
+    "developer_tools",
+    "dub"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lookup_method": {
+        "type": "string",
+        "enum": [
+          "linkId",
+          "externalId",
+          "domainKey"
+        ],
+        "description": "How to identify the link you want to retrieve."
+      },
+      "link_id": {
+        "type": "string",
+        "description": "The Dub-generated link ID (e.g. `clv3g2...`). Used when Look Up By = Link ID."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Your internal ID for the link. Pass with prefix `ext_` (e.g. `ext_123456`). Used when Look Up By = External ID."
+      },
+      "domain": {
+        "type": "string",
+        "description": "The domain of the link (e.g. `dub.sh`). Used when Look Up By = Domain + Key."
+      },
+      "key": {
+        "type": "string",
+        "description": "The slug of the link (e.g. `my-promo`). Used when Look Up By = Domain + Key."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dub",
+    "action": "get_link",
+    "input_map": {
+      "lookup_method": "lookupMethod",
+      "link_id": "linkId",
+      "external_id": "externalId",
+      "domain": "domain",
+      "key": "key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

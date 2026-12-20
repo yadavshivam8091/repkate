@@ -1,0 +1,140 @@
+{
+  "provider": "quizell",
+  "display_name": "Quizell",
+  "provider_description": "Quiz-based product recommendation and lead capture platform.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Quizell is a Forms & Surveys platform. Quiz-based product recommendation and lead capture platform. This connector enables you to integrate Quizell into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.quizell.create_product",
+  "version": "1",
+  "action": "create_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a new product to your Quizell product catalog.",
+  "tags": [
+    "marketing",
+    "commerce",
+    "quizell"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the product as it will appear in quiz recommendations."
+      },
+      "price": {
+        "type": "number",
+        "description": "The selling price of the product (e.g. 29.99)."
+      },
+      "status": {
+        "type": "number",
+        "enum": [
+          1,
+          0
+        ],
+        "description": "Whether this product is active and visible in quizzes."
+      },
+      "sku": {
+        "type": "string",
+        "description": "Your internal stock keeping unit code for this product."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description of the product."
+      },
+      "image": {
+        "type": "string",
+        "description": "A publicly accessible URL to the product image (e.g. https://example.com/product.jpg)."
+      },
+      "vendor": {
+        "type": "string",
+        "description": "The brand or vendor name for this product."
+      },
+      "quantity": {
+        "type": "number",
+        "description": "The available quantity for this product."
+      },
+      "compare_at_price": {
+        "type": "number",
+        "description": "The original price to show a discount (e.g. 49.99). Leave empty if there is no sale."
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma-separated tags to categorize this product (e.g. \"skincare, moisturizer, sensitive-skin\")."
+      },
+      "detail_link": {
+        "type": "string",
+        "description": "The URL to the product page in your online store."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "The product ID from your external system (e.g. Shopify product ID) for syncing."
+      }
+    },
+    "required": [
+      "title",
+      "price"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quizell",
+    "action": "create_product",
+    "input_map": {
+      "title": "title",
+      "price": "price",
+      "status": "status",
+      "sku": "sku",
+      "description": "description",
+      "image": "image",
+      "vendor": "vendor",
+      "quantity": "quantity",
+      "compare_at_price": "compare_at_price",
+      "tags": "tags",
+      "detail_link": "detail_link",
+      "external_id": "external_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

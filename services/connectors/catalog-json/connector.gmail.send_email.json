@@ -1,0 +1,198 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email through a Gmail account",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "receiver": {
+        "type": "array",
+        "items": {},
+        "description": "Receiver Email (To)"
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "CC Email"
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "BCC Email"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "plain_text",
+          "html"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Body for the email you want to send"
+      },
+      "reply_to": {
+        "type": "array",
+        "items": {},
+        "description": "Email address to set as the \"Reply-To\" header"
+      },
+      "sender_name": {
+        "type": "string",
+        "description": "Sender Name"
+      },
+      "from": {
+        "type": "string",
+        "description": "The address must be listed in your GMail account's settings"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File to attach to the email you want to send."
+            },
+            "name": {
+              "type": "string",
+              "description": "In case you want to change the name of the attachment."
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Attachments"
+      },
+      "in_reply_to": {
+        "type": "string",
+        "description": "Reply to this Message-ID"
+      },
+      "draft": {
+        "type": "boolean",
+        "description": "Create draft without sending the actual email"
+      }
+    },
+    "required": [
+      "receiver",
+      "subject",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "description": "Message ID"
+      },
+      "thread_id": {
+        "description": "Thread ID"
+      },
+      "label_ids": {
+        "description": "Labels"
+      },
+      "status": {
+        "description": "Status Code"
+      },
+      "status_text": {
+        "description": "Status Text"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "send_email",
+    "input_map": {
+      "receiver": "receiver",
+      "cc": "cc",
+      "bcc": "bcc",
+      "subject": "subject",
+      "body_type": "body_type",
+      "body": "body",
+      "reply_to": "reply_to",
+      "sender_name": "sender_name",
+      "from": "from",
+      "attachments": "attachments",
+      "in_reply_to": "in_reply_to",
+      "draft": "draft"
+    },
+    "output_map": {
+      "message_id": "messageId",
+      "thread_id": "threadId",
+      "label_ids": "labelIds",
+      "status": "status",
+      "status_text": "statusText"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

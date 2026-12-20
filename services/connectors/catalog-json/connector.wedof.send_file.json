@@ -1,0 +1,114 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.send_file",
+  "version": "1",
+  "action": "send_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Permet d'envoyer un fichier pour un dossier (Dossier de formation / Dossier de certification)",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_class": {
+        "type": "string",
+        "enum": [
+          "certificationFolders",
+          "registrationFolders"
+        ],
+        "description": "Permet de n'obtenir que les dossiers dans le type considéré - par défaut tous les types sont retournés"
+      },
+      "external_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner la propriété {externalId} du dossier"
+      },
+      "title": {
+        "type": "string",
+        "description": "Titre du fichier"
+      },
+      "type_id": {
+        "description": "Type du fichier"
+      },
+      "type_file": {
+        "type": "string",
+        "enum": [
+          "file",
+          "fileUrl",
+          "url"
+        ],
+        "description": "Permet de choisir la méthode d'envoi du fichier"
+      },
+      "files": {}
+    },
+    "required": [
+      "entity_class",
+      "external_id",
+      "type_id",
+      "files"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "sendFile",
+    "input_map": {
+      "entity_class": "entityClass",
+      "external_id": "externalId",
+      "title": "title",
+      "type_id": "typeId",
+      "type_file": "typeFile",
+      "files": "files"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

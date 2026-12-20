@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_bank_narration_classification",
+  "version": "1.2.0",
+  "name": "Daily Bank Statement Line Classification",
+  "inputs": [
+    {
+      "name": "account_number",
+      "type": "string",
+      "required": true,
+      "label": "Bank account",
+      "description": "The account whose lines are being classified."
+    },
+    {
+      "name": "rules_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Narration rules spreadsheet",
+      "description": "Needs two columns: match, ledger. The rules your accountant already carries in their head, written down once."
+    },
+    {
+      "name": "rules_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab holding the rules",
+      "description": "The tab inside that spreadsheet."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "accounts_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who does the books",
+      "description": "WhatsApp number of the person who keeps your accounts."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_day",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which day's banking to read",
+      "purpose": "A daily pass over the day that has closed keeps the list of unknown narrations short enough that someone actually clears it.",
+      "input": {
+        "expression": "$fromMillis($millis() - 86400000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_statement",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_statement",
+      "capabilityRef": "browser.repkate.download_bank_statement",
+      "name": "Bank portal · Download yesterday's statement lines",
+      "purpose": "Takes the narrations straight from the bank, so nobody has to re-key a downloaded file first.",
+      "input": {
+        "account_number": "{{$.inputs.account_number}}",
+        "from_date": "{{$.steps.s_day.output.result}}",
+        "to_date": "{{$.steps.s_day.output.result}}",
+        "format": "csv"
+      },
+      "next": "s_rules",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rules",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your narration rules",
+      "purpose": "Your rules are the one thing here that exists nowhere else, and keeping them in a sheet means anyone in the office can add to them.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.rules_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.rules_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_lines",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_lines",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Tag each line with the ledger its narration matches",
+      "purpose": "Most bank lines are the same handful of recurring narrations month after month, so anything your rules already cover is settled here without a person looking at it.",
+      "input": {
+        "expression": "(\n  $raw := $type(rules) = 'array' ? rules : [];\n  $rules := $map($raw, function($r) { $exists($r.values) ? $r.values : $r });\n  $txns := $type(statement) = 'array' ? statement : [];\n  $append([], $map($txns, function($t) {(\n    $narr := $lowercase($string($exists($t.narration) ? $t.narration : $t.description));\n    $hit := $rules[$exists(match) and $contains($narr, $lowercase($string(match)))][0];\n    {\n      \"date\": $exists($t.date) ? $t.date : \"\",\n      \"narration\": $exists($t.narration) ? $t.narration : $t.description,\n      \"amount\": $exists($t.amount) ? $number($t.amount) : 0,\n      \"ledger\": $exists($hit.ledger) ? $hit.ledger : \"NOT YET CLASSIFIED\",\n      \"matched_a_rule\": $exists($hit.ledger)\n    }\n  )}))\n)",
+        "data": {
+          "statement": "{{$.steps.s_statement.output.transactions}}",
+          "rules": "{{$.steps.s_rules.output.rows}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which narrations still need a person",
+      "purpose": "Names each narration your rules did not cover, with its amount, so one rule can be written for it and that narration never comes back. The counts are added up from yesterday's lines rather than written out.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $open := $rows[matched_a_rule != true];\n  $u := $count($open);\n  $matched := $n - $u;\n  $line := function($t) { \"- \" & $string($t.narration) & \" — ₹\" & $inr($t.amount) };\n  $listed := $join($map($open[[0..9]], $line), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No bank lines came through yesterday.\"\n      : ($n = 1 ? \"1 line came through yesterday\" : $string($n) & \" lines came through yesterday\")\n        & ($u = 0\n            ? \" and your rules covered every one of them.\"\n            : \", \" & ($matched = 0 ? \"none\" : $string($matched)) & \" covered by your rules.\"\n              & \"\\n\\n\" & ($u = 1 ? \"1 still needs a ledger:\" : $string($u) & \" still need a ledger:\")\n              & \"\\n\" & $listed\n              & ($u > 10 ? \"\\n- and \" & $string($u - 10) & \" more\" : \"\")),\n    \"flagged_count\": $u,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_lines.output.result}}"
+        }
+      },
+      "next": "s_notify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notify",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the accountant the day's exceptions",
+      "purpose": "One short message every morning is enough to keep the rules sheet growing and the unclassified pile shrinking.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.accounts_whatsapp}}",
+        "text": "Yesterday's bank lines are classified.\n\n{{$.steps.s_brief.output.summary}}\n\nAdd a rule for anything listed above in the narration rules sheet and it will sort itself from tomorrow."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "classified_lines": "{{$.steps.s_lines.output.result}}",
+    "note_sent": "{{$.steps.s_brief.output.summary}}",
+    "still_unclassified": "{{$.steps.s_brief.output.flagged_count}}"
+  }
+}

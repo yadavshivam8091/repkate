@@ -1,0 +1,127 @@
+{
+  "provider": "avian",
+  "display_name": "Avian",
+  "provider_description": "Integrate with Avian  to leverage its powerful language models for generating human-like text based on your prompts.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Avian is a HR & Recruiting platform. Integrate with Avian  to leverage its powerful language models for generating human-like text based on your prompts. This connector enables you to integrate Avian into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.avian.ask_avian",
+  "version": "1",
+  "action": "ask_avian",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask Avian anything you want!",
+  "tags": [
+    "artificial_intelligence",
+    "avian"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The model which will generate the completion."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Question"
+      },
+      "frequency_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim."
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "The maximum number of tokens to generate."
+      },
+      "presence_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the mode's likelihood to talk about new topics."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json_object"
+        ],
+        "description": "The format of the response. IMPORTANT: When using JSON Output, you must also instruct the model to produce JSON yourself"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness: Lowering results in less random completions. As the temperature approaches zero, the model will become deterministic and repetitive. Between 0 and 2. We generally recommend altering this or top_p but not both."
+      },
+      "top_p": {
+        "type": "number",
+        "description": "An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered. Values <=1. We generally recommend altering this or temperature but not both."
+      },
+      "memory_key": {
+        "type": "string",
+        "description": "A memory key that will keep the chat history shared across runs and flows. Keep it empty to leave Avian without memory of previous messages."
+      },
+      "roles": {
+        "description": "Array of roles to specify more accurate response"
+      }
+    },
+    "required": [
+      "model",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "avian",
+    "action": "ask_avian",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "frequency_penalty": "frequencyPenalty",
+      "max_tokens": "maxTokens",
+      "presence_penalty": "presencePenalty",
+      "response_format": "responseFormat",
+      "temperature": "temperature",
+      "top_p": "topP",
+      "memory_key": "memoryKey",
+      "roles": "roles"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

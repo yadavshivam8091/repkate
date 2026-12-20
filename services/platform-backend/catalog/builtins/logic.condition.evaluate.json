@@ -1,0 +1,109 @@
+{
+  "provider": "condition",
+  "display_name": "Condition",
+  "provider_description": "Branch a workflow on a comparison. Evaluated inside the execution engine.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": false,
+  "featured": "f3",
+  "display_category": "Logic",
+  "long_description": "Compares two values with one of 19 operators and returns whether the test passed. Evaluated in-process by the execution engine \u2014 no network call \u2014 so it is safe to use freely between steps.",
+  "capability_ref": "logic.condition.evaluate",
+  "version": "1",
+  "action": "evaluate",
+  "type": "action",
+  "category": "logic",
+  "description": "Compare two values and return whether the condition passed.",
+  "tags": [
+    "logic",
+    "branch",
+    "condition"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "left": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "array",
+          "object",
+          "null"
+        ]
+      },
+      "operator": {
+        "type": "string",
+        "enum": [
+          "exists",
+          "not_exists",
+          "is_empty",
+          "is_not_empty",
+          "is_true",
+          "is_false",
+          "equals",
+          "not_equals",
+          "contains",
+          "not_contains",
+          "starts_with",
+          "ends_with",
+          "matches",
+          "before",
+          "after",
+          "greater_than",
+          "greater_or_equal",
+          "less_than",
+          "less_or_equal"
+        ]
+      },
+      "right": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "array",
+          "object",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "left",
+      "operator"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "passed": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "passed"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "WorkflowExecutionRunner",
+    "provider": "condition",
+    "action": "evaluate",
+    "input_map": {
+      "left": "left",
+      "operator": "operator",
+      "right": "right"
+    },
+    "output_map": {
+      "passed": "passed"
+    }
+  },
+  "is_default": true,
+  "enabled": true,
+  "capability_class": "logic"
+}

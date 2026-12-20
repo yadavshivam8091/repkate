@@ -1,0 +1,109 @@
+{
+  "provider": "contiguity",
+  "display_name": "Contiguity",
+  "provider_description": "Communications for what you're building",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Contiguity is a Communication platform. Communications for what you're building. This connector enables you to integrate Contiguity into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.contiguity.send_text",
+  "version": "1",
+  "action": "send_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a text message",
+  "tags": [
+    "marketing",
+    "contiguity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient phone number in E.164 format"
+      },
+      "from": {
+        "type": "string",
+        "description": "Your leased phone number"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text message content"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "HTTPS URL with file extension"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "description": "File URLs (max 3, 5MB total, HTTPS required)"
+      }
+    },
+    "required": [
+      "to",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contiguity",
+    "action": "send_text",
+    "input_map": {
+      "to": "to",
+      "from": "from",
+      "message": "message",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

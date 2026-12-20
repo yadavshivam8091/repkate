@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_bank_credit_invoice_settlement",
+  "version": "1.1.0",
+  "name": "Daily Bank Credit Posting to Tally",
+  "inputs": [
+    {
+      "name": "account_number",
+      "type": "string",
+      "required": true,
+      "label": "Bank account",
+      "description": "The current account your customers pay into."
+    },
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    },
+    {
+      "name": "bank_ledger",
+      "type": "string",
+      "required": true,
+      "label": "Bank ledger in Tally",
+      "description": "The ledger each receipt is posted against, exactly as it is named in Tally."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_day",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which day's banking to settle",
+      "purpose": "The run settles the day that has already closed, so today's part-finished banking is left alone.",
+      "input": {
+        "expression": "$fromMillis($millis() - 86400000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_statement",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_statement",
+      "capabilityRef": "browser.repkate.download_bank_statement",
+      "name": "Bank portal · Download yesterday's statement",
+      "purpose": "Brings in the credits that actually landed in the account, each with the narration the bank recorded against it.",
+      "input": {
+        "account_number": "{{$.inputs.account_number}}",
+        "from_date": "{{$.steps.s_day.output.result}}",
+        "to_date": "{{$.steps.s_day.output.result}}",
+        "format": "csv"
+      },
+      "next": "s_outstanding",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_outstanding",
+      "capabilityRef": "connector.tally.outstanding_by_party",
+      "name": "Tally · Read every unpaid customer bill",
+      "purpose": "A receipt has to sit against specific bills rather than a lump balance, otherwise your ageing stays wrong however much money comes in.",
+      "input": {
+        "direction": "receivable",
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_match",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_match",
+      "capabilityRef": "agent.reconciliation.match_payments",
+      "name": "Work out which credit clears which bill",
+      "purpose": "A UPI narration is not an invoice number, so the wording, the party name and the amount are read together to decide what each credit is paying for.",
+      "input": {
+        "invoices": "{{$.steps.s_outstanding.output.bills}}",
+        "payments": "{{$.steps.s_statement.output.transactions}}"
+      },
+      "next": "s_postings",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_postings",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Build the receipts that will be posted",
+      "purpose": "Turns each confident match into one receipt allocated across its bills, carrying the bank narration so the entry can be traced back to the credit months later.",
+      "input": {
+        "expression": "$append([], $map($type(matched) = 'array' ? matched : [], function($m) {(\n  $party := $exists($m.party) ? $m.party : $m.customer_name;\n  $exists($party) and $exists($m.amount) ? {\n    \"party\": $party,\n    \"amount\": $number($m.amount),\n    \"date\": $exists($m.value_date) ? $m.value_date : $m.date,\n    \"bank_ledger\": bank,\n    \"reference\": $exists($m.narration) ? $m.narration : $m.utr,\n    \"allocations\": $append([], $map($exists($m.bills) ? $m.bills : [], function($b) {\n      { \"bill_number\": $exists($b.bill_number) ? $b.bill_number : $string($b),\n        \"amount\": $exists($b.amount) ? $number($b.amount) : $number($m.amount) } }))\n  } : undefined\n)}))",
+        "data": {
+          "matched": "{{$.steps.s_match.output.matched}}",
+          "bank": "{{$.inputs.bank_ledger}}"
+        }
+      },
+      "next": "s_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_review",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve yesterday's receipts",
+      "purpose": "Nothing reaches your books until you have seen what is about to be posted and which credits nobody could place.",
+      "input": {
+        "title": "Post yesterday's customer receipts to Tally?",
+        "detail": "Each credit that landed in the bank yesterday has been set against the specific bills it appears to pay. Approve and they are posted in Tally straight away. Anything listed as unplaced is left untouched for you to handle by hand.",
+        "context": {
+          "unplaced_credits": "{{$.steps.s_match.output.unmatched_payments}}",
+          "bills_still_open": "{{$.steps.s_match.output.unmatched_invoices}}"
+        }
+      },
+      "next": "s_post",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_post",
+      "capabilityRef": "connector.tally.create_receipt_vouchers",
+      "name": "Tally · Post the approved receipts",
+      "purpose": "Closes those bills in your books, so tomorrow's follow-ups do not chase money a customer has already paid.",
+      "input": {
+        "receipts": "{{$.steps.s_postings.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_review.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "receipts_prepared": "{{$.steps.s_postings.output.result}}",
+    "unplaced_credits": "{{$.steps.s_match.output.unmatched_payments}}",
+    "bills_still_open": "{{$.steps.s_match.output.unmatched_invoices}}",
+    "total_owed_to_you": "{{$.steps.s_outstanding.output.total_pending}}"
+  }
+}

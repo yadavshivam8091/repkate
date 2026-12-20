@@ -1,0 +1,179 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_create_credit_note",
+  "version": "1",
+  "action": "xero_create_credit_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new credit note for a contact.",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "ACCRECCREDIT",
+          "ACCPAYCREDIT"
+        ],
+        "description": "Type"
+      },
+      "contact_id": {
+        "description": "Select a contact"
+      },
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD. Defaults to today if not provided."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "AUTHORISED"
+        ],
+        "description": "Status"
+      },
+      "line_amount_types": {
+        "type": "string",
+        "enum": [
+          "Exclusive",
+          "Inclusive",
+          "NoTax"
+        ],
+        "description": "Line Amount Types"
+      },
+      "credit_note_number": {
+        "type": "string",
+        "description": "Credit Note Number"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Reference (ACCRECCREDIT only)"
+      },
+      "currency_code": {
+        "type": "string",
+        "description": "Currency Code"
+      },
+      "branding_theme_id": {
+        "description": "Select a branding theme"
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Description"
+            },
+            "Quantity": {
+              "type": "number",
+              "description": "Quantity"
+            },
+            "UnitAmount": {
+              "type": "number",
+              "description": "Unit Amount"
+            },
+            "AccountCode": {
+              "type": "string",
+              "description": "Account Code"
+            },
+            "ItemCode": {
+              "type": "string",
+              "description": "Item Code"
+            },
+            "TaxType": {
+              "type": "string",
+              "description": "Tax Type"
+            }
+          },
+          "required": [
+            "Description"
+          ]
+        },
+        "description": "Add one or more line items. At minimum, each line needs a Description."
+      }
+    },
+    "required": [
+      "tenant_id",
+      "contact_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_create_credit_note",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "type": "type",
+      "contact_id": "contact_id",
+      "date": "date",
+      "status": "status",
+      "line_amount_types": "line_amount_types",
+      "credit_note_number": "credit_note_number",
+      "reference": "reference",
+      "currency_code": "currency_code",
+      "branding_theme_id": "branding_theme_id",
+      "line_items": "line_items"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

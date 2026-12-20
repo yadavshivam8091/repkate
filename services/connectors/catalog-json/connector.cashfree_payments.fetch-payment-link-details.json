@@ -1,0 +1,103 @@
+{
+  "provider": "cashfree_payments",
+  "display_name": "Cashfree Payments",
+  "provider_description": "Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Cashfree Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "Cashfree Client Secret",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Cashfree Payments is a Payments platform. Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams. This connector enables you to integrate Cashfree Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.cashfree_payments.fetch-payment-link-details",
+  "version": "1",
+  "action": "fetch-payment-link-details",
+  "type": "action",
+  "category": "connector",
+  "description": "View all details and status of a payment link in Cashfree Payment Gateway",
+  "tags": [
+    "cashfree_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "sandbox",
+          "production"
+        ],
+        "description": "Choose the environment for API calls"
+      },
+      "link_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The payment link ID for which you want to view the details"
+      },
+      "request_id": {
+        "type": "string",
+        "description": "Request ID for the API call. Can be used to resolve tech issues"
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "UUID format idempotency key for request deduplication"
+      }
+    },
+    "required": [
+      "link_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cashfree_payments",
+    "action": "fetch-payment-link-details",
+    "input_map": {
+      "environment": "environment",
+      "link_id": "linkId",
+      "request_id": "requestId",
+      "idempotency_key": "idempotencyKey"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

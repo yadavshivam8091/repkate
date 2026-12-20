@@ -1,0 +1,89 @@
+{
+  "provider": "readwise",
+  "display_name": "Readwise",
+  "provider_description": "Save and retrieve your highlights from Readwise — your reading notes, all in one place.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Readwise is a Productivity platform. Save and retrieve your highlights from Readwise — your reading notes, all in one place. This connector enables you to integrate Readwise into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.readwise.get_highlights",
+  "version": "1",
+  "action": "get_highlights",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve your Readwise highlights, optionally filtered by book or date.",
+  "tags": [
+    "productivity",
+    "readwise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "book_id": {
+        "description": "The book or article to filter highlights by."
+      },
+      "updated_after": {
+        "type": "string",
+        "description": "Return only highlights updated after this date."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of highlights to return per page (max 1000)."
+      },
+      "page": {
+        "type": "number",
+        "description": "Which page of results to return (starts at 1)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "readwise",
+    "action": "get_highlights",
+    "input_map": {
+      "book_id": "book_id",
+      "updated_after": "updated_after",
+      "page_size": "page_size",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

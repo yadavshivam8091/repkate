@@ -1,0 +1,119 @@
+{
+  "provider": "lemon_squeezy",
+  "display_name": "Lemon Squeezy",
+  "provider_description": "Lemon Squeezy is a payment gateway for e-commerce and subscription-based businesses.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Lemon Squeezy is a Payments platform. Lemon Squeezy is a payment gateway for e-commerce and subscription-based businesses. This connector enables you to integrate Lemon Squeezy into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.lemon_squeezy.create_checkout",
+  "version": "1",
+  "action": "create_checkout",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a checkout URL for a specific Lemon Squeezy product variant.",
+  "tags": [
+    "lemon_squeezy"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "description": "The store the checkout belongs to."
+      },
+      "product_id": {
+        "description": "Select a product to filter the variant list below."
+      },
+      "variant_id": {
+        "description": "The product variant to create a checkout for."
+      },
+      "customer_email": {
+        "type": "string",
+        "description": "Pre-fill the customer email address on the checkout page."
+      },
+      "customer_name": {
+        "type": "string",
+        "description": "Pre-fill the customer name on the checkout page."
+      },
+      "custom_price": {
+        "type": "number",
+        "description": "Override the product price in the smallest currency unit (e.g. 999 = $9.99). Only works if custom prices are enabled on the variant."
+      },
+      "discount_code": {
+        "type": "string",
+        "description": "Pre-apply a discount code to the checkout."
+      },
+      "redirect_url": {
+        "type": "string",
+        "description": "URL to redirect the customer to after a successful purchase."
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "ISO 8601 datetime when this checkout URL expires (e.g. 2024-12-31T23:59:59Z). Leave empty for no expiry."
+      },
+      "custom_data": {
+        "description": "Key-value pairs of custom data to attach to the order (accessible via webhooks)."
+      }
+    },
+    "required": [
+      "store_id",
+      "variant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lemon_squeezy",
+    "action": "create_checkout",
+    "input_map": {
+      "store_id": "storeId",
+      "product_id": "productId",
+      "variant_id": "variantId",
+      "customer_email": "customerEmail",
+      "customer_name": "customerName",
+      "custom_price": "customPrice",
+      "discount_code": "discountCode",
+      "redirect_url": "redirectUrl",
+      "expires_at": "expiresAt",
+      "custom_data": "customData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

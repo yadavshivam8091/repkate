@@ -1,0 +1,127 @@
+{
+  "provider": "service_now",
+  "display_name": "ServiceNow",
+  "provider_description": "Enterprise IT service management platform for incident, change, and service request management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instance_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ServiceNow is a Forms & Surveys platform. Enterprise IT service management platform for incident, change, and service request management. This connector enables you to integrate ServiceNow into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.service_now.create_record",
+  "version": "1",
+  "action": "create_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new record in a specified table",
+  "tags": [
+    "productivity",
+    "service_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "description": "ServiceNow table to work with"
+      },
+      "fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Field names and values for the new record"
+      },
+      "sysparm_display_value": {
+        "type": "string",
+        "enum": [
+          "false",
+          "true",
+          "all"
+        ],
+        "description": "How to format the response data"
+      },
+      "sysparm_fields": {
+        "type": "array",
+        "items": {},
+        "description": "Specific fields to include in response (optional)"
+      },
+      "sysparm_input_display_value": {
+        "type": "boolean",
+        "description": "Treat input values as display names instead of IDs"
+      },
+      "sysparm_view": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "mobile",
+          "both"
+        ],
+        "description": "View context for returned fields"
+      }
+    },
+    "required": [
+      "table",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "service_now",
+    "action": "create_record",
+    "input_map": {
+      "table": "table",
+      "fields": "fields",
+      "sysparm_display_value": "sysparm_display_value",
+      "sysparm_fields": "sysparm_fields",
+      "sysparm_input_display_value": "sysparm_input_display_value",
+      "sysparm_view": "sysparm_view"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

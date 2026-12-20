@@ -1,0 +1,93 @@
+{
+  "provider": "jira_data_center",
+  "display_name": "Jira Data Center",
+  "provider_description": "Issue tracking and project management for Jira Data Center and Server",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Jira Data Center is a Project Management platform. Issue tracking and project management for Jira Data Center and Server. This connector enables you to integrate Jira Data Center into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.jira_data_center.create_issue",
+  "version": "1",
+  "action": "create_issue",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new issue in a project.",
+  "tags": [
+    "productivity",
+    "jira_data_center"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project ID or Key"
+      },
+      "issue_type_id": {
+        "description": "Issue Type"
+      },
+      "issue_fields": {
+        "description": "Fields"
+      }
+    },
+    "required": [
+      "project_id",
+      "issue_type_id",
+      "issue_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jira_data_center",
+    "action": "create_issue",
+    "input_map": {
+      "project_id": "projectId",
+      "issue_type_id": "issueTypeId",
+      "issue_fields": "issueFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

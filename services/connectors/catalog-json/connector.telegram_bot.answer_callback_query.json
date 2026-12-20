@@ -1,0 +1,99 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.answer_callback_query",
+  "version": "1",
+  "action": "answer_callback_query",
+  "type": "action",
+  "category": "connector",
+  "description": "Respond to a callback query sent by an inline keyboard button. Shows a notification or alert to the user.",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "callback_query_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier of the callback query. Available on `callback_query.id` in the New Callback Query trigger payload."
+      },
+      "text": {
+        "type": "string",
+        "description": "Text shown to the user. If not specified, nothing is shown (the spinner is just stopped)."
+      },
+      "show_alert": {
+        "type": "boolean",
+        "description": "If True, an alert dialog is shown instead of a notification at the top of the screen."
+      },
+      "url": {
+        "type": "string",
+        "description": "URL that will be opened by the user."
+      },
+      "cache_time": {
+        "type": "number",
+        "description": "The maximum amount of time in seconds the result of the callback query may be cached client-side."
+      }
+    },
+    "required": [
+      "callback_query_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "answer_callback_query",
+    "input_map": {
+      "callback_query_id": "callback_query_id",
+      "text": "text",
+      "show_alert": "show_alert",
+      "url": "url",
+      "cache_time": "cache_time"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,141 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.search_records",
+  "version": "1",
+  "action": "search_records",
+  "type": "action",
+  "category": "connector",
+  "description": "Find records where a field matches a value.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "search_field": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The exact name of the field to match against. Resolve names with Get Base Schema (Agent)."
+      },
+      "search_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The value to look for in the search field."
+      },
+      "match_mode": {
+        "type": "string",
+        "enum": [
+          "contains",
+          "exact"
+        ],
+        "description": "\"contains\" (default) does a case-sensitive substring match; \"exact\" requires the whole field to equal the value. Exact compares the field as text, so it also matches number and checkbox fields by their text value."
+      },
+      "view": {
+        "type": "string",
+        "description": "Optional view ID or name to restrict the search to."
+      },
+      "max_records": {
+        "type": "number",
+        "description": "Optional maximum number of matching records to return."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name",
+      "search_field",
+      "search_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Record Count"
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Record ID"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Fields"
+            }
+          }
+        },
+        "description": "Records"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "search_records",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "search_field": "search_field",
+      "search_value": "search_value",
+      "match_mode": "match_mode",
+      "view": "view",
+      "max_records": "max_records"
+    },
+    "output_map": {
+      "count": "count",
+      "records": "records"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

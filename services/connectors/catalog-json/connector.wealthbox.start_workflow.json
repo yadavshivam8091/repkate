@@ -1,0 +1,110 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.start_workflow",
+  "version": "1",
+  "action": "start_workflow",
+  "type": "action",
+  "category": "connector",
+  "description": "Triggers a workflow template on a contact/project/opportunity. Automate multi-step sequences based on CRM events.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workflow_template": {
+        "description": "Select the workflow template to trigger"
+      },
+      "linked_type": {
+        "type": "string",
+        "enum": [
+          "Contact",
+          "Project",
+          "Opportunity"
+        ],
+        "description": "What type of record to link this workflow to"
+      },
+      "linked_record": {
+        "description": "Select the record to link this workflow to"
+      },
+      "label": {
+        "type": "string",
+        "description": "A short name for the workflow (e.g., \"Onboard a new client to the firm\")"
+      },
+      "starts_at": {
+        "type": "string",
+        "description": "When you want the workflow to start (optional, defaults to now)"
+      },
+      "visible_to": {
+        "description": "Select who can view this workflow"
+      },
+      "workflow_milestones": {
+        "description": "Add milestones to this workflow"
+      }
+    },
+    "required": [
+      "workflow_template",
+      "linked_type",
+      "linked_record"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "start_workflow",
+    "input_map": {
+      "workflow_template": "workflow_template",
+      "linked_type": "linked_type",
+      "linked_record": "linked_record",
+      "label": "label",
+      "starts_at": "starts_at",
+      "visible_to": "visible_to",
+      "workflow_milestones": "workflow_milestones"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

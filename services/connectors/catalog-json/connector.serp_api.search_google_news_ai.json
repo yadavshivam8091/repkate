@@ -1,0 +1,137 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_news_ai",
+  "version": "1",
+  "action": "search_google_news_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Search Google News for recent articles matching a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The news search query, e.g. \"renewable energy policy\"."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\", \"fr\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\", \"de\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "news_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                },
+                "date": {
+                  "description": "Date"
+                },
+                "iso_date": {
+                  "type": "string",
+                  "description": "ISO Date"
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "description": "Source Name"
+                    },
+                    "icon": {
+                      "description": "Source Icon"
+                    }
+                  },
+                  "description": "Source"
+                }
+              }
+            },
+            "description": "News"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_news_ai",
+    "input_map": {
+      "query": "query",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

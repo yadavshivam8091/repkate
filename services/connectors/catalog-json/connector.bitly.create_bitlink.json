@@ -1,0 +1,129 @@
+{
+  "provider": "bitly",
+  "display_name": "Bitly",
+  "provider_description": "URL shortening and link management platform with analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Bitly is a Developer Tools platform. URL shortening and link management platform with analytics. This connector enables you to integrate Bitly into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.bitly.create_bitlink",
+  "version": "1",
+  "action": "create_bitlink",
+  "type": "action",
+  "category": "connector",
+  "description": "Shorten a long URL with optional customization.",
+  "tags": [
+    "marketing",
+    "bitly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "long_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL to shorten (must include http:// or https://)."
+      },
+      "group_guid": {
+        "description": "The group where the item will be managed."
+      },
+      "domain": {
+        "description": "Domain to use for the Bitlink."
+      },
+      "title": {
+        "type": "string",
+        "description": "Custom title for the Bitlink."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to apply to the Bitlink."
+      },
+      "force_new_link": {
+        "type": "boolean",
+        "description": "Create new link even if one exists for this URL."
+      },
+      "app_id": {
+        "type": "string",
+        "description": "Mobile app identifier (e.g., com.yourapp.name)."
+      },
+      "app_uri_path": {
+        "type": "string",
+        "description": "Path within the mobile app (e.g., /product/123)."
+      },
+      "install_url": {
+        "type": "string",
+        "description": "URL where users can install the mobile app."
+      },
+      "install_type": {
+        "type": "string",
+        "enum": [
+          "no_install",
+          "auto_install",
+          "promote_install"
+        ],
+        "description": "How to handle app installation."
+      }
+    },
+    "required": [
+      "long_url",
+      "group_guid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bitly",
+    "action": "create_bitlink",
+    "input_map": {
+      "long_url": "long_url",
+      "group_guid": "group_guid",
+      "domain": "domain",
+      "title": "title",
+      "tags": "tags",
+      "force_new_link": "force_new_link",
+      "app_id": "app_id",
+      "app_uri_path": "app_uri_path",
+      "install_url": "install_url",
+      "install_type": "install_type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

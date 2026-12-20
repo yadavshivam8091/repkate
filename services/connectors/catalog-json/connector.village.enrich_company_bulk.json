@@ -1,0 +1,99 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.enrich_company_bulk",
+  "version": "1",
+  "action": "enrich_company_bulk",
+  "type": "action",
+  "category": "connector",
+  "description": "Get detailed information for up to 10 companies in a single request. Each result contains either company data or an error.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "identifiers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "identifierType": {
+              "type": "string",
+              "enum": [
+                "domain",
+                "linkedin_url",
+                "url"
+              ],
+              "description": "Identifier Type"
+            },
+            "identifierValue": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Identifier Value"
+            }
+          },
+          "required": [
+            "identifierType",
+            "identifierValue"
+          ]
+        },
+        "description": "Up to 10 companies to look up. Each row specifies an identifier type and value."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "enrich_company_bulk",
+    "input_map": {
+      "identifiers": "identifiers"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

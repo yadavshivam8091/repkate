@@ -1,0 +1,193 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_get_productivity_stats",
+  "version": "1",
+  "action": "todoist_get_productivity_stats",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the authenticated user's Todoist productivity statistics.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "completed_count": {
+        "type": "number",
+        "description": "Total Completed Count"
+      },
+      "karma": {
+        "type": "number",
+        "description": "Karma"
+      },
+      "karma_trend": {
+        "description": "Karma Trend"
+      },
+      "karma_last_update": {
+        "type": "number",
+        "description": "Karma Last Update"
+      },
+      "goals": {
+        "type": "object",
+        "properties": {
+          "daily_goal": {
+            "type": "number",
+            "description": "Daily Goal"
+          },
+          "weekly_goal": {
+            "type": "number",
+            "description": "Weekly Goal"
+          },
+          "current_daily_streak": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "number",
+                "description": "Count"
+              },
+              "start": {
+                "type": "string",
+                "description": "Start"
+              },
+              "end": {
+                "type": "string",
+                "description": "End"
+              }
+            },
+            "description": "Current Daily Streak"
+          },
+          "current_weekly_streak": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "number",
+                "description": "Count"
+              },
+              "start": {
+                "type": "string",
+                "description": "Start"
+              },
+              "end": {
+                "type": "string",
+                "description": "End"
+              }
+            },
+            "description": "Current Weekly Streak"
+          }
+        },
+        "description": "Goals"
+      },
+      "days_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "Date"
+            },
+            "total_completed": {
+              "type": "number",
+              "description": "Total Completed"
+            }
+          }
+        },
+        "description": "Daily Breakdown"
+      },
+      "week_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "From"
+            },
+            "to": {
+              "type": "string",
+              "description": "To"
+            },
+            "total_completed": {
+              "type": "number",
+              "description": "Total Completed"
+            }
+          }
+        },
+        "description": "Weekly Breakdown"
+      },
+      "karma_graph_data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "Date"
+            },
+            "karma_avg": {
+              "type": "number",
+              "description": "Karma Average"
+            }
+          }
+        },
+        "description": "Karma Graph"
+      },
+      "project_colors": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Project Colors"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_get_productivity_stats",
+    "input_map": {},
+    "output_map": {
+      "completed_count": "completed_count",
+      "karma": "karma",
+      "karma_trend": "karma_trend",
+      "karma_last_update": "karma_last_update",
+      "goals": "goals",
+      "days_items": "days_items",
+      "week_items": "week_items",
+      "karma_graph_data": "karma_graph_data",
+      "project_colors": "project_colors"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,97 @@
+{
+  "provider": "discord",
+  "display_name": "Discord",
+  "provider_description": "Instant messaging and VoIP social platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Discord is a Communication platform. Instant messaging and VoIP social platform. This connector enables you to integrate Discord into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.discord.send_message_with_bot",
+  "version": "1",
+  "action": "send_message_with_bot",
+  "type": "action",
+  "category": "connector",
+  "description": "Send messages via bot to any channel or thread you want, with an optional file attachment.",
+  "tags": [
+    "communication",
+    "discord"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel_id": {
+        "description": "List of channels"
+      },
+      "message": {
+        "type": "string",
+        "description": "Message content to send."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Optional file to send with the message."
+            }
+          }
+        },
+        "description": "Attachments"
+      }
+    },
+    "required": [
+      "channel_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "discord",
+    "action": "sendMessageWithBot",
+    "input_map": {
+      "channel_id": "channel_id",
+      "message": "message",
+      "files": "files"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

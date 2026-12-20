@@ -1,0 +1,111 @@
+{
+  "provider": "whatsapp",
+  "display_name": "WhatsApp Business",
+  "provider_description": "Manage your WhatsApp business account",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "System User Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "business_account_id",
+          "label": "Business Account ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "WhatsApp Business is a Communication platform. Manage your WhatsApp business account. This connector enables you to integrate WhatsApp Business into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.whatsapp.send_media",
+  "version": "1",
+  "action": "send_media",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a media message through WhatsApp",
+  "tags": [
+    "whatsapp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone_number_id": {
+        "description": "Phone number ID that will be used to send the message."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The recipient of the message"
+      },
+      "type": {
+        "description": "The type of media to send"
+      },
+      "media": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the media to send"
+      },
+      "caption": {
+        "type": "string",
+        "description": "A caption for the media"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Filename of the document to send"
+      }
+    },
+    "required": [
+      "phone_number_id",
+      "to",
+      "type",
+      "media"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "whatsapp",
+    "action": "sendMedia",
+    "input_map": {
+      "phone_number_id": "phone_number_id",
+      "to": "to",
+      "type": "type",
+      "media": "media",
+      "caption": "caption",
+      "filename": "filename"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

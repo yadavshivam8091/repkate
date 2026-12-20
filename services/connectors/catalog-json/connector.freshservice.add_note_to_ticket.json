@@ -1,0 +1,95 @@
+{
+  "provider": "freshservice",
+  "display_name": "Freshservice",
+  "provider_description": "IT service management software for ticketing, asset management, and IT operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Freshservice Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Freshservice is a Customer Support platform. IT service management software for ticketing, asset management, and IT operations. This connector enables you to integrate Freshservice into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.freshservice.add_note_to_ticket",
+  "version": "1",
+  "action": "add_note_to_ticket",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a private or public note to an existing ticket.",
+  "tags": [
+    "customer_support",
+    "freshservice"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "description": "Ticket"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the note. HTML is supported."
+      },
+      "private": {
+        "type": "boolean",
+        "description": "If checked, the note is only visible to agents. If unchecked, the requester can also see it."
+      }
+    },
+    "required": [
+      "ticket_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "freshservice",
+    "action": "add_note_to_ticket",
+    "input_map": {
+      "ticket_id": "ticket_id",
+      "body": "body",
+      "private": "private"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

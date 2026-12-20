@@ -1,0 +1,109 @@
+{
+  "provider": "telnyx",
+  "display_name": "Telnyx",
+  "provider_description": "Telecom API platform for SMS messaging, voice calls, and messaging webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Telnyx is a SMS & Telephony platform. Telecom API platform for SMS messaging, voice calls, and messaging webhooks. This connector enables you to integrate Telnyx into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.telnyx.make_call",
+  "version": "1",
+  "action": "make_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Initiate an outbound call using the Telnyx Call Control API.",
+  "tags": [
+    "communication",
+    "developer_tools",
+    "telnyx"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "connection_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Telnyx Call Control Application ID (formerly connection ID) used to place the call."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The caller ID number in E.164 format."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The destination number or SIP URI."
+      },
+      "audio_url": {
+        "type": "string",
+        "description": "Optional WAV or MP3 URL to play when the call is answered."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "Optional URL that overrides the default Telnyx webhook destination for this call."
+      },
+      "timeout_secs": {
+        "type": "number",
+        "description": "How long to let the destination ring before timing out."
+      }
+    },
+    "required": [
+      "connection_id",
+      "from",
+      "to"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telnyx",
+    "action": "make_call",
+    "input_map": {
+      "connection_id": "connection_id",
+      "from": "from",
+      "to": "to",
+      "audio_url": "audio_url",
+      "webhook_url": "webhook_url",
+      "timeout_secs": "timeout_secs"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

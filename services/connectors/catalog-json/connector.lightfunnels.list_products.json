@@ -1,0 +1,82 @@
+{
+  "provider": "lightfunnels",
+  "display_name": "Lightfunnels",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.lightfunnels.com/admin/oauth",
+        "token_url": "https://services.lightfunnels.com/oauth/access",
+        "scopes": [
+          "products,orders,customers,funnels"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Lightfunnels is a CRM platform. This connector enables you to integrate Lightfunnels into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.lightfunnels.list_products",
+  "version": "1",
+  "action": "list_products",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a list of all products",
+  "tags": [
+    "sales_and_crm",
+    "commerce",
+    "lightfunnels"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first": {
+        "type": "number",
+        "description": "Number of products to retrieve (default: 10)"
+      },
+      "after": {
+        "type": "string",
+        "description": "Cursor for pagination (optional)"
+      },
+      "query": {
+        "type": "string",
+        "description": "Filter query (e.g., \"order_by:id order_dir:desc last_month\")"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lightfunnels",
+    "action": "list_products",
+    "input_map": {
+      "first": "first",
+      "after": "after",
+      "query": "query"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,157 @@
+{
+  "provider": "bexio",
+  "display_name": "Bexio",
+  "provider_description": "Swiss business software for accounting, invoicing, and project management",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/auth",
+        "token_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "contact_show",
+          "contact_edit",
+          "article_show",
+          "article_edit",
+          "kb_invoice_show",
+          "kb_invoice_edit",
+          "kb_offer_show",
+          "kb_offer_edit",
+          "kb_order_show",
+          "kb_order_edit",
+          "project_show",
+          "project_edit",
+          "task_show",
+          "monitoring_edit",
+          "accounting",
+          "file"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Bexio is a Project Management platform. Swiss business software for accounting, invoicing, and project management. This connector enables you to integrate Bexio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.bexio.create_time_tracking",
+  "version": "1",
+  "action": "create_time_tracking",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new timesheet entry",
+  "tags": [
+    "business_intelligence",
+    "bexio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "description": "User for this timesheet entry"
+      },
+      "status_id": {
+        "description": "Timesheet status"
+      },
+      "client_service_id": {
+        "description": "Business activity/client service"
+      },
+      "text": {
+        "type": "string",
+        "description": "Description of the work performed"
+      },
+      "allowable_bill": {
+        "type": "boolean",
+        "description": "Whether this time is billable"
+      },
+      "charge": {
+        "type": "string",
+        "description": "Charge amount"
+      },
+      "contact_id": {
+        "description": "Contact associated with this timesheet"
+      },
+      "sub_contact_id": {
+        "description": "Sub contact (optional)"
+      },
+      "pr_project_id": {
+        "description": "Project associated with this timesheet"
+      },
+      "pr_package_id": {
+        "type": "number",
+        "description": "Project package ID"
+      },
+      "pr_milestone_id": {
+        "type": "number",
+        "description": "Project milestone ID"
+      },
+      "estimated_time": {
+        "type": "string",
+        "description": "Estimated time (format: HH:MM)"
+      },
+      "tracking_type": {
+        "type": "string",
+        "enum": [
+          "duration",
+          "range"
+        ],
+        "description": "Type of time tracking"
+      },
+      "tracking_details": {
+        "description": "Time tracking details"
+      }
+    },
+    "required": [
+      "user_id",
+      "client_service_id",
+      "tracking_details"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bexio",
+    "action": "create_time_tracking",
+    "input_map": {
+      "user_id": "user_id",
+      "status_id": "status_id",
+      "client_service_id": "client_service_id",
+      "text": "text",
+      "allowable_bill": "allowable_bill",
+      "charge": "charge",
+      "contact_id": "contact_id",
+      "sub_contact_id": "sub_contact_id",
+      "pr_project_id": "pr_project_id",
+      "pr_package_id": "pr_package_id",
+      "pr_milestone_id": "pr_milestone_id",
+      "estimated_time": "estimated_time",
+      "tracking_type": "tracking_type",
+      "tracking_details": "tracking_details"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_inbound_lead_routing",
+  "version": "1.1.0",
+  "name": "HubSpot Form Lead Routing by Territory",
+  "inputs": [
+    {
+      "name": "form_id",
+      "type": "string",
+      "required": true,
+      "label": "HubSpot form",
+      "description": "The form this watches."
+    },
+    {
+      "name": "icp",
+      "type": "string",
+      "required": true,
+      "label": "What a good lead looks like",
+      "description": "Industries, order sizes and regions worth prioritising. This is what the score is measured against."
+    },
+    {
+      "name": "territory_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Territory spreadsheet",
+      "description": "Needs columns: region, rep, rep_phone. Leave the region blank on one row and that row becomes the catch-all for anywhere unmatched."
+    },
+    {
+      "name": "territory_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding your coverage map."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "form_filled",
+      "capabilityRef": "connector.hubspot.new-form-submission",
+      "input": {
+        "form_id": "{{$.inputs.form_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_score",
+      "capabilityRef": "agent.lead.score",
+      "name": "Score the lead against your ideal customer",
+      "purpose": "A salesperson working an unranked list is slowest on exactly the leads that were worth calling first.",
+      "input": {
+        "lead": {
+          "submission": "{{$.steps.form_filled.output.result}}"
+        },
+        "criteria": {
+          "icp": "{{$.inputs.icp}}"
+        }
+      },
+      "next": "s_territory",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_territory",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your territory map",
+      "purpose": "Who covers where is your own decision, not something any system holds, so it is read from the sheet you already keep.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.territory_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.territory_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_route",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_route",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Pick the salesperson who covers that area",
+      "purpose": "The lead is assigned the minute it arrives instead of in the weekly meeting, which is where inbound leads go cold.",
+      "input": {
+        "expression": "(\n  $raw := $type(territory) = 'array' ? territory : territory.rows;\n  $rules := $map($raw, function($r) { $exists($r.values) ? $r.values : $r });\n  $s := $exists(submission.properties) ? submission.properties : submission;\n  $where := $lowercase($string(\n    $exists($s.state) ? $s.state\n      : ($exists($s.city) ? $s.city\n      : ($exists($s.region) ? $s.region : \"\"))));\n  $hit := $rules[$exists(region) and $string(region) != \"\"\n                 and $contains($where, $lowercase($string(region)))][0];\n  $catch := $rules[$not($exists(region)) or $string(region) = \"\"][0];\n  $string($exists($hit.rep_phone) ? $hit.rep_phone\n          : ($exists($catch.rep_phone) ? $catch.rep_phone : \"\"))\n)",
+        "data": {
+          "territory": "{{$.steps.s_territory.output.rows}}",
+          "submission": "{{$.steps.form_filled.output.result}}"
+        }
+      },
+      "next": "s_rep",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rep",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Put the lead on that salesperson's phone",
+      "purpose": "Minutes, not the next standup. The buyer who filled your form is filling your competitors' forms today.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_route.output.result}}",
+        "text": "New enquiry from your area, just came in on the website form.\n\nScore: {{$.steps.s_score.output.score}} out of 100 ({{$.steps.s_score.output.band}})\nWhy: {{$.steps.s_score.output.reason}}\nDo this next: {{$.steps.s_score.output.next_action}}\n\nThe full form answers are on the contact in HubSpot. Please call before the day is out."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "score": "{{$.steps.s_score.output.score}}",
+    "band": "{{$.steps.s_score.output.band}}",
+    "next_action": "{{$.steps.s_score.output.next_action}}",
+    "routed_to": "{{$.steps.s_route.output.result}}"
+  }
+}

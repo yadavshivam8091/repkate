@@ -1,0 +1,97 @@
+{
+  "provider": "bokio",
+  "display_name": "Bokio",
+  "provider_description": "Bokio is an accounting software platform which offers digital bookkeeping, invoicing, and financial management tools to help simplify accounting processes.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "company_id",
+          "label": "Company ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "company_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Bokio is a Finance & Accounting platform. Bokio is an accounting software platform which offers digital bookkeeping, invoicing, and financial management tools to help simplify accounting processes. This connector enables you to integrate Bokio into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.bokio.add_line_item_to_invoice",
+  "version": "1",
+  "action": "add_line_item_to_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a line item to an existing draft invoice",
+  "tags": [
+    "accounting",
+    "bokio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_id": {
+        "description": "Select the invoice"
+      },
+      "item_type": {
+        "type": "string",
+        "enum": [
+          "salesItem",
+          "descriptionOnlyItem"
+        ],
+        "description": "Type of the item"
+      },
+      "dynamic_props": {
+        "description": "Configure item details based on item type"
+      }
+    },
+    "required": [
+      "invoice_id",
+      "item_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bokio",
+    "action": "addLineItemToInvoice",
+    "input_map": {
+      "invoice_id": "invoiceId",
+      "item_type": "itemType",
+      "dynamic_props": "dynamicProps"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

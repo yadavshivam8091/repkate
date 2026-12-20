@@ -1,0 +1,96 @@
+{
+  "provider": "wufoo",
+  "display_name": "Wufoo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wufoo is a Forms & Surveys platform. This connector enables you to integrate Wufoo into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wufoo.find-form",
+  "version": "1",
+  "action": "find-form",
+  "type": "action",
+  "category": "connector",
+  "description": "Get details about a Wufoo form including settings, entry counts, and metadata.",
+  "tags": [
+    "wufoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_identifier": {
+        "description": "Select a Wufoo form to work with."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "xml"
+        ],
+        "description": "Choose the format for the API response. JSON is recommended for most integrations."
+      },
+      "include_today_count": {
+        "type": "boolean",
+        "description": "Include the number of entries submitted today in the response. Useful for daily analytics and monitoring."
+      }
+    },
+    "required": [
+      "form_identifier"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wufoo",
+    "action": "find-form",
+    "input_map": {
+      "form_identifier": "formIdentifier",
+      "format": "format",
+      "include_today_count": "includeTodayCount"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

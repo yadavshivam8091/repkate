@@ -1,0 +1,76 @@
+{
+  "provider": "azure_ad",
+  "display_name": "Azure Active Directory",
+  "provider_description": "Manage users, groups, and licenses in Microsoft Entra ID (Azure AD) via Microsoft Graph.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+        "scopes": [
+          "{permissions}"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "Azure Active Directory is a Security & Identity platform. Manage users, groups, and licenses in Microsoft Entra ID (Azure AD) via Microsoft Graph. This connector enables you to integrate Azure Active Directory into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.azure_ad.list_users",
+  "version": "1",
+  "action": "list_users",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists users in the directory. Supports optional filter and top (page size).",
+  "tags": [
+    "sales_and_crm",
+    "azure_ad"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "top": {
+        "type": "number",
+        "description": "Maximum number of users to return (1–999). Default 100."
+      },
+      "filter": {
+        "type": "string",
+        "description": "OData filter (e.g. startswith(displayName,'A')). Optional."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_ad",
+    "action": "list_users",
+    "input_map": {
+      "top": "top",
+      "filter": "filter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

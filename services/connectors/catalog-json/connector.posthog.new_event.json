@@ -1,0 +1,94 @@
+{
+  "provider": "posthog",
+  "display_name": "PostHog",
+  "provider_description": "Open-source product analytics",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_api_key",
+          "label": "Personal API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "project_id",
+          "label": "Project ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_host",
+          "label": "API Host",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "ingestion_host",
+          "label": "Ingestion Host",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "PostHog is a Analytics platform. Open-source product analytics. This connector enables you to integrate PostHog into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.posthog.new_event",
+  "version": "1",
+  "action": "new_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new event is captured in PostHog",
+  "tags": [
+    "business_intelligence",
+    "posthog"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_name": {
+        "type": "string",
+        "description": "Filter by specific event name (leave empty for all events)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "posthog",
+    "action": "new_event",
+    "input_map": {
+      "event_name": "event_name"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

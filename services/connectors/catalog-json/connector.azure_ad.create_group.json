@@ -1,0 +1,97 @@
+{
+  "provider": "azure_ad",
+  "display_name": "Azure Active Directory",
+  "provider_description": "Manage users, groups, and licenses in Microsoft Entra ID (Azure AD) via Microsoft Graph.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+        "scopes": [
+          "{permissions}"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "Azure Active Directory is a Security & Identity platform. Manage users, groups, and licenses in Microsoft Entra ID (Azure AD) via Microsoft Graph. This connector enables you to integrate Azure Active Directory into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.azure_ad.create_group",
+  "version": "1",
+  "action": "create_group",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new group in Azure Active Directory.",
+  "tags": [
+    "sales_and_crm",
+    "azure_ad"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "display_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The display name of the group."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description for the group."
+      },
+      "mail_nickname": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Mail alias (e.g. \"team-alpha\"). Used for mail-enabled groups; must be unique."
+      },
+      "mail_enabled": {
+        "type": "boolean",
+        "description": "Set to true for a mail-enabled security or Microsoft 365 group."
+      },
+      "security_enabled": {
+        "type": "boolean",
+        "description": "Set to true for a security group."
+      }
+    },
+    "required": [
+      "display_name",
+      "mail_nickname"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_ad",
+    "action": "create_group",
+    "input_map": {
+      "display_name": "displayName",
+      "description": "description",
+      "mail_nickname": "mailNickname",
+      "mail_enabled": "mailEnabled",
+      "security_enabled": "securityEnabled"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

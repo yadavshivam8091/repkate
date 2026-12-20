@@ -1,0 +1,153 @@
+{
+  "provider": "google_sheets",
+  "display_name": "Google Sheets",
+  "provider_description": "Create, edit, and collaborate on spreadsheets online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Sheets is a Productivity platform. Create, edit, and collaborate on spreadsheets online. This connector enables you to integrate Google Sheets into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_sheets.find-or-create-worksheet",
+  "version": "1",
+  "action": "find-or-create-worksheet",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up a worksheet by title in a spreadsheet; if not found, create it with optional headers.",
+  "tags": [
+    "productivity",
+    "google_sheets"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Turn this on to also see spreadsheets from Shared Drives."
+      },
+      "spreadsheet_id": {
+        "description": "The spreadsheet to look in."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title to look up. The match is exact and case-sensitive."
+      },
+      "headers": {
+        "type": "array",
+        "items": {},
+        "description": "Column headers to add to the new worksheet if it has to be created."
+      }
+    },
+    "required": [
+      "spreadsheet_id",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean",
+        "description": "Found"
+      },
+      "created": {
+        "type": "boolean",
+        "description": "Created"
+      },
+      "worksheet": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Title"
+          },
+          "sheetId": {
+            "description": "Sheet ID"
+          },
+          "index": {
+            "type": "number",
+            "description": "Index"
+          },
+          "sheetType": {
+            "description": "Sheet Type"
+          },
+          "gridProperties": {
+            "type": "object",
+            "properties": {
+              "rowCount": {
+                "type": "number",
+                "description": "Row Count"
+              },
+              "columnCount": {
+                "type": "number",
+                "description": "Column Count"
+              }
+            },
+            "description": "Grid Properties"
+          }
+        },
+        "description": "Worksheet"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_sheets",
+    "action": "find-or-create-worksheet",
+    "input_map": {
+      "include_team_drives": "includeTeamDrives",
+      "spreadsheet_id": "spreadsheetId",
+      "title": "title",
+      "headers": "headers"
+    },
+    "output_map": {
+      "found": "found",
+      "created": "created",
+      "worksheet": "worksheet"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

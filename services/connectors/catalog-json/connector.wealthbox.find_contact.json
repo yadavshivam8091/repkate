@@ -1,0 +1,187 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.find_contact",
+  "version": "1",
+  "action": "find_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Locate a contact by name, email, phone, or advanced filters. Comprehensive contact search with dynamic filtering options.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Search by name (supports partial matches across prefix, first, middle, last, suffix, nickname, and full name for households/companies)"
+      },
+      "email": {
+        "type": "string",
+        "description": "Search by email address"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Search by phone number (delimiters like -, (), will be stripped automatically)"
+      },
+      "contact_id": {
+        "type": "number",
+        "description": "Search by specific contact ID (most precise search)"
+      },
+      "external_unique_id": {
+        "type": "string",
+        "description": "Search by external unique identifier"
+      },
+      "contact_type": {
+        "type": "string",
+        "enum": [
+          "Client",
+          "Past Client",
+          "Prospect",
+          "Vendor",
+          "Organization"
+        ],
+        "description": "Filter by contact type"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "person",
+          "household",
+          "organization",
+          "trust"
+        ],
+        "description": "Filter by entity type"
+      },
+      "household_title": {
+        "type": "string",
+        "enum": [
+          "Head",
+          "Spouse",
+          "Partner",
+          "Child",
+          "Grandchild",
+          "Parent",
+          "Grandparent",
+          "Sibling",
+          "Other",
+          "Dependent"
+        ],
+        "description": "Filter by household title (only applies to household members)"
+      },
+      "tags_filter": {
+        "type": "array",
+        "items": {},
+        "description": "Filter contacts by tags"
+      },
+      "active": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false",
+          ""
+        ],
+        "description": "Filter by active status"
+      },
+      "include_deleted": {
+        "type": "boolean",
+        "description": "Include contacts that have been deleted"
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "Only return contacts updated on or after this date/time"
+      },
+      "updated_before": {
+        "type": "string",
+        "description": "Only return contacts updated on or before this date/time"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "recent",
+          "created",
+          "updated",
+          "asc",
+          "desc"
+        ],
+        "description": "How to order the results"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of contacts to return (default: 50, max: 1000)"
+      },
+      "return_single_result": {
+        "type": "boolean",
+        "description": "If checked, returns only the first matching contact. If unchecked, returns all matching contacts."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "find_contact",
+    "input_map": {
+      "name": "name",
+      "email": "email",
+      "phone": "phone",
+      "contact_id": "contact_id",
+      "external_unique_id": "external_unique_id",
+      "contact_type": "contact_type",
+      "type": "type",
+      "household_title": "household_title",
+      "tags_filter": "tags_filter",
+      "active": "active",
+      "include_deleted": "include_deleted",
+      "updated_since": "updated_since",
+      "updated_before": "updated_before",
+      "order": "order",
+      "limit": "limit",
+      "return_single_result": "return_single_result"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

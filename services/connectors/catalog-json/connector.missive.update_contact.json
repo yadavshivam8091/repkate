@@ -1,0 +1,249 @@
+{
+  "provider": "missive",
+  "display_name": "Missive",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Missive is a Communication platform. This connector enables you to integrate Missive into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.missive.update_contact",
+  "version": "1",
+  "action": "update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Modify fields for an existing contact",
+  "tags": [
+    "communication",
+    "sales_and_crm",
+    "missive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_book": {
+        "description": "Select the contact book where the contact will be created"
+      },
+      "contact_id": {
+        "description": "Select the contact to update"
+      },
+      "move_to_contact_book": {
+        "description": "Move contact to a different contact book (optional)"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First name of the contact"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last name of the contact"
+      },
+      "middle_name": {
+        "type": "string",
+        "description": "Middle name of the contact"
+      },
+      "phonetic_first_name": {
+        "type": "string",
+        "description": "Phonetic spelling of the first name"
+      },
+      "phonetic_last_name": {
+        "type": "string",
+        "description": "Phonetic spelling of the last name"
+      },
+      "phonetic_middle_name": {
+        "type": "string",
+        "description": "Phonetic spelling of the middle name"
+      },
+      "prefix": {
+        "type": "string",
+        "description": "Name prefix (e.g., Mr., Mrs., Dr.)"
+      },
+      "suffix": {
+        "type": "string",
+        "description": "Name suffix (e.g., Jr., Sr., III)"
+      },
+      "nickname": {
+        "type": "string",
+        "description": "Nickname for the contact"
+      },
+      "file_as": {
+        "type": "string",
+        "description": "How the contact should be filed/sorted"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Additional notes about the contact"
+      },
+      "starred": {
+        "type": "boolean",
+        "description": "Whether the contact should be starred"
+      },
+      "gender": {
+        "type": "string",
+        "enum": [
+          "Male",
+          "Female",
+          "Other"
+        ],
+        "description": "Gender of the contact"
+      },
+      "infos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "email",
+                "phone_number",
+                "twitter",
+                "facebook",
+                "physical_address",
+                "url",
+                "custom"
+              ],
+              "description": "Type of contact information"
+            },
+            "label": {
+              "type": "string",
+              "enum": [
+                "home",
+                "work",
+                "personal",
+                "mobile",
+                "main",
+                "home_fax",
+                "work_fax",
+                "other_fax",
+                "pager",
+                "homepage",
+                "profile",
+                "blog",
+                "other"
+              ],
+              "description": "Label for this contact information"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The actual contact information value"
+            },
+            "custom_label": {
+              "type": "string",
+              "description": "Custom label value (use only if label is \"other\")"
+            },
+            "street": {
+              "type": "string",
+              "description": "Street address (for physical address)"
+            },
+            "extended_address": {
+              "type": "string",
+              "description": "Extended address (e.g., apartment, suite)"
+            },
+            "city": {
+              "type": "string",
+              "description": "City (for physical address)"
+            },
+            "region": {
+              "type": "string",
+              "description": "Region or state (for physical address)"
+            },
+            "postal_code": {
+              "type": "string",
+              "description": "Postal code (for physical address)"
+            },
+            "po_box": {
+              "type": "string",
+              "description": "PO Box (for physical address)"
+            },
+            "country": {
+              "type": "string",
+              "description": "Country (for physical address)"
+            },
+            "name": {
+              "type": "string",
+              "description": "Facebook user name (for facebook type)"
+            }
+          },
+          "required": [
+            "kind",
+            "label",
+            "value"
+          ]
+        },
+        "description": "Email addresses, phone numbers, and other contact information. Note: When updating infos, all existing infos will be replaced with the ones provided here."
+      },
+      "memberships": {
+        "description": "Organizations and groups the contact belongs to. Note: When updating memberships, all existing memberships will be replaced with the ones provided here."
+      }
+    },
+    "required": [
+      "contact_book",
+      "contact_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "missive",
+    "action": "update_contact",
+    "input_map": {
+      "contact_book": "contact_book",
+      "contact_id": "contact_id",
+      "move_to_contact_book": "move_to_contact_book",
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "middle_name": "middle_name",
+      "phonetic_first_name": "phonetic_first_name",
+      "phonetic_last_name": "phonetic_last_name",
+      "phonetic_middle_name": "phonetic_middle_name",
+      "prefix": "prefix",
+      "suffix": "suffix",
+      "nickname": "nickname",
+      "file_as": "file_as",
+      "notes": "notes",
+      "starred": "starred",
+      "gender": "gender",
+      "infos": "infos",
+      "memberships": "memberships"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

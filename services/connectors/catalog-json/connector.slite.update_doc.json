@@ -1,0 +1,114 @@
+{
+  "provider": "slite",
+  "display_name": "Slite",
+  "provider_description": "Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Slite is a Productivity platform. Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs. This connector enables you to integrate Slite into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.slite.update_doc",
+  "version": "1",
+  "action": "update_doc",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a specific part (tile) of a doc. Fields you leave blank are kept unchanged.",
+  "tags": [
+    "productivity",
+    "slite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "note_id": {
+        "description": "Start typing to search your docs by title."
+      },
+      "tile_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The block to update. In Slite, hover an empty line, open its menu, and choose \"Copy block id\"."
+      },
+      "title": {
+        "type": "string",
+        "description": "New header text for the tile."
+      },
+      "content": {
+        "type": "string",
+        "description": "New Markdown content for the tile."
+      },
+      "url": {
+        "type": "string",
+        "description": "An external link for the tile."
+      },
+      "icon_url": {
+        "type": "string",
+        "description": "An icon to display on the tile."
+      },
+      "status_label": {
+        "type": "string",
+        "description": "Text for the tile status badge."
+      },
+      "status_color": {
+        "type": "string",
+        "description": "Status badge color as a hex code, e.g. #2F80ED."
+      }
+    },
+    "required": [
+      "note_id",
+      "tile_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slite",
+    "action": "update_doc",
+    "input_map": {
+      "note_id": "note_id",
+      "tile_id": "tile_id",
+      "title": "title",
+      "content": "content",
+      "url": "url",
+      "icon_url": "icon_url",
+      "status_label": "status_label",
+      "status_color": "status_color"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

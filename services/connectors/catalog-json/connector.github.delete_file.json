@@ -1,0 +1,214 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.delete_file",
+  "version": "1",
+  "action": "delete_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Deletes a file from a repository via a commit.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "File path to delete (e.g. \"docs/old.md\")."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Commit Message"
+      },
+      "sha": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The file's current blob sha — obtain it via Get File Content first."
+      },
+      "branch": {
+        "type": "string",
+        "description": "Branch to commit to (defaults to the default branch)."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "path",
+      "message",
+      "sha"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Name"
+          },
+          "path": {
+            "description": "Path"
+          },
+          "sha": {
+            "description": "SHA"
+          },
+          "size": {
+            "description": "Size"
+          },
+          "type": {
+            "description": "Type"
+          },
+          "html_url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "download_url": {
+            "type": "string",
+            "description": "Download URL"
+          }
+        },
+        "description": "Content"
+      },
+      "commit": {
+        "type": "object",
+        "properties": {
+          "sha": {
+            "description": "SHA"
+          },
+          "html_url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "message": {
+            "description": "Message"
+          },
+          "author": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Name"
+              },
+              "email": {
+                "type": "string",
+                "description": "Email"
+              },
+              "date": {
+                "type": "string",
+                "description": "Date"
+              }
+            },
+            "description": "Author"
+          },
+          "committer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Name"
+              },
+              "email": {
+                "type": "string",
+                "description": "Email"
+              },
+              "date": {
+                "type": "string",
+                "description": "Date"
+              }
+            },
+            "description": "Committer"
+          }
+        },
+        "description": "Commit"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "delete_file",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "path": "path",
+      "message": "message",
+      "sha": "sha",
+      "branch": "branch"
+    },
+    "output_map": {
+      "content": "content",
+      "commit": "commit"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

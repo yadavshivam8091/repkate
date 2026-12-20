@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_eway_bill_validity_watch",
+  "version": "1.2.0",
+  "name": "E-Way Bill Expiry Watch for Vehicles in Transit",
+  "inputs": [
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "E-way bill register",
+      "description": "Needs columns: ewb_number, invoice_number, vehicle, valid_until, status."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding e-way bills for vehicles still on the road."
+    },
+    {
+      "name": "warn_hours",
+      "type": "number",
+      "required": true,
+      "label": "Warn this many hours before expiry",
+      "description": "Long enough to extend the bill or park the vehicle.",
+      "default": 6
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "dispatch_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who can extend an e-way bill",
+      "description": "WhatsApp number of whoever updates the vehicle and validity on the portal."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_two_hours",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 */2 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the e-way bills for vehicles still on the road",
+      "purpose": "Every consignment in transit and the hour its bill runs out, from the register your dispatch desk already keeps.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_risk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_risk",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which bills are about to run out",
+      "purpose": "Every bill in transit is measured against the hour it runs out, so the expired ones lead and the hours left are counted rather than estimated.",
+      "input": {
+        "expression": "(\n  $warn := $type(warn_hours) = 'number' ? warn_hours : 6;\n  $now := $millis();\n  $pad := function($v) { $v < 10 ? \"0\" & $string($v) : $string($v) };\n  $all := $type(rows) = 'array' ? rows : [];\n  $live := $filter($map($all, function($x) { $exists($x.values) ? $x.values : $x }), function($b) { (\n    $s := $lowercase($trim($string($exists($b.status) ? $b.status : \"in transit\")));\n    $s != \"delivered\" and $s != \"cancelled\"\n  ) });\n  $n := $count($live);\n  $marked := $map($live, function($b) { (\n    $raw := $exists($b.valid_until) ? $trim($string($b.valid_until)) : \"\";\n    $g := $replace($raw, /[^0-9]/, \"\");\n    $dl := $length($g);\n    $long := $dl >= 8;\n    $head := $long ? $number($substring($g, 0, 4)) : 0;\n    $second := $long ? $number($substring($g, 4, 2)) : 0;\n    $yearFirst := $head >= 2000 and $head <= 2199 and $second >= 1 and $second <= 12;\n    $yy := $long ? ($yearFirst ? $head : $number($substring($g, 4, 4))) : 0;\n    $mo := $long ? ($yearFirst ? $second : $number($substring($g, 2, 2))) : 0;\n    $dy := $long ? ($yearFirst ? $number($substring($g, 6, 2)) : $number($substring($g, 0, 2))) : 0;\n    $hh := $dl >= 12 ? $number($substring($g, 8, 2)) : 23;\n    $mi := $dl >= 12 ? $number($substring($g, 10, 2)) : 59;\n    $ok := $long and $yy >= 2000 and $yy <= 2199 and $mo >= 1 and $mo <= 12\n      and $dy >= 1 and $dy <= 31 and $hh <= 23 and $mi <= 59;\n    $left := $ok\n      ? $floor(($toMillis($string($yy) & \"-\" & $pad($mo) & \"-\" & $pad($dy) & \"T\" & $pad($hh) & \":\" & $pad($mi) & \":00+05:30\") - $now) / 3600000)\n      : 99999;\n    {\n      \"bill\": $exists($b.ewb_number) and $string($b.ewb_number) != \"\" ? $string($b.ewb_number) : \"bill number blank\",\n      \"vehicle\": $exists($b.vehicle) and $string($b.vehicle) != \"\" ? $string($b.vehicle) : \"vehicle not recorded\",\n      \"invoice\": $exists($b.invoice_number) and $string($b.invoice_number) != \"\" ? $string($b.invoice_number) : \"invoice not recorded\",\n      \"left\": $left,\n      \"unknown\": $ok = false,\n      \"standing\": $ok = false\n        ? \"expiry not filled in\"\n        : $left < 0\n          ? ($left = -1 ? \"expired 1 hour ago\" : \"expired \" & $string(-$left) & \" hours ago\")\n          : ($left = 0 ? \"under an hour left\" : ($left = 1 ? \"1 hour left\" : $string($left) & \" hours left\"))\n    }\n  ) });\n  $gone := $sort($marked[unknown = false and left < 0], function($a, $b) { $a.left > $b.left });\n  $soon := $sort($marked[unknown = false and left >= 0 and left <= $warn], function($a, $b) { $a.left > $b.left });\n  $blank := $marked[unknown = true];\n  $k := $count($gone) + $count($soon) + $count($blank);\n  $line := function($x) { \"- \" & $x.bill & \" — vehicle \" & $x.vehicle & \", invoice \" & $x.invoice & \", \" & $x.standing };\n  $block := function($label, $set) {\n    $count($set) = 0 ? \"\" : \"\\n\\n\" & $label & \"\\n\" & $join($map($set[[0..5]], $line), \"\\n\")\n  };\n  {\n    \"summary\": $n = 0\n      ? \"No e-way bill is showing as in transit.\"\n      : $k = 0\n        ? ($n = 1\n            ? \"The one e-way bill in transit is comfortably inside its validity.\"\n            : \"All \" & $string($n) & \" e-way bills in transit are comfortably inside their validity.\")\n        : ($k = 1\n            ? \"1 e-way bill of the \" & $string($n) & \" in transit needs attention.\"\n            : $string($k) & \" e-way bills of the \" & $string($n) & \" in transit need attention.\")\n          & $block(\"ALREADY EXPIRED — stop the vehicle:\", $gone)\n          & $block(\"Running out within \" & $string($warn) & \" hours:\", $soon)\n          & $block(\"No readable expiry on the register — check these on the portal:\", $blank),\n    \"flagged_count\": $k,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_register.output.rows}}",
+          "warn_hours": "{{$.inputs.warn_hours}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything about to run out?",
+      "purpose": "This runs every two hours, so silence has to be the normal case or the messages stop being read.",
+      "input": {
+        "left": "{{$.steps.s_risk.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_dispatch",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dispatch",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell dispatch which bills to extend",
+      "purpose": "A bill can be extended from a desk in two minutes; a vehicle detained at a check post costs a day, the penalty and the customer's delivery date.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.dispatch_whatsapp}}",
+        "text": "E-way bills running out\n\n{{$.steps.s_risk.output.summary}}\n\nExtend these on the portal now, or tell the driver to stop until it is done. A consignment moving on an expired e-way bill is detained and penalised at the next check post."
+      },
+      "when": {
+        "ref": "steps.s_any.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_risk.output.summary}}",
+    "bills_needing_attention": "{{$.steps.s_risk.output.flagged_count}}",
+    "bills_in_transit": "{{$.steps.s_risk.output.total_count}}"
+  }
+}

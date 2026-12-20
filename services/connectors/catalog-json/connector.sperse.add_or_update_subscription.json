@@ -1,0 +1,120 @@
+{
+  "provider": "sperse",
+  "display_name": "Sperse",
+  "provider_description": "Sperse CRM enables secure payment processing and affiliate marketing for online businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Sperse is a CRM platform. Sperse CRM enables secure payment processing and affiliate marketing for online businesses. This connector enables you to integrate Sperse into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.sperse.add_or_update_subscription",
+  "version": "1",
+  "action": "add_or_update_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new subscription.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "sperse"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_id": {
+        "type": "number",
+        "description": "Contact ID"
+      },
+      "product_id": {
+        "type": "number",
+        "description": "Product ID"
+      },
+      "contact_xref": {
+        "type": "string",
+        "description": "ContactXref have to be specified and correct to look up the correct contact"
+      },
+      "product_code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Product Code (Unique product identifier). ProductCode have to be specified and correct to look up the correct product"
+      },
+      "payment_period_type": {
+        "type": "string",
+        "enum": [
+          "Monthly",
+          "Annual",
+          "LifeTime"
+        ],
+        "description": "The chosen Period Type has to be set for the Product on Sperse side"
+      },
+      "has_recurring_billing": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Is it Recurring Billing"
+      }
+    },
+    "required": [
+      "product_code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sperse",
+    "action": "addOrUpdateSubscription",
+    "input_map": {
+      "contact_id": "contactId",
+      "product_id": "productId",
+      "contact_xref": "contactXref",
+      "product_code": "productCode",
+      "payment_period_type": "paymentPeriodType",
+      "has_recurring_billing": "hasRecurringBilling"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

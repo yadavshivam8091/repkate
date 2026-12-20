@@ -1,0 +1,147 @@
+{
+  "provider": "image_router",
+  "display_name": "ImageRouter",
+  "provider_description": "Generate images with any model available on ImageRouter.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "ImageRouter is a AI / ML platform. Generate images with any model available on ImageRouter. This connector enables you to integrate ImageRouter into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.image_router.image_to_image",
+  "version": "1",
+  "action": "image_to_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate or edit images using input image(s) with optional mask",
+  "tags": [
+    "artificial_intelligence",
+    "image_router"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text prompt describing the image transformation"
+      },
+      "model": {
+        "description": "Select an image generation model"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Input image file"
+            }
+          },
+          "required": [
+            "image"
+          ]
+        },
+        "description": "Input image(s) for editing (up to 16 images)"
+      },
+      "masks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "mask": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Mask image file"
+            }
+          },
+          "required": [
+            "mask"
+          ]
+        },
+        "description": "Mask file(s) to specify areas to edit (some models require this)"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Image quality (not all models support this)"
+      },
+      "size": {
+        "type": "string",
+        "description": "Image size (e.g., 1024x1024). Use \"auto\" for default size."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "url",
+          "b64_json",
+          "b64_ephemeral"
+        ],
+        "description": "How to receive the generated image"
+      }
+    },
+    "required": [
+      "prompt",
+      "model",
+      "images"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "image_router",
+    "action": "imageToImage",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "images": "images",
+      "masks": "masks",
+      "quality": "quality",
+      "size": "size",
+      "response_format": "responseFormat"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,302 @@
+{
+  "provider": "cashfree_payments",
+  "display_name": "Cashfree Payments",
+  "provider_description": "Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Cashfree Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "Cashfree Client Secret",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Cashfree Payments is a Payments platform. Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams. This connector enables you to integrate Cashfree Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.cashfree_payments.create-order",
+  "version": "1",
+  "action": "create-order",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates an order in Cashfree Payment Gateway",
+  "tags": [
+    "cashfree_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "sandbox",
+          "production"
+        ],
+        "description": "Choose the environment for API calls"
+      },
+      "order_amount": {
+        "type": "number",
+        "description": "Bill amount for the order. Provide up to two decimals (e.g., 10.15 means Rs 10 and 15 paisa)"
+      },
+      "order_currency": {
+        "type": "string",
+        "enum": [
+          "INR",
+          "USD",
+          "EUR",
+          "GBP"
+        ],
+        "description": "Currency for the order"
+      },
+      "customer_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique identifier for the customer. Use alphanumeric values only (3-50 characters)"
+      },
+      "customer_phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Customer phone number (minimum 10 digits). For international numbers, prefix with +"
+      },
+      "customer_email": {
+        "type": "string",
+        "description": "Customer email address (3-100 characters)"
+      },
+      "customer_name": {
+        "type": "string",
+        "description": "Name of the customer (3-100 characters)"
+      },
+      "customer_bank_account_number": {
+        "type": "string",
+        "description": "Customer bank account. Required for TPV (Third Party Verification) (3-20 characters)"
+      },
+      "customer_bank_ifsc": {
+        "type": "string",
+        "description": "Customer bank IFSC. Required for TPV (Third Party Verification)"
+      },
+      "customer_bank_code": {
+        "type": "number",
+        "description": "Customer bank code. Required for net banking payments with TPV"
+      },
+      "order_id": {
+        "type": "string",
+        "description": "Order identifier in your system. Alphanumeric, \"_\" and \"-\" only (3-45 characters). Will be auto-generated if not provided"
+      },
+      "order_note": {
+        "type": "string",
+        "description": "Order note for reference (3-200 characters)"
+      },
+      "order_expiry_time": {
+        "type": "string",
+        "description": "ISO 8601 format. Example: 2021-07-02T10:20:12+05:30"
+      },
+      "return_url": {
+        "type": "string",
+        "description": "URL to redirect customer after payment completion (max 250 characters)"
+      },
+      "notify_url": {
+        "type": "string",
+        "description": "HTTPS URL for server-to-server notifications (max 250 characters)"
+      },
+      "payment_methods": {
+        "type": "string",
+        "description": "Comma-separated values: cc,dc,ccc,ppc,nb,upi,paypal,app,paylater,cardlessemi,dcemi,ccemi,banktransfer"
+      },
+      "cart_name": {
+        "type": "string",
+        "description": "Name of the cart"
+      },
+      "customer_note": {
+        "type": "string",
+        "description": "Note from customer"
+      },
+      "shipping_charge": {
+        "type": "number",
+        "description": "Shipping charges for the order"
+      },
+      "shipping_full_name": {
+        "type": "string",
+        "description": "Full name for shipping address"
+      },
+      "shipping_country": {
+        "type": "string",
+        "description": "Country for shipping address"
+      },
+      "shipping_city": {
+        "type": "string",
+        "description": "City for shipping address"
+      },
+      "shipping_state": {
+        "type": "string",
+        "description": "State for shipping address"
+      },
+      "shipping_pincode": {
+        "type": "string",
+        "description": "Pincode for shipping address"
+      },
+      "shipping_address1": {
+        "type": "string",
+        "description": "Primary address line for shipping"
+      },
+      "shipping_address2": {
+        "type": "string",
+        "description": "Secondary address line for shipping"
+      },
+      "billing_full_name": {
+        "type": "string",
+        "description": "Full name for billing address"
+      },
+      "billing_country": {
+        "type": "string",
+        "description": "Country for billing address"
+      },
+      "billing_city": {
+        "type": "string",
+        "description": "City for billing address"
+      },
+      "billing_state": {
+        "type": "string",
+        "description": "State for billing address"
+      },
+      "billing_pincode": {
+        "type": "string",
+        "description": "Pincode for billing address"
+      },
+      "billing_address1": {
+        "type": "string",
+        "description": "Primary address line for billing"
+      },
+      "billing_address2": {
+        "type": "string",
+        "description": "Secondary address line for billing"
+      },
+      "terminal_type": {
+        "type": "string",
+        "description": "Type of terminal (e.g., SPOS) for SoftPOS orders (4-10 characters)"
+      },
+      "terminal_id": {
+        "type": "string",
+        "description": "Terminal ID for merchant reference (3-100 characters)"
+      },
+      "terminal_phone_no": {
+        "type": "string",
+        "description": "Mobile number of the terminal/agent/storefront"
+      },
+      "terminal_name": {
+        "type": "string",
+        "description": "Name of terminal/agent/storefront"
+      },
+      "terminal_address": {
+        "type": "string",
+        "description": "Location of terminal"
+      },
+      "terminal_note": {
+        "type": "string",
+        "description": "Note given by merchant while creating the terminal"
+      },
+      "one_click_checkout_enabled": {
+        "type": "boolean",
+        "description": "Enable One Click Checkout feature"
+      },
+      "verify_pay_enabled": {
+        "type": "boolean",
+        "description": "Enable Verify and Pay feature"
+      },
+      "order_tags": {
+        "type": "string",
+        "description": "Custom tags as JSON object. Example: {\"product\":\"Laptop\",\"city\":\"Bangalore\"}. Maximum 10 tags"
+      }
+    },
+    "required": [
+      "order_amount",
+      "customer_id",
+      "customer_phone"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cashfree_payments",
+    "action": "create-order",
+    "input_map": {
+      "environment": "environment",
+      "order_amount": "orderAmount",
+      "order_currency": "orderCurrency",
+      "customer_id": "customerId",
+      "customer_phone": "customerPhone",
+      "customer_email": "customerEmail",
+      "customer_name": "customerName",
+      "customer_bank_account_number": "customerBankAccountNumber",
+      "customer_bank_ifsc": "customerBankIfsc",
+      "customer_bank_code": "customerBankCode",
+      "order_id": "orderId",
+      "order_note": "orderNote",
+      "order_expiry_time": "orderExpiryTime",
+      "return_url": "returnUrl",
+      "notify_url": "notifyUrl",
+      "payment_methods": "paymentMethods",
+      "cart_name": "cartName",
+      "customer_note": "customerNote",
+      "shipping_charge": "shippingCharge",
+      "shipping_full_name": "shippingFullName",
+      "shipping_country": "shippingCountry",
+      "shipping_city": "shippingCity",
+      "shipping_state": "shippingState",
+      "shipping_pincode": "shippingPincode",
+      "shipping_address1": "shippingAddress1",
+      "shipping_address2": "shippingAddress2",
+      "billing_full_name": "billingFullName",
+      "billing_country": "billingCountry",
+      "billing_city": "billingCity",
+      "billing_state": "billingState",
+      "billing_pincode": "billingPincode",
+      "billing_address1": "billingAddress1",
+      "billing_address2": "billingAddress2",
+      "terminal_type": "terminalType",
+      "terminal_id": "terminalId",
+      "terminal_phone_no": "terminalPhoneNo",
+      "terminal_name": "terminalName",
+      "terminal_address": "terminalAddress",
+      "terminal_note": "terminalNote",
+      "one_click_checkout_enabled": "oneClickCheckoutEnabled",
+      "verify_pay_enabled": "verifyPayEnabled",
+      "order_tags": "orderTags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

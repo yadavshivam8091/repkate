@@ -1,0 +1,97 @@
+{
+  "provider": "invoiceninja",
+  "display_name": "Invoice Ninja",
+  "provider_description": "Free open-source invoicing tool",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "access_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Invoice Ninja is a Payments platform. Free open-source invoicing tool. This connector enables you to integrate Invoice Ninja into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.invoiceninja.getreport_task",
+  "version": "1",
+  "action": "getreport_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets report data from InvoiceNinja.",
+  "tags": [
+    "accounting",
+    "invoiceninja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "report_type": {
+        "type": "string",
+        "enum": [
+          "invoices"
+        ],
+        "description": "Select the report type."
+      },
+      "client_id": {
+        "type": "string",
+        "description": "Filter by Client ID, default is all clients."
+      },
+      "number_of_results": {
+        "type": "number",
+        "description": "Maximum number of results to return. 9999 is default."
+      }
+    },
+    "required": [
+      "report_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "invoiceninja",
+    "action": "getreport_task",
+    "input_map": {
+      "report_type": "reportType",
+      "client_id": "clientID",
+      "number_of_results": "numberOfResults"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

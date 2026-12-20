@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_appointment_scheduler",
+  "version": "1.1.0",
+  "name": "WhatsApp Appointment Booking with Google Calendar",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number customers message",
+      "description": "The same business number is watched for requests and used to send the confirmation."
+    },
+    {
+      "name": "calendar_id",
+      "type": "string",
+      "required": true,
+      "label": "Which diary to book into",
+      "description": "The Google Calendar that holds your appointments."
+    },
+    {
+      "name": "appointment_label",
+      "type": "string",
+      "required": true,
+      "label": "What you call an appointment here",
+      "description": "Goes at the front of the diary entry, for example Consultation, Service Visit or Sitting."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "s_request",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to confirm the appointment",
+      "purpose": "You see the customer's own words and decide whether this is really a booking and whether that time suits you, before anything goes into the diary.",
+      "input": {
+        "title": "Book an appointment for {{$.steps.s_request.output.sender_name}}?",
+        "detail": "{{$.steps.s_request.output.sender_name}} ({{$.steps.s_request.output.sender_phone}}) messaged:\n\n\"{{$.steps.s_request.output.message}}\"\n\nApprove and this goes into your diary at the time they asked for, and they get a WhatsApp confirmation. Reject if it is not a booking, or if that slot is already taken and you would rather ring them.",
+        "context": {
+          "from": "{{$.steps.s_request.output.sender_phone}}",
+          "message": "{{$.steps.s_request.output.message}}",
+          "received": "{{$.steps.s_request.output.timestamp}}"
+        }
+      },
+      "next": "s_confirmed",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_confirmed",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Did you confirm it?",
+      "purpose": "Nothing reaches the diary or the customer unless you said yes.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_book",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_book",
+      "capabilityRef": "connector.google_calendar.create_quick_event",
+      "name": "Google Calendar · Put the appointment in the diary",
+      "purpose": "Holds the slot the moment you approve, so the same time cannot be promised to two people.",
+      "input": {
+        "calendar_id": "{{$.inputs.calendar_id}}",
+        "text": "{{$.inputs.appointment_label}} — {{$.steps.s_request.output.sender_name}} — {{$.steps.s_request.output.message}}",
+        "send_updates": "none"
+      },
+      "next": "s_reply",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reply",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Confirm the appointment to the customer",
+      "purpose": "The customer gets a written confirmation the same day instead of waiting to hear back, which is what stops them ringing round for someone else.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_request.output.sender_phone}}",
+        "text": "Namaste {{$.steps.s_request.output.sender_name}}, your {{$.inputs.appointment_label}} is confirmed.\n\nBooked for: {{$.steps.s_book.output.start.dateTime}}\n\nPlease reach about 10 minutes early. If you need to change or cancel, just reply to this message and we will move it."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "confirmed": "{{$.steps.s_approve.output.approved}}"
+  }
+}

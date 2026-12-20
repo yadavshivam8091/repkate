@@ -1,0 +1,251 @@
+{
+  "provider": "copper",
+  "display_name": "Copper",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Copper is a CRM platform. This connector enables you to integrate Copper into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.copper.search_for_alead",
+  "version": "1",
+  "action": "search_for_alead",
+  "type": "action",
+  "category": "connector",
+  "description": "Lookup a lead using match criteria.",
+  "tags": [
+    "sales_and_crm",
+    "productivity",
+    "copper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Full name of the Lead to search for."
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Phone Number of the Lead to search for."
+      },
+      "emails": {
+        "type": "string",
+        "description": "Emails of the Lead to search for.\t"
+      },
+      "assignee_ids": {
+        "type": "array",
+        "items": {},
+        "description": "select assignees"
+      },
+      "status_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select lead status"
+      },
+      "customer_source_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select customer source."
+      },
+      "city": {
+        "type": "string",
+        "description": "The city in which Lead must be located."
+      },
+      "state": {
+        "type": "string",
+        "description": "The state or province in which Lead must be located."
+      },
+      "postal_code": {
+        "type": "string",
+        "description": "The postal code in which Lead must be located."
+      },
+      "country": {
+        "type": "string",
+        "description": "The two character country code where Lead must be located."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Filter Lead to those that match at least one of the tags specified."
+      },
+      "socials": {
+        "type": "array",
+        "items": {},
+        "description": "Filter Lead to those that match at least one of the social accounts specified."
+      },
+      "followed": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2"
+        ],
+        "description": "Filter by followed state"
+      },
+      "age": {
+        "type": "number",
+        "description": "The maximum age in seconds that Lead must be."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Default 50. Max 200."
+      },
+      "page_number": {
+        "type": "number",
+        "description": "Page Number"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "name",
+          "company_name",
+          "title",
+          "value",
+          "email",
+          "phone",
+          "date_modified",
+          "date_created",
+          "city",
+          "state",
+          "country",
+          "zip",
+          "inactive_days",
+          "socials"
+        ],
+        "description": "The field on which to sort the results"
+      },
+      "sort_direction": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "The direction in which to sort the result"
+      },
+      "include_converted_leads": {
+        "type": "boolean",
+        "description": "Specify if response should contain converted leads."
+      },
+      "minimum_monetary_value": {
+        "type": "number",
+        "description": "The minimum monetary value Leads must have."
+      },
+      "maximum_monetary_value": {
+        "type": "number",
+        "description": "The maximum monetary value Leads must have."
+      },
+      "minimum_interaction_count": {
+        "type": "number",
+        "description": "The minimum number of interactions Lead must have had."
+      },
+      "maximum_interaction_count": {
+        "type": "number",
+        "description": "The maximum number of interactions Lead must have had."
+      },
+      "minimum_interaction_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the earliest date of the last interaction."
+      },
+      "maximum_interaction_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the latest date of the last interaction."
+      },
+      "minimum_created_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the earliest date Lead are created."
+      },
+      "maximum_created_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the latest date Lead are Created."
+      },
+      "minimum_modified_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the earliest date Lead are Modified."
+      },
+      "maximum_modified_date": {
+        "type": "string",
+        "description": "24-hour format, e.g. 2025-09-10 13:00. The timestamp of the latest date Lead are Modified."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "copper",
+    "action": "searchForALead",
+    "input_map": {
+      "name": "name",
+      "phone_number": "phone_number",
+      "emails": "emails",
+      "assignee_ids": "assignee_ids",
+      "status_ids": "status_ids",
+      "customer_source_ids": "customer_source_ids",
+      "city": "city",
+      "state": "state",
+      "postal_code": "postal_code",
+      "country": "country",
+      "tags": "tags",
+      "socials": "socials",
+      "followed": "followed",
+      "age": "age",
+      "page_size": "page_size",
+      "page_number": "page_number",
+      "sort_by": "sort_by",
+      "sort_direction": "sort_direction",
+      "include_converted_leads": "include_converted_leads",
+      "minimum_monetary_value": "minimum_monetary_value",
+      "maximum_monetary_value": "maximum_monetary_value",
+      "minimum_interaction_count": "minimum_interaction_count",
+      "maximum_interaction_count": "maximum_interaction_count",
+      "minimum_interaction_date": "minimum_interaction_date",
+      "maximum_interaction_date": "maximum_interaction_date",
+      "minimum_created_date": "minimum_created_date",
+      "maximum_created_date": "maximum_created_date",
+      "minimum_modified_date": "minimum_modified_date",
+      "maximum_modified_date": "maximum_modified_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

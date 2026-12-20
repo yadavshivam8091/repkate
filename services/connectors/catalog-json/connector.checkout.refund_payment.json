@@ -1,0 +1,318 @@
+{
+  "provider": "checkout",
+  "display_name": "Checkout.com",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_key",
+          "label": "Secret Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Checkout.com is a Payments platform. This connector enables you to integrate Checkout.com into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.checkout.refund_payment",
+  "version": "1",
+  "action": "refund_payment",
+  "type": "action",
+  "category": "connector",
+  "description": "Issue a refund (full or partial) for a captured payment. Supports split refunds, line items, and bank account destinations.",
+  "tags": [
+    "checkout"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "reference": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A reference, such as an order ID, that can be used to identify the payment"
+      },
+      "payment_id": {
+        "description": "Select the payment to refund"
+      },
+      "amount": {
+        "type": "number",
+        "description": "The amount to refund in minor units. If not specified, full payment amount will be refunded."
+      },
+      "refund_reference": {
+        "type": "string",
+        "description": "Your reference for the refund (max 80 chars, 30 for Amex, 50 for TWINT)"
+      },
+      "capture_action_id": {
+        "type": "string",
+        "description": "The action ID of the capture to refund (only for PayPal and Riverty)"
+      },
+      "amount_allocations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The ID of the sub-entity"
+            },
+            "amount": {
+              "type": "number",
+              "description": "The amount to refund to this sub-entity in minor units"
+            },
+            "reference": {
+              "type": "string",
+              "description": "Reference for this split (e.g., order number)"
+            },
+            "commission_amount": {
+              "type": "number",
+              "description": "Fixed commission amount in minor units"
+            },
+            "commission_percentage": {
+              "type": "number",
+              "description": "Commission percentage (0-100, supports up to 8 decimal places)"
+            }
+          },
+          "required": [
+            "id",
+            "amount"
+          ]
+        },
+        "description": "Split refund allocations for sub-entities"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "The item type (e.g., physical, digital)"
+            },
+            "name": {
+              "type": "string",
+              "description": "The descriptive name of the line item"
+            },
+            "quantity": {
+              "type": "number",
+              "description": "The number of line items"
+            },
+            "unit_price": {
+              "type": "number",
+              "description": "The unit price in minor currency units"
+            },
+            "reference": {
+              "type": "string",
+              "description": "The item reference or product SKU"
+            },
+            "total_amount": {
+              "type": "number",
+              "description": "The total cost including tax and discount in minor units"
+            },
+            "tax_rate": {
+              "type": "number",
+              "description": "Tax rate in minor units (e.g., 2000 = 20%)"
+            },
+            "tax_amount": {
+              "type": "number",
+              "description": "Total tax amount in minor units"
+            },
+            "discount_amount": {
+              "type": "number",
+              "description": "Discount applied to the line item"
+            },
+            "url": {
+              "type": "string",
+              "description": "Link to the product page"
+            },
+            "image_url": {
+              "type": "string",
+              "description": "Link to the product image"
+            }
+          }
+        },
+        "description": "Order line items for the refund"
+      },
+      "destination_country": {
+        "type": "string",
+        "description": "Two-letter ISO country code for bank account (required for giropay/EPS)"
+      },
+      "destination_account_number": {
+        "type": "string",
+        "description": "The bank account number"
+      },
+      "destination_bank_code": {
+        "type": "string",
+        "description": "The code that identifies the bank"
+      },
+      "destination_iban": {
+        "type": "string",
+        "description": "International Bank Account Number"
+      },
+      "destination_swift_bic": {
+        "type": "string",
+        "description": "8 or 11-digit code identifying the bank"
+      },
+      "account_holder_first_name": {
+        "type": "string",
+        "description": "The account holder's first name"
+      },
+      "account_holder_last_name": {
+        "type": "string",
+        "description": "The account holder's last name"
+      },
+      "account_holder_type": {
+        "type": "string",
+        "enum": [
+          "individual",
+          "corporate",
+          "government"
+        ],
+        "description": "The type of account holder"
+      },
+      "account_holder_company_name": {
+        "type": "string",
+        "description": "Company name for corporate account holders"
+      },
+      "account_holder_email": {
+        "type": "string",
+        "description": "The account holder's email address"
+      },
+      "account_holder_phone_country_code": {
+        "type": "string",
+        "description": "International country calling code"
+      },
+      "account_holder_phone_number": {
+        "type": "string",
+        "description": "The account holder's phone number"
+      },
+      "account_holder_address_line1": {
+        "type": "string",
+        "description": "First line of the account holder's address"
+      },
+      "account_holder_address_line2": {
+        "type": "string",
+        "description": "Second line of the account holder's address"
+      },
+      "account_holder_city": {
+        "type": "string",
+        "description": "Account holder's city"
+      },
+      "account_holder_state": {
+        "type": "string",
+        "description": "Account holder's state or province"
+      },
+      "account_holder_zip": {
+        "type": "string",
+        "description": "Account holder's ZIP or postal code"
+      },
+      "account_holder_country": {
+        "type": "string",
+        "description": "Two-letter ISO country code"
+      },
+      "bank_name": {
+        "type": "string",
+        "description": "The name of the bank"
+      },
+      "bank_branch": {
+        "type": "string",
+        "description": "The name of the bank branch"
+      },
+      "bank_address_line1": {
+        "type": "string",
+        "description": "First line of the bank's address"
+      },
+      "bank_address_line2": {
+        "type": "string",
+        "description": "Second line of the bank's address"
+      },
+      "bank_city": {
+        "type": "string",
+        "description": "The bank's city"
+      },
+      "bank_country": {
+        "type": "string",
+        "description": "Two-letter ISO country code for the bank"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional key-value pairs for the refund request"
+      }
+    },
+    "required": [
+      "reference",
+      "payment_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "checkout",
+    "action": "refund_payment",
+    "input_map": {
+      "reference": "reference",
+      "payment_id": "payment_id",
+      "amount": "amount",
+      "refund_reference": "refund_reference",
+      "capture_action_id": "capture_action_id",
+      "amount_allocations": "amount_allocations",
+      "items": "items",
+      "destination_country": "destination_country",
+      "destination_account_number": "destination_account_number",
+      "destination_bank_code": "destination_bank_code",
+      "destination_iban": "destination_iban",
+      "destination_swift_bic": "destination_swift_bic",
+      "account_holder_first_name": "account_holder_first_name",
+      "account_holder_last_name": "account_holder_last_name",
+      "account_holder_type": "account_holder_type",
+      "account_holder_company_name": "account_holder_company_name",
+      "account_holder_email": "account_holder_email",
+      "account_holder_phone_country_code": "account_holder_phone_country_code",
+      "account_holder_phone_number": "account_holder_phone_number",
+      "account_holder_address_line1": "account_holder_address_line1",
+      "account_holder_address_line2": "account_holder_address_line2",
+      "account_holder_city": "account_holder_city",
+      "account_holder_state": "account_holder_state",
+      "account_holder_zip": "account_holder_zip",
+      "account_holder_country": "account_holder_country",
+      "bank_name": "bank_name",
+      "bank_branch": "bank_branch",
+      "bank_address_line1": "bank_address_line1",
+      "bank_address_line2": "bank_address_line2",
+      "bank_city": "bank_city",
+      "bank_country": "bank_country",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

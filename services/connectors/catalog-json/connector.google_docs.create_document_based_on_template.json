@@ -1,0 +1,135 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.create_document_based_on_template",
+  "version": "1",
+  "action": "create_document_based_on_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Edit a template file and replace the values with the ones provided",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the file to replace the values"
+      },
+      "values": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Dont include the placeholder format \"[[]]\" or \"{{}}\", only the key name and its value"
+      },
+      "images": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key: Image ID (get it manually from the Read File Action), Value: Image URL"
+      },
+      "placeholder_format": {
+        "type": "string",
+        "enum": [
+          "curly_braces",
+          "square_brackets",
+          "single_curly",
+          "single_square"
+        ],
+        "description": "Choose the format of placeholders in your template"
+      }
+    },
+    "required": [
+      "template",
+      "values",
+      "images"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "description": "Document ID"
+      },
+      "required_revision_id": {
+        "description": "Revision ID"
+      },
+      "status": {
+        "type": "number",
+        "description": "Status Code"
+      },
+      "status_text": {
+        "description": "Status Text"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "create_document_based_on_template",
+    "input_map": {
+      "template": "template",
+      "values": "values",
+      "images": "images",
+      "placeholder_format": "placeholder_format"
+    },
+    "output_map": {
+      "document_id": "documentId",
+      "required_revision_id": "requiredRevisionId",
+      "status": "status",
+      "status_text": "statusText"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

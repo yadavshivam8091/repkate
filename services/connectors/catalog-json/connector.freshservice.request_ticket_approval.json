@@ -1,0 +1,97 @@
+{
+  "provider": "freshservice",
+  "display_name": "Freshservice",
+  "provider_description": "IT service management software for ticketing, asset management, and IT operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Freshservice Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Freshservice is a Customer Support platform. IT service management software for ticketing, asset management, and IT operations. This connector enables you to integrate Freshservice into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.freshservice.request_ticket_approval",
+  "version": "1",
+  "action": "request_ticket_approval",
+  "type": "action",
+  "category": "connector",
+  "description": "Requests approval for a ticket from a specified agent.",
+  "tags": [
+    "customer_support",
+    "freshservice"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "description": "Ticket"
+      },
+      "approver_id": {
+        "description": "Agent"
+      },
+      "approval_type": {
+        "type": "number",
+        "enum": [
+          1,
+          2
+        ],
+        "description": "How approval is determined when there are multiple approvers."
+      }
+    },
+    "required": [
+      "ticket_id",
+      "approver_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "freshservice",
+    "action": "request_ticket_approval",
+    "input_map": {
+      "ticket_id": "ticket_id",
+      "approver_id": "approver_id",
+      "approval_type": "approval_type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

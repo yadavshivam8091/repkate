@@ -1,0 +1,148 @@
+{
+  "provider": "baremetrics",
+  "display_name": "Baremetrics",
+  "provider_description": "Analytics and metrics platform for subscription businesses. Create customers, plans, and subscriptions to track your revenue and customer data.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.baremetrics.com/oauth/authorize",
+        "token_url": "https://app.baremetrics.com/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Baremetrics is a Analytics platform. Analytics and metrics platform for subscription businesses. Create customers, plans, and subscriptions to track your revenue and customer data. This connector enables you to integrate Baremetrics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.baremetrics.create_plan",
+  "version": "1",
+  "action": "create_plan",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new plan for use when creating or updating subscriptions",
+  "tags": [
+    "commerce",
+    "baremetrics"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_id": {
+        "description": "Select the data source (Payment Provider or API)"
+      },
+      "oid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your unique ID for this plan"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your internal name for this plan. This will be displayed in the Plan Breakout section"
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ISO code of the currency of this plan (e.g., USD)"
+      },
+      "amount": {
+        "type": "number",
+        "description": "How much is this plan? (In cents)"
+      },
+      "interval": {
+        "type": "string",
+        "enum": [
+          "day",
+          "month",
+          "year"
+        ],
+        "description": "Billing interval"
+      },
+      "interval_count": {
+        "type": "number",
+        "description": "Number of intervals between billings (e.g., 1 for every month, 3 for every 3 months)"
+      },
+      "trial_duration": {
+        "type": "number",
+        "description": "The duration of this trial"
+      },
+      "trial_duration_unit": {
+        "type": "string",
+        "enum": [
+          "day",
+          "month",
+          "year"
+        ],
+        "description": "Unit for trial duration"
+      }
+    },
+    "required": [
+      "source_id",
+      "oid",
+      "name",
+      "currency",
+      "amount",
+      "interval",
+      "interval_count"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "baremetrics",
+    "action": "create_plan",
+    "input_map": {
+      "source_id": "source_id",
+      "oid": "oid",
+      "name": "name",
+      "currency": "currency",
+      "amount": "amount",
+      "interval": "interval",
+      "interval_count": "interval_count",
+      "trial_duration": "trial_duration",
+      "trial_duration_unit": "trial_duration_unit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

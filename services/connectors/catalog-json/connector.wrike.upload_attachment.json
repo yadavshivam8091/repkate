@@ -1,0 +1,95 @@
+{
+  "provider": "wrike",
+  "display_name": "Wrike",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.wrike.com/oauth2/authorize/v4",
+        "token_url": "https://login.wrike.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Wrike is a Project Management platform. This connector enables you to integrate Wrike into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.wrike.upload_attachment",
+  "version": "1",
+  "action": "upload_attachment",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a file and attach it to a task or folder",
+  "tags": [
+    "productivity",
+    "wrike"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_type": {
+        "type": "string",
+        "enum": [
+          "tasks",
+          "folders"
+        ],
+        "description": "Select whether to attach the file to a task or folder"
+      },
+      "entity_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the task or folder to attach the file to"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to upload and attach"
+      },
+      "file_name": {
+        "type": "string",
+        "description": "Optional custom name for the uploaded file"
+      }
+    },
+    "required": [
+      "entity_type",
+      "entity_id",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wrike",
+    "action": "upload_attachment",
+    "input_map": {
+      "entity_type": "entityType",
+      "entity_id": "entityId",
+      "file": "file",
+      "file_name": "fileName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,241 @@
+{
+  "provider": "clickup",
+  "display_name": "ClickUp",
+  "provider_description": "All-in-one productivity platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.clickup.com/api",
+        "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ClickUp is a Forms & Surveys platform. All-in-one productivity platform. This connector enables you to integrate ClickUp into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.clickup.list_workspace_tasks",
+  "version": "1",
+  "action": "list_workspace_tasks",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the tasks that meet specific criteria from a Workspace.",
+  "tags": [
+    "productivity",
+    "clickup"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The ID of the ClickUp workspace"
+      },
+      "space_id": {
+        "type": "array",
+        "items": {},
+        "description": "The ID of the ClickUp space to create the task in"
+      },
+      "folder_id": {
+        "type": "array",
+        "items": {},
+        "description": "The ID of the ClickUp folder"
+      },
+      "list_id": {
+        "type": "array",
+        "items": {},
+        "description": "The ID of the ClickUp space to create the task in"
+      },
+      "assignees": {
+        "type": "array",
+        "items": {},
+        "description": "ID of assignee for Clickup Task"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "The tags to filter for"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page to fetch (starts at 0)."
+      },
+      "reverse": {
+        "type": "boolean",
+        "description": "Tasks are displayed in reverse order."
+      },
+      "include_closed": {
+        "type": "boolean",
+        "description": "Include or exclude closed tasks. By default, they are excluded."
+      },
+      "order_by": {
+        "type": "string",
+        "enum": [
+          "id",
+          "created",
+          "updated",
+          "due_date"
+        ],
+        "description": "Order by a particular field. By default, tasks are ordered by created."
+      }
+    },
+    "required": [
+      "workspace_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Name"
+            },
+            "id": {
+              "description": "Task ID"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "priority": {
+              "description": "Priority"
+            },
+            "due_date": {
+              "type": "string",
+              "description": "Due Date"
+            },
+            "start_date": {
+              "type": "string",
+              "description": "Start Date"
+            },
+            "date_created": {
+              "type": "string",
+              "description": "Date Created"
+            },
+            "date_updated": {
+              "type": "string",
+              "description": "Date Updated"
+            },
+            "archived": {
+              "type": "boolean",
+              "description": "Archived"
+            },
+            "creator": {
+              "type": "object",
+              "properties": {
+                "username": {
+                  "description": "Username"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                },
+                "id": {
+                  "description": "User ID"
+                }
+              },
+              "description": "Creator"
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "description": "Username"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Email"
+                  },
+                  "id": {
+                    "description": "User ID"
+                  }
+                }
+              },
+              "description": "Assignees"
+            },
+            "list": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "List Name"
+                },
+                "id": {
+                  "description": "List ID"
+                }
+              },
+              "description": "List"
+            },
+            "folder": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "Folder Name"
+                },
+                "id": {
+                  "description": "Folder ID"
+                }
+              },
+              "description": "Folder"
+            },
+            "space": {
+              "description": "Space ID"
+            },
+            "team_id": {
+              "description": "Team ID"
+            }
+          }
+        },
+        "description": "Tasks"
+      },
+      "last_page": {
+        "type": "boolean",
+        "description": "Last Page"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clickup",
+    "action": "list_workspace_tasks",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "space_id": "space_id",
+      "folder_id": "folder_id",
+      "list_id": "list_id",
+      "assignees": "assignees",
+      "tags": "tags",
+      "page": "page",
+      "reverse": "reverse",
+      "include_closed": "include_closed",
+      "order_by": "order_by"
+    },
+    "output_map": {
+      "tasks": "tasks",
+      "last_page": "last_page"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

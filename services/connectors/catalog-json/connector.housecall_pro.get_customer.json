@@ -1,0 +1,91 @@
+{
+  "provider": "housecall_pro",
+  "display_name": "Housecall Pro",
+  "provider_description": "Manage your home service business with Housecall Pro CRM integration",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Housecall Pro is a CRM platform. Manage your home service business with Housecall Pro CRM integration. This connector enables you to integrate Housecall Pro into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.housecall_pro.get_customer",
+  "version": "1",
+  "action": "get_customer",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the customer by ID.",
+  "tags": [
+    "sales_and_crm",
+    "housecall_pro"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the customer to retrieve."
+      },
+      "expand": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "attachments",
+            "do_not_service"
+          ]
+        },
+        "description": "Expand related data"
+      }
+    },
+    "required": [
+      "customer_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "housecall_pro",
+    "action": "get_customer",
+    "input_map": {
+      "customer_id": "customer_id",
+      "expand": "expand"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

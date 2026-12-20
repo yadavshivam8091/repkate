@@ -1,0 +1,140 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.notion-find-database-item",
+  "version": "1",
+  "action": "notion-find-database-item",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for an item in database by field.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "description": "Choose the Notion database you want to work with from your workspace"
+      },
+      "filter_database_fields": {
+        "description": "Fields"
+      }
+    },
+    "required": [
+      "database_id",
+      "filter_database_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "taskName": {
+              "description": "Task Name"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "id": {
+              "description": "Page ID"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "lastEditedTime": {
+              "type": "string",
+              "description": "Last Edited Time"
+            },
+            "databaseId": {
+              "description": "Database ID"
+            },
+            "assignee": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "description": "User ID"
+                  }
+                }
+              },
+              "description": "Assignee IDs"
+            },
+            "dueDate": {
+              "description": "Due Date"
+            }
+          }
+        },
+        "description": "Results"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "notion-find-database-item",
+    "input_map": {
+      "database_id": "database_id",
+      "filter_database_fields": "filterDatabaseFields"
+    },
+    "output_map": {
+      "success": "success",
+      "results": "results"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

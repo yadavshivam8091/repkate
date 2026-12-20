@@ -1,0 +1,127 @@
+{
+  "provider": "filetopdf",
+  "display_name": "FileToPDF",
+  "provider_description": "Convert files, HTML, and Markdown to PDF. Office documents (DOCX, XLSX, PPTX), images, web pages, and Markdown become clean PDFs over a simple API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "FileToPDF is a Storage & File Management platform. Convert files, HTML, and Markdown to PDF. Office documents (DOCX, XLSX, PPTX), images, web pages, and Markdown become clean PDFs over a simple API. This connector enables you to integrate FileToPDF into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.filetopdf.convert_file",
+  "version": "1",
+  "action": "convert_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert an uploaded file or a public file URL to PDF. The engine is chosen automatically from the extension — Office (DOCX, XLSX, PPTX…), images, HTML, Markdown, or PDF passthrough.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "filetopdf"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "enum": [
+          "file",
+          "url"
+        ],
+        "description": "Convert an uploaded file or a public file URL."
+      },
+      "input": {
+        "description": "File"
+      },
+      "landscape": {
+        "type": "boolean",
+        "description": "Landscape Orientation"
+      },
+      "native_page_ranges": {
+        "type": "string",
+        "description": "Limit output to specific pages, e.g. \"1-3\" or \"2,5-7\"."
+      },
+      "pdfa": {
+        "type": "string",
+        "enum": [
+          "PDF/A-1b",
+          "PDF/A-2b",
+          "PDF/A-3b"
+        ],
+        "description": "Produce an ISO-standardised archival PDF."
+      },
+      "pdfua": {
+        "type": "boolean",
+        "description": "PDF/UA (Accessibility)"
+      },
+      "password": {
+        "type": "string",
+        "description": "Password to open a protected source document (office files only)."
+      },
+      "user_password": {
+        "type": "string",
+        "description": "Encrypt the resulting PDF; this password is required to open it."
+      },
+      "owner_password": {
+        "type": "string",
+        "description": "Restrict editing/printing of the resulting PDF."
+      }
+    },
+    "required": [
+      "input"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "filetopdf",
+    "action": "convert_file",
+    "input_map": {
+      "source": "source",
+      "input": "input",
+      "landscape": "landscape",
+      "native_page_ranges": "nativePageRanges",
+      "pdfa": "pdfa",
+      "pdfua": "pdfua",
+      "password": "password",
+      "user_password": "userPassword",
+      "owner_password": "ownerPassword"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

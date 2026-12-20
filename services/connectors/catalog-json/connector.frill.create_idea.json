@@ -1,0 +1,109 @@
+{
+  "provider": "frill",
+  "display_name": "Frill",
+  "provider_description": "Collect feedback, manage ideas, and publish announcements with Frill.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Frill is a Customer Support platform. Collect feedback, manage ideas, and publish announcements with Frill. This connector enables you to integrate Frill into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.frill.create_idea",
+  "version": "1",
+  "action": "create_idea",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new feedback idea or feature request in Frill.",
+  "tags": [
+    "customer_support",
+    "frill"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the idea or feedback."
+      },
+      "description": {
+        "type": "string",
+        "description": "The description of the idea in Markdown format."
+      },
+      "topics": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more topics to tag the idea with"
+      },
+      "status": {
+        "description": "Select the status for the idea"
+      },
+      "is_bug": {
+        "type": "boolean",
+        "description": "Check if this idea represents a bug."
+      },
+      "show_in_roadmap": {
+        "type": "boolean",
+        "description": "Display this idea on the public roadmap."
+      },
+      "cover_image": {
+        "type": "string",
+        "description": "Optional URL for a cover image shown on the roadmap."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "frill",
+    "action": "create_idea",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "topics": "topics",
+      "status": "status",
+      "is_bug": "is_bug",
+      "show_in_roadmap": "show_in_roadmap",
+      "cover_image": "cover_image"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

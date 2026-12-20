@@ -1,0 +1,96 @@
+{
+  "provider": "azure_devops",
+  "display_name": "Azure DevOps",
+  "provider_description": "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "organization_url",
+          "label": "Organization URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "pat",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pat"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Azure DevOps is a Developer Tools platform. Track work, code, and ship software with Azure Boards, Repos, and Pipelines. This connector enables you to integrate Azure DevOps into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.azure_devops.add_comment",
+  "version": "1",
+  "action": "add_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a comment to an existing work item in Azure DevOps",
+  "tags": [
+    "developer_tools",
+    "azure_devops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select the Azure DevOps project"
+      },
+      "work_item_id": {
+        "type": "number",
+        "description": "Numeric ID of the work item (e.g. 123). To pass it dynamically, reference the ID from a previous step (e.g. `{{trigger.id}}`), not the title."
+      },
+      "comment": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The comment text to add (supports HTML)"
+      }
+    },
+    "required": [
+      "project",
+      "work_item_id",
+      "comment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_devops",
+    "action": "add_comment",
+    "input_map": {
+      "project": "project",
+      "work_item_id": "work_item_id",
+      "comment": "comment"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

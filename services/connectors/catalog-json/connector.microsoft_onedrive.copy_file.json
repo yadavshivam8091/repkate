@@ -1,0 +1,97 @@
+{
+  "provider": "microsoft_onedrive",
+  "display_name": "Microsoft OneDrive",
+  "provider_description": "Cloud storage by Microsoft",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Files.ReadWrite",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft OneDrive is a Storage & File Management platform. Cloud storage by Microsoft. This connector enables you to integrate Microsoft OneDrive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_onedrive.copy_file",
+  "version": "1",
+  "action": "copy_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a copy of a file in your OneDrive, optionally in a different folder or with a new name.",
+  "tags": [
+    "content_and_files",
+    "microsoft_onedrive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_folder_id": {
+        "description": "The folder containing the file to copy. Leave empty to browse files in the root folder."
+      },
+      "file_id": {
+        "description": "The file to copy. If the file is not listed (up to 1000 files are fetched), toggle the dynamic input (F) and enter the file ID directly."
+      },
+      "destination_folder_id": {
+        "description": "The folder to copy the file into. Leave empty to copy it into the same folder as the source file."
+      },
+      "new_name": {
+        "type": "string",
+        "description": "A new name for the copied file (e.g. report-copy.xlsx). If left empty, the original name is used."
+      },
+      "conflict_behavior": {
+        "type": "string",
+        "enum": [
+          "rename",
+          "replace",
+          "fail"
+        ],
+        "description": "What to do if a file with the same name already exists in the destination folder. Note: personal OneDrive (consumer) accounts do not support this option and may fail on name conflicts regardless of the selection."
+      }
+    },
+    "required": [
+      "file_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_onedrive",
+    "action": "copy_file",
+    "input_map": {
+      "source_folder_id": "sourceFolderId",
+      "file_id": "fileId",
+      "destination_folder_id": "destinationFolderId",
+      "new_name": "newName",
+      "conflict_behavior": "conflictBehavior"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

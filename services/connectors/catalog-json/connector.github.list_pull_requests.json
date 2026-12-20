@@ -1,0 +1,436 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.list_pull_requests",
+  "version": "1",
+  "action": "list_pull_requests",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists pull requests in a repository with optional filters.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "all"
+        ],
+        "description": "State"
+      },
+      "head": {
+        "type": "string",
+        "description": "Filter by head branch in the form \"user:branch\"."
+      },
+      "base": {
+        "type": "string",
+        "description": "Filter by base branch name."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated",
+          "popularity",
+          "long-running"
+        ],
+        "description": "Sort"
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Direction"
+      }
+    },
+    "required": [
+      "owner",
+      "repo"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "number",
+              "description": "Number"
+            },
+            "title": {
+              "description": "Title"
+            },
+            "state": {
+              "description": "State"
+            },
+            "html_url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "body": {
+              "description": "Body"
+            },
+            "draft": {
+              "type": "boolean",
+              "description": "Draft"
+            },
+            "merge_commit_sha": {
+              "description": "Merge Commit SHA"
+            },
+            "author_association": {
+              "description": "Author Association"
+            },
+            "merged_at": {
+              "type": "string",
+              "description": "Merged At"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            },
+            "updated_at": {
+              "type": "string",
+              "description": "Updated At"
+            },
+            "closed_at": {
+              "type": "string",
+              "description": "Closed At"
+            },
+            "user": {
+              "type": "object",
+              "properties": {
+                "login": {
+                  "description": "Username"
+                },
+                "id": {
+                  "type": "number",
+                  "description": "User ID"
+                },
+                "html_url": {
+                  "type": "string",
+                  "description": "Profile URL"
+                },
+                "avatar_url": {
+                  "description": "Avatar"
+                },
+                "type": {
+                  "description": "Type"
+                }
+              },
+              "description": "Author"
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "description": "Username"
+                  },
+                  "id": {
+                    "type": "number",
+                    "description": "User ID"
+                  },
+                  "html_url": {
+                    "type": "string",
+                    "description": "Profile URL"
+                  },
+                  "avatar_url": {
+                    "description": "Avatar"
+                  },
+                  "type": {
+                    "description": "Type"
+                  }
+                }
+              },
+              "description": "Assignees"
+            },
+            "requested_reviewers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "description": "Username"
+                  },
+                  "id": {
+                    "type": "number",
+                    "description": "User ID"
+                  },
+                  "html_url": {
+                    "type": "string",
+                    "description": "Profile URL"
+                  },
+                  "avatar_url": {
+                    "description": "Avatar"
+                  },
+                  "type": {
+                    "description": "Type"
+                  }
+                }
+              },
+              "description": "Requested Reviewers"
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "Name"
+                  },
+                  "color": {
+                    "description": "Color"
+                  },
+                  "description": {
+                    "description": "Description"
+                  },
+                  "default": {
+                    "type": "boolean",
+                    "description": "Default"
+                  }
+                }
+              },
+              "description": "Labels"
+            },
+            "milestone": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "number",
+                  "description": "Number"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "description": {
+                  "description": "Description"
+                },
+                "state": {
+                  "description": "State"
+                },
+                "open_issues": {
+                  "type": "number",
+                  "description": "Open Issues"
+                },
+                "closed_issues": {
+                  "type": "number",
+                  "description": "Closed Issues"
+                },
+                "due_on": {
+                  "type": "string",
+                  "description": "Due On"
+                },
+                "html_url": {
+                  "type": "string",
+                  "description": "URL"
+                },
+                "creator": {
+                  "type": "object",
+                  "properties": {
+                    "login": {
+                      "description": "Username"
+                    },
+                    "id": {
+                      "type": "number",
+                      "description": "User ID"
+                    },
+                    "html_url": {
+                      "type": "string",
+                      "description": "Profile URL"
+                    },
+                    "avatar_url": {
+                      "description": "Avatar"
+                    },
+                    "type": {
+                      "description": "Type"
+                    }
+                  },
+                  "description": "Creator"
+                }
+              },
+              "description": "Milestone"
+            },
+            "head": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "description": "Label"
+                },
+                "ref": {
+                  "description": "Ref"
+                },
+                "sha": {
+                  "description": "SHA"
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "login": {
+                      "description": "Username"
+                    },
+                    "id": {
+                      "type": "number",
+                      "description": "User ID"
+                    },
+                    "html_url": {
+                      "type": "string",
+                      "description": "Profile URL"
+                    },
+                    "avatar_url": {
+                      "description": "Avatar"
+                    },
+                    "type": {
+                      "description": "Type"
+                    }
+                  },
+                  "description": "User"
+                }
+              },
+              "description": "Head"
+            },
+            "base": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "description": "Label"
+                },
+                "ref": {
+                  "description": "Ref"
+                },
+                "sha": {
+                  "description": "SHA"
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "login": {
+                      "description": "Username"
+                    },
+                    "id": {
+                      "type": "number",
+                      "description": "User ID"
+                    },
+                    "html_url": {
+                      "type": "string",
+                      "description": "Profile URL"
+                    },
+                    "avatar_url": {
+                      "description": "Avatar"
+                    },
+                    "type": {
+                      "description": "Type"
+                    }
+                  },
+                  "description": "User"
+                }
+              },
+              "description": "Base"
+            }
+          }
+        },
+        "description": "Items"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "list_pull_requests",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "state": "state",
+      "head": "head",
+      "base": "base",
+      "sort": "sort",
+      "direction": "direction"
+    },
+    "output_map": {
+      "items": "items",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

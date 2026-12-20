@@ -1,0 +1,101 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.create_worker_time_block",
+  "version": "1",
+  "action": "create_worker_time_block",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new worker time block in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "worker_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the worker."
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date of the time block (YYYY-MM-DD)."
+      },
+      "hours": {
+        "type": "number",
+        "description": "Number of hours worked."
+      },
+      "time_type_id": {
+        "type": "string",
+        "description": "Time type reference ID."
+      },
+      "comment": {
+        "type": "string",
+        "description": "Optional comment."
+      }
+    },
+    "required": [
+      "worker_id",
+      "date",
+      "hours"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "create_worker_time_block",
+    "input_map": {
+      "worker_id": "workerId",
+      "date": "date",
+      "hours": "hours",
+      "time_type_id": "timeTypeId",
+      "comment": "comment"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

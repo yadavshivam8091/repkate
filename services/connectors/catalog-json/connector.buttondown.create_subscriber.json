@@ -1,0 +1,174 @@
+{
+  "provider": "buttondown",
+  "display_name": "Buttondown",
+  "provider_description": "Automate your Buttondown newsletter workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Buttondown is a Email platform. Automate your Buttondown newsletter workflows. This connector enables you to integrate Buttondown into your workflows for automation of email tasks.",
+  "capability_ref": "connector.buttondown.create_subscriber",
+  "version": "1",
+  "action": "create_subscriber",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new subscriber in Buttondown.",
+  "tags": [
+    "marketing",
+    "communication",
+    "buttondown"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the subscriber."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "premium",
+          "unactivated",
+          "paused",
+          "trialed",
+          "upcoming",
+          "churning",
+          "churned",
+          "unsubscribed",
+          "undeliverable",
+          "blocked",
+          "complained",
+          "gifted",
+          "past_due",
+          "removed",
+          "unpaid"
+        ],
+        "description": "Set the subscriber status. Use \"regular\" to bypass double opt-in."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Internal Notes"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tag"
+            }
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        "description": "Add one or more tags to assign to the subscriber."
+      },
+      "metadata": {
+        "description": "Custom metadata to store on the subscriber (JSON object)."
+      },
+      "referrer_url": {
+        "type": "string",
+        "description": "Referrer URL"
+      },
+      "utm_source": {
+        "type": "string",
+        "description": "UTM Source"
+      },
+      "utm_medium": {
+        "type": "string",
+        "description": "UTM Medium"
+      },
+      "utm_campaign": {
+        "type": "string",
+        "description": "UTM Campaign"
+      },
+      "referring_subscriber_id": {
+        "type": "string",
+        "description": "ID of the subscriber who referred this contact."
+      },
+      "ip_address": {
+        "type": "string",
+        "description": "The original IP address of the subscriber. Helps Buttondown evaluate spam."
+      },
+      "collision_behavior": {
+        "type": "string",
+        "enum": [
+          "overwrite",
+          "add"
+        ],
+        "description": "Control how Buttondown handles duplicate email addresses. Leave empty to keep the existing subscriber."
+      },
+      "bypass_firewall": {
+        "type": "boolean",
+        "description": "Set to true when the request originates from a trusted internal system without the subscriber's IP address."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "buttondown",
+    "action": "createSubscriber",
+    "input_map": {
+      "email": "email",
+      "type": "type",
+      "notes": "notes",
+      "tags": "tags",
+      "metadata": "metadata",
+      "referrer_url": "referrerUrl",
+      "utm_source": "utmSource",
+      "utm_medium": "utmMedium",
+      "utm_campaign": "utmCampaign",
+      "referring_subscriber_id": "referringSubscriberId",
+      "ip_address": "ipAddress",
+      "collision_behavior": "collisionBehavior",
+      "bypass_firewall": "bypassFirewall"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

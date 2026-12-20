@@ -1,0 +1,1 @@
+"""API connector declarations."""

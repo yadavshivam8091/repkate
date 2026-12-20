@@ -1,0 +1,113 @@
+{
+  "provider": "service_now",
+  "display_name": "ServiceNow",
+  "provider_description": "Enterprise IT service management platform for incident, change, and service request management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instance_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ServiceNow is a Forms & Surveys platform. Enterprise IT service management platform for incident, change, and service request management. This connector enables you to integrate ServiceNow into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.service_now.search_knowledge_articles",
+  "version": "1",
+  "action": "search_knowledge_articles",
+  "type": "action",
+  "category": "connector",
+  "description": "Search published knowledge base articles using free text. Requires the Knowledge API plugin to be active.",
+  "tags": [
+    "productivity",
+    "service_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Free-text search query"
+      },
+      "kb": {
+        "type": "string",
+        "description": "Optional. Limit search to a specific knowledge base."
+      },
+      "language": {
+        "type": "string",
+        "description": "Optional ISO language code (e.g., en, de, fr)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of articles to return (1-100)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of articles to skip for pagination"
+      },
+      "fields": {
+        "type": "array",
+        "items": {},
+        "description": "Optional list of article field names to include in the response"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "service_now",
+    "action": "search_knowledge_articles",
+    "input_map": {
+      "query": "query",
+      "kb": "kb",
+      "language": "language",
+      "limit": "limit",
+      "offset": "offset",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "zoho_campaigns",
+  "display_name": "Zoho Campaigns",
+  "provider_description": "Zoho Campaigns is an email marketing platform for managing mailing lists, sending campaigns, tracking engagement, and automating subscriber workflows.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.{location}/oauth/v2/auth",
+        "token_url": "https://accounts.{location}/oauth/v2/token",
+        "scopes": [
+          "ZohoCampaigns.campaign.ALL",
+          "ZohoCampaigns.contact.ALL"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Zoho Campaigns is a Email platform. Zoho Campaigns is an email marketing platform for managing mailing lists, sending campaigns, tracking engagement, and automating subscriber workflows. This connector enables you to integrate Zoho Campaigns into your workflows for automation of email tasks.",
+  "capability_ref": "connector.zoho_campaigns.find_contact",
+  "version": "1",
+  "action": "find_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up an existing contact by email address.",
+  "tags": [
+    "zoho_campaigns"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "listkey": {
+        "description": "Select the mailing list"
+      },
+      "contact_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email of the contact to be found (partial matches supported)"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "recent",
+          "most recent",
+          "unsub",
+          "bounce"
+        ],
+        "description": "Filter contacts by status"
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort order for results"
+      },
+      "fromindex": {
+        "type": "number",
+        "description": "Starting index for pagination (optional, default: 1)"
+      },
+      "range": {
+        "type": "number",
+        "description": "Number of contacts to retrieve (optional, default: all)"
+      }
+    },
+    "required": [
+      "listkey",
+      "contact_email",
+      "status",
+      "sort"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoho_campaigns",
+    "action": "findContact",
+    "input_map": {
+      "listkey": "listkey",
+      "contact_email": "contactEmail",
+      "status": "status",
+      "sort": "sort",
+      "fromindex": "fromindex",
+      "range": "range"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

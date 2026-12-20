@@ -1,0 +1,88 @@
+{
+  "provider": "box",
+  "display_name": "Box",
+  "provider_description": "Secure content management and collaboration",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://account.box.com/api/oauth2/authorize",
+        "token_url": "https://api.box.com/oauth2/token",
+        "scopes": [
+          "manage_webhook",
+          "root_readonly",
+          "root_readwrite"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Box is a Storage & File Management platform. Secure content management and collaboration. This connector enables you to integrate Box into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.box.new_comment",
+  "version": "1",
+  "action": "new_comment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a comment is created",
+  "tags": [
+    "content_and_files",
+    "box"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the item to trigger a webhook"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "file",
+          "folder"
+        ],
+        "description": "The type of the item to trigger a webhook"
+      }
+    },
+    "required": [
+      "id",
+      "type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "box",
+    "action": "new_comment",
+    "input_map": {
+      "id": "id",
+      "type": "type"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,181 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.gmail_get_mail",
+  "version": "1",
+  "action": "gmail_get_mail",
+  "type": "action",
+  "category": "connector",
+  "description": "Get an email via Id.",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The messageId of the mail to read."
+      }
+    },
+    "required": [
+      "message_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "description": "Subject"
+      },
+      "from": {
+        "description": "From"
+      },
+      "to": {
+        "description": "To"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "text": {
+        "description": "Text Body"
+      },
+      "html": {
+        "description": "HTML Body"
+      },
+      "id": {
+        "description": "Email ID"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "from_value": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Address"
+            },
+            "name": {
+              "description": "Name"
+            }
+          }
+        },
+        "description": "From Addresses"
+      },
+      "to_value": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Address"
+            },
+            "name": {
+              "description": "Name"
+            }
+          }
+        },
+        "description": "To Addresses"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "description": "Filename"
+            },
+            "contentType": {
+              "description": "Content Type"
+            },
+            "size": {
+              "description": "Size"
+            }
+          }
+        },
+        "description": "Attachments"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "gmail_get_mail",
+    "input_map": {
+      "message_id": "message_id"
+    },
+    "output_map": {
+      "subject": "subject",
+      "from": "from",
+      "to": "to",
+      "date": "date",
+      "text": "text",
+      "html": "html",
+      "id": "id",
+      "message_id": "messageId",
+      "from_value": "fromValue",
+      "to_value": "toValue",
+      "attachments": "attachments"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

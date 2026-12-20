@@ -1,0 +1,92 @@
+{
+  "provider": "smoove",
+  "display_name": "Smoove",
+  "provider_description": "Smoove is a platform for creating and managing your email list and sending emails to your subscribers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "smoove_api_key",
+          "label": "smoove API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "smoove_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Smoove is a Email platform. Smoove is a platform for creating and managing your email list and sending emails to your subscribers. This connector enables you to integrate Smoove into your workflows for automation of email tasks.",
+  "capability_ref": "connector.smoove.new_list_created",
+  "version": "1",
+  "action": "new_list_created",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new mailing list is created in your Smoove account",
+  "tags": [
+    "marketing",
+    "smoove"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "fields": {
+        "type": "string",
+        "description": "Comma-separated list of fields to include (e.g., id,name,description,contactsCount). Leave empty for all fields."
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "-id",
+          "id",
+          "name",
+          "-name"
+        ],
+        "description": "How to sort the lists for monitoring"
+      },
+      "max_items": {
+        "type": "number",
+        "description": "Maximum number of lists to check for new additions (1-100)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smoove",
+    "action": "newListCreated",
+    "input_map": {
+      "fields": "fields",
+      "sort_by": "sortBy",
+      "max_items": "maxItems"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,155 @@
+{
+  "provider": "apify",
+  "display_name": "Apify",
+  "provider_description": "Access Apify tools for web scraping, data extraction, and automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "apikey",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "apikey"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Apify is a Developer Tools platform. Access Apify tools for web scraping, data extraction, and automation. This connector enables you to integrate Apify into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.apify.apify_list_actor_runs",
+  "version": "1",
+  "action": "apify_list_actor_runs",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists the run history of a single Actor.",
+  "tags": [
+    "business_intelligence",
+    "apify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "actor_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID (or \"username~actor-name\") of the Actor. Obtain it from Find Actor or List Actors."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "READY",
+          "RUNNING",
+          "SUCCEEDED",
+          "FAILED",
+          "TIMING-OUT",
+          "TIMED-OUT",
+          "ABORTING",
+          "ABORTED"
+        ],
+        "description": "Optionally filter runs by status."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of runs to return. Default 50."
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of runs to skip at the start. Default 0."
+      }
+    },
+    "required": [
+      "actor_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "runs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Run ID"
+            },
+            "actId": {
+              "description": "Actor ID"
+            },
+            "actorTaskId": {
+              "description": "Task ID"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "startedAt": {
+              "type": "string",
+              "description": "Started At"
+            },
+            "finishedAt": {
+              "type": "string",
+              "description": "Finished At"
+            },
+            "buildNumber": {
+              "description": "Build Number"
+            },
+            "defaultDatasetId": {
+              "description": "Dataset ID"
+            },
+            "defaultKeyValueStoreId": {
+              "description": "Key-Value Store ID"
+            },
+            "usageTotalUsd": {
+              "description": "Usage (USD)"
+            }
+          }
+        },
+        "description": "Runs"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "total": {
+        "type": "number",
+        "description": "Total"
+      },
+      "actor_id": {
+        "description": "Actor ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apify",
+    "action": "apify_list_actor_runs",
+    "input_map": {
+      "actor_id": "actorId",
+      "status": "status",
+      "limit": "limit",
+      "offset": "offset"
+    },
+    "output_map": {
+      "runs": "runs",
+      "count": "count",
+      "total": "total",
+      "actor_id": "actorId"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

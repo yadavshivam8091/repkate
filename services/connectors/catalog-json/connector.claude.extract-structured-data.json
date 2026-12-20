@@ -1,0 +1,124 @@
+{
+  "provider": "claude",
+  "display_name": "Anthropic Claude",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Anthropic Claude is a AI / ML platform. This connector enables you to integrate Anthropic Claude into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.claude.extract-structured-data",
+  "version": "1",
+  "action": "extract-structured-data",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract structured data from provided text,image or PDF.",
+  "tags": [
+    "artificial_intelligence",
+    "claude"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The model which will generate the completion. Some models are suitable for natural language tasks, others specialize in code."
+      },
+      "text": {
+        "type": "string",
+        "description": "Text to extract structured data from."
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Image or PDF to extract structured data from."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Prompt to guide the AI."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "simple",
+          "advanced"
+        ],
+        "description": "For complex schema, you can use advanced mode."
+      },
+      "schema": {
+        "description": "Data Definition"
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "The maximum number of tokens to generate. Requests can use up to 2,048 or 4,096 tokens shared between prompt and completion, don't set the value to maximum and leave some tokens for the input. The exact limit varies by model. (One token is roughly 4 characters for normal English text)"
+      }
+    },
+    "required": [
+      "model",
+      "schema"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "description": "Name"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email"
+      },
+      "phone": {
+        "description": "Phone"
+      },
+      "city": {
+        "description": "City"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "claude",
+    "action": "extract-structured-data",
+    "input_map": {
+      "model": "model",
+      "text": "text",
+      "image": "image",
+      "prompt": "prompt",
+      "mode": "mode",
+      "schema": "schema",
+      "max_tokens": "maxTokens"
+    },
+    "output_map": {
+      "name": "name",
+      "email": "email",
+      "phone": "phone",
+      "city": "city"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

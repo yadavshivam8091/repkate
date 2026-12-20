@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_expense_gst_reimbursement",
+  "version": "1.1.0",
+  "name": "Staff Expense Claim from a WhatsApp Bill Photo",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number staff send bills to",
+      "description": "The business number your team photographs bills to."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_bill",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read the bill your employee photographed",
+      "purpose": "Pulls out the shop, the bill number, the date, the total and the GST split, so nobody keys a claim form and no bill sits in a pocket for a month.",
+      "input": {
+        "file_url": "{{$.steps.trg_bill.output.media_url}}",
+        "document_type": "expense_bill"
+      },
+      "next": "s_head",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_head",
+      "capabilityRef": "agent.expense.categorize",
+      "name": "Decide which expense head it belongs to",
+      "purpose": "Travel, food, fuel, stationery — the head is what makes the month's spending readable and the entry correct in your books.",
+      "input": {
+        "expense": {
+          "amount": "{{$.steps.s_read.output.total}}",
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "description": "{{$.steps.trg_bill.output.message}}",
+          "line_items": "{{$.steps.s_read.output.line_items}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the claim",
+      "purpose": "This is your money going out, so you see the bill, the amount, the head and the GST on it before anything is recorded or paid.",
+      "input": {
+        "title": "Approve this expense claim?",
+        "detail": "Approve to record the expense in your books and confirm it to the employee for reimbursement. Reject if the bill is unclear or the amount is wrong.",
+        "context": {
+          "claimed_by": "{{$.steps.trg_bill.output.sender_name}}",
+          "bill": "{{$.steps.s_read.output}}",
+          "expense_head": "{{$.steps.s_head.output.category}}",
+          "why_that_head": "{{$.steps.s_head.output.reason}}",
+          "bill_photo": "{{$.steps.trg_bill.output.media_url}}"
+        }
+      },
+      "next": "s_record",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_record",
+      "capabilityRef": "connector.profitbooks.record_expense",
+      "name": "ProfitBooks · Record the expense with its GST split",
+      "purpose": "The entry lands in the books the day the bill is spent, with the GST kept separate so the credit can actually be claimed.",
+      "input": {
+        "amount": "{{$.steps.s_read.output.total}}",
+        "category": "{{$.steps.s_head.output.category}}",
+        "expense_date": "{{$.steps.s_read.output.date}}",
+        "vendor": "{{$.steps.s_read.output.vendor}}",
+        "notes": "Staff expense claimed by {{$.steps.trg_bill.output.sender_name}}. Bill {{$.steps.s_read.output.invoice_number}} dated {{$.steps.s_read.output.date}}. Supplier GSTIN {{$.steps.s_read.output.gstin}}. GST on the bill: CGST {{$.steps.s_read.output.cgst}}, SGST {{$.steps.s_read.output.sgst}}, IGST {{$.steps.s_read.output.igst}}."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the employee the claim is approved",
+      "purpose": "The person who spent their own money knows within minutes that it is approved and will be paid, so nobody has to come and ask.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.trg_bill.output.sender_phone}}",
+        "text": "Your expense claim is approved.\n\nShop: {{$.steps.s_read.output.vendor}}\nAmount: {{$.steps.s_read.output.total}}\nBooked under: {{$.steps.s_head.output.category}}\n\nIt is recorded in the books and will be paid with your next reimbursement. Please keep the original bill until then."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "vendor": "{{$.steps.s_read.output.vendor}}",
+    "amount": "{{$.steps.s_read.output.total}}",
+    "bill_date": "{{$.steps.s_read.output.date}}",
+    "bill_number": "{{$.steps.s_read.output.invoice_number}}",
+    "supplier_gstin": "{{$.steps.s_read.output.gstin}}",
+    "expense_head": "{{$.steps.s_head.output.category}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

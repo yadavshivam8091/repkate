@@ -1,0 +1,92 @@
+{
+  "provider": "famulor",
+  "display_name": "Famulor AI - Voice Agent",
+  "provider_description": "AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Famulor AI - Voice Agent is a SMS & Telephony platform. AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics. This connector enables you to integrate Famulor AI - Voice Agent into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.famulor.send_whats_app_freeform",
+  "version": "1",
+  "action": "send_whats_app_freeform",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a free-text WhatsApp message within an active 24-hour session.",
+  "tags": [
+    "sales_and_crm",
+    "famulor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sender_id": {
+        "type": "number",
+        "description": "WhatsApp sender ID from Get WhatsApp Senders (sender must be online)"
+      },
+      "recipient_phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient phone number (E.164 format: +1234567890)"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Free-text content (max 4096 characters). Only works within an active 24-hour messaging window; otherwise send a template first."
+      }
+    },
+    "required": [
+      "sender_id",
+      "recipient_phone",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "famulor",
+    "action": "sendWhatsAppFreeform",
+    "input_map": {
+      "sender_id": "sender_id",
+      "recipient_phone": "recipient_phone",
+      "message": "message"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

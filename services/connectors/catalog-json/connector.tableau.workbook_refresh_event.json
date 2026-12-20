@@ -1,0 +1,117 @@
+{
+  "provider": "tableau",
+  "display_name": "Tableau",
+  "provider_description": "Business intelligence and analytics platform for data visualization",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_version",
+          "label": "API Version",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "site_content_url",
+          "label": "Site Content URL",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "personal_access_token_name",
+          "label": "Personal Access Token Name",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "personal_access_token_secret",
+          "label": "Personal Access Token Secret",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Tableau is a Analytics platform. Business intelligence and analytics platform for data visualization. This connector enables you to integrate Tableau into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.tableau.workbook_refresh_event",
+  "version": "1",
+  "action": "workbook_refresh_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a workbook refresh event occurs (started, succeeded, or failed)",
+  "tags": [
+    "business_intelligence",
+    "tableau"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_type": {
+        "type": "string",
+        "enum": [
+          "WorkbookRefreshStarted",
+          "WorkbookRefreshSucceeded",
+          "WorkbookRefreshFailed"
+        ],
+        "description": "Select the workbook refresh event to trigger on"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tableau",
+    "action": "workbook_refresh_event",
+    "input_map": {
+      "event_type": "eventType"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

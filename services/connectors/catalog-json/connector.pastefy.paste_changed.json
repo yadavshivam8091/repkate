@@ -1,0 +1,90 @@
+{
+  "provider": "pastefy",
+  "display_name": "Pastefy",
+  "provider_description": "Sharing code snippets platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Pastefy Instance URL",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "token",
+          "label": "API-Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Pastefy is a Developer Tools platform. Sharing code snippets platform. This connector enables you to integrate Pastefy into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.pastefy.paste_changed",
+  "version": "1",
+  "action": "paste_changed",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when the content (or title) of the paste changes",
+  "tags": [
+    "pastefy"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "paste_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Paste ID"
+      },
+      "include_title": {
+        "type": "boolean",
+        "description": "Include Title"
+      }
+    },
+    "required": [
+      "paste_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pastefy",
+    "action": "paste_changed",
+    "input_map": {
+      "paste_id": "paste_id",
+      "include_title": "include_title"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,154 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_images",
+  "version": "1",
+  "action": "search_google_images",
+  "type": "action",
+  "category": "connector",
+  "description": "Discover images on Google Images for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What images to search for, e.g. \"golden gate bridge\"."
+      },
+      "num_results": {
+        "type": "number",
+        "description": "Number of image results to return (up to 100). Optional."
+      },
+      "ijn": {
+        "type": "number",
+        "description": "Zero-based page index for image pagination (0 = first page, 1 = second, ...). Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "images_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Source Page Link"
+                },
+                "source": {
+                  "description": "Source"
+                },
+                "original": {
+                  "description": "Original Image"
+                },
+                "original_width": {
+                  "type": "number",
+                  "description": "Width"
+                },
+                "original_height": {
+                  "type": "number",
+                  "description": "Height"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                }
+              }
+            },
+            "description": "Images"
+          },
+          "related_searches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "description": "Query"
+                }
+              }
+            },
+            "description": "Related Searches"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_images",
+    "input_map": {
+      "query": "query",
+      "num_results": "num_results",
+      "ijn": "ijn",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

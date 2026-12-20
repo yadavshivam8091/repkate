@@ -1,0 +1,105 @@
+{
+  "provider": "knock",
+  "display_name": "Knock",
+  "provider_description": "Notification infrastructure for developers. Manage users, trigger workflows, and track messages.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "knock_secret_api_key",
+          "label": "Knock Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "knock_secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Knock is a Communication platform. Notification infrastructure for developers. Manage users, trigger workflows, and track messages. This connector enables you to integrate Knock into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.knock.identify_user",
+  "version": "1",
+  "action": "identify_user",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or update a user in Knock.",
+  "tags": [
+    "communication",
+    "knock"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique identifier for the user in your system."
+      },
+      "name": {
+        "type": "string",
+        "description": "The user display name."
+      },
+      "email": {
+        "type": "string",
+        "description": "The user email address."
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Phone number in E.164 format (e.g. +14155552671)."
+      },
+      "avatar": {
+        "type": "string",
+        "description": "URL to the user avatar image."
+      },
+      "custom_properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional key-value properties to set on the user."
+      }
+    },
+    "required": [
+      "user_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "knock",
+    "action": "identify_user",
+    "input_map": {
+      "user_id": "userId",
+      "name": "name",
+      "email": "email",
+      "phone_number": "phoneNumber",
+      "avatar": "avatar",
+      "custom_properties": "customProperties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

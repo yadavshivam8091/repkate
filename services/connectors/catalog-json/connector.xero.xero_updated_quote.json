@@ -1,0 +1,135 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_updated_quote",
+  "version": "1",
+  "action": "xero_updated_quote",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a quote is created or updated.",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "SENT",
+            "ACCEPTED",
+            "DECLINED",
+            "INVOICED",
+            "DELETED"
+          ]
+        },
+        "description": "Filter by Status (optional)"
+      },
+      "contact_id": {
+        "description": "Select a contact"
+      },
+      "quote_number": {
+        "type": "string",
+        "description": "Quote Number (partial match)"
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Date From (YYYY-MM-DD)"
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Date To (YYYY-MM-DD)"
+      },
+      "expiry_date_from": {
+        "type": "string",
+        "description": "Expiry Date From (YYYY-MM-DD)"
+      },
+      "expiry_date_to": {
+        "type": "string",
+        "description": "Expiry Date To (YYYY-MM-DD)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Page Size (1-1000)"
+      }
+    },
+    "required": [
+      "tenant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_updated_quote",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "statuses": "statuses",
+      "contact_id": "contact_id",
+      "quote_number": "quote_number",
+      "date_from": "date_from",
+      "date_to": "date_to",
+      "expiry_date_from": "expiry_date_from",
+      "expiry_date_to": "expiry_date_to",
+      "page_size": "page_size"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

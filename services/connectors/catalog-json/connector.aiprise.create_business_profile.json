@@ -1,0 +1,193 @@
+{
+  "provider": "aiprise",
+  "display_name": "AiPrise",
+  "provider_description": "KYC, KYB, and fraud prevention platform — verify user identities, onboard businesses, run AML/sanctions checks, and detect fraud signals.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_text",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_text"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "AiPrise is a Forms & Surveys platform. KYC, KYB, and fraud prevention platform — verify user identities, onboard businesses, run AML/sanctions checks, and detect fraud signals. This connector enables you to integrate AiPrise into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.aiprise.create_business_profile",
+  "version": "1",
+  "action": "create_business_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new business profile in AiPrise. The returned profile can then be used to run document checks or other business verifications.",
+  "tags": [
+    "business_intelligence",
+    "aiprise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The business name. The legal name is preferred."
+      },
+      "alternate_name": {
+        "type": "string",
+        "description": "An alternate \"doing business as\" name, if any."
+      },
+      "tax_identification_number": {
+        "type": "string",
+        "description": "The tax ID for this business (e.g. EIN in the US)."
+      },
+      "website": {
+        "type": "string",
+        "description": "The business website URL."
+      },
+      "formation_date": {
+        "type": "string",
+        "description": "The date the business was formed, in YYYY-MM-DD format."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "The 2-letter ISO country code where the business is registered (e.g. US, GB)."
+      },
+      "state_code": {
+        "type": "string",
+        "description": "The state or province code where the business is registered (e.g. CA, NY)."
+      },
+      "business_entity_id": {
+        "type": "string",
+        "description": "A government-issued entity identifier for this business."
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address_street_1": {
+              "type": "string",
+              "description": "Street Address 1"
+            },
+            "address_street_2": {
+              "type": "string",
+              "description": "Street Address 2"
+            },
+            "address_city": {
+              "type": "string",
+              "description": "City"
+            },
+            "address_state": {
+              "type": "string",
+              "description": "State/Province"
+            },
+            "address_zip_code": {
+              "type": "string",
+              "description": "ZIP/Postal Code"
+            },
+            "address_country": {
+              "type": "string",
+              "description": "2-letter ISO country code (e.g. US, GB)."
+            }
+          }
+        },
+        "description": "A JSON array of address objects associated with the business."
+      },
+      "phone_numbers": {
+        "type": "array",
+        "items": {},
+        "description": "One or more phone numbers associated with the business."
+      },
+      "email_addresses": {
+        "type": "array",
+        "items": {},
+        "description": "One or more email addresses associated with the business."
+      },
+      "additional_information": {
+        "type": "array",
+        "items": {},
+        "description": "A JSON array of supporting documents or extra data for this business."
+      },
+      "client_reference_id": {
+        "type": "string",
+        "description": "Your own internal identifier for this business."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "A webhook URL that AiPrise will call with verification results."
+      },
+      "events_callback_url": {
+        "type": "string",
+        "description": "A webhook URL that AiPrise will call with event notifications."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tag names used to categorize this business profile."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "aiprise",
+    "action": "create_business_profile",
+    "input_map": {
+      "name": "name",
+      "alternate_name": "alternate_name",
+      "tax_identification_number": "tax_identification_number",
+      "website": "website",
+      "formation_date": "formation_date",
+      "country_code": "country_code",
+      "state_code": "state_code",
+      "business_entity_id": "business_entity_id",
+      "addresses": "addresses",
+      "phone_numbers": "phone_numbers",
+      "email_addresses": "email_addresses",
+      "additional_information": "additional_information",
+      "client_reference_id": "client_reference_id",
+      "callback_url": "callback_url",
+      "events_callback_url": "events_callback_url",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

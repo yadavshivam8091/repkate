@@ -1,0 +1,114 @@
+{
+  "provider": "logrocket",
+  "display_name": "LogRocket",
+  "provider_description": "Get AI-generated summaries of user sessions to understand customer behavior and troubleshoot issues faster.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "LogRocket is a Communication platform. Get AI-generated summaries of user sessions to understand customer behavior and troubleshoot issues faster. This connector enables you to integrate LogRocket into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.logrocket.identify_user",
+  "version": "1",
+  "action": "identify_user",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or update user information and traits in LogRocket to contextualize user behavior.",
+  "tags": [
+    "developer_tools",
+    "logrocket"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "org_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your LogRocket organization ID (found in Settings > General Settings, or in your App ID before the slash)"
+      },
+      "app_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your LogRocket app/project ID (found in Settings > General Settings, or in your App ID after the slash)"
+      },
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier for the user"
+      },
+      "name": {
+        "type": "string",
+        "description": "The user's name (max 1024 characters)"
+      },
+      "email": {
+        "type": "string",
+        "description": "The user's email address (max 1024 characters)"
+      },
+      "timestamp": {
+        "type": "string",
+        "description": "Unix timestamp in milliseconds indicating when this data was collected (optional)"
+      },
+      "traits": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "User traits as key-value pairs (e.g., {\"plan\": \"free\", \"age\": 43}). Values will be converted to strings."
+      }
+    },
+    "required": [
+      "org_id",
+      "app_id",
+      "user_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "logrocket",
+    "action": "identifyUser",
+    "input_map": {
+      "org_id": "orgId",
+      "app_id": "appId",
+      "user_id": "userId",
+      "name": "name",
+      "email": "email",
+      "timestamp": "timestamp",
+      "traits": "traits"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

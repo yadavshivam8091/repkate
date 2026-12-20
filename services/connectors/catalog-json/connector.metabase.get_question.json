@@ -1,0 +1,90 @@
+{
+  "provider": "metabase",
+  "display_name": "Metabase",
+  "provider_description": "The simplest way to ask questions and learn from data",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Metabase API base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Metabase is a Analytics platform. The simplest way to ask questions and learn from data. This connector enables you to integrate Metabase into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.metabase.get_question",
+  "version": "1",
+  "action": "get_question",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetch the results of a Metabase question",
+  "tags": [
+    "metabase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Metabase question ID"
+      },
+      "parameters": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Parameters (slug name -> value)"
+      }
+    },
+    "required": [
+      "question_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "metabase",
+    "action": "getQuestion",
+    "input_map": {
+      "question_id": "questionId",
+      "parameters": "parameters"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

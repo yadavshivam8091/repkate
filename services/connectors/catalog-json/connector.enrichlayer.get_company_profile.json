@@ -1,0 +1,142 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_company_profile",
+  "version": "1",
+  "action": "get_company_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Get structured data of a Company Profile from a professional network URL (1 credit)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Professional network company URL to enrich (e.g., https://www.linkedin.com/company/google/)"
+      },
+      "categories": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Append category data for this company (+1 credit)"
+      },
+      "funding_data": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Return a list of funding rounds (+1 credit)"
+      },
+      "exit_data": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Return investment portfolio exits (+1 credit)"
+      },
+      "acquisitions": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Return enriched acquisition data (+1 credit)"
+      },
+      "extra": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with Crunchbase ranking, contact info, social accounts, funding details, IPO status (+1 credit)"
+      },
+      "use_cache": {
+        "type": "string",
+        "enum": [
+          "if-present",
+          "if-recent"
+        ],
+        "description": "Control how cached data is used"
+      },
+      "fallback_to_cache": {
+        "type": "string",
+        "enum": [
+          "on-error",
+          "never"
+        ],
+        "description": "Fallback behavior if fetching a fresh profile fails"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_company_profile",
+    "input_map": {
+      "url": "url",
+      "categories": "categories",
+      "funding_data": "funding_data",
+      "exit_data": "exit_data",
+      "acquisitions": "acquisitions",
+      "extra": "extra",
+      "use_cache": "use_cache",
+      "fallback_to_cache": "fallback_to_cache"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

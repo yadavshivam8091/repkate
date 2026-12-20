@@ -1,0 +1,84 @@
+{
+  "provider": "pdf4me",
+  "display_name": "PDF4me",
+  "provider_description": "Convert, merge, split, compress, and protect PDF documents.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PDF4me is a Storage & File Management platform. Convert, merge, split, compress, and protect PDF documents. This connector enables you to integrate PDF4me into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pdf4me.convert_to_pdf",
+  "version": "1",
+  "action": "convert_to_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Converts a Word, Excel, PowerPoint, or image file to PDF format.",
+  "tags": [
+    "content_and_files",
+    "pdf4me"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to convert. Supported formats: DOCX, DOC, XLSX, XLS, PPTX, PPT, PNG, JPG, JPEG, GIF, BMP, TIFF."
+      },
+      "filename": {
+        "type": "string",
+        "description": "Name for the resulting PDF file (without the .pdf extension). Defaults to the original filename."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pdf4me",
+    "action": "convert_to_pdf",
+    "input_map": {
+      "file": "file",
+      "filename": "filename"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

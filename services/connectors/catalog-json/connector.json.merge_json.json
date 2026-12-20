@@ -1,0 +1,104 @@
+{
+  "provider": "json",
+  "display_name": "JSON",
+  "provider_description": "Convert JSON to text and vice versa",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Automation & Utility",
+  "long_description": "JSON is a Automation & Utility platform. Convert JSON to text and vice versa. This connector enables you to integrate JSON into your workflows for automation of automation & utility tasks.",
+  "capability_ref": "connector.json.merge_json",
+  "version": "1",
+  "action": "merge_json",
+  "type": "action",
+  "category": "connector",
+  "description": "Combine an array of JSON objects into a single object using a per-field merge strategy.",
+  "tags": [
+    "json"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "json_array": {
+        "description": "An array of JSON objects to merge, e.g. [{\"title\":\"Q1\",\"total\":10},{\"total\":12,\"author\":\"Jane\"}]. Map the array output of a previous step here."
+      },
+      "default_strategy": {
+        "type": "string",
+        "enum": [
+          "first",
+          "last",
+          "most_frequent",
+          "min",
+          "max",
+          "concat"
+        ],
+        "description": "How to resolve any field not listed below. \"Last found\" mirrors a plain object merge where later objects win."
+      },
+      "field_strategies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The exact key to apply this strategy to, e.g. \"total\"."
+            },
+            "strategy": {
+              "type": "string",
+              "enum": [
+                "first",
+                "last",
+                "most_frequent",
+                "min",
+                "max",
+                "concat"
+              ],
+              "description": "Strategy"
+            }
+          },
+          "required": [
+            "field",
+            "strategy"
+          ]
+        },
+        "description": "Override the default strategy for specific fields. Each row maps one field name to a strategy."
+      }
+    },
+    "required": [
+      "json_array"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "json",
+    "action": "merge_json",
+    "input_map": {
+      "json_array": "jsonArray",
+      "default_strategy": "defaultStrategy",
+      "field_strategies": "fieldStrategies"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

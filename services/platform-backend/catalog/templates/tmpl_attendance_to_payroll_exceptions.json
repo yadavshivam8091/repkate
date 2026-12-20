@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_attendance_to_payroll_exceptions",
+  "version": "1.2.0",
+  "name": "Pre-Payroll Attendance Check",
+  "inputs": [
+    {
+      "name": "min_days_accounted",
+      "type": "number",
+      "required": true,
+      "default": 20,
+      "label": "Days that must be accounted for",
+      "description": "Present plus absent plus leave. Anyone below this had days that were never marked at all."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "hr_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs payroll",
+      "description": "WhatsApp number of whoever presses the payroll button."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "monthly_before_payroll",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_month",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which month payroll is for",
+      "purpose": "Payroll run on the 1st is always for the month that has just closed.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $pm := $m = 1 ? 12 : $m - 1;\n  $py := $m = 1 ? $y - 1 : $y;\n  $string($py) & \"-\" & ($pm < 10 ? \"0\" & $string($pm) : $string($pm)) & \"-01\"\n)",
+        "data": {}
+      },
+      "next": "s_month_end",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_month_end",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out where that month ended",
+      "purpose": "Taken back a day from the 1st of this month, so a 28, 30 or 31 day month all come out right.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $first := $toMillis($string($y) & \"-\" & ($m < 10 ? \"0\" & $string($m) : $string($m)) & \"-01\");\n  $fromMillis($first - 86400000, '[Y0001]-[M01]-[D01]')\n)",
+        "data": {}
+      },
+      "next": "s_attendance",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_attendance",
+      "capabilityRef": "connector.greythr.list_attendance",
+      "name": "greytHR · Read last month's attendance for everyone",
+      "purpose": "Days present, absent and on leave, late marks and hours worked — the raw numbers payroll is about to be built on.",
+      "input": {
+        "from_date": "{{$.steps.s_month.output.result}}",
+        "to_date": "{{$.steps.s_month_end.output.result}}"
+      },
+      "next": "s_exceptions",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_exceptions",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out whose attendance payroll should not swallow",
+      "purpose": "Names the people whose month does not add up, and what is wrong with each, so they get asked about before the salary goes out rather than after. Counted from the attendance itself, so nothing is missed and nothing is invented.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $min := $type(min_days) = 'number' ? (min_days > 0 ? min_days : 20) : ($type(min_days) = 'string' ? ($number(min_days) > 0 ? $number(min_days) : 20) : 20);\n  $checked := $append([], $map($rows, function($e) {(\n    $p := $exists($e.present_days) ? $number($e.present_days) : 0;\n    $a := $exists($e.absent_days) ? $number($e.absent_days) : 0;\n    $l := $exists($e.leave_days) ? $number($e.leave_days) : 0;\n    $lm := $exists($e.late_marks) ? $number($e.late_marks) : 0;\n    $h := $exists($e.total_hours) ? $number($e.total_hours) : 0;\n    $acc := $p + $a + $l;\n    $why := $join($append([], [\n      $acc < $min ? $string($min - $acc) & ($min - $acc = 1 ? \" day\" : \" days\") & \" never marked at all\" : undefined,\n      $a > 3 and $l = 0 ? $string($a) & \" days absent with no leave against them\" : undefined,\n      $lm > 5 ? $string($lm) & \" late marks\" : undefined,\n      $p > 0 and $h = 0 ? \"shown present but no hours logged\" : undefined\n    ]), \"; \");\n    {\n      'name': $string($exists($e.name) ? $e.name : ($exists($e.employee_id) ? $e.employee_id : 'an employee')),\n      'code': $string($exists($e.employee_id) ? $e.employee_id : ''),\n      'why': $why,\n      'problems': $count($append([], [\n        $acc < $min ? 1 : undefined,\n        $a > 3 and $l = 0 ? 1 : undefined,\n        $lm > 5 ? 1 : undefined,\n        $p > 0 and $h = 0 ? 1 : undefined\n      ]))\n    }\n  )}));\n  $total := $count($checked);\n  $flagged := $sort($append([], $checked[problems > 0]), function($x, $y) { $x.problems < $y.problems });\n  $n := $count($flagged);\n  $lines := $join($map($flagged[[0..7]], function($f) {\n    \"- \" & $f.name & ($f.code = '' ? \"\" : \" (\" & $f.code & \")\") & \" — \" & $f.why\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? ($total = 0\n          ? \"No attendance came back for last month, so there is nothing to check.\"\n          : ($total = 1 ? \"The one person's attendance adds up.\" : \"All \" & $string($total) & \" people's attendance adds up.\") & \" Payroll can run.\")\n      : ($n = 1 ? \"1 person's attendance does not add up\" : $string($n) & \" people's attendance does not add up\")\n        & ($total > $n ? \" out of \" & $string($total) & \" on the roll\" : \"\")\n        & ($n = 1 ? \". Settle it before the salary goes out:\\n\" : \". Settle these before the salary goes out:\\n\") & $lines\n        & ($n > 8 ? \"\\n- and \" & $string($n - 8) & \" more\" : \"\"),\n    \"flagged_count\": $n,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_attendance.output.attendance}}",
+          "min_days": "{{$.inputs.min_days_accounted}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything payroll should not process?",
+      "purpose": "Stays quiet in the months where the attendance is clean.",
+      "input": {
+        "left": "{{$.steps.s_exceptions.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_notify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_notify",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Warn whoever runs payroll",
+      "purpose": "Gets the list in front of them while there is still time to correct it, which is the whole point of running this on the 1st.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.hr_whatsapp}}",
+        "text": "Attendance check before payroll — {{$.steps.s_attendance.output.period}}\n\n{{$.steps.s_exceptions.output.summary}}\n\nPlease settle these with the reporting managers before you run the salary. A correction now is a conversation; money taken back from a salary later is a grievance."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "period": "{{$.steps.s_attendance.output.period}}",
+    "summary": "{{$.steps.s_exceptions.output.summary}}",
+    "flagged_count": "{{$.steps.s_exceptions.output.flagged_count}}"
+  }
+}

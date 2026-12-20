@@ -1,0 +1,109 @@
+{
+  "provider": "checkout",
+  "display_name": "Checkout.com",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_key",
+          "label": "Secret Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Checkout.com is a Payments platform. This connector enables you to integrate Checkout.com into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.checkout.update_customer",
+  "version": "1",
+  "action": "update_customer",
+  "type": "action",
+  "category": "connector",
+  "description": "Update existing customer or their metadata.",
+  "tags": [
+    "checkout"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the customer to update (e.g., cus_y3oqhf46pyzuxjocn2giaqnb44)"
+      },
+      "email": {
+        "type": "string",
+        "description": "The customer's email address"
+      },
+      "name": {
+        "type": "string",
+        "description": "The customer's name"
+      },
+      "phone_country_code": {
+        "type": "string",
+        "description": "The international country calling code (e.g., +1, +44). Required if phone number is provided."
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "The phone number (6-25 characters). Required if country code is provided."
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional information about the customer. Will replace any existing metadata."
+      },
+      "default": {
+        "type": "string",
+        "description": "The ID of this customer's default instrument"
+      }
+    },
+    "required": [
+      "customer_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "checkout",
+    "action": "update_customer",
+    "input_map": {
+      "customer_id": "customerId",
+      "email": "email",
+      "name": "name",
+      "phone_country_code": "phone_country_code",
+      "phone_number": "phone_number",
+      "metadata": "metadata",
+      "default": "default"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

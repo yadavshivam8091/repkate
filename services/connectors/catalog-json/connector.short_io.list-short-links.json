@@ -1,0 +1,119 @@
+{
+  "provider": "short_io",
+  "display_name": "Short.io",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Short.io is a Developer Tools platform. This connector enables you to integrate Short.io into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.short_io.list-short-links",
+  "version": "1",
+  "action": "list-short-links",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve all links on a domain, with pagination and date-range filters.",
+  "tags": [
+    "short_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "description": "Select the domain to retrieve links from"
+      },
+      "folder_id": {
+        "description": "Select the folder to add the link to."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of results to return (1-150). Default is 50."
+      },
+      "id_string": {
+        "type": "string",
+        "description": "Filter by specific link ID (optional)."
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Filter by exact creation time (ISO format or timestamp)."
+      },
+      "before_date": {
+        "type": "string",
+        "description": "Return links created before this date and time."
+      },
+      "after_date": {
+        "type": "string",
+        "description": "Return links created after this date and time."
+      },
+      "date_sort_order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Order links by creation date."
+      },
+      "page_token": {
+        "type": "string",
+        "description": "Token for paginated results (get this from previous response)."
+      }
+    },
+    "required": [
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "short_io",
+    "action": "list-short-links",
+    "input_map": {
+      "domain": "domain",
+      "folder_id": "folderId",
+      "limit": "limit",
+      "id_string": "idString",
+      "created_at": "createdAt",
+      "before_date": "beforeDate",
+      "after_date": "afterDate",
+      "date_sort_order": "dateSortOrder",
+      "page_token": "pageToken"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

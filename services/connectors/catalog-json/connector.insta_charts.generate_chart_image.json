@@ -1,0 +1,154 @@
+{
+  "provider": "insta_charts",
+  "display_name": "InstaCharts",
+  "provider_description": "Chart creation and visualization platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.instacharts.io/v1/oauth/authorize",
+        "token_url": "https://api.instacharts.io/v1/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "InstaCharts is a Forms & Surveys platform. Chart creation and visualization platform. This connector enables you to integrate InstaCharts into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.insta_charts.generate_chart_image",
+  "version": "1",
+  "action": "generate_chart_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates a temporary chart image using customizable templates and data parameters",
+  "tags": [
+    "marketing",
+    "productivity",
+    "insta_charts"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "description": "Select a chart template to use"
+      },
+      "chart_type": {
+        "type": "string",
+        "enum": [
+          "bar",
+          "stackedBar",
+          "groupedBar",
+          "line",
+          "groupedLine",
+          "scatter",
+          "groupedScatter",
+          "area",
+          "groupedArea",
+          "pie",
+          "radar"
+        ],
+        "description": "Type of chart to generate"
+      },
+      "title": {
+        "type": "string",
+        "description": "Main chart title"
+      },
+      "subtitle": {
+        "type": "string",
+        "description": "Secondary chart title"
+      },
+      "x_title": {
+        "type": "string",
+        "description": "Title for the X-axis"
+      },
+      "y_title": {
+        "type": "string",
+        "description": "Title for the Y-axis"
+      },
+      "z_title": {
+        "type": "string",
+        "description": "Title for the legend"
+      },
+      "x": {
+        "type": "array",
+        "items": {},
+        "description": "X-axis data values (e.g., [\"Mobile\", \"Desktop\", \"Tablet\"])"
+      },
+      "y": {
+        "type": "array",
+        "items": {},
+        "description": "Y-axis data values (e.g., [100, 200, 400])"
+      },
+      "z": {
+        "type": "array",
+        "items": {},
+        "description": "Breakdown axis data for unaggregated charts (e.g., [\"Site A\", \"Site A\", \"Site B\"])"
+      },
+      "series": {
+        "type": "array",
+        "items": {},
+        "description": "Series data as objects with label and data (e.g., [{\"label\":\"Site A\",\"data\":[1,2,3]}])"
+      },
+      "d_label": {
+        "type": "boolean",
+        "description": "Show data labels near the chart pieces"
+      },
+      "overrides": {
+        "type": "string",
+        "description": "Additional query parameters (e.g., color=cccccc&width=500)"
+      }
+    },
+    "required": [
+      "template_id",
+      "x",
+      "y"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "insta_charts",
+    "action": "generate_chart_image",
+    "input_map": {
+      "template_id": "templateId",
+      "chart_type": "chartType",
+      "title": "title",
+      "subtitle": "subtitle",
+      "x_title": "xTitle",
+      "y_title": "yTitle",
+      "z_title": "zTitle",
+      "x": "x",
+      "y": "y",
+      "z": "z",
+      "series": "series",
+      "d_label": "dLabel",
+      "overrides": "overrides"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

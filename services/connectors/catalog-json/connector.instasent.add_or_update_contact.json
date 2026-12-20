@@ -1,0 +1,94 @@
+{
+  "provider": "instasent",
+  "display_name": "Instasent",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_id",
+          "label": "Project ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "datasource_id",
+          "label": "Datasource ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Instasent is a Marketing platform. This connector enables you to integrate Instasent into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.instasent.add_or_update_contact",
+  "version": "1",
+  "action": "add_or_update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Add or update a single contact",
+  "tags": [
+    "marketing",
+    "instasent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact": {
+        "description": "Enter the contact properties, the User ID is mandatory"
+      },
+      "instant": {
+        "type": "boolean",
+        "description": "Process contact immediately instead of queuing. Only enable this when you need to add an event for this contact in the next step. Not recommended for high-volume operations."
+      }
+    },
+    "required": [
+      "contact"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "instasent",
+    "action": "add_or_update_contact",
+    "input_map": {
+      "contact": "contact",
+      "instant": "instant"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

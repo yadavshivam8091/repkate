@@ -1,0 +1,208 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.create-ticket",
+  "version": "1",
+  "action": "create-ticket",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new ticket in Zendesk.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "description": "The subject of the ticket (optional - will use first comment text if not provided)"
+      },
+      "comment_body": {
+        "type": "string",
+        "description": "The comment body (text). Use this for plain text comments."
+      },
+      "comment_html_body": {
+        "type": "string",
+        "description": "The comment body (HTML). Use this for HTML formatted comments. If provided, this takes precedence over Comment Body."
+      },
+      "requester_email": {
+        "type": "string",
+        "description": "Email address of the ticket requester. If not provided, the authenticated user will be the requester."
+      },
+      "requester_name": {
+        "type": "string",
+        "description": "Name of the ticket requester (used when creating a new user)."
+      },
+      "assignee_email": {
+        "type": "string",
+        "description": "Email address of the agent to assign the ticket to."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "normal",
+          "high",
+          "urgent"
+        ],
+        "description": "The priority of the ticket."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "problem",
+          "incident",
+          "question",
+          "task"
+        ],
+        "description": "The type of ticket."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "new",
+          "open",
+          "pending",
+          "hold",
+          "solved",
+          "closed"
+        ],
+        "description": "The status of the ticket."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Array of tags to apply to the ticket."
+      },
+      "organization_id": {
+        "description": "Select the organization to work with"
+      },
+      "group_id": {
+        "description": "Select the group to assign"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "An external ID for the ticket (useful for integrations)."
+      },
+      "collaborator_emails": {
+        "type": "array",
+        "items": {},
+        "description": "Array of email addresses to add as collaborators."
+      },
+      "follower_emails": {
+        "type": "array",
+        "items": {},
+        "description": "Array of email addresses to add as followers."
+      },
+      "due_at": {
+        "type": "string",
+        "description": "The date and time when the ticket is due."
+      },
+      "custom_fields": {
+        "description": "Custom ticket field values"
+      },
+      "comment_public": {
+        "type": "boolean",
+        "description": "Whether the comment is public (visible to the requester). Defaults to true."
+      },
+      "brand_id": {
+        "description": "Select the brand to work with"
+      },
+      "forum_topic_id": {
+        "type": "number",
+        "description": "The ID of the forum topic associated with the ticket."
+      },
+      "problem_id": {
+        "description": "Select the problem ticket this ticket is an incident of"
+      }
+    },
+    "required": [
+      "organization_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "create-ticket",
+    "input_map": {
+      "subject": "subject",
+      "comment_body": "comment_body",
+      "comment_html_body": "comment_html_body",
+      "requester_email": "requester_email",
+      "requester_name": "requester_name",
+      "assignee_email": "assignee_email",
+      "priority": "priority",
+      "type": "type",
+      "status": "status",
+      "tags": "tags",
+      "organization_id": "organization_id",
+      "group_id": "group_id",
+      "external_id": "external_id",
+      "collaborator_emails": "collaborator_emails",
+      "follower_emails": "follower_emails",
+      "due_at": "due_at",
+      "custom_fields": "custom_fields",
+      "comment_public": "comment_public",
+      "brand_id": "brand_id",
+      "forum_topic_id": "forum_topic_id",
+      "problem_id": "problem_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

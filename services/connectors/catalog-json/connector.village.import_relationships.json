@@ -1,0 +1,109 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.import_relationships",
+  "version": "1",
+  "action": "import_relationships",
+  "type": "action",
+  "category": "connector",
+  "description": "Import manual relationships to expand your network graph — useful for adding people you know but aren't connected to digitally. Provide email addresses or LinkedIn URLs with optional scores (0-10); higher scores indicate stronger relationships. Max 1000 per request.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "people": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email address or LinkedIn URL"
+            },
+            "score": {
+              "type": "number",
+              "description": "Relationship score (0-10). Falls back to \"Default Score\" or the system default."
+            },
+            "user_relationship_type": {
+              "type": "string",
+              "enum": [
+                "met_in_person",
+                "worked_together",
+                "studied_together",
+                "attended_event",
+                "introduced_by_someone"
+              ],
+              "description": "Optional category for how you know this person"
+            }
+          },
+          "required": [
+            "identifier"
+          ]
+        },
+        "description": "Up to 1000 people to import. Each row: identifier (email or LinkedIn URL), optional score (0-10), optional relationship type."
+      },
+      "min_score": {
+        "type": "number",
+        "description": "Default score (0-10) applied to rows without an explicit score."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "import_relationships",
+    "input_map": {
+      "people": "people",
+      "min_score": "min_score"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

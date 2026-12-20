@@ -1,0 +1,140 @@
+{
+  "provider": "snowflake",
+  "display_name": "Snowflake",
+  "provider_description": "Data warehouse built for the cloud",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{account}.snowflakecomputing.com/oauth/authorize",
+        "token_url": "https://{account}.snowflakecomputing.com/oauth/token-request",
+        "scopes": [
+          "refresh_token"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account",
+          "label": "Account Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key_passphrase",
+          "label": "Private Key Passphrase",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "database",
+          "label": "Default Database",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "role",
+          "label": "Default Role",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "warehouse",
+          "label": "Default Warehouse",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Snowflake is a Developer Tools platform. Data warehouse built for the cloud. This connector enables you to integrate Snowflake into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.snowflake.get_table_schema",
+  "version": "1",
+  "action": "get_table_schema",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve the column definitions (name, data type, nullability, default) for a Snowflake table.",
+  "tags": [
+    "developer_tools",
+    "snowflake"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "description": "Select the Snowflake database to use. Databases are listed under **Data → Databases** in the Snowflake console."
+      },
+      "schema": {
+        "description": "Select the schema within the chosen database. Schemas are listed under **Data → Databases → [your database]** in the Snowflake console."
+      },
+      "table": {
+        "description": "Select the table to work with."
+      }
+    },
+    "required": [
+      "database",
+      "schema",
+      "table"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "snowflake",
+    "action": "get_table_schema",
+    "input_map": {
+      "database": "database",
+      "schema": "schema",
+      "table": "table"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

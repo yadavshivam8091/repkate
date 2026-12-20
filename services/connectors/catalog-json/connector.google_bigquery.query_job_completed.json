@@ -1,0 +1,100 @@
+{
+  "provider": "google_bigquery",
+  "display_name": "Google BigQuery",
+  "provider_description": "Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instructions",
+          "label": "Markdown",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "service_account_json",
+          "label": "Service Account JSON",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instructions"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Google BigQuery is a Database platform. Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse. This connector enables you to integrate Google BigQuery into your workflows for automation of database tasks.",
+  "capability_ref": "connector.google_bigquery.query_job_completed",
+  "version": "1",
+  "action": "query_job_completed",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a BigQuery query job finishes successfully. Each flow run receives the job metadata and the result rows from that query.",
+  "tags": [
+    "business_intelligence",
+    "google_bigquery"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select your Google Cloud project"
+      },
+      "max_rows_per_job": {
+        "type": "number",
+        "description": "Maximum number of result rows to fetch per completed job (default: 500)."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_bigquery",
+    "action": "query_job_completed",
+    "input_map": {
+      "project_id": "project_id",
+      "max_rows_per_job": "max_rows_per_job"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.update_conversation",
+  "version": "1",
+  "action": "update_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Update a Cody conversation (full replace of name, bot, and focus documents).",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the conversation to update. Resolve via List Conversations."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The conversation name. Required (full replace): re-send the current name if you only want to change the bot."
+      },
+      "bot_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The bot ID for the conversation. Required (full replace): re-send the current bot ID if you only want to rename. Resolve via List Bots."
+      },
+      "document_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Optional list of document IDs to set as the focus-mode documents for this conversation (full replace). Re-send the current focus documents (from Get Conversation) to keep them; omitting may clear focus mode. Resolve via List Documents."
+      }
+    },
+    "required": [
+      "conversation_id",
+      "name",
+      "bot_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Conversation ID"
+          },
+          "name": {
+            "description": "Name"
+          },
+          "bot_id": {
+            "description": "Bot ID"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Created At"
+          }
+        },
+        "description": "Conversation"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "update_conversation",
+    "input_map": {
+      "conversation_id": "conversation_id",
+      "name": "name",
+      "bot_id": "bot_id",
+      "document_ids": "document_ids"
+    },
+    "output_map": {
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

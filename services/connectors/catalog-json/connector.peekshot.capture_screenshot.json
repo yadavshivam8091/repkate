@@ -1,0 +1,118 @@
+{
+  "provider": "peekshot",
+  "display_name": "PeekShot",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "PeekShot is a Video & Media platform. This connector enables you to integrate PeekShot into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.peekshot.capture_screenshot",
+  "version": "1",
+  "action": "capture_screenshot",
+  "type": "action",
+  "category": "connector",
+  "description": "Captures Screenshot of a URL.",
+  "tags": [
+    "productivity",
+    "peekshot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project"
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Target URL"
+      },
+      "width": {
+        "type": "string",
+        "description": "Custom Screenshot Width"
+      },
+      "height": {
+        "type": "string",
+        "description": "Custom Screenshot Height"
+      },
+      "file_type": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg"
+        ],
+        "description": "Output format for the screenshot."
+      },
+      "inject_css": {
+        "type": "string",
+        "description": "Custom CSS to apply."
+      },
+      "inject_js": {
+        "type": "string",
+        "description": "Custom JavaScript to apply."
+      },
+      "full_page": {
+        "type": "boolean",
+        "description": "To capture the entire page."
+      }
+    },
+    "required": [
+      "project_id",
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "peekshot",
+    "action": "captureScreenshot",
+    "input_map": {
+      "project_id": "projectId",
+      "url": "url",
+      "width": "width",
+      "height": "height",
+      "file_type": "file_type",
+      "inject_css": "inject_css",
+      "inject_js": "inject_js",
+      "full_page": "full_page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

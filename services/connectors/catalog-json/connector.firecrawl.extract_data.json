@@ -1,0 +1,125 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.extract_data",
+  "version": "1",
+  "action": "extract_data",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract structured data from one or more known URLs using AI.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {},
+        "description": "One or more page URLs to extract data from. Obtain them from Search Web or Map Website if needed."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Describe what information to extract from the pages."
+      },
+      "schema": {
+        "description": "A JSON Schema object describing the structured fields to extract (e.g. {\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"}},\"required\":[\"title\"]}). See https://json-schema.org for the format."
+      },
+      "enable_web_search": {
+        "type": "boolean",
+        "description": "Allow the extraction to use web search for additional context."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Seconds to poll for completion before giving up."
+      }
+    },
+    "required": [
+      "urls"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "description": "Data"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "Expires At"
+      },
+      "tokens_used": {
+        "type": "number",
+        "description": "Tokens Used"
+      },
+      "credits_used": {
+        "type": "number",
+        "description": "Credits Used"
+      },
+      "warnings": {
+        "description": "Warnings"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "extract_data",
+    "input_map": {
+      "urls": "urls",
+      "prompt": "prompt",
+      "schema": "schema",
+      "enable_web_search": "enableWebSearch",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data",
+      "status": "status",
+      "expires_at": "expiresAt",
+      "tokens_used": "tokensUsed",
+      "credits_used": "creditsUsed",
+      "warnings": "warnings"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

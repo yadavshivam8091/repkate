@@ -1,0 +1,86 @@
+{
+  "provider": "anyhook_websocket",
+  "display_name": "AnyHook Websocket",
+  "provider_description": "AnyHook Websocket enables real-time communication through AnyHook proxy server by allowing you to subscribe and listen to websocket events",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "proxy_base_url",
+          "label": "AnyHook Server URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "proxy_base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AnyHook Websocket is a Developer Tools platform. AnyHook Websocket enables real-time communication through AnyHook proxy server by allowing you to subscribe and listen to websocket events. This connector enables you to integrate AnyHook Websocket into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.anyhook_websocket.websocket_subscription_trigger",
+  "version": "1",
+  "action": "websocket_subscription_trigger",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers on a new Websocket subscription event",
+  "tags": [
+    "anyhook_websocket"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "websocket_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Websocket endpoint URL to connect to."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom headers for the Websocket connection, such as authentication tokens."
+      },
+      "message": {
+        "description": "The message to send to the Websocket server to subscribe to events."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "anyhook_websocket",
+    "action": "websocket_subscription_trigger",
+    "input_map": {
+      "websocket_url": "websocketUrl",
+      "headers": "headers",
+      "message": "message"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

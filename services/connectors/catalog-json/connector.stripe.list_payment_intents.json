@@ -1,0 +1,179 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.list_payment_intents",
+  "version": "1",
+  "action": "list_payment_intents",
+  "type": "action",
+  "category": "connector",
+  "description": "List Stripe PaymentIntents.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "string",
+        "description": "Filter to PaymentIntents for this customer (cus_...)."
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Only return PaymentIntents created at or after this time."
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Only return PaymentIntents created at or before this time."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number to return (1-100, default 10)."
+      },
+      "starting_after": {
+        "type": "string",
+        "description": "A PaymentIntent ID cursor for pagination."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Payment Intent ID"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "amount_received": {
+              "type": "number",
+              "description": "Amount Received"
+            },
+            "amount_capturable": {
+              "type": "number",
+              "description": "Amount Capturable"
+            },
+            "currency": {
+              "description": "Currency"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "customer": {
+              "description": "Customer"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "payment_method": {
+              "description": "Payment Method"
+            },
+            "latest_charge": {
+              "description": "Latest Charge"
+            },
+            "capture_method": {
+              "description": "Capture Method"
+            },
+            "confirmation_method": {
+              "description": "Confirmation Method"
+            },
+            "client_secret": {
+              "description": "Client Secret"
+            },
+            "receipt_email": {
+              "type": "string",
+              "description": "Receipt Email"
+            },
+            "setup_future_usage": {
+              "description": "Setup Future Usage"
+            },
+            "cancellation_reason": {
+              "description": "Cancellation Reason"
+            },
+            "canceled_at": {
+              "type": "string",
+              "description": "Canceled At"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "livemode": {
+              "type": "boolean",
+              "description": "Live Mode"
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Data"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "url": {
+        "description": "URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "list_payment_intents",
+    "input_map": {
+      "customer": "customer",
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "limit": "limit",
+      "starting_after": "starting_after"
+    },
+    "output_map": {
+      "data": "data",
+      "has_more": "has_more",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

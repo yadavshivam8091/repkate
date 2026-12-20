@@ -1,0 +1,84 @@
+{
+  "provider": "googlechat",
+  "display_name": "Google Chat",
+  "provider_description": "Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.messages",
+          "https://www.googleapis.com/auth/chat.spaces",
+          "https://www.googleapis.com/auth/chat.memberships",
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/directory.readonly"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Google Chat is a Communication platform. Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more. This connector enables you to integrate Google Chat into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.googlechat.find_member",
+  "version": "1",
+  "action": "find_member",
+  "type": "action",
+  "category": "connector",
+  "description": "Search space member by email",
+  "tags": [
+    "communication",
+    "googlechat"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Select a Space"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the member to find"
+      }
+    },
+    "required": [
+      "space_id",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "googlechat",
+    "action": "findMember",
+    "input_map": {
+      "space_id": "spaceId",
+      "email": "email"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_tpa_preauth_submission",
+  "version": "1.1.0",
+  "name": "Hospital TPA Pre-Authorisation Filing",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The hospital's own business number."
+    },
+    {
+      "name": "tpa_desk_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs your TPA desk",
+      "description": "WhatsApp number of the desk that answers the family and chases the insurer."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 * * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_admissions",
+      "capabilityRef": "connector.insta.list_admissions",
+      "name": "Insta · Read the insured patients on record",
+      "purpose": "Brings back the hospital's insured admissions with the policy, the ward and the estimate already attached, so the pre-authorisation is not assembled from three registers while the family waits.",
+      "input": {
+        "from_date": "2015-01-01",
+        "to_date": "2099-12-31",
+        "payer_type": "insurance"
+      },
+      "next": "s_packet",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_packet",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Put together the pre-authorisation packet",
+      "purpose": "Takes today's newly admitted insured patient whose pre-authorisation has not gone in yet and assembles exactly the facts the insurer asks for, copied from the hospital record rather than retyped.",
+      "input": {
+        "expression": "(\n  $today := $fromMillis($millis(), '[Y0001]-[M01]-[D01]');\n  $rows := $type(admissions) = 'array' ? admissions : admissions.admissions;\n  $due := $append([], $map($rows, function($a) {(\n    $st := $lowercase($string($exists($a.status) ? $a.status : \"\"));\n    $on := $substring($string($exists($a.admitted_on) ? $a.admitted_on : \"\"), 0, 10);\n    $on = $today and ($st = \"admitted\" or $st = \"\") ? {\n      \"patient\": $string($exists($a.patient_name) ? $a.patient_name : \"\"),\n      \"uhid\": $string($exists($a.uhid) ? $a.uhid : \"\"),\n      \"insurer\": $string($exists($a.insurer) ? $a.insurer : \"\"),\n      \"policy_number\": $string($exists($a.policy_number) ? $a.policy_number : \"\"),\n      \"admitted_on\": $string($exists($a.admitted_on) ? $a.admitted_on : \"\"),\n      \"ward\": $string($exists($a.ward) ? $a.ward : \"\"),\n      \"estimate\": $exists($a.estimated_amount) ? $number($a.estimated_amount) : 0,\n      \"admission_id\": $string($exists($a.admission_id) ? $a.admission_id : \"\")\n    } : undefined\n  )}));\n  $count($due) = 0 ? undefined : $due[0]\n)",
+        "data": {
+          "admissions": "{{$.steps.s_admissions.output.admissions}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is there a pre-authorisation to lodge?",
+      "purpose": "This runs through the day, so on a quiet hour with no new insured admission nothing happens at all.",
+      "input": {
+        "left": "{{$.steps.s_packet.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the pre-authorisation",
+      "purpose": "A pre-authorisation ties the hospital to the estimate it quotes, so a person checks the policy number and the amount even though the packet was put together for them.",
+      "input": {
+        "title": "Lodge this pre-authorisation with the insurer?",
+        "detail": "This was built from the hospital's record of the admission. Check the insurer, the policy number and the estimate. Approve and it is lodged on that insurer's portal.",
+        "context": {
+          "packet": "{{$.steps.s_packet.output.result}}"
+        }
+      },
+      "next": "s_submit",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_submit",
+      "capabilityRef": "browser.repkate.submit_tpa_preauth",
+      "name": "Insurer portal · Lodge the pre-authorisation",
+      "purpose": "Signs in to that insurer's own portal and files the packet there. Every insurer runs a different one and will not take it any other way, which is why a family ends up waiting hours at the admission desk.",
+      "input": {
+        "insurer": "{{$.steps.s_packet.output.result}}",
+        "policy_number": "{{$.steps.s_packet.output.result}}",
+        "patient_name": "{{$.steps.s_packet.output.result}}",
+        "packet": {
+          "detail": "{{$.steps.s_packet.output.result}}"
+        }
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_desk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_desk",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the desk the reference number",
+      "purpose": "The desk can tell the family where the case stands and chase the insurer against a reference instead of somebody's memory of which morning it went in.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.tpa_desk_whatsapp}}",
+        "text": "A pre-authorisation has been lodged with the insurer.\n\nReference: {{$.steps.s_submit.output.reference_number}}\nLodged at: {{$.steps.s_submit.output.submitted_at}}\n\nPlease quote this reference to the family and use it when you follow up. Most insurers answer within a few hours; if there is nothing by the end of the day, ring them on this reference.\n\nChange this wording whenever you like — it is part of the template."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "packet_lodged": "{{$.steps.s_packet.output.result}}",
+    "insured_admissions": "{{$.steps.s_admissions.output.admissions}}"
+  }
+}

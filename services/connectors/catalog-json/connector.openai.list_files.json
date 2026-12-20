@@ -1,0 +1,86 @@
+{
+  "provider": "openai",
+  "display_name": "OpenAI",
+  "provider_description": "Use the many tools ChatGPT has to offer.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenAI is a AI / ML platform. Use the many tools ChatGPT has to offer. This connector enables you to integrate OpenAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openai.list_files",
+  "version": "1",
+  "action": "list_files",
+  "type": "action",
+  "category": "connector",
+  "description": "Return the list of files uploaded to the connected OpenAI account, optionally filtered by purpose.",
+  "tags": [
+    "artificial_intelligence",
+    "openai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "purpose": {
+        "type": "string",
+        "enum": [
+          "assistants",
+          "vision",
+          "batch",
+          "fine-tune"
+        ],
+        "description": "If supplied, only files with this purpose are returned."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of files to return (1-10000). Defaults to 10000."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openai",
+    "action": "list_files",
+    "input_map": {
+      "purpose": "purpose",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

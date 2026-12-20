@@ -1,0 +1,131 @@
+{
+  "provider": "quickbooks",
+  "display_name": "Quickbooks Online",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://appcenter.intuit.com/connect/oauth2",
+        "token_url": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        "scopes": [
+          "com.intuit.quickbooks.accounting"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Quickbooks Online is a Communication platform. This connector enables you to integrate Quickbooks Online into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.quickbooks.create_expense",
+  "version": "1",
+  "action": "create_expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates an expense transaction (purchase) in QuickBooks.",
+  "tags": [
+    "quickbooks"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_ref": {
+        "description": "The account from which the expense was paid."
+      },
+      "payment_type": {
+        "type": "string",
+        "enum": [
+          "Cash",
+          "Check",
+          "CreditCard"
+        ],
+        "description": "Payment Type"
+      },
+      "entity_ref": {
+        "description": "Optional - The vendor the expense was paid to."
+      },
+      "txn_date": {
+        "type": "string",
+        "description": "The date the expense occurred."
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "description": {
+              "type": "string",
+              "description": "Description"
+            },
+            "detailType": {
+              "type": "string",
+              "enum": [
+                "AccountBasedExpenseLineDetail"
+              ],
+              "description": "Detail Type"
+            },
+            "expenseAccountId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The Id of the expense account. Use the \"Find Account\" action (filter by type Expense) to look this up."
+            }
+          },
+          "required": [
+            "amount",
+            "expenseAccountId"
+          ]
+        },
+        "description": "Details of the expense (e.g., categories or items purchased). At least one line is required."
+      },
+      "private_note": {
+        "type": "string",
+        "description": "Internal note about the expense."
+      }
+    },
+    "required": [
+      "account_ref",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickbooks",
+    "action": "create_expense",
+    "input_map": {
+      "account_ref": "accountRef",
+      "payment_type": "paymentType",
+      "entity_ref": "entityRef",
+      "txn_date": "txnDate",
+      "line_items": "lineItems",
+      "private_note": "privateNote"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

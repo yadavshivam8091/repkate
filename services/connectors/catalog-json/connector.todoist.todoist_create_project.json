@@ -1,0 +1,157 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_create_project",
+  "version": "1",
+  "action": "todoist_create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Todoist project.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the new project."
+      },
+      "color": {
+        "type": "string",
+        "description": "Color of the project icon. A Todoist color name, e.g. 'berry_red', 'blue', 'charcoal'."
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "ID of a parent project to nest this project under, making it a sub-project. Resolve the name to an ID via List Projects. Leave blank for a top-level project."
+      },
+      "view_style": {
+        "type": "string",
+        "enum": [
+          "list",
+          "board"
+        ],
+        "description": "How the project is displayed in Todoist."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description for the project."
+      },
+      "is_favorite": {
+        "type": "boolean",
+        "description": "Whether the project is marked as a favorite."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Project ID"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "color": {
+        "description": "Color"
+      },
+      "parent_id": {
+        "description": "Parent Project ID"
+      },
+      "view_style": {
+        "description": "View Style"
+      },
+      "inbox_project": {
+        "type": "boolean",
+        "description": "Is Inbox"
+      },
+      "is_favorite": {
+        "type": "boolean",
+        "description": "Is Favorite"
+      },
+      "is_archived": {
+        "type": "boolean",
+        "description": "Is Archived"
+      },
+      "is_shared": {
+        "type": "boolean",
+        "description": "Is Shared"
+      },
+      "creator_uid": {
+        "description": "Creator User ID"
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Created At"
+      },
+      "updated_at": {
+        "type": "string",
+        "description": "Updated At"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_create_project",
+    "input_map": {
+      "name": "name",
+      "color": "color",
+      "parent_id": "parent_id",
+      "view_style": "view_style",
+      "description": "description",
+      "is_favorite": "is_favorite"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "description": "description",
+      "color": "color",
+      "parent_id": "parent_id",
+      "view_style": "view_style",
+      "inbox_project": "inbox_project",
+      "is_favorite": "is_favorite",
+      "is_archived": "is_archived",
+      "is_shared": "is_shared",
+      "creator_uid": "creator_uid",
+      "created_at": "created_at",
+      "updated_at": "updated_at"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

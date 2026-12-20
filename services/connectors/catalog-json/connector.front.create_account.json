@@ -1,0 +1,111 @@
+{
+  "provider": "front",
+  "display_name": "Front",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "front_api_token",
+          "label": "Front API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "front_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Front is a Customer Support platform. This connector enables you to integrate Front into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.front.create_account",
+  "version": "1",
+  "action": "create_account",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new account in Front.",
+  "tags": [
+    "customer_support",
+    "front"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the account to create."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the account."
+      },
+      "domains": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A domain associated with the account."
+            }
+          },
+          "required": [
+            "domain"
+          ]
+        },
+        "description": "List of domains associated with the account."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "An external identifier for the account."
+      },
+      "custom_fields": {
+        "description": "Custom fields for this account, as a JSON object."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "front",
+    "action": "createAccount",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "domains": "domains",
+      "external_id": "external_id",
+      "custom_fields": "custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

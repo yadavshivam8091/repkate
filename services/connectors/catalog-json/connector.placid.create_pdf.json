@@ -1,0 +1,112 @@
+{
+  "provider": "placid",
+  "display_name": "Placid",
+  "provider_description": "Creative automation engine that generates dynamic images, PDFs, and videos from templates and data.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Placid is a Video & Media platform. Creative automation engine that generates dynamic images, PDFs, and videos from templates and data. This connector enables you to integrate Placid into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.placid.create_pdf",
+  "version": "1",
+  "action": "create_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates a PDF document from a specified template.",
+  "tags": [
+    "content_and_files",
+    "marketing",
+    "placid"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "description": "Select a Placid template for pdf generation"
+      },
+      "layers": {
+        "description": "Layers"
+      },
+      "output_dpi": {
+        "type": "number",
+        "enum": [
+          96,
+          150,
+          300
+        ],
+        "description": "Output DPI"
+      },
+      "output_filename": {
+        "type": "string",
+        "description": "Output File Name"
+      },
+      "webhook_success": {
+        "type": "string",
+        "description": "Optional webhook URL to receive notification when generation is complete."
+      },
+      "create_now": {
+        "type": "boolean",
+        "description": "Whether to create the image immediately (synchronous) or queue it (asynchronous)."
+      },
+      "passthrough": {
+        "type": "string",
+        "description": "Passthrough Text"
+      }
+    },
+    "required": [
+      "template"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "placid",
+    "action": "create_pdf",
+    "input_map": {
+      "template": "template",
+      "layers": "layers",
+      "output_dpi": "outputDpi",
+      "output_filename": "outputFilename",
+      "webhook_success": "webhook_success",
+      "create_now": "create_now",
+      "passthrough": "passthrough"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

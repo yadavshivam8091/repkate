@@ -1,0 +1,102 @@
+{
+  "provider": "text_helper",
+  "display_name": "Text Helper",
+  "provider_description": "Tools for text processing",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Automation & Utility",
+  "long_description": "Text Helper is a Automation & Utility platform. Tools for text processing. This connector enables you to integrate Text Helper into your workflows for automation of automation & utility tasks.",
+  "capability_ref": "connector.text_helper.extract_from_html",
+  "version": "1",
+  "action": "extract_from_html",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract specific elements or data from an HTML document.",
+  "tags": [
+    "core",
+    "text_helper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The raw HTML string to extract data from."
+      },
+      "target": {
+        "type": "string",
+        "enum": [
+          "title",
+          "links",
+          "images",
+          "headings",
+          "paragraphs",
+          "custom"
+        ],
+        "description": "What do you want to extract from the page?"
+      },
+      "selector": {
+        "type": "string",
+        "description": "ONLY required if \"Extraction Target\" is set to \"Custom CSS Selector\". (e.g., .price, #main-title)"
+      },
+      "extraction_type": {
+        "type": "string",
+        "enum": [
+          "textContent",
+          "innerHtml",
+          "outerHtml",
+          "attribute"
+        ],
+        "description": "What part of the element do you want to extract?"
+      },
+      "attribute_name": {
+        "type": "string",
+        "description": "ONLY required if \"Extraction Type\" is set to \"Attribute\". (e.g., href, src, data-id)"
+      },
+      "return_multiple": {
+        "type": "boolean",
+        "description": "If checked, returns a list of all matching elements. If unchecked, returns only the first match."
+      }
+    },
+    "required": [
+      "html"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "text_helper",
+    "action": "extract_from_html",
+    "input_map": {
+      "html": "html",
+      "target": "target",
+      "selector": "selector",
+      "extraction_type": "extractionType",
+      "attribute_name": "attributeName",
+      "return_multiple": "returnMultiple"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

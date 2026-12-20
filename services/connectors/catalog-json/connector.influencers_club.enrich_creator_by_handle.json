@@ -1,0 +1,107 @@
+{
+  "provider": "influencers_club",
+  "display_name": "Influencers.club",
+  "provider_description": "Connect to Influencers.club to enrich and find influencers for your marketing campaigns.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "influencers_club_api_key",
+          "label": "Influencers Club API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "influencers_club_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Influencers.club is a Marketing platform. Connect to Influencers.club to enrich and find influencers for your marketing campaigns. This connector enables you to integrate Influencers.club into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.influencers_club.enrich_creator_by_handle",
+  "version": "1",
+  "action": "enrich_creator_by_handle",
+  "type": "action",
+  "category": "connector",
+  "description": "Enrich creator data by social media handle with full mode including all connected platforms and detailed stats",
+  "tags": [
+    "marketing",
+    "influencers_club"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The social media handle of the creator"
+      },
+      "platform": {
+        "type": "string",
+        "enum": [
+          "instagram",
+          "tiktok",
+          "youtube",
+          "twitter",
+          "twitch",
+          "onlyfans"
+        ],
+        "description": "The social media platform for the handle"
+      },
+      "include_lookalikes": {
+        "type": "boolean",
+        "description": "Include similar creators for faster discovery (30-40% quicker). Default: true"
+      },
+      "email_required": {
+        "type": "string",
+        "enum": [
+          "preferred",
+          "must_have"
+        ],
+        "description": "Controls how to handle email availability"
+      }
+    },
+    "required": [
+      "handle",
+      "platform"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "influencers_club",
+    "action": "enrichCreatorByHandle",
+    "input_map": {
+      "handle": "handle",
+      "platform": "platform",
+      "include_lookalikes": "include_lookalikes",
+      "email_required": "email_required"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,341 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.search_subscriptions_ai",
+  "version": "1",
+  "action": "search_subscriptions_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Search subscriptions by price ID, status, customer ID and other filters.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "price_ids": {
+        "type": "string",
+        "description": "Comma-separated list of price IDs to filter by (e.g., price_1ABC123, price_2DEF456)"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "",
+          "active",
+          "past_due",
+          "unpaid",
+          "canceled",
+          "incomplete",
+          "incomplete_expired",
+          "trialing",
+          "paused"
+        ],
+        "description": "Filter by subscription status"
+      },
+      "customer_id": {
+        "type": "string",
+        "description": "Filter by specific customer ID (optional)"
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Filter subscriptions created after this date (YYYY-MM-DD format)"
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Filter subscriptions created before this date (YYYY-MM-DD format)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of subscriptions to return (default: 100, set to 0 for all)"
+      },
+      "fetch_all": {
+        "type": "boolean",
+        "description": "Fetch all matching subscriptions (ignores limit, may take longer for large datasets)"
+      },
+      "include_customer_details": {
+        "type": "boolean",
+        "description": "Fetch detailed customer information for each subscription"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "total_fetched": {
+        "type": "number",
+        "description": "Total Fetched"
+      },
+      "requests_made": {
+        "type": "number",
+        "description": "Requests Made"
+      },
+      "has_more_available": {
+        "type": "boolean",
+        "description": "Has More Available"
+      },
+      "subscriptions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Subscription ID"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "customer": {
+              "description": "Customer"
+            },
+            "currency": {
+              "description": "Currency"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "collection_method": {
+              "description": "Collection Method"
+            },
+            "latest_invoice": {
+              "description": "Latest Invoice"
+            },
+            "default_payment_method": {
+              "description": "Default Payment Method"
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Quantity"
+            },
+            "start_date": {
+              "type": "string",
+              "description": "Start Date"
+            },
+            "billing_cycle_anchor": {
+              "type": "string",
+              "description": "Billing Cycle Anchor"
+            },
+            "cancel_at": {
+              "type": "string",
+              "description": "Cancel At"
+            },
+            "canceled_at": {
+              "type": "string",
+              "description": "Canceled At"
+            },
+            "cancel_at_period_end": {
+              "type": "boolean",
+              "description": "Cancel At Period End"
+            },
+            "ended_at": {
+              "type": "string",
+              "description": "Ended At"
+            },
+            "trial_start": {
+              "type": "string",
+              "description": "Trial Start"
+            },
+            "trial_end": {
+              "type": "string",
+              "description": "Trial End"
+            },
+            "items": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "Subscription Item ID"
+                      },
+                      "quantity": {
+                        "type": "number",
+                        "description": "Quantity"
+                      },
+                      "subscription": {
+                        "description": "Subscription"
+                      },
+                      "current_period_start": {
+                        "type": "string",
+                        "description": "Current Period Start"
+                      },
+                      "current_period_end": {
+                        "type": "string",
+                        "description": "Current Period End"
+                      },
+                      "price": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "description": "Price ID"
+                          },
+                          "active": {
+                            "type": "boolean",
+                            "description": "Active"
+                          },
+                          "currency": {
+                            "description": "Currency"
+                          },
+                          "product": {
+                            "description": "Product"
+                          },
+                          "nickname": {
+                            "description": "Nickname"
+                          },
+                          "unit_amount": {
+                            "type": "number",
+                            "description": "Unit Amount"
+                          },
+                          "unit_amount_decimal": {
+                            "description": "Unit Amount Decimal"
+                          },
+                          "type": {
+                            "description": "Type"
+                          },
+                          "billing_scheme": {
+                            "description": "Billing Scheme"
+                          },
+                          "tax_behavior": {
+                            "description": "Tax Behavior"
+                          },
+                          "lookup_key": {
+                            "description": "Lookup Key"
+                          },
+                          "recurring": {
+                            "type": "object",
+                            "properties": {
+                              "interval": {
+                                "description": "Interval"
+                              },
+                              "interval_count": {
+                                "type": "number",
+                                "description": "Interval Count"
+                              },
+                              "trial_period_days": {
+                                "type": "number",
+                                "description": "Trial Period Days"
+                              },
+                              "usage_type": {
+                                "description": "Usage Type"
+                              }
+                            },
+                            "description": "Recurring"
+                          },
+                          "created": {
+                            "type": "string",
+                            "description": "Created"
+                          },
+                          "livemode": {
+                            "type": "boolean",
+                            "description": "Live Mode"
+                          },
+                          "metadata": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "description": "Metadata"
+                          }
+                        },
+                        "description": "Price"
+                      },
+                      "created": {
+                        "type": "string",
+                        "description": "Created"
+                      },
+                      "metadata": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "Metadata"
+                      }
+                    }
+                  },
+                  "description": "Data"
+                }
+              },
+              "description": "Items"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "livemode": {
+              "type": "boolean",
+              "description": "Live Mode"
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Subscriptions"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "search_subscriptions_ai",
+    "input_map": {
+      "price_ids": "price_ids",
+      "status": "status",
+      "customer_id": "customer_id",
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "limit": "limit",
+      "fetch_all": "fetch_all",
+      "include_customer_details": "include_customer_details"
+    },
+    "output_map": {
+      "success": "success",
+      "count": "count",
+      "total_fetched": "total_fetched",
+      "requests_made": "requests_made",
+      "has_more_available": "has_more_available",
+      "subscriptions": "subscriptions"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

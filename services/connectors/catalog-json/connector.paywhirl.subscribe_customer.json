@@ -1,0 +1,106 @@
+{
+  "provider": "paywhirl",
+  "display_name": "Paywhirl",
+  "provider_description": "PayWhirls intuitive tools make recurring billing easy. Sell subscriptions, pre-orders, payment plans, or whatever billing arrangements you can dream up.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Paywhirl is a Payments platform. PayWhirls intuitive tools make recurring billing easy. Sell subscriptions, pre-orders, payment plans, or whatever billing arrangements you can dream up. This connector enables you to integrate Paywhirl into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.paywhirl.subscribe_customer",
+  "version": "1",
+  "action": "subscribe_customer",
+  "type": "action",
+  "category": "connector",
+  "description": "Enroll a customer in an existing plan. The customer must have a valid payment method on file.",
+  "tags": [
+    "accounting",
+    "payment_processing",
+    "paywhirl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "number",
+        "description": "Customer ID"
+      },
+      "plan_id": {
+        "type": "number",
+        "description": "Plan ID"
+      },
+      "trial_end": {
+        "type": "number",
+        "description": "UNIX timestamp in the future (UTC timezone)"
+      },
+      "promo_id": {
+        "type": "number",
+        "description": "ID of promo code to apply"
+      },
+      "quantity": {
+        "type": "number",
+        "description": "Quantity (Default: 1)"
+      }
+    },
+    "required": [
+      "customer_id",
+      "plan_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "paywhirl",
+    "action": "subscribeCustomer",
+    "input_map": {
+      "customer_id": "customer_id",
+      "plan_id": "plan_id",
+      "trial_end": "trial_end",
+      "promo_id": "promo_id",
+      "quantity": "quantity"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

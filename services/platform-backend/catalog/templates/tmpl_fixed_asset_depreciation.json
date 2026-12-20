@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_fixed_asset_depreciation",
+  "version": "1.2.0",
+  "name": "Monthly Fixed Asset Depreciation",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "The company whose books hold your capital purchases."
+    },
+    {
+      "name": "block_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Depreciation block mapping",
+      "description": "Needs columns: ledger_match, block, companies_act_pct, it_act_pct. This is the judgement your firm makes once about which ledger sits in which block."
+    },
+    {
+      "name": "block_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab holding the mapping",
+      "description": "The tab inside that spreadsheet."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "finance_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who closes the month",
+      "description": "WhatsApp number of the accountant who does the month-end close."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 11 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_purchases",
+      "capabilityRef": "connector.tally.list_vouchers",
+      "name": "Tally · Read the purchase vouchers in your books",
+      "purpose": "Capital additions come out of the books themselves, rather than out of somebody remembering to tell finance a machine was bought.",
+      "input": {
+        "voucher_type": "Purchase",
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_blocks",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_blocks",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read which block each asset belongs to",
+      "purpose": "Which ledger belongs to which block, and the two rates that apply to it. Everything downstream is arithmetic on this one decision.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.block_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.block_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_dep",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dep",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out last month's additions and the depreciation on each",
+      "purpose": "Companies Act and Income Tax depreciation are two different rates on the same asset, and keeping both by hand in one spreadsheet is where the mistake always is.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $pm := $m = 1 ? 12 : $m - 1;\n  $py := $m = 1 ? $y - 1 : $y;\n  $tag := $string($py) & ($pm < 10 ? \"0\" & $string($pm) : $string($pm));\n  $blocks := $map($type(blocks) = 'array' ? blocks : [], function($r) { $exists($r.values) ? $r.values : $r });\n  $rows := $type(purchases) = 'array' ? purchases : [];\n  $lastMonth := $filter($rows, function($v) {\n    $substring($replace($string($exists($v.date) ? $v.date : \"\"), /[^0-9]/, \"\"), 0, 6) = $tag\n  });\n  $append([], $map($lastMonth, function($v) {(\n    $party := $lowercase($string($exists($v.party) ? $v.party : \"\"));\n    $narr := $lowercase($string($exists($v.narration) ? $v.narration : \"\"));\n    $b := $blocks[$exists(ledger_match) and $contains($party & \" \" & $narr, $lowercase($string(ledger_match)))][0];\n    $amt := $exists($v.amount) ? $number($v.amount) : 0;\n    {\n      \"asset\": $exists($v.party) ? $v.party : \"\",\n      \"voucher\": $exists($v.voucher_number) ? $v.voucher_number : \"\",\n      \"cost\": $amt,\n      \"block\": $exists($b.block) ? $string($b.block) : \"no block matched\",\n      \"companies_act_monthly\": $exists($b.block) ? $round($amt * $number($exists($b.companies_act_pct) ? $b.companies_act_pct : 0) / 100 / 12, 0) : 0,\n      \"income_tax_monthly\": $exists($b.block) ? $round($amt * $number($exists($b.it_act_pct) ? $b.it_act_pct : 0) / 100 / 12, 0) : 0\n    }\n  )}))\n)",
+        "data": {
+          "purchases": "{{$.steps.s_purchases.output.vouchers}}",
+          "blocks": "{{$.steps.s_blocks.output.rows}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the month-end depreciation note together",
+      "purpose": "Both bases are added up from the same working, block by block, and anything without a block is named with its cost so it cannot quietly drop out of the close.",
+      "input": {
+        "expression": "(\n  $all := $type(rows) = 'array' ? rows : [];\n  $n := $count($all);\n  $tidy := $map($all, function($r) { {\n    \"asset\": $exists($r.asset) and $string($r.asset) != \"\" ? $string($r.asset) : \"supplier not named\",\n    \"voucher\": $exists($r.voucher) and $string($r.voucher) != \"\" ? $string($r.voucher) : \"\",\n    \"cost\": $exists($r.cost) ? $number($r.cost) : 0,\n    \"block\": $exists($r.block) and $string($r.block) != \"\" ? $string($r.block) : \"no block matched\",\n    \"ca\": $exists($r.companies_act_monthly) ? $number($r.companies_act_monthly) : 0,\n    \"it\": $exists($r.income_tax_monthly) ? $number($r.income_tax_monthly) : 0\n  } });\n  $spend := $sum($append([0], $tidy.cost));\n  $caTotal := $sum($append([0], $tidy.ca));\n  $itTotal := $sum($append([0], $tidy.it));\n  $matched := $tidy[block != \"no block matched\"];\n  $loose := $sort($tidy[block = \"no block matched\"], function($a, $b) { $a.cost < $b.cost });\n  $k := $count($loose);\n  $grouped := $matched{block: $};\n  $byBlock := $sort(\n    $map($keys($grouped), function($b) { (\n      $set := $lookup($grouped, $b);\n      { \"block\": $b, \"ca\": $sum($append([0], $set.ca)), \"it\": $sum($append([0], $set.it)) }\n    ) }),\n    function($a, $b) { $a.ca < $b.ca });\n  $blockBlock := $count($byBlock) = 0\n    ? \"\"\n    : \"\\n\\nBy block:\\n\" & $join($map($byBlock[[0..7]], function($x) {\n        \"- \" & $x.block & \" — ₹\" & $inr($x.ca) & \" under the Companies Act, ₹\" & $inr($x.it) & \" under Income Tax\"\n      }), \"\\n\");\n  $looseBlock := $k = 0\n    ? \"\\n\\nEvery addition has a block against it.\"\n    : \"\\n\\n\" & ($k = 1\n        ? \"1 purchase has no block against it, ₹\" & $inr($sum($append([0], $loose.cost))) & \":\"\n        : $string($k) & \" purchases have no block against them, ₹\" & $inr($sum($append([0], $loose.cost))) & \" in all:\")\n      & \"\\n\" & $join($map($loose[[0..5]], function($x) {\n          \"- \" & $x.asset & \" — ₹\" & $inr($x.cost) & ($x.voucher = \"\" ? \"\" : \" (\" & $x.voucher & \")\")\n        }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"There were no capital additions in last month's books.\"\n      : ($n = 1\n          ? \"Last month brought one capital addition, ₹\" & $inr($spend) & \".\"\n          : \"Last month brought \" & $string($n) & \" capital additions, ₹\" & $inr($spend) & \" in all.\")\n        & \"\\n\\nDepreciation for the month: ₹\" & $inr($caTotal) & \" under the Companies Act, ₹\" & $inr($itTotal) & \" under Income Tax.\"\n        & $blockBlock & $looseBlock,\n    \"flagged_count\": $k,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_dep.output.result}}"
+        }
+      },
+      "next": "s_finance",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_finance",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the month's depreciation figures",
+      "purpose": "Both bases arrive from the same source on the same morning, so the close does not wait on someone rebuilding a spreadsheet.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.finance_whatsapp}}",
+        "text": "Last month's fixed asset depreciation is worked out.\n\n{{$.steps.s_brief.output.summary}}\n\nAdd a line to the block mapping sheet for anything listed as unmatched and it will be picked up next month."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "depreciation_working": "{{$.steps.s_dep.output.result}}",
+    "close_note": "{{$.steps.s_brief.output.summary}}",
+    "purchases_not_mapped": "{{$.steps.s_brief.output.flagged_count}}"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "provider": "baserow",
+  "display_name": "Baserow",
+  "provider_description": "Open-source online database tool, alternative to Airtable",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "auth_type",
+          "label": "Authentication Method",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_url",
+          "label": "API URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "md_token",
+          "label": "Markdown",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "token",
+          "label": "Database Token",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "md_jwt",
+          "label": "Markdown",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Baserow is a Communication platform. Open-source online database tool, alternative to Airtable. This connector enables you to integrate Baserow into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.baserow.baserow_find_row",
+  "version": "1",
+  "action": "baserow_find_row",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a row by matching a field value. Returns the first match.",
+  "tags": [
+    "productivity",
+    "baserow"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table_id": {
+        "description": "Select the table."
+      },
+      "field_name": {
+        "description": "Select the field to search by."
+      },
+      "field_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The value to search for (exact match)."
+      }
+    },
+    "required": [
+      "table_id",
+      "field_name",
+      "field_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "baserow",
+    "action": "baserow_find_row",
+    "input_map": {
+      "table_id": "table_id",
+      "field_name": "field_name",
+      "field_value": "field_value"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,162 @@
+{
+  "provider": "wrike",
+  "display_name": "Wrike",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.wrike.com/oauth2/authorize/v4",
+        "token_url": "https://login.wrike.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Wrike is a Project Management platform. This connector enables you to integrate Wrike into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.wrike.update_task",
+  "version": "1",
+  "action": "update_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Update fields of an existing task in Wrike",
+  "tags": [
+    "productivity",
+    "wrike"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the task to update"
+      },
+      "title": {
+        "type": "string",
+        "description": "The new title of the task"
+      },
+      "description": {
+        "type": "string",
+        "description": "The new description of the task"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Completed",
+          "Deferred",
+          "Cancelled"
+        ],
+        "description": "The new status of the task"
+      },
+      "importance": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Normal",
+          "High",
+          "Critical"
+        ],
+        "description": "The new importance/priority of the task"
+      },
+      "assignees": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "User ID"
+            }
+          },
+          "required": [
+            "userId"
+          ]
+        },
+        "description": "User IDs to assign to the task (replaces existing assignees)"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Task start date (format: YYYY-MM-DD)"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Task due date (format: YYYY-MM-DD)"
+      },
+      "duration": {
+        "type": "number",
+        "description": "Task duration in minutes"
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "fieldId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Custom field identifier"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "New field value"
+            }
+          },
+          "required": [
+            "fieldId",
+            "value"
+          ]
+        },
+        "description": "Custom field values to update for the task"
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wrike",
+    "action": "update_task",
+    "input_map": {
+      "task_id": "taskId",
+      "title": "title",
+      "description": "description",
+      "status": "status",
+      "importance": "importance",
+      "assignees": "assignees",
+      "start_date": "start_date",
+      "due_date": "due_date",
+      "duration": "duration",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

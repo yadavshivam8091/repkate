@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_failed_payment_recovery",
+  "version": "1.1.0",
+  "name": "Stripe Failed Payment Recovery on WhatsApp",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "customer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Customer message",
+      "description": "Your approved WhatsApp message with four blanks in it: name, amount, link, attempt. Keep the wording helpful rather than threatening — most of these customers simply have an expired card."
+    },
+    {
+      "name": "cs_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who calls a customer about to lapse",
+      "description": "WhatsApp number of whoever handles retention."
+    },
+    {
+      "name": "escalate_after_attempts",
+      "type": "number",
+      "required": false,
+      "label": "Put a person on it after this many failed attempts",
+      "description": "Below this the automatic retries and the message are enough on their own.",
+      "default": 2
+    }
+  ],
+  "triggers": [
+    {
+      "id": "card_failed",
+      "capabilityRef": "connector.stripe.invoice_payment_failed",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_customer",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Tell the customer, with the link to pay",
+      "purpose": "The customer hears within seconds that the payment did not go through, and gets the amount and a link to settle it while they still have the account open in front of them.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.card_failed.output.customer_phone}}",
+        "message_template_id": "{{$.inputs.customer_template_id}}",
+        "message_template_fields": {
+          "name": "{{$.steps.card_failed.output.customer_name}}",
+          "amount": "{{$.steps.card_failed.output.amount_due}}",
+          "link": "{{$.steps.card_failed.output.hosted_invoice_url}}",
+          "attempt": "{{$.steps.card_failed.output.attempt_count}}"
+        }
+      },
+      "next": "s_persistent",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_persistent",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Has it failed more times than you allow?",
+      "purpose": "One failed payment is usually a card that has expired and sorts itself out; several in a row means the retries are not going to work on their own.",
+      "input": {
+        "left": "{{$.steps.card_failed.output.attempt_count}}",
+        "operator": "greater_than",
+        "right": "{{$.inputs.escalate_after_attempts}}"
+      },
+      "then": "s_escalate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_escalate",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Ask retention to call the customer",
+      "purpose": "Somebody picks up the phone while the customer still has access, instead of you finding out about it after the account has already been cut off.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.cs_whatsapp}}",
+        "text": "Payment has failed again — worth a call today.\n\nCustomer: {{$.steps.card_failed.output.customer_name}}\nAmount outstanding: {{$.steps.card_failed.output.amount_due}}\nFailed attempts so far: {{$.steps.card_failed.output.attempt_count}}\n\nThey have already had a message with the payment link and it has not worked. Most of these turn out to be an expired card rather than a customer who wants to leave, so a two-minute call usually saves the subscription.\n\nTheir invoice: {{$.steps.card_failed.output.hosted_invoice_url}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "customer": "{{$.steps.card_failed.output.customer_name}}",
+    "amount_due": "{{$.steps.card_failed.output.amount_due}}",
+    "attempts": "{{$.steps.card_failed.output.attempt_count}}",
+    "invoice_url": "{{$.steps.card_failed.output.hosted_invoice_url}}"
+  }
+}

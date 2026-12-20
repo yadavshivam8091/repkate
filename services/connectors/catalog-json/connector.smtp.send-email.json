@@ -1,0 +1,183 @@
+{
+  "provider": "smtp",
+  "display_name": "SMTP",
+  "provider_description": "Send emails using Simple Mail Transfer Protocol",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "tls",
+          "label": "Require TLS?",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "SMTP is a Email platform. Send emails using Simple Mail Transfer Protocol. This connector enables you to integrate SMTP into your workflows for automation of email tasks.",
+  "capability_ref": "connector.smtp.send-email",
+  "version": "1",
+  "action": "send-email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email using a custom SMTP server.",
+  "tags": [
+    "core",
+    "smtp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From Email"
+      },
+      "sender_name": {
+        "type": "string",
+        "description": "Sender Name"
+      },
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "To"
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "CC"
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Reply To"
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "BCC"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "plain_text",
+          "html"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Body"
+      },
+      "custom_headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom Headers"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File to attach to the email you want to send"
+            },
+            "name": {
+              "type": "string",
+              "description": "In case you want to change the name of the attachment"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Attachments"
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "subject",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smtp",
+    "action": "send-email",
+    "input_map": {
+      "from": "from",
+      "sender_name": "senderName",
+      "to": "to",
+      "cc": "cc",
+      "reply_to": "replyTo",
+      "bcc": "bcc",
+      "subject": "subject",
+      "body_type": "body_type",
+      "body": "body",
+      "custom_headers": "customHeaders",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

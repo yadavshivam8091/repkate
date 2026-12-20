@@ -1,0 +1,98 @@
+{
+  "provider": "kapso",
+  "display_name": "Kapso",
+  "provider_description": "Send and receive WhatsApp messages, media, templates, and more using the Kapso WhatsApp API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Kapso is a Communication platform. Send and receive WhatsApp messages, media, templates, and more using the Kapso WhatsApp API. This connector enables you to integrate Kapso into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.kapso.request_user_location",
+  "version": "1",
+  "action": "request_user_location",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a location request message to a WhatsApp user.",
+  "tags": [
+    "communication",
+    "kapso"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "business_account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your WhatsApp Business Account (WABA) ID. Find it in your [Kapso dashboard](https://app.kapso.ai)."
+      },
+      "phone_number_id": {
+        "description": "Select the WhatsApp phone number to send from."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The recipient's phone number in international format (e.g. 15551234567)."
+      },
+      "body_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message body displayed with the location request."
+      }
+    },
+    "required": [
+      "business_account_id",
+      "phone_number_id",
+      "to",
+      "body_text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kapso",
+    "action": "request_user_location",
+    "input_map": {
+      "business_account_id": "businessAccountId",
+      "phone_number_id": "phoneNumberId",
+      "to": "to",
+      "body_text": "bodyText"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,95 @@
+{
+  "provider": "linkupapi",
+  "display_name": "LinkupAPI",
+  "provider_description": "LinkupAPI lets agents send messages, manage conversations, and automate outreach across every channel, for sales and recruitment.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "LinkupAPI is a Marketing platform. LinkupAPI lets agents send messages, manage conversations, and automate outreach across every channel, for sales and recruitment. This connector enables you to integrate LinkupAPI into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.linkupapi.get_profile",
+  "version": "1",
+  "action": "get_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve detailed information about a LinkedIn profile by URL, public identifier, or URN.",
+  "tags": [
+    "sales_and_crm",
+    "marketing",
+    "linkupapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The connected LinkedIn account to act as. Get it from the \"List Accounts\" action."
+      },
+      "profile_url": {
+        "type": "string",
+        "description": "Full LinkedIn profile URL (provide this OR Identifier OR URN)"
+      },
+      "identifier": {
+        "type": "string",
+        "description": "Public identifier (e.g. \"john-doe\")"
+      },
+      "profile_urn": {
+        "type": "string",
+        "description": "LinkedIn profile URN"
+      }
+    },
+    "required": [
+      "account_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "linkupapi",
+    "action": "get_profile",
+    "input_map": {
+      "account_id": "accountId",
+      "profile_url": "profileUrl",
+      "identifier": "identifier",
+      "profile_urn": "profileUrn"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

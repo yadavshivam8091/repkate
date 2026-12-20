@@ -1,0 +1,138 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.list_boards",
+  "version": "1",
+  "action": "list_boards",
+  "type": "action",
+  "category": "connector",
+  "description": "List the Trello boards you can access.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "member_id": {
+        "type": "string",
+        "description": "Whose boards to list. Defaults to the connected user (\"me\"). Obtain another member id from Search Members."
+      },
+      "filter": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "all"
+        ],
+        "description": "Which boards to include."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "boards": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Board ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "desc": {
+              "description": "Description"
+            },
+            "closed": {
+              "type": "boolean",
+              "description": "Archived"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "shortUrl": {
+              "type": "string",
+              "description": "Short URL"
+            },
+            "idOrganization": {
+              "description": "Organization ID"
+            },
+            "prefs": {
+              "type": "object",
+              "properties": {
+                "permissionLevel": {
+                  "description": "Permission Level"
+                },
+                "background": {
+                  "description": "Background Color"
+                }
+              },
+              "description": "Preferences"
+            }
+          }
+        },
+        "description": "Boards"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "list_boards",
+    "input_map": {
+      "member_id": "member_id",
+      "filter": "filter"
+    },
+    "output_map": {
+      "count": "count",
+      "boards": "boards"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

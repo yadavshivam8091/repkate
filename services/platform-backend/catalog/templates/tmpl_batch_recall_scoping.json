@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_batch_recall_scoping",
+  "version": "1.2.0",
+  "name": "Batch Recall Customer Tracing",
+  "inputs": [
+    {
+      "name": "complaint_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Complaint spreadsheet",
+      "description": "Where quality complaints are logged. Needs a batch_no column."
+    },
+    {
+      "name": "complaint_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab complaints land in."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "customer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the customer",
+      "description": "The approved WhatsApp message asking them to hold the stock. It is filled in with: batch, invoice."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "complaint",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.complaint_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.complaint_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_batch",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Read the batch number off the complaint",
+      "purpose": "Picks the batch number out of the complaint that was just logged, so the trace has somewhere to start.",
+      "input": {
+        "expression": "($trim($string($exists(values.batch_no) ? values.batch_no : '')))",
+        "data": {
+          "values": "{{$.steps.complaint.output.values}}"
+        }
+      },
+      "next": "s_trace",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_trace",
+      "capabilityRef": "connector.marg.batch_genealogy",
+      "name": "Marg · Trace the batch backwards and forwards",
+      "purpose": "Back to the lots that went into this batch, forward to every customer it was dispatched to. Without that linkage a recall is either impossibly slow or wastefully wide.",
+      "input": {
+        "batch_no": "{{$.steps.s_batch.output.result}}"
+      },
+      "next": "s_recipients",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_recipients",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which customers received this batch",
+      "purpose": "Builds the exact list of customers who got the batch, so nobody outside it is alarmed and nobody inside it is missed.",
+      "input": {
+        "expression": "(\n  $rows := $type(out) = 'array' ? out : [];\n  $append([], $map($rows, function($o) {(\n    $phone := $exists($o.contact_phone) ? $trim($string($o.contact_phone)) : '';\n    $phone != ''\n      ? {\n          'to': $phone,\n          'fields': {\n            'batch': $string(batch),\n            'invoice': $string($exists($o.invoice_number) ? $o.invoice_number : '')\n          },\n          'customer': $string($exists($o.customer) ? $o.customer : ''),\n          'invoice_number': $string($exists($o.invoice_number) ? $o.invoice_number : ''),\n          'quantity': $exists($o.quantity) ? $o.quantity : 0\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "out": "{{$.steps.s_trace.output.outputs}}",
+          "batch": "{{$.steps.s_batch.output.result}}"
+        }
+      },
+      "next": "s_scope",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_scope",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out how far the batch went",
+      "purpose": "States the spread of the batch — how many units reached how many customers, the largest consignments by name, and the incoming lots it was made from. Counted from the trace rather than written out, because a recall is scoped on these figures and no other.",
+      "input": {
+        "expression": "(\n  $rows := $type(out) = 'array' ? out : [];\n  $lots := $type(lots) = 'array' ? lots : [];\n  $qty := function($v) { $number($exists($v) ? $v : 0) };\n  $ship := $append([], $map($rows, function($o) { {\n    \"customer\": $exists($o.customer) and $trim($string($o.customer)) != \"\" ? $trim($string($o.customer)) : \"customer not named\",\n    \"invoice\": $exists($o.invoice_number) ? $trim($string($o.invoice_number)) : \"\",\n    \"qty\": $qty($o.quantity)\n  } }));\n  $n := $count($ship);\n  $units := $sum($append([0], $ship.qty));\n  $ncust := $count($keys($ship{customer: $sum(qty)}));\n  $ordered := $sort($ship, function($a, $b) { $a.qty < $b.qty });\n  $shipLines := $join($map($ordered[[0..4]], function($s) {\n    \"- \" & $s.customer & \" — \" & $inr($s.qty) & ($s.qty = 1 ? \" unit\" : \" units\")\n      & ($s.invoice != \"\" ? \" (invoice \" & $s.invoice & \")\" : \"\")\n  }), \"\\n\") & ($n > 5 ? \"\\n- and \" & $string($n - 5) & \" more\" : \"\");\n  $lotLines := $join($map($lots[[0..4]], function($l) {\n    \"- lot \" & ($exists($l.lot_no) ? $trim($string($l.lot_no)) : \"number not recorded\")\n      & ($exists($l.supplier) ? \" from \" & $trim($string($l.supplier)) : \"\")\n      & ($exists($l.quantity) ? \" — \" & $inr($qty($l.quantity)) & ($qty($l.quantity) = 1 ? \" unit\" : \" units\") : \"\")\n      & ($exists($l.received_on) ? \", received \" & $trim($string($l.received_on)) : \"\")\n  }), \"\\n\") & ($count($lots) > 5 ? \"\\n- and \" & $string($count($lots) - 5) & \" more\" : \"\");\n  {\n    \"summary\": ($n = 0\n        ? \"Batch \" & $string(batch) & \" has no dispatch recorded against it.\"\n        : \"Batch \" & $string(batch) & \" went out to \"\n          & ($ncust = 1 ? \"1 customer\" : $string($ncust) & \" customers\")\n          & \", \" & $inr($units) & ($units = 1 ? \" unit\" : \" units\") & \" in all\"\n          & ($n > $ncust ? \" across \" & $string($n) & \" dispatches.\" : \".\")\n          & \"\\n\\n\" & ($n = 1 ? \"\" : \"Largest first:\\n\") & $shipLines)\n      & \"\\n\\n\" & ($count($lots) = 0\n          ? \"No incoming lot is recorded against this batch.\"\n          : ($count($lots) = 1 ? \"It was made from 1 incoming lot:\\n\" : \"It was made from \" & $string($count($lots)) & \" incoming lots:\\n\") & $lotLines),\n    \"flagged_count\": $ncust,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "out": "{{$.steps.s_trace.output.outputs}}",
+          "lots": "{{$.steps.s_trace.output.inputs}}",
+          "batch": "{{$.steps.s_batch.output.result}}"
+        }
+      },
+      "next": "s_decide",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_decide",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the recall",
+      "purpose": "Scoping is arithmetic; recalling is a decision that costs money either way, so a person makes it.",
+      "input": {
+        "title": "Recall batch {{$.steps.s_batch.output.result}}?",
+        "detail": "{{$.steps.s_scope.output.summary}}\n\nApprove and only the customers listed above get a WhatsApp asking them to hold this batch and stop selling it. Decline and nothing is sent to anyone."
+      },
+      "next": "s_notify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notify",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Tell exactly those customers to hold the stock",
+      "purpose": "Only the customers who actually received the batch are contacted, which is what keeps a recall proportionate and defensible.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.customer_template_id}}",
+        "recipients": "{{$.steps.s_recipients.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_decide.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "batch": "{{$.steps.s_batch.output.result}}",
+    "scope": "{{$.steps.s_scope.output.summary}}",
+    "customers_affected": "{{$.steps.s_trace.output.customers_affected}}",
+    "dispatched": "{{$.steps.s_trace.output.total_dispatched}}"
+  }
+}

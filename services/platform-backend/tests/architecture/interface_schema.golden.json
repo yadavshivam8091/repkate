@@ -1,0 +1,4677 @@
+{
+  "$defs": {
+    "ActionItem": {
+      "additionalProperties": false,
+      "description": "A labelled row action on a Table, Board, Cards, Queue or Detail.",
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "press": {
+          "discriminator": {
+            "mapping": {
+              "add": "#/$defs/Add",
+              "answer": "#/$defs/Answer",
+              "ask": "#/$defs/Ask",
+              "edit": "#/$defs/Edit",
+              "export": "#/$defs/Export",
+              "move_stage": "#/$defs/MoveStage",
+              "open": "#/$defs/Open",
+              "run_part": "#/$defs/RunPart",
+              "view": "#/$defs/View"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/RunPart"
+            },
+            {
+              "$ref": "#/$defs/Edit"
+            },
+            {
+              "$ref": "#/$defs/MoveStage"
+            },
+            {
+              "$ref": "#/$defs/Add"
+            },
+            {
+              "$ref": "#/$defs/Answer"
+            },
+            {
+              "$ref": "#/$defs/Open"
+            },
+            {
+              "$ref": "#/$defs/Ask"
+            },
+            {
+              "$ref": "#/$defs/View"
+            },
+            {
+              "$ref": "#/$defs/Export"
+            }
+          ],
+          "title": "Press"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "label",
+        "press"
+      ],
+      "title": "ActionItem",
+      "type": "object"
+    },
+    "Add": {
+      "additionalProperties": false,
+      "description": "Add a row to the store \u2014 a Form's submit.",
+      "example": {
+        "action": "add",
+        "params": {
+          "values": {
+            "stage": "New"
+          }
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "add",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/AddParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Add",
+      "type": "object"
+    },
+    "AddParams": {
+      "additionalProperties": false,
+      "properties": {
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "$ref": "#/$defs/ItemRef"
+              },
+              {
+                "$ref": "#/$defs/StateRef"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "title": "AddParams",
+      "type": "object"
+    },
+    "Aggregate": {
+      "additionalProperties": false,
+      "description": "One number: a count of matching rows, or a sum of a numeric field. Feeds Stat.",
+      "example": {
+        "field": "amount",
+        "fn": "sum",
+        "kind": "aggregate",
+        "where": [
+          {
+            "field": "stage",
+            "kind": "eq",
+            "value": "Open"
+          }
+        ]
+      },
+      "properties": {
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "fn": {
+          "default": "count",
+          "enum": [
+            "count",
+            "sum"
+          ],
+          "title": "Fn",
+          "type": "string"
+        },
+        "kind": {
+          "const": "aggregate",
+          "title": "Kind",
+          "type": "string"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Aggregate",
+      "type": "object"
+    },
+    "Answer": {
+      "additionalProperties": false,
+      "description": "Answer the pending question on this row (approve, deny, reply).",
+      "example": {
+        "action": "answer",
+        "params": {
+          "interaction": {
+            "$item": "interaction"
+          }
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "answer",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/AnswerParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Answer",
+      "type": "object"
+    },
+    "AnswerParams": {
+      "additionalProperties": false,
+      "properties": {
+        "interaction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/ItemRef"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            }
+          ],
+          "title": "Interaction"
+        }
+      },
+      "title": "AnswerParams",
+      "type": "object"
+    },
+    "Ask": {
+      "additionalProperties": false,
+      "description": "Start a chat turn about this row in the app's conversation.",
+      "example": {
+        "action": "ask",
+        "params": {
+          "prompt": "What do we know about ${name}?"
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "ask",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/AskParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action",
+        "params"
+      ],
+      "title": "Ask",
+      "type": "object"
+    },
+    "AskField": {
+      "additionalProperties": false,
+      "description": "One value the dialog collects; merged into the action's params by name.",
+      "properties": {
+        "kind": {
+          "default": "text",
+          "enum": [
+            "text",
+            "number",
+            "date",
+            "choice",
+            "person"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "label"
+      ],
+      "title": "AskField",
+      "type": "object"
+    },
+    "AskParams": {
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prompt"
+      ],
+      "title": "AskParams",
+      "type": "object"
+    },
+    "Attachments": {
+      "additionalProperties": false,
+      "description": "Files the automations produced for this record. Detail only.",
+      "example": {
+        "type": "Attachments"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "type": {
+          "const": "Attachments",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Attachments",
+      "type": "object"
+    },
+    "Board": {
+      "additionalProperties": false,
+      "description": "Cards in lanes grouped by stage or a badge field; dragging fires `move`.",
+      "example": {
+        "on": {
+          "move": {
+            "action": "move_stage"
+          },
+          "open": {
+            "action": "open",
+            "params": {
+              "record": {
+                "$item": "key"
+              }
+            }
+          }
+        },
+        "props": {
+          "card": [
+            "subject",
+            "owner",
+            "last_follow_up"
+          ],
+          "group": "stage",
+          "source": "leads"
+        },
+        "type": "Board"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/BoardProps"
+        },
+        "type": {
+          "const": "Board",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Board",
+      "type": "object"
+    },
+    "BoardProps": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ActionItem"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "card": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Card",
+          "type": "array"
+        },
+        "group": {
+          "default": "stage",
+          "title": "Group",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "card"
+      ],
+      "title": "BoardProps",
+      "type": "object"
+    },
+    "Breakdown": {
+      "additionalProperties": false,
+      "description": "Counts per group from a groups source, as bars or a donut.",
+      "example": {
+        "props": {
+          "as": "donut",
+          "label": "By source",
+          "source": "by_source"
+        },
+        "type": "Breakdown"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/BreakdownProps"
+        },
+        "type": {
+          "const": "Breakdown",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Breakdown",
+      "type": "object"
+    },
+    "BreakdownProps": {
+      "additionalProperties": false,
+      "properties": {
+        "as": {
+          "default": "bars",
+          "enum": [
+            "bars",
+            "donut"
+          ],
+          "title": "As",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "source"
+      ],
+      "title": "BreakdownProps",
+      "type": "object"
+    },
+    "Button": {
+      "additionalProperties": false,
+      "description": "A button; `on.press` is the action.",
+      "example": {
+        "on": {
+          "press": {
+            "action": "run_part",
+            "params": {
+              "part": "Monday summary"
+            }
+          }
+        },
+        "props": {
+          "label": "Monday summary"
+        },
+        "type": "Button"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/ButtonProps"
+        },
+        "type": {
+          "const": "Button",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Button",
+      "type": "object"
+    },
+    "ButtonProps": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "scope": {
+          "default": "page",
+          "enum": [
+            "page",
+            "row"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "ButtonProps",
+      "type": "object"
+    },
+    "Cards": {
+      "additionalProperties": false,
+      "description": "Rows as a card grid showing 2\u20134 fields.",
+      "example": {
+        "props": {
+          "fields": [
+            "subject",
+            "city"
+          ],
+          "source": "suppliers"
+        },
+        "type": "Cards"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/CardsProps"
+        },
+        "type": {
+          "const": "Cards",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Cards",
+      "type": "object"
+    },
+    "CardsProps": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ActionItem"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Fields",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "fields"
+      ],
+      "title": "CardsProps",
+      "type": "object"
+    },
+    "Confirm": {
+      "additionalProperties": false,
+      "description": "A confirm dialog; `${field}` in the title reads the row.",
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "Confirm",
+      "type": "object"
+    },
+    "Detail": {
+      "additionalProperties": false,
+      "description": "What opens on a row click: fields, the record's own history, its files,\nnested tables and actions. Not in the flow.",
+      "example": {
+        "actions": [
+          {
+            "label": "Approve",
+            "press": {
+              "action": "answer"
+            }
+          }
+        ],
+        "attachments": true,
+        "comments": true,
+        "fields": [
+          "contact",
+          "source",
+          "notes"
+        ],
+        "history": true,
+        "related": [
+          "Complaints"
+        ],
+        "subtables": [
+          "lines"
+        ]
+      },
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ActionItem"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "attachments": {
+          "default": false,
+          "title": "Attachments",
+          "type": "boolean"
+        },
+        "comments": {
+          "default": false,
+          "title": "Comments",
+          "type": "boolean"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "history": {
+          "default": false,
+          "title": "History",
+          "type": "boolean"
+        },
+        "related": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Related",
+          "type": "array"
+        },
+        "subtables": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Subtables",
+          "type": "array"
+        }
+      },
+      "title": "Detail",
+      "type": "object"
+    },
+    "Edit": {
+      "additionalProperties": false,
+      "description": "Change one `set_by: person` field of the row in the store.",
+      "example": {
+        "action": "edit",
+        "ask": [
+          {
+            "kind": "person",
+            "label": "Assign to",
+            "name": "owner"
+          }
+        ],
+        "params": {
+          "field": "owner"
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "edit",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/EditParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action",
+        "params"
+      ],
+      "title": "Edit",
+      "type": "object"
+    },
+    "EditParams": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "records": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SelectionRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/ItemRef"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "EditParams",
+      "type": "object"
+    },
+    "Empty": {
+      "additionalProperties": false,
+      "description": "Field has no value.",
+      "example": {
+        "field": "owner",
+        "kind": "empty"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "empty",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "kind"
+      ],
+      "title": "Empty",
+      "type": "object"
+    },
+    "Eq": {
+      "additionalProperties": false,
+      "description": "Field equals a literal, `\"today\"`, or a state path.",
+      "example": {
+        "field": "stage",
+        "kind": "eq",
+        "value": "Won"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "eq",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "value"
+      ],
+      "title": "Eq",
+      "type": "object"
+    },
+    "Export": {
+      "additionalProperties": false,
+      "description": "Download the section's rows as CSV.",
+      "example": {
+        "action": "export",
+        "params": {}
+      },
+      "properties": {
+        "action": {
+          "const": "export",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/ExportParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Export",
+      "type": "object"
+    },
+    "ExportParams": {
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        }
+      },
+      "title": "ExportParams",
+      "type": "object"
+    },
+    "Form": {
+      "additionalProperties": false,
+      "description": "Fields and a submit; `on.submit` is `add` or `run_part`.",
+      "example": {
+        "on": {
+          "submit": {
+            "action": "add"
+          }
+        },
+        "props": {
+          "fields": [
+            "subject",
+            "contact",
+            "source"
+          ],
+          "label": "Add lead"
+        },
+        "type": "Form"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/FormProps"
+        },
+        "type": {
+          "const": "Form",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Form",
+      "type": "object"
+    },
+    "FormProps": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "fields"
+      ],
+      "title": "FormProps",
+      "type": "object"
+    },
+    "Grid": {
+      "additionalProperties": false,
+      "description": "Children in a 2- or 3-column grid.",
+      "example": {
+        "children": [
+          "trend",
+          "by_source"
+        ],
+        "props": {
+          "columns": 2
+        },
+        "type": "Grid"
+      },
+      "properties": {
+        "children": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        },
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/GridProps"
+        },
+        "type": {
+          "const": "Grid",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "children",
+        "type"
+      ],
+      "title": "Grid",
+      "type": "object"
+    },
+    "GridProps": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "default": 2,
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Columns",
+          "type": "integer"
+        }
+      },
+      "title": "GridProps",
+      "type": "object"
+    },
+    "Groups": {
+      "additionalProperties": false,
+      "description": "Counts per value of a badge/person/reference field. Feeds Breakdown.",
+      "example": {
+        "by": "owner",
+        "kind": "groups"
+      },
+      "properties": {
+        "by": {
+          "title": "By",
+          "type": "string"
+        },
+        "kind": {
+          "const": "groups",
+          "title": "Kind",
+          "type": "string"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "by"
+      ],
+      "title": "Groups",
+      "type": "object"
+    },
+    "Gt": {
+      "additionalProperties": false,
+      "description": "Field is greater than a literal, `\"today\"`, or a state path.",
+      "example": {
+        "field": "amount",
+        "kind": "gt",
+        "value": 10000
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "gt",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "value"
+      ],
+      "title": "Gt",
+      "type": "object"
+    },
+    "History": {
+      "additionalProperties": false,
+      "description": "Every automation touch on one record, oldest first. Feeds Detail history.",
+      "example": {
+        "kind": "history",
+        "record": {
+          "$item": "key"
+        }
+      },
+      "properties": {
+        "kind": {
+          "const": "history",
+          "title": "Kind",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/ItemRef"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "History",
+      "type": "object"
+    },
+    "In": {
+      "additionalProperties": false,
+      "description": "Field is one of the listed values (or of the list held in state).",
+      "example": {
+        "field": "stage",
+        "kind": "in",
+        "values": [
+          "New",
+          "Contacted"
+        ]
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "in",
+          "title": "Kind",
+          "type": "string"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            }
+          ],
+          "title": "Values"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "values"
+      ],
+      "title": "In",
+      "type": "object"
+    },
+    "ItemRef": {
+      "additionalProperties": false,
+      "description": "A field of the row this element is bound to. Example: `{\"$item\": \"contact\"}`.",
+      "properties": {
+        "$item": {
+          "minLength": 1,
+          "title": "$Item",
+          "type": "string"
+        }
+      },
+      "required": [
+        "$item"
+      ],
+      "title": "ItemRef",
+      "type": "object"
+    },
+    "Latest": {
+      "additionalProperties": false,
+      "description": "The newest value a named part produced for a field. Feeds Text.",
+      "example": {
+        "field": "summary",
+        "kind": "latest",
+        "of": "Monday summary"
+      },
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "latest",
+          "title": "Kind",
+          "type": "string"
+        },
+        "of": {
+          "title": "Of",
+          "type": "string"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "of",
+        "field"
+      ],
+      "title": "Latest",
+      "type": "object"
+    },
+    "Layout": {
+      "additionalProperties": false,
+      "description": "The flow: a root id and a flat id \u2192 element map. `state` declares every\nclient-state path (`/tab`, `/filters/owner`) with its default.",
+      "example": {
+        "elements": {
+          "open": {
+            "props": {
+              "label": "Open",
+              "source": "open"
+            },
+            "type": "Stat"
+          },
+          "page": {
+            "children": [
+              "open"
+            ],
+            "type": "Page"
+          }
+        },
+        "root": "page",
+        "state": {
+          "/tab": "open"
+        }
+      },
+      "properties": {
+        "elements": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "Attachments": "#/$defs/Attachments",
+                "Board": "#/$defs/Board",
+                "Breakdown": "#/$defs/Breakdown",
+                "Button": "#/$defs/Button",
+                "Cards": "#/$defs/Cards",
+                "Form": "#/$defs/Form",
+                "Grid": "#/$defs/Grid",
+                "Page": "#/$defs/Page",
+                "Queue": "#/$defs/Queue",
+                "Row": "#/$defs/Row",
+                "Stages": "#/$defs/Stages",
+                "Stat": "#/$defs/Stat",
+                "SubTable": "#/$defs/SubTable",
+                "Table": "#/$defs/Table",
+                "Tabs": "#/$defs/Tabs",
+                "Text": "#/$defs/Text",
+                "Timeline": "#/$defs/Timeline",
+                "Trend": "#/$defs/Trend"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Page"
+              },
+              {
+                "$ref": "#/$defs/Row"
+              },
+              {
+                "$ref": "#/$defs/Grid"
+              },
+              {
+                "$ref": "#/$defs/Tabs"
+              },
+              {
+                "$ref": "#/$defs/Text"
+              },
+              {
+                "$ref": "#/$defs/Stat"
+              },
+              {
+                "$ref": "#/$defs/Stages"
+              },
+              {
+                "$ref": "#/$defs/Trend"
+              },
+              {
+                "$ref": "#/$defs/Breakdown"
+              },
+              {
+                "$ref": "#/$defs/Table"
+              },
+              {
+                "$ref": "#/$defs/Board"
+              },
+              {
+                "$ref": "#/$defs/Cards"
+              },
+              {
+                "$ref": "#/$defs/Timeline"
+              },
+              {
+                "$ref": "#/$defs/Queue"
+              },
+              {
+                "$ref": "#/$defs/SubTable"
+              },
+              {
+                "$ref": "#/$defs/Form"
+              },
+              {
+                "$ref": "#/$defs/Button"
+              },
+              {
+                "$ref": "#/$defs/Attachments"
+              }
+            ]
+          },
+          "title": "Elements",
+          "type": "object"
+        },
+        "root": {
+          "title": "Root",
+          "type": "string"
+        },
+        "state": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "State",
+          "type": "object"
+        }
+      },
+      "required": [
+        "root",
+        "elements"
+      ],
+      "title": "Layout",
+      "type": "object"
+    },
+    "Lt": {
+      "additionalProperties": false,
+      "description": "Field is less than a literal, `\"today\"`, or a state path.",
+      "example": {
+        "field": "due",
+        "kind": "lt",
+        "value": "today"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "lt",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "value"
+      ],
+      "title": "Lt",
+      "type": "object"
+    },
+    "MoveStage": {
+      "additionalProperties": false,
+      "description": "Move the row to a stage, when stages are set by people.",
+      "example": {
+        "action": "move_stage",
+        "params": {
+          "stage": "Won"
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "move_stage",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/MoveStageParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "MoveStage",
+      "type": "object"
+    },
+    "MoveStageParams": {
+      "additionalProperties": false,
+      "properties": {
+        "records": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SelectionRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/ItemRef"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stage"
+        }
+      },
+      "title": "MoveStageParams",
+      "type": "object"
+    },
+    "NewerThan": {
+      "additionalProperties": false,
+      "description": "A timestamp field is within a duration from now.",
+      "example": {
+        "field": "updated",
+        "kind": "newer_than",
+        "than": "24h"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "newer_than",
+          "title": "Kind",
+          "type": "string"
+        },
+        "than": {
+          "pattern": "^\\d+[hdw]$",
+          "title": "Than",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "than"
+      ],
+      "title": "NewerThan",
+      "type": "object"
+    },
+    "NotEmpty": {
+      "additionalProperties": false,
+      "description": "Field has a value.",
+      "example": {
+        "field": "owner",
+        "kind": "not_empty"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "not_empty",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "kind"
+      ],
+      "title": "NotEmpty",
+      "type": "object"
+    },
+    "OlderThan": {
+      "additionalProperties": false,
+      "description": "A timestamp field is older than a duration from now.",
+      "example": {
+        "field": "last_follow_up",
+        "kind": "older_than",
+        "than": "3d"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "older_than",
+          "title": "Kind",
+          "type": "string"
+        },
+        "than": {
+          "pattern": "^\\d+[hdw]$",
+          "title": "Than",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "than"
+      ],
+      "title": "OlderThan",
+      "type": "object"
+    },
+    "Open": {
+      "additionalProperties": false,
+      "description": "Open a record's detail, another section, or the link a field holds.",
+      "example": {
+        "action": "open",
+        "params": {
+          "record": {
+            "$item": "key"
+          }
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "open",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/OpenParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action",
+        "params"
+      ],
+      "title": "Open",
+      "type": "object"
+    },
+    "OpenParams": {
+      "additionalProperties": false,
+      "properties": {
+        "record": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "title": "OpenParams",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "description": "The root: children stack top to bottom.",
+      "example": {
+        "children": [
+          "top",
+          "board"
+        ],
+        "type": "Page"
+      },
+      "properties": {
+        "children": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        },
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "type": {
+          "const": "Page",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "children",
+        "type"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "Queue": {
+      "additionalProperties": false,
+      "description": "Rows needing a person, with their actions inline (approve, reply).",
+      "example": {
+        "props": {
+          "actions": [
+            {
+              "label": "Approve",
+              "press": {
+                "action": "answer"
+              }
+            }
+          ],
+          "source": "waiting"
+        },
+        "type": "Queue"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/QueueProps"
+        },
+        "type": {
+          "const": "Queue",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Queue",
+      "type": "object"
+    },
+    "QueueProps": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ActionItem"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "QueueProps",
+      "type": "object"
+    },
+    "Records": {
+      "additionalProperties": false,
+      "description": "Rows of a section, filtered and sorted server-side. Feeds Table, Board,\nCards, Timeline, Queue.",
+      "example": {
+        "kind": "records",
+        "where": [
+          {
+            "field": "state",
+            "kind": "eq",
+            "value": "attention"
+          }
+        ]
+      },
+      "properties": {
+        "kind": {
+          "const": "records",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Records",
+      "type": "object"
+    },
+    "Related": {
+      "additionalProperties": false,
+      "description": "The rows of ANOTHER section that belong to one record of this one (\u00a77).\n\n`section` names that other section; the link column is the `Relation` that\nsection declares back to this one, so the source carries no column of its\nown and nothing is matched by name. Resolved per record, server-side.",
+      "example": {
+        "kind": "related",
+        "record": {
+          "$item": "key"
+        },
+        "section": "Complaints"
+      },
+      "properties": {
+        "kind": {
+          "const": "related",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "default": 50,
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "record": {
+          "$ref": "#/$defs/ItemRef"
+        },
+        "section": {
+          "title": "Section",
+          "type": "string"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "section",
+        "kind"
+      ],
+      "title": "Related",
+      "type": "object"
+    },
+    "RoleRef": {
+      "additionalProperties": false,
+      "description": "The viewer's account role. Example: `{\"$role\": \"manager\"}`.",
+      "properties": {
+        "$role": {
+          "minLength": 1,
+          "title": "$Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "$role"
+      ],
+      "title": "RoleRef",
+      "type": "object"
+    },
+    "Row": {
+      "additionalProperties": false,
+      "description": "2\u20134 row-shareable blocks side by side, equal widths; stacks on phones.",
+      "example": {
+        "children": [
+          "open",
+          "won",
+          "stale"
+        ],
+        "type": "Row"
+      },
+      "properties": {
+        "children": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        },
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "type": {
+          "const": "Row",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "children",
+        "type"
+      ],
+      "title": "Row",
+      "type": "object"
+    },
+    "RunPart": {
+      "additionalProperties": false,
+      "description": "Run a named part now, with inputs from the row, state or a dialog.",
+      "example": {
+        "action": "run_part",
+        "ask": [
+          {
+            "kind": "text",
+            "label": "What should the reminder say?",
+            "name": "message"
+          }
+        ],
+        "confirm": {
+          "title": "Send a reminder to ${name}?"
+        },
+        "params": {
+          "inputs": {
+            "phone": {
+              "$item": "contact"
+            }
+          },
+          "part": "Follow-up reminder"
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "run_part",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/RunPartParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action",
+        "params"
+      ],
+      "title": "RunPart",
+      "type": "object"
+    },
+    "RunPartParams": {
+      "additionalProperties": false,
+      "properties": {
+        "inputs": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "$ref": "#/$defs/ItemRef"
+              },
+              {
+                "$ref": "#/$defs/StateRef"
+              },
+              {
+                "$ref": "#/$defs/SelectionRef"
+              }
+            ]
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "part": {
+          "minLength": 1,
+          "title": "Part",
+          "type": "string"
+        },
+        "records": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SelectionRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "part"
+      ],
+      "title": "RunPartParams",
+      "type": "object"
+    },
+    "SelectionRef": {
+      "additionalProperties": false,
+      "description": "Keys of the rows selected in a `select: true` Table. Example: `{\"$selection\": true}`.",
+      "properties": {
+        "$selection": {
+          "const": true,
+          "title": "$Selection",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "$selection"
+      ],
+      "title": "SelectionRef",
+      "type": "object"
+    },
+    "Series": {
+      "additionalProperties": false,
+      "description": "Counts per period along a timestamp field, optionally split. Feeds Trend.",
+      "example": {
+        "by": "created",
+        "kind": "series",
+        "period": "week",
+        "split_by": "source"
+      },
+      "properties": {
+        "by": {
+          "title": "By",
+          "type": "string"
+        },
+        "kind": {
+          "const": "series",
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "default": "week",
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "title": "Period",
+          "type": "string"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "split_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Split By"
+        },
+        "where": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "empty": "#/$defs/Empty",
+                "eq": "#/$defs/Eq",
+                "gt": "#/$defs/Gt",
+                "in": "#/$defs/In",
+                "lt": "#/$defs/Lt",
+                "newer_than": "#/$defs/NewerThan",
+                "not_empty": "#/$defs/NotEmpty",
+                "older_than": "#/$defs/OlderThan",
+                "within": "#/$defs/Within"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Eq"
+              },
+              {
+                "$ref": "#/$defs/In"
+              },
+              {
+                "$ref": "#/$defs/Empty"
+              },
+              {
+                "$ref": "#/$defs/NotEmpty"
+              },
+              {
+                "$ref": "#/$defs/Gt"
+              },
+              {
+                "$ref": "#/$defs/Lt"
+              },
+              {
+                "$ref": "#/$defs/OlderThan"
+              },
+              {
+                "$ref": "#/$defs/NewerThan"
+              },
+              {
+                "$ref": "#/$defs/Within"
+              }
+            ]
+          },
+          "title": "Where",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "by"
+      ],
+      "title": "Series",
+      "type": "object"
+    },
+    "Sort": {
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "default": "desc",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "title": "Dir",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "Sort",
+      "type": "object"
+    },
+    "Stages": {
+      "additionalProperties": false,
+      "description": "The stage strip with a count per stage; needs a section with stages.",
+      "example": {
+        "props": {
+          "source": "leads"
+        },
+        "type": "Stages"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/StagesProps"
+        },
+        "type": {
+          "const": "Stages",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Stages",
+      "type": "object"
+    },
+    "StagesProps": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "StagesProps",
+      "type": "object"
+    },
+    "Stat": {
+      "additionalProperties": false,
+      "description": "A headline number from an aggregate.",
+      "example": {
+        "props": {
+          "label": "Open leads",
+          "source": "open"
+        },
+        "type": "Stat"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/StatProps"
+        },
+        "type": {
+          "const": "Stat",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Stat",
+      "type": "object"
+    },
+    "StatProps": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "tone": {
+          "default": "plain",
+          "enum": [
+            "plain",
+            "warn",
+            "good"
+          ],
+          "title": "Tone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "source"
+      ],
+      "title": "StatProps",
+      "type": "object"
+    },
+    "StateIs": {
+      "additionalProperties": false,
+      "description": "Visible only while a state path holds a value. Example: `{\"$state\": \"/tab\", \"eq\": \"open\"}`.",
+      "properties": {
+        "$state": {
+          "pattern": "^/[A-Za-z0-9_][A-Za-z0-9_/-]*$",
+          "title": "$State",
+          "type": "string"
+        },
+        "eq": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Eq"
+        }
+      },
+      "required": [
+        "$state",
+        "eq"
+      ],
+      "title": "StateIs",
+      "type": "object"
+    },
+    "StateRef": {
+      "additionalProperties": false,
+      "description": "A client-state path declared in `layout.state`. Example: `{\"$state\": \"/filters/owner\"}`.",
+      "properties": {
+        "$state": {
+          "pattern": "^/[A-Za-z0-9_][A-Za-z0-9_/-]*$",
+          "title": "$State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "$state"
+      ],
+      "title": "StateRef",
+      "type": "object"
+    },
+    "SubTable": {
+      "additionalProperties": false,
+      "description": "A nested list on the record (line items). Detail only.",
+      "example": {
+        "props": {
+          "columns": [
+            "item",
+            "qty",
+            "amount"
+          ],
+          "field": "lines"
+        },
+        "type": "SubTable"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/SubTableProps"
+        },
+        "type": {
+          "const": "SubTable",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "SubTable",
+      "type": "object"
+    },
+    "SubTableProps": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "columns"
+      ],
+      "title": "SubTableProps",
+      "type": "object"
+    },
+    "Tab": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "Tab",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "description": "Rows in a table with row actions; row click fires `open`.",
+      "example": {
+        "on": {
+          "open": {
+            "action": "open",
+            "params": {
+              "record": {
+                "$item": "key"
+              }
+            }
+          }
+        },
+        "props": {
+          "actions": [
+            {
+              "label": "Open PDF",
+              "press": {
+                "action": "open",
+                "params": {
+                  "url": "pdf"
+                }
+              }
+            }
+          ],
+          "columns": [
+            "subject",
+            "supplier",
+            "amount",
+            "due"
+          ],
+          "source": "orders"
+        },
+        "type": "Table"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/TableProps"
+        },
+        "type": {
+          "const": "Table",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "TableProps": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/ActionItem"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "select": {
+          "default": false,
+          "title": "Select",
+          "type": "boolean"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sort"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "columns"
+      ],
+      "title": "TableProps",
+      "type": "object"
+    },
+    "Tabs": {
+      "additionalProperties": false,
+      "description": "One child per tab; the chosen tab's value is written to a state path.",
+      "example": {
+        "children": [
+          "open_table",
+          "resolved_table"
+        ],
+        "props": {
+          "state": "/tab",
+          "tabs": [
+            {
+              "label": "Open",
+              "value": "open"
+            },
+            {
+              "label": "Resolved",
+              "value": "resolved"
+            }
+          ]
+        },
+        "type": "Tabs"
+      },
+      "properties": {
+        "children": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        },
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/TabsProps"
+        },
+        "type": {
+          "const": "Tabs",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "children",
+        "type",
+        "props"
+      ],
+      "title": "Tabs",
+      "type": "object"
+    },
+    "TabsProps": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "pattern": "^/[A-Za-z0-9_][A-Za-z0-9_/-]*$",
+          "title": "State",
+          "type": "string"
+        },
+        "tabs": {
+          "items": {
+            "$ref": "#/$defs/Tab"
+          },
+          "minItems": 2,
+          "title": "Tabs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "tabs",
+        "state"
+      ],
+      "title": "TabsProps",
+      "type": "object"
+    },
+    "Text": {
+      "additionalProperties": false,
+      "description": "A paragraph: fixed words, or the newest value a part produced.",
+      "example": {
+        "props": {
+          "source": "last_summary"
+        },
+        "type": "Text"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/TextProps"
+        },
+        "type": {
+          "const": "Text",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Text",
+      "type": "object"
+    },
+    "TextProps": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "title": "TextProps",
+      "type": "object"
+    },
+    "Timeline": {
+      "additionalProperties": false,
+      "description": "Rows as a dated list, newest first.",
+      "example": {
+        "props": {
+          "by": "updated",
+          "fields": [
+            "subject",
+            "state"
+          ],
+          "source": "sent"
+        },
+        "type": "Timeline"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/TimelineProps"
+        },
+        "type": {
+          "const": "Timeline",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Timeline",
+      "type": "object"
+    },
+    "TimelineProps": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "default": "updated",
+          "title": "By",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "TimelineProps",
+      "type": "object"
+    },
+    "Trend": {
+      "additionalProperties": false,
+      "description": "Counts over time from a series source.",
+      "example": {
+        "props": {
+          "label": "New leads per week",
+          "source": "per_week"
+        },
+        "type": "Trend"
+      },
+      "properties": {
+        "on": {
+          "additionalProperties": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "answer": "#/$defs/Answer",
+                "ask": "#/$defs/Ask",
+                "edit": "#/$defs/Edit",
+                "export": "#/$defs/Export",
+                "move_stage": "#/$defs/MoveStage",
+                "open": "#/$defs/Open",
+                "run_part": "#/$defs/RunPart",
+                "view": "#/$defs/View"
+              },
+              "propertyName": "action"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RunPart"
+              },
+              {
+                "$ref": "#/$defs/Edit"
+              },
+              {
+                "$ref": "#/$defs/MoveStage"
+              },
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Answer"
+              },
+              {
+                "$ref": "#/$defs/Open"
+              },
+              {
+                "$ref": "#/$defs/Ask"
+              },
+              {
+                "$ref": "#/$defs/View"
+              },
+              {
+                "$ref": "#/$defs/Export"
+              }
+            ]
+          },
+          "title": "On",
+          "type": "object"
+        },
+        "props": {
+          "$ref": "#/$defs/TrendProps"
+        },
+        "type": {
+          "const": "Trend",
+          "title": "Type",
+          "type": "string"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "type",
+        "props"
+      ],
+      "title": "Trend",
+      "type": "object"
+    },
+    "TrendProps": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "source"
+      ],
+      "title": "TrendProps",
+      "type": "object"
+    },
+    "View": {
+      "additionalProperties": false,
+      "description": "Set a client-state path \u2014 tabs, filters, sort.",
+      "example": {
+        "action": "view",
+        "params": {
+          "state": "/tab",
+          "value": "resolved"
+        }
+      },
+      "properties": {
+        "action": {
+          "const": "view",
+          "title": "Action",
+          "type": "string"
+        },
+        "ask": {
+          "items": {
+            "$ref": "#/$defs/AskField"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "confirm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confirm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "params": {
+          "$ref": "#/$defs/ViewParams"
+        },
+        "visible": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateIs"
+            },
+            {
+              "$ref": "#/$defs/RoleRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visible"
+        }
+      },
+      "required": [
+        "action",
+        "params"
+      ],
+      "title": "View",
+      "type": "object"
+    },
+    "ViewParams": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "pattern": "^/[A-Za-z0-9_][A-Za-z0-9_/-]*$",
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/ItemRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ViewParams",
+      "type": "object"
+    },
+    "Within": {
+      "additionalProperties": false,
+      "description": "A timestamp field falls in the current calendar period.",
+      "example": {
+        "field": "won_at",
+        "kind": "within",
+        "period": "this_month"
+      },
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "const": "within",
+          "title": "Kind",
+          "type": "string"
+        },
+        "period": {
+          "anyOf": [
+            {
+              "enum": [
+                "today",
+                "this_week",
+                "this_month",
+                "this_quarter"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/StateRef"
+            }
+          ],
+          "title": "Period"
+        }
+      },
+      "required": [
+        "field",
+        "kind",
+        "period"
+      ],
+      "title": "Within",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A section's (or the overview's) composed interface: the sources a page\nreads, the layout, and the detail that opens from it.",
+  "properties": {
+    "detail": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Detail"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "layout": {
+      "$ref": "#/$defs/Layout"
+    },
+    "sources": {
+      "additionalProperties": {
+        "discriminator": {
+          "mapping": {
+            "aggregate": "#/$defs/Aggregate",
+            "groups": "#/$defs/Groups",
+            "history": "#/$defs/History",
+            "latest": "#/$defs/Latest",
+            "records": "#/$defs/Records",
+            "related": "#/$defs/Related",
+            "series": "#/$defs/Series"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Records"
+          },
+          {
+            "$ref": "#/$defs/Aggregate"
+          },
+          {
+            "$ref": "#/$defs/Series"
+          },
+          {
+            "$ref": "#/$defs/Groups"
+          },
+          {
+            "$ref": "#/$defs/History"
+          },
+          {
+            "$ref": "#/$defs/Related"
+          },
+          {
+            "$ref": "#/$defs/Latest"
+          }
+        ]
+      },
+      "title": "Sources",
+      "type": "object"
+    }
+  },
+  "required": [
+    "layout"
+  ],
+  "title": "interface.v2",
+  "type": "object"
+}

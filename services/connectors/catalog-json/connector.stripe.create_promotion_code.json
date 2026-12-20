@@ -1,0 +1,226 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.create_promotion_code",
+  "version": "1",
+  "action": "create_promotion_code",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a customer-facing promotion code for a coupon.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "coupon": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The coupon ID this promotion code applies. Obtain it from List Coupons or Create Coupon."
+      },
+      "code": {
+        "type": "string",
+        "description": "The customer-facing code (e.g., SUMMER25). If omitted, Stripe generates one."
+      },
+      "customer": {
+        "type": "string",
+        "description": "Restrict the code to this customer (cus_...)."
+      },
+      "max_redemptions": {
+        "type": "number",
+        "description": "Maximum number of times the code can be redeemed."
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "When the promotion code expires."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Active"
+      }
+    },
+    "required": [
+      "coupon"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Promotion Code ID"
+      },
+      "code": {
+        "description": "Code"
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Active"
+      },
+      "customer": {
+        "description": "Customer"
+      },
+      "coupon": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Coupon ID"
+          },
+          "name": {
+            "description": "Name"
+          },
+          "amount_off": {
+            "type": "number",
+            "description": "Amount Off"
+          },
+          "percent_off": {
+            "type": "number",
+            "description": "Percent Off"
+          },
+          "currency": {
+            "description": "Currency"
+          },
+          "duration": {
+            "description": "Duration"
+          },
+          "duration_in_months": {
+            "type": "number",
+            "description": "Duration In Months"
+          },
+          "max_redemptions": {
+            "type": "number",
+            "description": "Max Redemptions"
+          },
+          "times_redeemed": {
+            "type": "number",
+            "description": "Times Redeemed"
+          },
+          "redeem_by": {
+            "type": "string",
+            "description": "Redeem By"
+          },
+          "valid": {
+            "type": "boolean",
+            "description": "Valid"
+          },
+          "created": {
+            "type": "string",
+            "description": "Created"
+          },
+          "livemode": {
+            "type": "boolean",
+            "description": "Live Mode"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Metadata"
+          }
+        },
+        "description": "Coupon"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "Expires At"
+      },
+      "max_redemptions": {
+        "type": "number",
+        "description": "Max Redemptions"
+      },
+      "times_redeemed": {
+        "type": "number",
+        "description": "Times Redeemed"
+      },
+      "restrictions": {
+        "type": "object",
+        "properties": {
+          "first_time_transaction": {
+            "type": "boolean",
+            "description": "First Time Transaction"
+          },
+          "minimum_amount": {
+            "type": "number",
+            "description": "Minimum Amount"
+          },
+          "minimum_amount_currency": {
+            "description": "Minimum Amount Currency"
+          }
+        },
+        "description": "Restrictions"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "create_promotion_code",
+    "input_map": {
+      "coupon": "coupon",
+      "code": "code",
+      "customer": "customer",
+      "max_redemptions": "max_redemptions",
+      "expires_at": "expires_at",
+      "active": "active"
+    },
+    "output_map": {
+      "id": "id",
+      "code": "code",
+      "active": "active",
+      "customer": "customer",
+      "coupon": "coupon",
+      "expires_at": "expires_at",
+      "max_redemptions": "max_redemptions",
+      "times_redeemed": "times_redeemed",
+      "restrictions": "restrictions",
+      "created": "created",
+      "livemode": "livemode",
+      "metadata": "metadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

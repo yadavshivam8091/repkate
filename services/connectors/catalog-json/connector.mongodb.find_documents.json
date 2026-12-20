@@ -1,0 +1,134 @@
+{
+  "provider": "mongodb",
+  "display_name": "MongoDB",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "use_atlas_url",
+          "label": "Use MongoDB Atlas URL Format",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "auth_source",
+          "label": "Auth Source",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "MongoDB is a Database platform. This connector enables you to integrate MongoDB into your workflows for automation of database tasks.",
+  "capability_ref": "connector.mongodb.find_documents",
+  "version": "1",
+  "action": "find_documents",
+  "type": "action",
+  "category": "connector",
+  "description": "Find documents in a collection",
+  "tags": [
+    "developer_tools",
+    "mongodb"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "description": "The MongoDB database to connect to (from your authentication)"
+      },
+      "collection": {
+        "description": "Collection"
+      },
+      "query": {
+        "description": "MongoDB query to filter documents (e.g., {\"status\": \"active\"})"
+      },
+      "projection": {
+        "description": "Fields to include or exclude (e.g., {\"name\": 1, \"_id\": 0})"
+      },
+      "sort": {
+        "description": "Sort criteria (e.g., {\"createdAt\": -1})"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of documents to return"
+      },
+      "skip": {
+        "type": "number",
+        "description": "Number of documents to skip"
+      }
+    },
+    "required": [
+      "collection"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mongodb",
+    "action": "find_documents",
+    "input_map": {
+      "database": "database",
+      "collection": "collection",
+      "query": "query",
+      "projection": "projection",
+      "sort": "sort",
+      "limit": "limit",
+      "skip": "skip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

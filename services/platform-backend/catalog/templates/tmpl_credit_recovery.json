@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_credit_recovery",
+  "version": "1.2.0",
+  "name": "Tally Overdue Dues Recovery Reminders",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "reminder_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Dues reminder message",
+      "description": "Your approved WhatsApp message with four blanks in it: customer, amount, bills, days."
+    },
+    {
+      "name": "grace_days",
+      "type": "number",
+      "required": false,
+      "label": "Days of grace after the bill falls due",
+      "description": "Nobody is chased until they are this far past the due date on their bill. Seven days keeps you off the back of customers who pay in the same week.",
+      "default": 7
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_bills",
+      "capabilityRef": "connector.tally.outstanding_by_party",
+      "name": "Tally · Read every unpaid customer bill",
+      "purpose": "Brings in each outstanding bill on its own, with the party, the amount still pending and how long it has been due — which is what a recovery chase needs rather than one closing balance per customer.",
+      "input": {
+        "direction": "receivable",
+        "company": "{{$.inputs.tally_company}}"
+      },
+      "next": "s_overdue",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      },
+      "required_refs": [
+        "credential_ref:tally"
+      ],
+      "credential_ref": "credential_ref:tally"
+    },
+    {
+      "id": "s_overdue",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who has gone past their credit period",
+      "purpose": "Keeps only the bills genuinely past due, then puts all of one customer's bills together so they get a single reminder for their whole outstanding rather than one per bill.",
+      "input": {
+        "expression": "(\n  $grace := $exists(grace) ? $number(grace) : 0;\n  $rows := $type(bills) = 'array' ? bills : [];\n  $late := $filter($rows, function($b) {\n    ($exists($b.days_overdue) ? $number($b.days_overdue) : -1) > $grace\n      and ($exists($b.pending) ? $number($b.pending) : 0) > 0\n      and $trim($string($exists($b.phone) ? $b.phone : '')) != ''\n  });\n  $grouped := $late{ $string(party): $ };\n  $out := $append([], $each($grouped, function($v, $k) {(\n    $mine := $type($v) = 'array' ? $v : [$v];\n    $amount := $round($sum($append([0], $map($mine, function($b) { $number($b.pending) }))), 0);\n    $oldest := $max($append([0], $map($mine, function($b) { $number($b.days_overdue) })));\n    {\n      'to': $trim($string($mine[0].phone)),\n      'fields': {\n        'customer': $k,\n        'amount': $string($amount),\n        'bills': $string($count($mine)),\n        'days': $string($oldest)\n      },\n      'customer': $k,\n      'amount_pending': $amount,\n      'bill_count': $count($mine),\n      'days_overdue': $oldest,\n      'bill_numbers': $join($append([], $map($mine, function($b) { $string($b.bill_number) })), ', ')\n    }\n  )}));\n  $sort($out, function($a, $b) { $a.amount_pending < $b.amount_pending })\n)",
+        "data": {
+          "bills": "{{$.steps.s_bills.output.bills}}",
+          "grace": "{{$.inputs.grace_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone overdue?",
+      "purpose": "Stays quiet on the mornings every customer is still inside their credit period, so being asked to approve always means money is actually late.",
+      "input": {
+        "left": "{{$.steps.s_overdue.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which customers to push hardest",
+      "purpose": "Gives you the morning recovery position in a few lines — how much is stuck, who is holding most of it, and who has been sitting on it longest. The total is added up from the same bills the reminders quote, so what you approve and what your customers receive cannot disagree.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $owed := $round($sum($append([0], $map($rows, function($r) { $number($exists($r.amount_pending) ? $r.amount_pending : 0) }))), 0);\n  $line := function($r) {(\n    $bills := $number($exists($r.bill_count) ? $r.bill_count : 1);\n    $days := $number($exists($r.days_overdue) ? $r.days_overdue : 0);\n    '- ' & $trim($string($exists($r.customer) ? $r.customer : 'unnamed customer'))\n      & ' — ₹' & $inr($round($number($exists($r.amount_pending) ? $r.amount_pending : 0), 0))\n      & ' across ' & ($bills = 1 ? '1 bill' : $string($bills) & ' bills') & ', '\n      & ($bills = 1 ? '' : 'oldest ') & ($days = 1 ? '1 day' : $string($days) & ' days') & ' overdue'\n  )};\n  $byAmount := $sort($rows, function($x, $y) { $x.amount_pending < $y.amount_pending });\n  $byDays := $sort($rows, function($x, $y) { $x.days_overdue < $y.days_overdue });\n  $top := $append([], $byAmount[[0..4]]);\n  $named := $append([], $map($top, function($r) { $string($r.customer) }));\n  $waiting := $append([], $filter($byDays, function($r) {\n    $count($filter($named, function($c) { $c = $string($r.customer) })) = 0\n  }))[[0..2]];\n  $call := $append([], $byAmount[[0..2]]);\n  $callNames := $join($map($call, function($r) { $trim($string($exists($r.customer) ? $r.customer : 'unnamed customer')) }), ', ');\n  $biggest := '\\n\\n' & ($n = 1 ? 'Who owes it:' : 'Biggest first:') & '\\n' & $join($map($top, $line), '\\n')\n    & ($n > 5 ? '\\n- and ' & $string($n - 5) & ' more' : '');\n  $waitBlock := $count($append([], $waiting)) = 0 ? '' :\n    '\\n\\nWaiting longest:\\n' & $join($map($append([], $waiting), $line), '\\n');\n  $callBlock := $n <= 3 ? '' :\n    '\\n\\nWorth a phone call today rather than only a message: ' & $callNames & '.';\n  {\n    \"summary\": $n = 0\n      ? 'Every customer is still inside their credit period this morning.'\n      : ($n = 1 ? '1 customer is' : $string($n) & ' customers are') & ' past their credit period, ₹'\n        & $inr($owed) & ' outstanding in all.' & $biggest & $waitBlock & $callBlock,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_overdue.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's recovery reminders",
+      "purpose": "A dues reminder to the wrong customer costs you the relationship, so you see the whole list and decide before anything is sent.",
+      "input": {
+        "title": "Send today's overdue dues reminders?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each of these customers gets one WhatsApp reminder covering all their overdue bills, the total and how long it has been outstanding. Hold it and nothing is sent — they come up again tomorrow morning.",
+        "context": {
+          "customers_overdue": "{{$.steps.s_overdue.output.result}}",
+          "total_owed_to_you": "{{$.steps.s_bills.output.total_pending}}"
+        }
+      },
+      "next": "s_remind",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_remind",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each overdue customer their dues reminder",
+      "purpose": "Each customer sees their own total and how long it has been pending, which settles most small balances without anyone having to make the awkward call.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.reminder_template_id}}",
+        "recipients": "{{$.steps.s_overdue.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "customers_overdue": "{{$.steps.s_overdue.output.result}}",
+    "total_owed_to_you": "{{$.steps.s_bills.output.total_pending}}"
+  },
+  "requirements": [
+    {
+      "ref": "credential_ref:tally",
+      "kind": "credential",
+      "label": "Tally Connection",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:tally"
+    },
+    {
+      "ref": "credential_ref:whatsapp_cloud_api",
+      "kind": "credential",
+      "label": "Whatsapp Cloud Api",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:whatsapp_cloud_api"
+    }
+  ]
+}

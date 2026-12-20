@@ -1,0 +1,148 @@
+{
+  "provider": "google_sheets",
+  "display_name": "Google Sheets",
+  "provider_description": "Create, edit, and collaborate on spreadsheets online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Sheets is a Productivity platform. Create, edit, and collaborate on spreadsheets online. This connector enables you to integrate Google Sheets into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_sheets.delete-multiple-rows",
+  "version": "1",
+  "action": "delete-multiple-rows",
+  "type": "action",
+  "category": "connector",
+  "description": "Deletes a contiguous range of rows, or a list of specific row numbers. Row numbers are 1-based.",
+  "tags": [
+    "productivity",
+    "google_sheets"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Turn this on to also see spreadsheets from Shared Drives."
+      },
+      "spreadsheet_id": {
+        "description": "The ID of the spreadsheet to use."
+      },
+      "sheet_id": {
+        "description": "The ID of the worksheet to use."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "range",
+          "list"
+        ],
+        "description": "Choose whether to delete a contiguous range (start/end) or a comma-separated list of row numbers."
+      },
+      "starting_row": {
+        "type": "number",
+        "description": "First row to delete (used in \"Contiguous Range\" mode)."
+      },
+      "ending_row": {
+        "type": "number",
+        "description": "Last row to delete (used in \"Contiguous Range\" mode)."
+      },
+      "row_numbers": {
+        "type": "string",
+        "description": "Comma-separated row numbers to delete (used in \"Specific Row Numbers\" mode), e.g. \"3, 5, 8\"."
+      }
+    },
+    "required": [
+      "spreadsheet_id",
+      "sheet_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "deleted_ranges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "startRow": {
+              "type": "number",
+              "description": "Start Row"
+            },
+            "endRow": {
+              "type": "number",
+              "description": "End Row"
+            }
+          }
+        },
+        "description": "Deleted Ranges"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_sheets",
+    "action": "delete-multiple-rows",
+    "input_map": {
+      "include_team_drives": "includeTeamDrives",
+      "spreadsheet_id": "spreadsheetId",
+      "sheet_id": "sheetId",
+      "mode": "mode",
+      "starting_row": "startingRow",
+      "ending_row": "endingRow",
+      "row_numbers": "rowNumbers"
+    },
+    "output_map": {
+      "success": "success",
+      "deleted_ranges": "deletedRanges"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

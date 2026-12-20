@@ -1,0 +1,202 @@
+{
+  "provider": "zoho_desk",
+  "display_name": "Zoho Desk",
+  "provider_description": "Helpdesk management software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.{location}/oauth/v2/auth",
+        "token_url": "https://accounts.{location}/oauth/v2/token",
+        "scopes": [
+          "Desk.tickets.ALL",
+          "Desk.tasks.ALL",
+          "Desk.settings.ALL",
+          "Desk.events.ALL",
+          "Desk.contacts.READ",
+          "Desk.contacts.WRITE",
+          "Desk.contacts.UPDATE",
+          "Desk.contacts.CREATE",
+          "Desk.basic.READ",
+          "Desk.basic.CREATE",
+          "Desk.search.READ",
+          "Desk.articles.READ",
+          "Desk.articles.CREATE",
+          "Desk.articles.UPDATE",
+          "Desk.articles.DELETE"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zoho Desk is a Customer Support platform. Helpdesk management software. This connector enables you to integrate Zoho Desk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zoho_desk.create_ticket",
+  "version": "1",
+  "action": "create_ticket",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new ticket.",
+  "tags": [
+    "customer_support",
+    "zoho_desk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "org_id": {
+        "description": "Organization"
+      },
+      "department_id": {
+        "description": "Department"
+      },
+      "contact_id": {
+        "type": "string",
+        "description": "ID of the contact raising the ticket"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject of the ticket"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Description of the issue in the ticket"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address of the contact raising the ticket"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Phone number of the contact raising the ticket"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Open",
+          "On Hold",
+          "Escalated",
+          "Closed"
+        ],
+        "description": "Status of the ticket"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Urgent"
+        ],
+        "description": "Priority of the ticket"
+      },
+      "category": {
+        "type": "string",
+        "description": "Category of the ticket"
+      },
+      "sub_category": {
+        "type": "string",
+        "description": "Sub-category of the ticket"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Due date for the ticket (ISO format)"
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "Email",
+          "Phone",
+          "Chat",
+          "Web",
+          "Social"
+        ],
+        "description": "Channel through which the ticket is created"
+      },
+      "assignee_id": {
+        "type": "string",
+        "description": "ID of the agent to whom the ticket is assigned"
+      },
+      "product_id": {
+        "type": "string",
+        "description": "ID of the product to which the ticket belongs"
+      },
+      "classification": {
+        "type": "string",
+        "description": "Classification of the ticket"
+      },
+      "language": {
+        "type": "string",
+        "description": "Language of the ticket"
+      },
+      "entity_skills": {
+        "type": "array",
+        "items": {},
+        "description": "Array of skill IDs associated with the ticket"
+      },
+      "custom_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom fields in the ticket"
+      }
+    },
+    "required": [
+      "org_id",
+      "department_id",
+      "subject",
+      "description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoho_desk",
+    "action": "create_ticket",
+    "input_map": {
+      "org_id": "orgId",
+      "department_id": "departmentId",
+      "contact_id": "contactId",
+      "subject": "subject",
+      "description": "description",
+      "email": "email",
+      "phone": "phone",
+      "status": "status",
+      "priority": "priority",
+      "category": "category",
+      "sub_category": "subCategory",
+      "due_date": "dueDate",
+      "channel": "channel",
+      "assignee_id": "assigneeId",
+      "product_id": "productId",
+      "classification": "classification",
+      "language": "language",
+      "entity_skills": "entitySkills",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

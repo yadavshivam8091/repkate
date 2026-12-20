@@ -1,0 +1,163 @@
+{
+  "provider": "gorgias",
+  "display_name": "Gorgias",
+  "provider_description": "Helpdesk platform for ecommerce teams to manage tickets, customers, and support conversations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Helpdesk Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Gorgias is a Customer Support platform. Helpdesk platform for ecommerce teams to manage tickets, customers, and support conversations. This connector enables you to integrate Gorgias into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.gorgias.create_gorgias_ticket_message",
+  "version": "1",
+  "action": "create_gorgias_ticket_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a reply or message on an existing Gorgias ticket.",
+  "tags": [
+    "customer_support",
+    "gorgias"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "type": "number",
+        "description": "Ticket ID"
+      },
+      "from_agent": {
+        "type": "boolean",
+        "description": "True when the sender is an agent/user; false when the sender is a customer."
+      },
+      "sender_id": {
+        "type": "number",
+        "description": "User ID when From Agent is true, otherwise Customer ID."
+      },
+      "receiver_id": {
+        "type": "number",
+        "description": "Customer ID when From Agent is true, otherwise User ID."
+      },
+      "from_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email or channel address of the sender."
+      },
+      "to_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email or channel address of the receiver."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message body. HTML is accepted by the API."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Subject"
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "email",
+          "sms",
+          "chat",
+          "facebook",
+          "instagram",
+          "internal-note",
+          "phone"
+        ],
+        "description": "Channel"
+      },
+      "via": {
+        "type": "string",
+        "enum": [
+          "help-center",
+          "api",
+          "rule",
+          "manual"
+        ],
+        "description": "Via"
+      },
+      "sent_datetime": {
+        "type": "string",
+        "description": "Optional ISO-8601 timestamp for when the message was sent."
+      }
+    },
+    "required": [
+      "ticket_id",
+      "sender_id",
+      "receiver_id",
+      "from_address",
+      "to_address",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gorgias",
+    "action": "create_gorgias_ticket_message",
+    "input_map": {
+      "ticket_id": "ticketId",
+      "from_agent": "fromAgent",
+      "sender_id": "senderId",
+      "receiver_id": "receiverId",
+      "from_address": "fromAddress",
+      "to_address": "toAddress",
+      "message": "message",
+      "subject": "subject",
+      "channel": "channel",
+      "via": "via",
+      "sent_datetime": "sentDatetime"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

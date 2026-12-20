@@ -1,0 +1,151 @@
+{
+  "provider": "valyu",
+  "display_name": "Valyu",
+  "provider_description": "Search the web, research papers, and proprietary datasets with intelligent query processing.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Valyu is a AI / ML platform. Search the web, research papers, and proprietary datasets with intelligent query processing. This connector enables you to integrate Valyu into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.valyu.answer",
+  "version": "1",
+  "action": "answer",
+  "type": "action",
+  "category": "connector",
+  "description": "Get AI-generated answers using search results. Combines web/proprietary search with AI processing.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "valyu"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The question or topic to get an AI-generated answer for."
+      },
+      "system_instructions": {
+        "type": "string",
+        "description": "Custom instructions for AI processing (up to 2000 characters)."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "unstructured",
+          "structured"
+        ],
+        "description": "Choose the format for the AI response."
+      },
+      "structured_options": {
+        "description": "Structured Output Options"
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "web",
+          "proprietary",
+          "news"
+        ],
+        "description": "Type of search to perform."
+      },
+      "fast_mode": {
+        "type": "boolean",
+        "description": "Enable fast mode for reduced latency but shorter results."
+      },
+      "data_max_price": {
+        "type": "number",
+        "description": "Maximum price in dollars for data retrieval (search costs only)."
+      },
+      "included_sources": {
+        "type": "array",
+        "items": {},
+        "description": "Specific sources to search (URLs, domains or dataset names)."
+      },
+      "excluded_sources": {
+        "type": "array",
+        "items": {},
+        "description": "Specific sources to exclude from search."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start date filter for search results (YYYY-MM-DD)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End date filter for search results (YYYY-MM-DD)."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "2-letter ISO country code to bias search results (e.g., US, GB)."
+      },
+      "streaming": {
+        "type": "boolean",
+        "description": "Enable SSE streaming. Returns search results first, then content deltas."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "valyu",
+    "action": "answer",
+    "input_map": {
+      "query": "query",
+      "system_instructions": "system_instructions",
+      "output_format": "output_format",
+      "structured_options": "structuredOptions",
+      "search_type": "search_type",
+      "fast_mode": "fast_mode",
+      "data_max_price": "data_max_price",
+      "included_sources": "included_sources",
+      "excluded_sources": "excluded_sources",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "country_code": "country_code",
+      "streaming": "streaming"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

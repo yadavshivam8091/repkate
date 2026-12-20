@@ -1,0 +1,162 @@
+{
+  "provider": "hubspot",
+  "display_name": "HubSpot",
+  "provider_description": "Powerful CRM that offers tools for sales, customer service, and marketing automation.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.hubspot.com/oauth/authorize",
+        "token_url": "https://api.hubapi.com/oauth/v1/token",
+        "scopes": [
+          "crm.lists.read",
+          "crm.lists.write",
+          "crm.objects.companies.read",
+          "crm.objects.companies.write",
+          "crm.objects.contacts.read",
+          "crm.objects.contacts.write",
+          "crm.objects.custom.read",
+          "crm.objects.custom.write",
+          "crm.objects.deals.read",
+          "crm.objects.deals.write",
+          "crm.objects.line_items.read",
+          "crm.objects.owners.read",
+          "crm.objects.leads.read",
+          "crm.objects.leads.write",
+          "crm.schemas.companies.read",
+          "crm.schemas.contacts.read",
+          "crm.schemas.custom.read",
+          "crm.schemas.deals.read",
+          "crm.schemas.line_items.read",
+          "automation",
+          "e-commerce",
+          "tickets",
+          "content",
+          "settings.currencies.read",
+          "settings.users.read",
+          "settings.users.teams.read",
+          "files",
+          "forms",
+          "scheduler.meetings.meeting-link.read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "HubSpot is a CRM platform. Powerful CRM that offers tools for sales, customer service, and marketing automation. This connector enables you to integrate HubSpot into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.hubspot.create-page",
+  "version": "1",
+  "action": "create-page",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new landing/site page.",
+  "tags": [
+    "sales_and_crm",
+    "hubspot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page_type": {
+        "type": "string",
+        "enum": [
+          "landing_page",
+          "site_page"
+        ],
+        "description": "Page Type"
+      },
+      "page_title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Page Title"
+      },
+      "internal_page_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Internal Page Name"
+      },
+      "template_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The path should not include a slash (/) at the start.For example,\"@hubspot/elevate/templates/blank.hubl.html\"."
+      },
+      "slug": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Slug"
+      },
+      "language": {
+        "type": "string",
+        "description": "Language"
+      },
+      "meta_description": {
+        "type": "string",
+        "description": "Meta Description"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PUBLISHED_OR_SCHEDULED"
+        ],
+        "description": "State"
+      },
+      "head_html": {
+        "type": "string",
+        "description": "Additional Head HTML"
+      },
+      "footer_html": {
+        "type": "string",
+        "description": "Additional Footer HTML"
+      }
+    },
+    "required": [
+      "page_title",
+      "internal_page_name",
+      "template_path",
+      "slug"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hubspot",
+    "action": "create-page",
+    "input_map": {
+      "page_type": "pageType",
+      "page_title": "pageTitle",
+      "internal_page_name": "internalPageName",
+      "template_path": "templatePath",
+      "slug": "slug",
+      "language": "language",
+      "meta_description": "metaDescription",
+      "state": "state",
+      "head_html": "headHtml",
+      "footer_html": "footerHtml"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

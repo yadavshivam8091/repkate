@@ -1,0 +1,135 @@
+{
+  "provider": "sftp",
+  "display_name": "FTP/SFTP",
+  "provider_description": "Connect to FTP, FTPS or SFTP servers",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "allow_unauthorized_certificates",
+          "label": "Allow Unauthorized Certificates",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "allow_anonymous_login",
+          "label": "Allow Anonymous Login",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "algorithm",
+          "label": "Host Key Algorithm",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "FTP/SFTP is a Storage & File Management platform. Connect to FTP, FTPS or SFTP servers. This connector enables you to integrate FTP/SFTP into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.sftp.upload_file",
+  "version": "1",
+  "action": "upload_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a file to the given path.",
+  "tags": [
+    "core",
+    "developer_tools",
+    "sftp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The path on the sftp server to store the file. e.g. `./myfolder/test.mp3`"
+      },
+      "file_content": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "File content"
+      }
+    },
+    "required": [
+      "file_name",
+      "file_content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sftp",
+    "action": "upload_file",
+    "input_map": {
+      "file_name": "fileName",
+      "file_content": "fileContent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

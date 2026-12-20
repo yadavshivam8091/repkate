@@ -1,0 +1,156 @@
+{
+  "provider": "simplybookme",
+  "display_name": "SimplyBook.me",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "company_login",
+          "label": "Company Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_login",
+          "label": "User Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_password",
+          "label": "User Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "company_login"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SimplyBook.me is a Scheduling & Calendar platform. This connector enables you to integrate SimplyBook.me into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.simplybookme.find_booking",
+  "version": "1",
+  "action": "find_booking",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns list of bookings filtered by given parameters",
+  "tags": [
+    "simplybookme"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "date_from": {
+        "type": "string",
+        "description": "Start date (format: YYYY-MM-DD, e.g., 2024-03-01)"
+      },
+      "time_from": {
+        "type": "string",
+        "description": "Start time (format: HH:MM:SS, e.g., 09:00:00)"
+      },
+      "date_to": {
+        "type": "string",
+        "description": "End date (format: YYYY-MM-DD, e.g., 2024-03-31)"
+      },
+      "time_to": {
+        "type": "string",
+        "description": "End time (format: HH:MM:SS, e.g., 18:00:00)"
+      },
+      "created_date_from": {
+        "type": "string",
+        "description": "Filter by creation date from (format: YYYY-MM-DD)"
+      },
+      "created_date_to": {
+        "type": "string",
+        "description": "Filter by creation date to (format: YYYY-MM-DD)"
+      },
+      "unit_group_id": {
+        "description": "Get bookings for a specific service provider (optional)"
+      },
+      "event_id": {
+        "description": "Get bookings for a specific service (optional)"
+      },
+      "is_confirmed": {
+        "type": "number",
+        "enum": [
+          1,
+          0
+        ],
+        "description": "Filter by confirmation status"
+      },
+      "client_id": {
+        "description": "Get bookings for a specific client (optional)"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "date_start",
+          "date_start_asc",
+          "record_date"
+        ],
+        "description": "Sort order for results"
+      },
+      "booking_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "cancelled",
+          "non_cancelled",
+          "cancelled_by_client",
+          "cancelled_by_admin",
+          "non_approved_yet",
+          "approved"
+        ],
+        "description": "Filter by booking type (depends on Approve booking plugin status)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplybookme",
+    "action": "find_booking",
+    "input_map": {
+      "date_from": "dateFrom",
+      "time_from": "timeFrom",
+      "date_to": "dateTo",
+      "time_to": "timeTo",
+      "created_date_from": "createdDateFrom",
+      "created_date_to": "createdDateTo",
+      "unit_group_id": "unitGroupId",
+      "event_id": "eventId",
+      "is_confirmed": "isConfirmed",
+      "client_id": "clientId",
+      "order": "order",
+      "booking_type": "bookingType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

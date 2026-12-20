@@ -1,0 +1,127 @@
+{
+  "provider": "mycase_piece",
+  "display_name": "MyCase",
+  "provider_description": "Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.mycase.com/login_sessions/new",
+        "token_url": "https://auth.mycase.com/tokens",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "MyCase is a Project Management platform. Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated. This connector enables you to integrate MyCase into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.mycase_piece.create_call",
+  "version": "1",
+  "action": "create_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new call in the call log in MyCase",
+  "tags": [
+    "mycase_piece"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "called_at": {
+        "type": "string",
+        "description": "When the call happened"
+      },
+      "caller_phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The caller's phone number"
+      },
+      "call_for": {
+        "description": "The staff member this call is associated with"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A description of the call"
+      },
+      "caller_type": {
+        "type": "string",
+        "enum": [
+          "unknown",
+          "client",
+          "lead"
+        ],
+        "description": "Choose how to identify the caller"
+      },
+      "caller_name": {
+        "type": "string",
+        "description": "The caller's name"
+      },
+      "client": {
+        "description": "The existing client"
+      },
+      "lead": {
+        "description": "The existing lead"
+      },
+      "call_type": {
+        "type": "string",
+        "enum": [
+          "incoming",
+          "outgoing"
+        ],
+        "description": "Type of call"
+      },
+      "resolved": {
+        "type": "boolean",
+        "description": "Should this call show as resolved?"
+      }
+    },
+    "required": [
+      "called_at",
+      "caller_phone_number",
+      "call_for",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mycase_piece",
+    "action": "create_call",
+    "input_map": {
+      "called_at": "called_at",
+      "caller_phone_number": "caller_phone_number",
+      "call_for": "call_for",
+      "message": "message",
+      "caller_type": "caller_type",
+      "caller_name": "caller_name",
+      "client": "client",
+      "lead": "lead",
+      "call_type": "call_type",
+      "resolved": "resolved"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

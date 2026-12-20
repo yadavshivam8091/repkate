@@ -1,0 +1,170 @@
+{
+  "provider": "bexio",
+  "display_name": "Bexio",
+  "provider_description": "Swiss business software for accounting, invoicing, and project management",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/auth",
+        "token_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "contact_show",
+          "contact_edit",
+          "article_show",
+          "article_edit",
+          "kb_invoice_show",
+          "kb_invoice_edit",
+          "kb_offer_show",
+          "kb_offer_edit",
+          "kb_order_show",
+          "kb_order_edit",
+          "project_show",
+          "project_edit",
+          "task_show",
+          "monitoring_edit",
+          "accounting",
+          "file"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Bexio is a Project Management platform. Swiss business software for accounting, invoicing, and project management. This connector enables you to integrate Bexio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.bexio.create_project",
+  "version": "1",
+  "action": "create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new project",
+  "tags": [
+    "business_intelligence",
+    "bexio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_nr": {
+        "type": "string",
+        "description": "Project number (required if automatic numbering is disabled)"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the project"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Project start date"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Project end date"
+      },
+      "comment": {
+        "type": "string",
+        "description": "Project comment/description"
+      },
+      "pr_state_id": {
+        "description": "Status of the project"
+      },
+      "pr_project_type_id": {
+        "description": "Type of project"
+      },
+      "contact_id": {
+        "description": "Contact associated with this project"
+      },
+      "contact_sub_id": {
+        "description": "Contact sub-address (optional)"
+      },
+      "pr_invoice_type_id": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "description": "Type of invoicing for this project"
+      },
+      "pr_invoice_type_amount": {
+        "type": "string",
+        "description": "Amount for invoice type (only for hourly rate project or fix price)"
+      },
+      "pr_budget_type_id": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "description": "Type of budget for this project"
+      },
+      "pr_budget_type_amount": {
+        "type": "string",
+        "description": "Amount for budget type (only for total budget costs or total budget hours)"
+      },
+      "user_id": {
+        "description": "User responsible for this project"
+      }
+    },
+    "required": [
+      "name",
+      "pr_state_id",
+      "pr_project_type_id",
+      "contact_id",
+      "user_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bexio",
+    "action": "create_project",
+    "input_map": {
+      "document_nr": "document_nr",
+      "name": "name",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "comment": "comment",
+      "pr_state_id": "pr_state_id",
+      "pr_project_type_id": "pr_project_type_id",
+      "contact_id": "contact_id",
+      "contact_sub_id": "contact_sub_id",
+      "pr_invoice_type_id": "pr_invoice_type_id",
+      "pr_invoice_type_amount": "pr_invoice_type_amount",
+      "pr_budget_type_id": "pr_budget_type_id",
+      "pr_budget_type_amount": "pr_budget_type_amount",
+      "user_id": "user_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

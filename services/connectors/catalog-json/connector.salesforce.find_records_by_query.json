@@ -1,0 +1,82 @@
+{
+  "provider": "salesforce",
+  "display_name": "Salesforce",
+  "provider_description": "CRM software solutions and enterprise cloud computing",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{environment}/services/oauth2/authorize",
+        "token_url": "https://{environment}/services/oauth2/token",
+        "scopes": [
+          "refresh_token",
+          "full",
+          "api"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Salesforce is a CRM platform. CRM software solutions and enterprise cloud computing. This connector enables you to integrate Salesforce into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.salesforce.find_records_by_query",
+  "version": "1",
+  "action": "find_records_by_query",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds records in an object using a SOQL WHERE clause.",
+  "tags": [
+    "sales_and_crm",
+    "salesforce"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "object": {
+        "description": "Select the Object"
+      },
+      "where_clause": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the WHERE clause for your SOQL query. For example: `Name = 'Acme' AND Industry = 'Technology'`. Do not include the 'WHERE' keyword."
+      }
+    },
+    "required": [
+      "object",
+      "where_clause"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "salesforce",
+    "action": "find_records_by_query",
+    "input_map": {
+      "object": "object",
+      "where_clause": "where_clause"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

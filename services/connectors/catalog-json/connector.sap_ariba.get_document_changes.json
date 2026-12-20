@@ -1,0 +1,124 @@
+{
+  "provider": "sap_ariba",
+  "display_name": "SAP Ariba",
+  "provider_description": "Automate procurement, contracts, and invoices with SAP Ariba.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Application Key (APIKey)",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "OAuth Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "OAuth Client Secret",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "oauth_server_url",
+          "label": "OAuth Server URL Prefix",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "SAP Ariba is a Payments platform. Automate procurement, contracts, and invoices with SAP Ariba. This connector enables you to integrate SAP Ariba into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sap_ariba.get_document_changes",
+  "version": "1",
+  "action": "get_document_changes",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns the list of changes to approvable documents.",
+  "tags": [
+    "business_intelligence",
+    "commerce",
+    "sap_ariba"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "realm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier of the realm."
+      },
+      "change_sequence_id": {
+        "type": "number",
+        "description": "Only return changes after this sequence ID. Leave empty to get all changes."
+      },
+      "count": {
+        "type": "boolean",
+        "description": "Include total count in response."
+      },
+      "top": {
+        "type": "number",
+        "description": "Number of records to return (max 1000, default 10)."
+      },
+      "skip": {
+        "type": "number",
+        "description": "Number of records to skip."
+      }
+    },
+    "required": [
+      "realm"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sap_ariba",
+    "action": "get_document_changes",
+    "input_map": {
+      "realm": "realm",
+      "change_sequence_id": "changeSequenceId",
+      "count": "count",
+      "top": "top",
+      "skip": "skip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

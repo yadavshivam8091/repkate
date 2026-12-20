@@ -1,0 +1,98 @@
+{
+  "provider": "getresponse",
+  "display_name": "GetResponse",
+  "provider_description": "Email marketing and automation platform for contacts, campaigns, and newsletters.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.getresponse.com/oauth2_authorize.html",
+        "token_url": "https://api.getresponse.com/v3/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "GetResponse is a Email platform. Email marketing and automation platform for contacts, campaigns, and newsletters. This connector enables you to integrate GetResponse into your workflows for automation of email tasks.",
+  "capability_ref": "connector.getresponse.create-or-update-contact",
+  "version": "1",
+  "action": "create-or-update-contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a contact or updates the existing contact with the same email in the selected campaign.",
+  "tags": [
+    "marketing",
+    "getresponse"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "description": "Select the campaign list to use."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address used to find or create the contact."
+      },
+      "name": {
+        "type": "string",
+        "description": "The contact name as it should appear in GetResponse."
+      }
+    },
+    "required": [
+      "campaign_id",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "getresponse",
+    "action": "create-or-update-contact",
+    "input_map": {
+      "campaign_id": "campaignId",
+      "email": "email",
+      "name": "name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

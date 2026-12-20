@@ -1,0 +1,116 @@
+{
+  "provider": "straico",
+  "display_name": "Straico",
+  "provider_description": "All-in-one generative AI platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Straico is a AI / ML platform. All-in-one generative AI platform. This connector enables you to integrate Straico into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.straico.prompt_completion",
+  "version": "1",
+  "action": "prompt_completion",
+  "type": "action",
+  "category": "connector",
+  "description": "Enables users to generate prompt completion based on a specified model.",
+  "tags": [
+    "artificial_intelligence",
+    "straico"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The model which will generate the completion. Some models are suitable for natural language tasks, others specialize in code."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The prompt text for which completions are requested"
+      },
+      "file_urls": {
+        "type": "array",
+        "items": {},
+        "description": "URLs of files to be processed by the model (maximum 4 URLs), previously uploaded via the File Upload endpoint"
+      },
+      "youtube_urls": {
+        "type": "array",
+        "items": {},
+        "description": "URLs of YouTube videos to be processed by the model (maximum 4 URLs)"
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {},
+        "description": "URLs of images to be processed by the model, previously uploaded via the File Upload endpoint"
+      },
+      "display_transcripts": {
+        "type": "boolean",
+        "description": "If true, returns transcripts of the files. Note: Either File URLs or YouTube URLs are required when this is enabled"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "This setting influences the variety in the model's responses (0-2)"
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "Set the limit for the number of tokens the model can generate in response"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "straico",
+    "action": "prompt_completion",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "file_urls": "fileUrls",
+      "youtube_urls": "youtubeUrls",
+      "image_urls": "imageUrls",
+      "display_transcripts": "displayTranscripts",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

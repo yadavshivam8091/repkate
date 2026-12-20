@@ -1,0 +1,96 @@
+{
+  "provider": "short_io",
+  "display_name": "Short.io",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Short.io is a Developer Tools platform. This connector enables you to integrate Short.io into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.short_io.expire-short-link",
+  "version": "1",
+  "action": "expire-short-link",
+  "type": "action",
+  "category": "connector",
+  "description": "Set an expiration date or click limit to deactivate a short link.",
+  "tags": [
+    "short_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "description": "Select the domain to use for the link"
+      },
+      "link_id": {
+        "description": "Select the short link from the domain"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "The date and time when the link will become inactive."
+      },
+      "clicks_limit": {
+        "type": "number",
+        "description": "Disable link after specified number of clicks (minimum: 1)"
+      },
+      "expired_url": {
+        "type": "string",
+        "description": "Optional URL to redirect users when the link has expired."
+      }
+    },
+    "required": [
+      "domain",
+      "link_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "short_io",
+    "action": "expire-short-link",
+    "input_map": {
+      "domain": "domain",
+      "link_id": "linkId",
+      "expires_at": "expiresAt",
+      "clicks_limit": "clicksLimit",
+      "expired_url": "expiredURL"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

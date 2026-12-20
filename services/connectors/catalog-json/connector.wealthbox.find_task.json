@@ -1,0 +1,141 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.find_task",
+  "version": "1",
+  "action": "find_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds existing tasks using comprehensive search filters. Search by assignment, resource, completion status, and date ranges.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "number",
+        "description": "Search for a specific task by its unique ID. Leave empty to search using filters."
+      },
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "Contact",
+          "Project",
+          "Opportunity"
+        ],
+        "description": "Filter tasks by the type of resource they are linked to"
+      },
+      "resource_record": {
+        "description": "Select the specific resource to filter tasks by"
+      },
+      "assigned_to": {
+        "description": "Filter tasks by the user they are assigned to"
+      },
+      "assigned_to_team": {
+        "type": "number",
+        "description": "Filter tasks by the team they are assigned to"
+      },
+      "created_by": {
+        "description": "Filter tasks by the user who created them"
+      },
+      "completed": {
+        "type": "string",
+        "enum": [
+          "",
+          "true",
+          "false"
+        ],
+        "description": "Filter by task completion status"
+      },
+      "task_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "parents",
+          "subtasks"
+        ],
+        "description": "Filter by task type"
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "Only return tasks updated on or after this date/time"
+      },
+      "updated_before": {
+        "type": "string",
+        "description": "Only return tasks updated on or before this date/time"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of tasks to return (default: 50, max: 1000)"
+      },
+      "return_single_result": {
+        "type": "boolean",
+        "description": "If checked, returns only the first matching task. If unchecked, returns all matching tasks."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "find_task",
+    "input_map": {
+      "task_id": "task_id",
+      "resource_type": "resource_type",
+      "resource_record": "resource_record",
+      "assigned_to": "assigned_to",
+      "assigned_to_team": "assigned_to_team",
+      "created_by": "created_by",
+      "completed": "completed",
+      "task_type": "task_type",
+      "updated_since": "updated_since",
+      "updated_before": "updated_before",
+      "limit": "limit",
+      "return_single_result": "return_single_result"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

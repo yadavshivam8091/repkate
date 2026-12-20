@@ -1,0 +1,114 @@
+{
+  "provider": "jira_data_center",
+  "display_name": "Jira Data Center",
+  "provider_description": "Issue tracking and project management for Jira Data Center and Server",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Jira Data Center is a Project Management platform. Issue tracking and project management for Jira Data Center and Server. This connector enables you to integrate Jira Data Center into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.jira_data_center.get_issue",
+  "version": "1",
+  "action": "get_issue",
+  "type": "action",
+  "category": "connector",
+  "description": "Get issue data.",
+  "tags": [
+    "productivity",
+    "jira_data_center"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project ID or Key"
+      },
+      "issue_id": {
+        "description": "Issue ID or Key"
+      },
+      "expand": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "renderedFields",
+            "names",
+            "schema",
+            "transitions",
+            "editmeta",
+            "changelog"
+          ]
+        },
+        "description": "Include additional information about the issue in the response"
+      },
+      "map_names": {
+        "type": "boolean",
+        "description": "Map human readable names to Fields, Rendered Fields, Schema and Edit Meta.\nNotes:\n- This would implicitly add \"names\" to the expand field\n- If there are fields with the same name, they may be overridden"
+      },
+      "map_transitions": {
+        "type": "boolean",
+        "description": "Map human readable names to Transitions.\nNotes:\n- If there are transitions with the same name, they may be overridden\n- This changes the original data structure from list to map"
+      }
+    },
+    "required": [
+      "project_id",
+      "issue_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jira_data_center",
+    "action": "get_issue",
+    "input_map": {
+      "project_id": "projectId",
+      "issue_id": "issueId",
+      "expand": "expand",
+      "map_names": "mapNames",
+      "map_transitions": "mapTransitions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,126 @@
+{
+  "provider": "dropbox",
+  "display_name": "Dropbox",
+  "provider_description": "Cloud storage and file synchronization",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.dropbox.com/oauth2/authorize",
+        "token_url": "https://api.dropboxapi.com/oauth2/token",
+        "scopes": [
+          "files.metadata.write",
+          "files.metadata.read",
+          "files.content.write",
+          "files.content.read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Dropbox is a Storage & File Management platform. Cloud storage and file synchronization. This connector enables you to integrate Dropbox into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.dropbox.search_dropbox",
+  "version": "1",
+  "action": "search_dropbox",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for files and folders",
+  "tags": [
+    "content_and_files",
+    "dropbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The search string. Must be at least 3 characters."
+      },
+      "path": {
+        "type": "string",
+        "description": "The path to search in. If not specified, the search is performed from the root."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "The maximum number of search results to return (up to 1000). Default is 100 if not specified."
+      },
+      "order_by": {
+        "type": "string",
+        "enum": [
+          "relevance",
+          "modified_time"
+        ],
+        "description": "Specified property of the order of search results."
+      },
+      "file_status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "deleted"
+        ],
+        "description": "Restricts search to the given file status."
+      },
+      "filename_only": {
+        "type": "boolean",
+        "description": "Restricts search to only match on filenames."
+      },
+      "file_extensions": {
+        "type": "string",
+        "description": "Restricts search to only the extensions specified (comma-separated)."
+      },
+      "file_categories": {
+        "type": "string",
+        "description": "Restricts search to only the file categories specified (comma-separated)."
+      },
+      "account_id": {
+        "type": "string",
+        "description": "Restricts results to the given account id."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dropbox",
+    "action": "search_dropbox",
+    "input_map": {
+      "query": "query",
+      "path": "path",
+      "max_results": "max_results",
+      "order_by": "order_by",
+      "file_status": "file_status",
+      "filename_only": "filename_only",
+      "file_extensions": "file_extensions",
+      "file_categories": "file_categories",
+      "account_id": "account_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

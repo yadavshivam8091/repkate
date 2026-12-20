@@ -1,0 +1,99 @@
+{
+  "provider": "youtrack",
+  "display_name": "YouTrack",
+  "provider_description": "JetBrains project management and issue tracking for agile teams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "Permanent Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "YouTrack is a Project Management platform. JetBrains project management and issue tracking for agile teams. This connector enables you to integrate YouTrack into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.youtrack.create_issue",
+  "version": "1",
+  "action": "create_issue",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new issue in a YouTrack project.",
+  "tags": [
+    "developer_tools",
+    "youtrack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select the YouTrack project to work with."
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A short, one-line title for the issue."
+      },
+      "description": {
+        "type": "string",
+        "description": "Detailed description. Supports Markdown."
+      },
+      "custom_fields_json": {
+        "description": "Set custom field values on creation. Example:\n[\n  { \"name\": \"Priority\", \"$type\": \"SingleEnumIssueCustomField\", \"value\": { \"name\": \"Critical\" } },\n  { \"name\": \"Assignee\", \"$type\": \"SingleUserIssueCustomField\", \"value\": { \"login\": \"jane.doe\" } }\n]"
+      }
+    },
+    "required": [
+      "project",
+      "summary"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtrack",
+    "action": "create_issue",
+    "input_map": {
+      "project": "project",
+      "summary": "summary",
+      "description": "description",
+      "custom_fields_json": "customFieldsJson"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

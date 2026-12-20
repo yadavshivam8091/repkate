@@ -1,0 +1,115 @@
+{
+  "provider": "service_now",
+  "display_name": "ServiceNow",
+  "provider_description": "Enterprise IT service management platform for incident, change, and service request management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instance_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ServiceNow is a Forms & Surveys platform. Enterprise IT service management platform for incident, change, and service request management. This connector enables you to integrate ServiceNow into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.service_now.add_comment",
+  "version": "1",
+  "action": "add_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Append a customer-visible comment or an internal work note to a record (incident, request, problem, change, etc.)",
+  "tags": [
+    "productivity",
+    "service_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "description": "ServiceNow table to work with"
+      },
+      "record": {
+        "description": "Select a record from the table"
+      },
+      "manual_sys_id": {
+        "type": "string",
+        "description": "Enter the sys_id directly if not found in dropdown"
+      },
+      "comment_type": {
+        "type": "string",
+        "enum": [
+          "comments",
+          "work_notes"
+        ],
+        "description": "Customer-visible comment or internal work note"
+      },
+      "comment": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to append to the record"
+      }
+    },
+    "required": [
+      "table",
+      "record",
+      "comment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "service_now",
+    "action": "add_comment",
+    "input_map": {
+      "table": "table",
+      "record": "record",
+      "manual_sys_id": "manual_sys_id",
+      "comment_type": "comment_type",
+      "comment": "comment"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

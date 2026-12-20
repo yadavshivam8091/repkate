@@ -1,0 +1,182 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.create_activitie",
+  "version": "1",
+  "action": "create_activitie",
+  "type": "action",
+  "category": "connector",
+  "description": "Permet de créer une activité d'un dossier (Dossier de formation / Dossier de certification)",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_class": {
+        "type": "string",
+        "enum": [
+          "CertificationFolder",
+          "RegistrationFolder",
+          "Proposal"
+        ],
+        "description": "Permet de n'obtenir que les dossiers dans le type considéré - par défaut tous les types sont retournés"
+      },
+      "external_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner la propriété {externalId} du dossier"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Titre de l'activité"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "phone",
+          "email",
+          "meeting",
+          "chat",
+          "sms",
+          "training",
+          "remark",
+          "file"
+        ],
+        "description": "Type de tâche"
+      },
+      "qualiopi_indicators": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "description": "Associée à Qualiopi"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "user_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Responsable (email de l'utilisateur)"
+      },
+      "event_time": {
+        "type": "string",
+        "description": "Date au format YYYY-MM-DDTHH:mm:ssZ."
+      },
+      "event_end_time": {
+        "type": "string",
+        "description": "Date au format YYYY-MM-DDTHH:mm:ssZ."
+      },
+      "link": {
+        "type": "string",
+        "description": "Lien (url) vers la tâche"
+      }
+    },
+    "required": [
+      "entity_class",
+      "external_id",
+      "title",
+      "type",
+      "user_email",
+      "event_time"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "createActivitie",
+    "input_map": {
+      "entity_class": "entityClass",
+      "external_id": "externalId",
+      "title": "title",
+      "type": "type",
+      "qualiopi_indicators": "qualiopiIndicators",
+      "description": "description",
+      "user_email": "userEmail",
+      "event_time": "eventTime",
+      "event_end_time": "eventEndTime",
+      "link": "link"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

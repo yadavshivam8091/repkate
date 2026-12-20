@@ -1,0 +1,99 @@
+{
+  "provider": "wistia",
+  "display_name": "Wistia",
+  "provider_description": "Video hosting and analytics for business. Manage your projects and media library.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Wistia is a Video & Media platform. Video hosting and analytics for business. Manage your projects and media library. This connector enables you to integrate Wistia into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.wistia.find_media",
+  "version": "1",
+  "action": "find_media",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and list media in your account, optionally filtered by project, name, or type.",
+  "tags": [
+    "marketing",
+    "content_and_files",
+    "wistia"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Only return media that belong to this project."
+      },
+      "name": {
+        "type": "string",
+        "description": "Only return media whose name exactly matches this value."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "Video",
+          "Audio",
+          "Image",
+          "PdfDocument",
+          "MicrosoftOfficeDocument",
+          "Swf",
+          "UnknownType"
+        ],
+        "description": "Only return media of this type."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of media to return (up to 100)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wistia",
+    "action": "find_media",
+    "input_map": {
+      "project_id": "projectId",
+      "name": "name",
+      "type": "type",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

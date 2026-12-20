@@ -1,0 +1,198 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.create_merchant",
+  "version": "1",
+  "action": "create_merchant",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new customer or supplier to your Qawafel tenant. Use this when onboarding a new B2B partner from your CRM, signup form, or another system.",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "customer",
+          "supplier"
+        ],
+        "description": "Pick **Customer** if this party buys from you, or **Supplier** if you buy from them."
+      },
+      "legal_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The official registered company name as it appears on the commercial registration."
+      },
+      "name_en": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The trade or store name in English. Shown on documents and dashboards."
+      },
+      "name_ar": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The trade or store name in Arabic. Required by Qawafel for ZATCA-compliant invoices."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Primary contact email for this merchant."
+      },
+      "phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Primary phone number, including country code (e.g. `+966500000000`)."
+      },
+      "cr_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "10-digit Saudi Commercial Registration number."
+      },
+      "vat_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Optional. 15-digit VAT registration number, starts with `3`. Required if the merchant is VAT-registered."
+      },
+      "unified_national_number": {
+        "type": "string",
+        "description": "Optional. Saudi Unified National Number (الرقم الوطني الموحد), 10 digits starting with `7`."
+      },
+      "is_taxable": {
+        "type": "boolean",
+        "description": "Tick if this merchant is registered for VAT. Affects how invoices to/from them are calculated."
+      },
+      "address_line": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Address — Street"
+      },
+      "city": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Address — City"
+      },
+      "postal_code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Postal code (5 digits in Saudi Arabia)."
+      },
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ISO 3166-1 alpha-2 country code, e.g. `SA` for Saudi Arabia."
+      },
+      "district": {
+        "type": "string",
+        "description": "Optional."
+      },
+      "region": {
+        "type": "string",
+        "description": "Optional."
+      },
+      "short_address": {
+        "type": "string",
+        "description": "Optional. National Address short code (4 letters + 4 digits, e.g. `RHRA1234`)."
+      },
+      "external_ref": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. your ERP record ID) to link records across systems. Must be unique within Qawafel."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. A UUID v4 — if the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "legal_name",
+      "name_en",
+      "name_ar",
+      "email",
+      "phone",
+      "cr_number",
+      "vat_number",
+      "address_line",
+      "city",
+      "postal_code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "create_merchant",
+    "input_map": {
+      "type": "type",
+      "legal_name": "legal_name",
+      "name_en": "name_en",
+      "name_ar": "name_ar",
+      "email": "email",
+      "phone": "phone",
+      "cr_number": "cr_number",
+      "vat_number": "vat_number",
+      "unified_national_number": "unified_national_number",
+      "is_taxable": "is_taxable",
+      "address_line": "address_line",
+      "city": "city",
+      "postal_code": "postal_code",
+      "country": "country",
+      "district": "district",
+      "region": "region",
+      "short_address": "short_address",
+      "external_ref": "external_ref",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,125 @@
+{
+  "provider": "amazon_bedrock",
+  "display_name": "AWS Bedrock",
+  "provider_description": "Build generative AI applications with foundation models",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AWS Bedrock is a AI / ML platform. Build generative AI applications with foundation models. This connector enables you to integrate AWS Bedrock into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.amazon_bedrock.generate_content_from_image",
+  "version": "1",
+  "action": "generate_content_from_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask a Bedrock model a question about an image.",
+  "tags": [
+    "artificial_intelligence",
+    "amazon_bedrock"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The foundation model to use. Must support image input."
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "file",
+          "s3"
+        ],
+        "description": "Choose how to provide the image — upload directly or reference one already in S3."
+      },
+      "image": {
+        "description": "Image"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What do you want the model to tell you about the image?"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "Instructions that guide the model behavior."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness. Lower values produce more deterministic output."
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "The maximum number of tokens to generate."
+      }
+    },
+    "required": [
+      "model",
+      "image",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_bedrock",
+    "action": "generate_content_from_image",
+    "input_map": {
+      "model": "model",
+      "source": "source",
+      "image": "image",
+      "prompt": "prompt",
+      "system_prompt": "systemPrompt",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

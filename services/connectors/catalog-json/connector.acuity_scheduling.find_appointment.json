@@ -1,0 +1,129 @@
+{
+  "provider": "acuity_scheduling",
+  "display_name": "Acuity Scheduling",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://acuityscheduling.com/oauth2/authorize",
+        "token_url": "https://acuityscheduling.com/oauth2/token",
+        "scopes": [
+          "api-v1"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Acuity Scheduling is a CRM platform. This connector enables you to integrate Acuity Scheduling into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.acuity_scheduling.find_appointment",
+  "version": "1",
+  "action": "find_appointment",
+  "type": "action",
+  "category": "connector",
+  "description": "Find appointments based on various criteria, including client information.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "acuity_scheduling"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "description": "Filter appointments by client first name."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Filter appointments by client last name."
+      },
+      "email": {
+        "type": "string",
+        "description": "Filter appointments by client e-mail address."
+      },
+      "phone": {
+        "type": "string",
+        "description": "Filter appointments by client phone number. URL encode '+' if using country codes (e.g., %2B1234567890)."
+      },
+      "min_date": {
+        "type": "string",
+        "description": "Only get appointments on or after this date."
+      },
+      "max_date": {
+        "type": "string",
+        "description": "Only get appointments on or before this date."
+      },
+      "calendar_id": {
+        "description": "Show only appointments on the calendar with this ID."
+      },
+      "appointment_type_id": {
+        "description": "Show only appointments of this type."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "canceled",
+          "all"
+        ],
+        "description": "Filter by appointment status."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of results to return (default 100)."
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "DESC",
+          "ASC"
+        ],
+        "description": "Sort direction for the results."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "acuity_scheduling",
+    "action": "find_appointment",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "phone": "phone",
+      "min_date": "minDate",
+      "max_date": "maxDate",
+      "calendar_id": "calendarID",
+      "appointment_type_id": "appointmentTypeID",
+      "status": "status",
+      "max_results": "maxResults",
+      "direction": "direction"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

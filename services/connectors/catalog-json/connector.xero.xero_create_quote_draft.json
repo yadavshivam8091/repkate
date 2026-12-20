@@ -1,0 +1,150 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_create_quote_draft",
+  "version": "1",
+  "action": "xero_create_quote_draft",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new draft quote.",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "contact_id": {
+        "description": "Select a contact"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date the quote was issued (YYYY-MM-DD)."
+      },
+      "expiry_date": {
+        "type": "string",
+        "description": "Date the quote expires (YYYY-MM-DD)."
+      },
+      "line_item": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "At minimum, provide a Description."
+      },
+      "line_amount_types": {
+        "type": "string",
+        "enum": [
+          "Exclusive",
+          "Inclusive",
+          "NoTax"
+        ],
+        "description": "Line Amount Types"
+      },
+      "reference": {
+        "type": "string",
+        "description": "Reference"
+      },
+      "quote_number": {
+        "type": "string",
+        "description": "Quote Number"
+      },
+      "title": {
+        "type": "string",
+        "description": "Title"
+      },
+      "summary": {
+        "type": "string",
+        "description": "Summary"
+      },
+      "terms": {
+        "type": "string",
+        "description": "Terms"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "DRAFT"
+        ],
+        "description": "Status"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "contact_id",
+      "date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_create_quote_draft",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "contact_id": "contact_id",
+      "date": "date",
+      "expiry_date": "expiry_date",
+      "line_item": "line_item",
+      "line_amount_types": "line_amount_types",
+      "reference": "reference",
+      "quote_number": "quote_number",
+      "title": "title",
+      "summary": "summary",
+      "terms": "terms",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

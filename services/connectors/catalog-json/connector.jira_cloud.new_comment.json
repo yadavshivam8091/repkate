@@ -1,0 +1,93 @@
+{
+  "provider": "jira_cloud",
+  "display_name": "Jira Cloud",
+  "provider_description": "Issue tracking and project management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Jira Cloud is a Project Management platform. Issue tracking and project management. This connector enables you to integrate Jira Cloud into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.jira_cloud.new_comment",
+  "version": "1",
+  "action": "new_comment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires whenever someone adds a new comment to a Jira issue. Great for getting notified in Slack or Teams, syncing customer replies, or reacting to feedback automatically.",
+  "tags": [
+    "productivity",
+    "jira_cloud"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "jql": {
+        "type": "string",
+        "description": "Leave empty to watch comments on **every** issue in your Jira.\n\nTo narrow it down, paste a Jira filter here. A few ready-to-use examples:\n\n- `project = \"SUPPORT\"` — only issues in the Support project\n- `assignee = currentUser()` — only issues assigned to you\n- `status != Done` — skip closed issues\n- `labels = \"vip\"` — only issues tagged `vip`\n- `project = \"SUPPORT\" AND priority = High` — combine conditions with `AND`\n\nNot sure what to write? Open Jira → Filters → Advanced search, build the filter visually, then copy the query here."
+      },
+      "sanitize_jql": {
+        "type": "boolean",
+        "description": "Keep this on. If your filter references something you can't access (a private project, a deleted field), Jira will automatically clean it up instead of erroring."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jira_cloud",
+    "action": "new_comment",
+    "input_map": {
+      "jql": "jql",
+      "sanitize_jql": "sanitizeJql"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

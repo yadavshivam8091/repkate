@@ -1,0 +1,169 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.create_account",
+  "version": "1",
+  "action": "create_account",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new account in Outseta CRM. Optionally start a subscription on a plan in the same call.",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name"
+      },
+      "account_stage": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "description": "Account Stage"
+      },
+      "client_identifier": {
+        "type": "string",
+        "description": "A custom identifier you assign to this account (e.g. your internal customer ID)."
+      },
+      "invoice_notes": {
+        "type": "string",
+        "description": "Notes that appear on invoices sent to this account."
+      },
+      "address_line1": {
+        "type": "string",
+        "description": "Address Line 1"
+      },
+      "address_line2": {
+        "type": "string",
+        "description": "Address Line 2"
+      },
+      "city": {
+        "type": "string",
+        "description": "City"
+      },
+      "state": {
+        "type": "string",
+        "description": "State/Region"
+      },
+      "postal_code": {
+        "type": "string",
+        "description": "Postal Code"
+      },
+      "country": {
+        "type": "string",
+        "description": "Country"
+      },
+      "primary_contact_person_uid": {
+        "type": "string",
+        "description": "Optional. UID of an existing person to set as primary contact on the new account. Required by Outseta when starting a subscription with a paid plan."
+      },
+      "plan_uid": {
+        "description": "Optional. If set, the account is created with an active subscription on this plan."
+      },
+      "billing_renewal_term": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "description": "Used only when Starting Plan is set. Defaults to Monthly."
+      },
+      "custom_properties": {
+        "description": "Custom properties defined on Account in your Outseta workspace. The widget for each field is automatically inferred from the property's ControlType (text, date, single-select, multi-select)."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "create_account",
+    "input_map": {
+      "name": "name",
+      "account_stage": "accountStage",
+      "client_identifier": "clientIdentifier",
+      "invoice_notes": "invoiceNotes",
+      "address_line1": "addressLine1",
+      "address_line2": "addressLine2",
+      "city": "city",
+      "state": "state",
+      "postal_code": "postalCode",
+      "country": "country",
+      "primary_contact_person_uid": "primaryContactPersonUid",
+      "plan_uid": "planUid",
+      "billing_renewal_term": "billingRenewalTerm",
+      "custom_properties": "customProperties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

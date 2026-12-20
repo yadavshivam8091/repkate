@@ -1,0 +1,137 @@
+{
+  "provider": "prompthub",
+  "display_name": "PromptHub",
+  "provider_description": "Integrate with PromptHub projects, retrieve heads, and run prompts.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "PromptHub is a Project Management platform. Integrate with PromptHub projects, retrieve heads, and run prompts. This connector enables you to integrate PromptHub into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.prompthub.run_prompt",
+  "version": "1",
+  "action": "run_prompt",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a PromptHub project with optional variables, branch/hash, and chat payload",
+  "tags": [
+    "prompthub"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "number",
+        "description": "The ID of the project to run."
+      },
+      "branch": {
+        "type": "string",
+        "description": "The branch name to run from (defaults to main/master)."
+      },
+      "hash": {
+        "type": "string",
+        "description": "Specific commit hash to run from."
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs to pass as variables to the prompt."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user",
+                "assistant"
+              ],
+              "description": "Role"
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Content"
+            }
+          },
+          "required": [
+            "role",
+            "content"
+          ]
+        },
+        "description": "Chat messages for chat-based projects."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Override prompt text for the project."
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional metadata to include with the run."
+      },
+      "timeout_seconds": {
+        "type": "number",
+        "description": "Request timeout in seconds (max 600)."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "prompthub",
+    "action": "run_prompt",
+    "input_map": {
+      "project_id": "projectId",
+      "branch": "branch",
+      "hash": "hash",
+      "variables": "variables",
+      "messages": "messages",
+      "prompt": "prompt",
+      "metadata": "metadata",
+      "timeout_seconds": "timeoutSeconds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

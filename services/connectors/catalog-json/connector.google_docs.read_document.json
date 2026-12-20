@@ -1,0 +1,139 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.read_document",
+  "version": "1",
+  "action": "read_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Read a document from Google Docs",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document to read"
+      }
+    },
+    "required": [
+      "document_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "description": "Title"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "revision_id": {
+        "description": "Revision ID"
+      },
+      "suggestions_view_mode": {
+        "description": "Suggestions View Mode"
+      },
+      "content": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "startIndex": {
+              "type": "number",
+              "description": "Start Index"
+            },
+            "endIndex": {
+              "type": "number",
+              "description": "End Index"
+            },
+            "elements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "description": "Text"
+                  }
+                }
+              },
+              "description": "Paragraph Text"
+            }
+          }
+        },
+        "description": "Body Content"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "read_document",
+    "input_map": {
+      "document_id": "documentId"
+    },
+    "output_map": {
+      "title": "title",
+      "document_id": "documentId",
+      "revision_id": "revisionId",
+      "suggestions_view_mode": "suggestionsViewMode",
+      "content": "content"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,159 @@
+{
+  "provider": "copper",
+  "display_name": "Copper",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Copper is a CRM platform. This connector enables you to integrate Copper into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.copper.create_person",
+  "version": "1",
+  "action": "create_person",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a new person/contact.",
+  "tags": [
+    "sales_and_crm",
+    "productivity",
+    "copper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Full Name"
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email"
+            },
+            "category": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Category (e.g., work, personal)"
+            }
+          },
+          "required": [
+            "email",
+            "category"
+          ]
+        },
+        "description": "Emails"
+      },
+      "phone_numbers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Number"
+            },
+            "category": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Category (e.g., mobile, work, personal)"
+            }
+          },
+          "required": [
+            "number",
+            "category"
+          ]
+        },
+        "description": "Phone Numbers"
+      },
+      "address_street": {
+        "type": "string",
+        "description": "Street"
+      },
+      "address_city": {
+        "type": "string",
+        "description": "City"
+      },
+      "address_state": {
+        "type": "string",
+        "description": "State/Region"
+      },
+      "address_postal_code": {
+        "type": "string",
+        "description": "Postal Code"
+      },
+      "address_country": {
+        "type": "string",
+        "description": "Country"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "copper",
+    "action": "createPerson",
+    "input_map": {
+      "name": "name",
+      "emails": "emails",
+      "phone_numbers": "phone_numbers",
+      "address_street": "address_street",
+      "address_city": "address_city",
+      "address_state": "address_state",
+      "address_postal_code": "address_postal_code",
+      "address_country": "address_country"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

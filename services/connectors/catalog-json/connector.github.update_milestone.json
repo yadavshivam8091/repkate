@@ -1,0 +1,198 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.update_milestone",
+  "version": "1",
+  "action": "update_milestone",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a milestone, including closing or reopening it.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "milestone_number": {
+        "type": "number",
+        "description": "The milestone number. Resolve via List Milestones."
+      },
+      "title": {
+        "type": "string",
+        "description": "Title"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed"
+        ],
+        "description": "State"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "due_on": {
+        "type": "string",
+        "description": "ISO 8601 timestamp for the due date."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "milestone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "number",
+        "description": "Number"
+      },
+      "title": {
+        "description": "Title"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "state": {
+        "description": "State"
+      },
+      "open_issues": {
+        "type": "number",
+        "description": "Open Issues"
+      },
+      "closed_issues": {
+        "type": "number",
+        "description": "Closed Issues"
+      },
+      "due_on": {
+        "type": "string",
+        "description": "Due On"
+      },
+      "html_url": {
+        "type": "string",
+        "description": "URL"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "description": "Username"
+          },
+          "id": {
+            "type": "number",
+            "description": "User ID"
+          },
+          "html_url": {
+            "type": "string",
+            "description": "Profile URL"
+          },
+          "avatar_url": {
+            "description": "Avatar"
+          },
+          "type": {
+            "description": "Type"
+          }
+        },
+        "description": "Creator"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "update_milestone",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "milestone_number": "milestone_number",
+      "title": "title",
+      "state": "state",
+      "description": "description",
+      "due_on": "due_on"
+    },
+    "output_map": {
+      "number": "number",
+      "title": "title",
+      "description": "description",
+      "state": "state",
+      "open_issues": "open_issues",
+      "closed_issues": "closed_issues",
+      "due_on": "due_on",
+      "html_url": "html_url",
+      "creator": "creator"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

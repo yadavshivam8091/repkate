@@ -1,0 +1,160 @@
+{
+  "provider": "pipedrive",
+  "display_name": "Pipedrive",
+  "provider_description": "Sales CRM and pipeline management software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://oauth.pipedrive.com/oauth/authorize",
+        "token_url": "https://oauth.pipedrive.com/oauth/token",
+        "scopes": [
+          "base",
+          "admin",
+          "contacts:full",
+          "users:read",
+          "deals:full",
+          "activities:full",
+          "leads:full",
+          "products:full",
+          "webhooks:full"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Pipedrive is a CRM platform. Sales CRM and pipeline management software. This connector enables you to integrate Pipedrive into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.pipedrive.create-deal",
+  "version": "1",
+  "action": "create-deal",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new deal.",
+  "tags": [
+    "sales_and_crm",
+    "pipedrive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title"
+      },
+      "creation_time": {
+        "type": "string",
+        "description": "Creation Time"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "won",
+          "lost",
+          "deleted"
+        ],
+        "description": "Status"
+      },
+      "stage_id": {
+        "description": "If a stage is chosen above, the pipeline field will be ignored."
+      },
+      "pipeline_id": {
+        "description": "Pipeline"
+      },
+      "owner_id": {
+        "description": "Owner"
+      },
+      "organization_id": {
+        "type": "number",
+        "description": "You can use Find Organization action to retrieve org ID."
+      },
+      "person_id": {
+        "type": "number",
+        "description": "You can use Find Person action to retrieve person ID."
+      },
+      "label_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Label"
+      },
+      "probability": {
+        "type": "number",
+        "description": "Probability"
+      },
+      "expected_close_date": {
+        "type": "string",
+        "description": "Please enter date in YYYY-MM-DD format."
+      },
+      "deal_value": {
+        "type": "number",
+        "description": "Value"
+      },
+      "deal_value_currency": {
+        "type": "string",
+        "description": "Please enter currency code (e.g., \"USD\", \"EUR\")."
+      },
+      "visible_to": {
+        "type": "number",
+        "enum": [
+          1,
+          3
+        ],
+        "description": "Visible To"
+      },
+      "customfields": {
+        "description": "Custom Fields"
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pipedrive",
+    "action": "create-deal",
+    "input_map": {
+      "title": "title",
+      "creation_time": "creationTime",
+      "status": "status",
+      "stage_id": "stageId",
+      "pipeline_id": "pipelineId",
+      "owner_id": "ownerId",
+      "organization_id": "organizationId",
+      "person_id": "personId",
+      "label_ids": "labelIds",
+      "probability": "probability",
+      "expected_close_date": "expectedCloseDate",
+      "deal_value": "dealValue",
+      "deal_value_currency": "dealValueCurrency",
+      "visible_to": "visibleTo",
+      "customfields": "customfields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

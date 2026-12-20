@@ -1,0 +1,139 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.update-organization",
+  "version": "1",
+  "action": "update-organization",
+  "type": "action",
+  "category": "connector",
+  "description": "Update existing organization fields.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "organization_id": {
+        "description": "Select the organization to work with"
+      },
+      "name": {
+        "type": "string",
+        "description": "New name for the organization (must be unique)"
+      },
+      "details": {
+        "type": "string",
+        "description": "Additional details about the organization"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Internal notes about the organization"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "External ID for integration purposes"
+      },
+      "group_id": {
+        "description": "Select the group to assign"
+      },
+      "domain_names": {
+        "type": "array",
+        "items": {},
+        "description": "Domain names for the organization (replaces all existing)"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags for the organization (replaces all existing)"
+      },
+      "organization_fields": {
+        "description": "Custom organization field values"
+      },
+      "shared_tickets": {
+        "type": "boolean",
+        "description": "Allow users to see each other's tickets"
+      },
+      "shared_comments": {
+        "type": "boolean",
+        "description": "Allow users to see each other's comments"
+      }
+    },
+    "required": [
+      "organization_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "update-organization",
+    "input_map": {
+      "organization_id": "organization_id",
+      "name": "name",
+      "details": "details",
+      "notes": "notes",
+      "external_id": "external_id",
+      "group_id": "group_id",
+      "domain_names": "domain_names",
+      "tags": "tags",
+      "organization_fields": "organization_fields",
+      "shared_tickets": "shared_tickets",
+      "shared_comments": "shared_comments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

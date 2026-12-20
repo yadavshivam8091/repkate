@@ -1,0 +1,123 @@
+{
+  "provider": "cloutly",
+  "display_name": "Cloutly",
+  "provider_description": "Review Management Tool",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Cloutly is a Marketing platform. Review Management Tool. This connector enables you to integrate Cloutly into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.cloutly.send_review_invite",
+  "version": "1",
+  "action": "send_review_invite",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a review invite to your customer.",
+  "tags": [
+    "marketing",
+    "cloutly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "email": {
+        "type": "string",
+        "description": "The email of the customer to send the invite to (required if Phone Number is empty)"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "The phone number of the customer to send the invite to (required if Email is empty)"
+      },
+      "source_customer_id": {
+        "type": "string",
+        "description": "Source Customer ID"
+      },
+      "business_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Business ID"
+      },
+      "campaign_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Campaign ID"
+      },
+      "invite_delay_days": {
+        "type": "number",
+        "description": "The number of days to delay the invite (i.e send after X days)"
+      },
+      "sales_rep_email": {
+        "type": "string",
+        "description": "The email of the sales rep to associate the review and customer"
+      }
+    },
+    "required": [
+      "first_name",
+      "business_id",
+      "campaign_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloutly",
+    "action": "sendReviewInvite",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "phone_number": "phoneNumber",
+      "source_customer_id": "sourceCustomerId",
+      "business_id": "businessId",
+      "campaign_id": "campaignId",
+      "invite_delay_days": "inviteDelayDays",
+      "sales_rep_email": "salesRepEmail"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,429 @@
+{
+  "provider": "mollie",
+  "display_name": "Mollie",
+  "provider_description": "Automate Mollie payments, orders, refunds, customers, and invoices. Triggers on payment events and statuses.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Mollie is a Payments platform. Automate Mollie payments, orders, refunds, customers, and invoices. Triggers on payment events and statuses. This connector enables you to integrate Mollie into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.mollie.create_order",
+  "version": "1",
+  "action": "create_order",
+  "type": "action",
+  "category": "connector",
+  "description": "⚠️ We no longer recommend using the Orders API. Please refer to the Payments API instead.\n\nCreate a new order in Mollie",
+  "tags": [
+    "payment_processing",
+    "mollie"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "order_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The order number for this order. We recommend each order number to be unique."
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A three-character ISO 4217 currency code (e.g. EUR, USD)"
+      },
+      "amount": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The total amount to charge (e.g. \"10.00\")"
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "physical",
+                "digital",
+                "shipping_fee",
+                "discount",
+                "store_credit",
+                "gift_card",
+                "surcharge"
+              ],
+              "description": "The type of product purchased"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A description of the line item"
+            },
+            "quantity": {
+              "type": "number",
+              "description": "The number of items"
+            },
+            "unitPriceCurrency": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Currency for unit price (should match order currency)"
+            },
+            "unitPriceValue": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The price of a single item including VAT (e.g. \"10.00\")"
+            },
+            "totalAmountCurrency": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Currency for total amount (should match order currency)"
+            },
+            "totalAmountValue": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The total amount of the line including VAT and discounts"
+            },
+            "vatRate": {
+              "type": "string",
+              "description": "The VAT rate applied to the line (e.g. \"21.00\" for 21%)"
+            },
+            "vatAmountCurrency": {
+              "type": "string",
+              "description": "Currency for VAT amount"
+            },
+            "vatAmountValue": {
+              "type": "string",
+              "description": "The amount of value-added tax on the line"
+            },
+            "sku": {
+              "type": "string",
+              "description": "The SKU, EAN, ISBN or UPC of the product sold"
+            },
+            "discountAmountCurrency": {
+              "type": "string",
+              "description": "Currency for discount amount"
+            },
+            "discountAmountValue": {
+              "type": "string",
+              "description": "Any line-specific discounts, as a positive amount"
+            },
+            "imageUrl": {
+              "type": "string",
+              "description": "A link pointing to an image of the product sold"
+            },
+            "productUrl": {
+              "type": "string",
+              "description": "A link pointing to the product page in your web shop"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "meal",
+                "eco",
+                "gift",
+                "sport_culture"
+              ],
+              "description": "The voucher category (for voucher-eligible items)"
+            }
+          },
+          "required": [
+            "name",
+            "quantity",
+            "unitPriceValue",
+            "totalAmountValue"
+          ]
+        },
+        "description": "The order lines for the order"
+      },
+      "billing_title": {
+        "type": "string",
+        "description": "The title of the person (e.g. Mr., Mrs.)"
+      },
+      "billing_given_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The given name (first name) of the person"
+      },
+      "billing_family_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The family name (surname) of the person"
+      },
+      "billing_organization_name": {
+        "type": "string",
+        "description": "The name of the organization"
+      },
+      "billing_street_and_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A street and street number"
+      },
+      "billing_street_additional": {
+        "type": "string",
+        "description": "Any additional addressing details"
+      },
+      "billing_postal_code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A postal code"
+      },
+      "billing_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address"
+      },
+      "billing_phone": {
+        "type": "string",
+        "description": "Phone number in E.164 format"
+      },
+      "billing_city": {
+        "type": "string",
+        "minLength": 1,
+        "description": "City name"
+      },
+      "billing_region": {
+        "type": "string",
+        "description": "Region or state"
+      },
+      "billing_country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A country code in ISO 3166-1 alpha-2 format"
+      },
+      "include_shipping_address": {
+        "type": "boolean",
+        "description": "Whether to include a separate shipping address"
+      },
+      "shipping_title": {
+        "type": "string",
+        "description": "The title of the person (e.g. Mr., Mrs.)"
+      },
+      "shipping_given_name": {
+        "type": "string",
+        "description": "The given name (first name) of the person"
+      },
+      "shipping_family_name": {
+        "type": "string",
+        "description": "The family name (surname) of the person"
+      },
+      "shipping_organization_name": {
+        "type": "string",
+        "description": "The name of the organization"
+      },
+      "shipping_street_and_number": {
+        "type": "string",
+        "description": "A street and street number"
+      },
+      "shipping_street_additional": {
+        "type": "string",
+        "description": "Any additional addressing details"
+      },
+      "shipping_postal_code": {
+        "type": "string",
+        "description": "A postal code"
+      },
+      "shipping_email": {
+        "type": "string",
+        "description": "Email address"
+      },
+      "shipping_phone": {
+        "type": "string",
+        "description": "Phone number in E.164 format"
+      },
+      "shipping_city": {
+        "type": "string",
+        "description": "City name"
+      },
+      "shipping_region": {
+        "type": "string",
+        "description": "Region or state"
+      },
+      "shipping_country": {
+        "type": "string",
+        "description": "A country code in ISO 3166-1 alpha-2 format"
+      },
+      "locale": {
+        "type": "string",
+        "enum": [
+          "en_US",
+          "en_GB",
+          "nl_NL",
+          "nl_BE",
+          "de_DE",
+          "de_AT",
+          "de_CH",
+          "fr_FR",
+          "fr_BE",
+          "es_ES",
+          "ca_ES",
+          "pt_PT",
+          "it_IT",
+          "nb_NO",
+          "sv_SE",
+          "fi_FI",
+          "da_DK",
+          "is_IS",
+          "hu_HU",
+          "pl_PL",
+          "lv_LV",
+          "lt_LT"
+        ],
+        "description": "The language to be used in the hosted payment pages"
+      },
+      "redirect_url": {
+        "type": "string",
+        "description": "The URL your customer will be redirected to after the payment process"
+      },
+      "cancel_url": {
+        "type": "string",
+        "description": "The URL your customer will be redirected to when they cancel the payment"
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "The webhook URL where order status updates will be sent"
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "applepay",
+          "bancomatpay",
+          "bancontact",
+          "banktransfer",
+          "belfius",
+          "billie",
+          "creditcard",
+          "directdebit",
+          "eps",
+          "giftcard",
+          "ideal",
+          "in3",
+          "kbc",
+          "klarna",
+          "klarnapaylater",
+          "klarnapaynow",
+          "klarnasliceit",
+          "mybank",
+          "paypal",
+          "paysafecard",
+          "przelewy24",
+          "riverty",
+          "satispay",
+          "trustly",
+          "twint",
+          "voucher"
+        ],
+        "description": "Specific payment method to use (optional)"
+      },
+      "shopper_country_must_match_billing_country": {
+        "type": "boolean",
+        "description": "Restrict payment methods to those from the billing country only"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "The date the order should expire in YYYY-MM-DD format"
+      },
+      "consumer_date_of_birth": {
+        "type": "string",
+        "description": "The date of birth of the consumer in YYYY-MM-DD format"
+      },
+      "testmode": {
+        "type": "boolean",
+        "description": "Whether to create the order in test mode"
+      }
+    },
+    "required": [
+      "order_number",
+      "amount",
+      "lines",
+      "billing_given_name",
+      "billing_family_name",
+      "billing_street_and_number",
+      "billing_postal_code",
+      "billing_email",
+      "billing_city",
+      "billing_country"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mollie",
+    "action": "create_order",
+    "input_map": {
+      "order_number": "orderNumber",
+      "currency": "currency",
+      "amount": "amount",
+      "lines": "lines",
+      "billing_title": "billingTitle",
+      "billing_given_name": "billingGivenName",
+      "billing_family_name": "billingFamilyName",
+      "billing_organization_name": "billingOrganizationName",
+      "billing_street_and_number": "billingStreetAndNumber",
+      "billing_street_additional": "billingStreetAdditional",
+      "billing_postal_code": "billingPostalCode",
+      "billing_email": "billingEmail",
+      "billing_phone": "billingPhone",
+      "billing_city": "billingCity",
+      "billing_region": "billingRegion",
+      "billing_country": "billingCountry",
+      "include_shipping_address": "includeShippingAddress",
+      "shipping_title": "shippingTitle",
+      "shipping_given_name": "shippingGivenName",
+      "shipping_family_name": "shippingFamilyName",
+      "shipping_organization_name": "shippingOrganizationName",
+      "shipping_street_and_number": "shippingStreetAndNumber",
+      "shipping_street_additional": "shippingStreetAdditional",
+      "shipping_postal_code": "shippingPostalCode",
+      "shipping_email": "shippingEmail",
+      "shipping_phone": "shippingPhone",
+      "shipping_city": "shippingCity",
+      "shipping_region": "shippingRegion",
+      "shipping_country": "shippingCountry",
+      "locale": "locale",
+      "redirect_url": "redirectUrl",
+      "cancel_url": "cancelUrl",
+      "webhook_url": "webhookUrl",
+      "method": "method",
+      "shopper_country_must_match_billing_country": "shopperCountryMustMatchBillingCountry",
+      "expires_at": "expiresAt",
+      "consumer_date_of_birth": "consumerDateOfBirth",
+      "testmode": "testmode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

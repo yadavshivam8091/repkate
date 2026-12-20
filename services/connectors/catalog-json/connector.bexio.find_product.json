@@ -1,0 +1,158 @@
+{
+  "provider": "bexio",
+  "display_name": "Bexio",
+  "provider_description": "Swiss business software for accounting, invoicing, and project management",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/auth",
+        "token_url": "https://auth.bexio.com/realms/bexio/protocol/openid-connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "contact_show",
+          "contact_edit",
+          "article_show",
+          "article_edit",
+          "kb_invoice_show",
+          "kb_invoice_edit",
+          "kb_offer_show",
+          "kb_offer_edit",
+          "kb_order_show",
+          "kb_order_edit",
+          "project_show",
+          "project_edit",
+          "task_show",
+          "monitoring_edit",
+          "accounting",
+          "file"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Bexio is a Project Management platform. Swiss business software for accounting, invoicing, and project management. This connector enables you to integrate Bexio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.bexio.find_product",
+  "version": "1",
+  "action": "find_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for products by name or code",
+  "tags": [
+    "business_intelligence",
+    "bexio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_criteria": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "intern_name",
+                "intern_code"
+              ],
+              "description": "Field to search in"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Value to search for"
+            },
+            "criteria": {
+              "type": "string",
+              "enum": [
+                "like",
+                "=",
+                "equal",
+                "!=",
+                "not_equal",
+                ">",
+                "greater_than",
+                ">=",
+                "greater_equal",
+                "<",
+                "less_than",
+                "<=",
+                "less_equal",
+                "not_like",
+                "is_null",
+                "not_null",
+                "in",
+                "not_in"
+              ],
+              "description": "Search criteria type"
+            }
+          },
+          "required": [
+            "field",
+            "value"
+          ]
+        },
+        "description": "Search criteria for finding products"
+      },
+      "order_by": {
+        "type": "string",
+        "enum": [
+          "id",
+          "intern_name"
+        ],
+        "description": "Field to order results by"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results to return (max 2000)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of results to skip"
+      }
+    },
+    "required": [
+      "search_criteria"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bexio",
+    "action": "find_product",
+    "input_map": {
+      "search_criteria": "search_criteria",
+      "order_by": "order_by",
+      "limit": "limit",
+      "offset": "offset"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

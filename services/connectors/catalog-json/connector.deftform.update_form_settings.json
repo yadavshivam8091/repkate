@@ -1,0 +1,238 @@
+{
+  "provider": "deftform",
+  "display_name": "Deftform",
+  "provider_description": "Build powerful forms and automate your workflow with Deftform.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Deftform is a Forms & Surveys platform. Build powerful forms and automate your workflow with Deftform. This connector enables you to integrate Deftform into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.deftform.update_form_settings",
+  "version": "1",
+  "action": "update_form_settings",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates any combination of form settings via a single call — from title and status to integrations, SEO, and security.",
+  "tags": [
+    "forms_and_surveys",
+    "deftform"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_id": {
+        "description": "Select the form to use"
+      },
+      "name": {
+        "type": "string",
+        "description": "New display name of the form. Leave empty to keep the current value."
+      },
+      "description": {
+        "type": "string",
+        "description": "New description shown on the public form page."
+      },
+      "is_closed": {
+        "type": "boolean",
+        "description": "When checked, the form stops accepting new submissions."
+      },
+      "responses_limit": {
+        "type": "number",
+        "description": "Maximum number of submissions allowed. Leave empty for unlimited responses."
+      },
+      "after_message": {
+        "type": "string",
+        "description": "Message shown on screen after the user submits the form."
+      },
+      "after_redirect_url": {
+        "type": "string",
+        "description": "URL to redirect the respondent to after submission (instead of showing a message)."
+      },
+      "after_redirect_delay": {
+        "type": "number",
+        "description": "Number of seconds to wait before redirecting. Leave empty for instant redirect."
+      },
+      "cta_label": {
+        "type": "string",
+        "description": "Text on the primary button shown after submission (e.g. \"Download\")."
+      },
+      "cta_label_continue": {
+        "type": "string",
+        "description": "Text on the secondary button shown after submission (e.g. \"Next\")."
+      },
+      "closed_message": {
+        "type": "string",
+        "description": "Message shown when a user tries to access a closed form."
+      },
+      "admin_email_subject": {
+        "type": "string",
+        "description": "Subject line of the email sent to admins on each new submission."
+      },
+      "admin_email_note": {
+        "type": "string",
+        "description": "Custom note added to the top of the admin notification email."
+      },
+      "admin_email_attach_pdf": {
+        "type": "boolean",
+        "description": "Attach a PDF version of the submission to the admin email."
+      },
+      "include_response_in_email": {
+        "type": "boolean",
+        "description": "Include the full response data in the admin notification body."
+      },
+      "after_message_email": {
+        "type": "string",
+        "description": "Message sent to the respondent in their confirmation email (if enabled)."
+      },
+      "after_message_email_subject": {
+        "type": "string",
+        "description": "Subject line of the confirmation email sent to the respondent."
+      },
+      "seo_title": {
+        "type": "string",
+        "description": "Custom HTML title tag for the public form page."
+      },
+      "seo_description": {
+        "type": "string",
+        "description": "Meta description for the public form page."
+      },
+      "seo_allow_bots": {
+        "type": "boolean",
+        "description": "When checked, search engines may index the public form page."
+      },
+      "discord_enabled": {
+        "type": "boolean",
+        "description": "When checked, a notification is sent to the configured Discord channel on each submission."
+      },
+      "slack_enabled": {
+        "type": "boolean",
+        "description": "When checked, a notification is sent to the configured Slack channel on each submission."
+      },
+      "google_sheets_enabled": {
+        "type": "boolean",
+        "description": "When checked, submissions are automatically synced to Google Sheets."
+      },
+      "hubspot_enabled": {
+        "type": "boolean",
+        "description": "When checked, submissions are pushed to HubSpot as contacts or deals."
+      },
+      "captcha": {
+        "type": "string",
+        "enum": [
+          "altcha",
+          "turnstile",
+          "recaptcha",
+          "none"
+        ],
+        "description": "Protection against spam bots."
+      },
+      "capture_location": {
+        "type": "boolean",
+        "description": "Record the respondent location (IP-based geolocation)."
+      },
+      "show_form_title": {
+        "type": "boolean",
+        "description": "Display the form title at the top of the public page."
+      },
+      "show_multipage_progress": {
+        "type": "boolean",
+        "description": "Show a progress bar when the form has multiple pages."
+      },
+      "ai_summary_enabled": {
+        "type": "boolean",
+        "description": "Enable the AI-powered summary on the form dashboard."
+      },
+      "send_pdf_to_respondent": {
+        "type": "boolean",
+        "description": "Attach a PDF version of the submission to the respondent confirmation email."
+      },
+      "number_prefix": {
+        "type": "string",
+        "description": "Text added before the submission number (e.g. \"INV-\")."
+      },
+      "number_suffix": {
+        "type": "string",
+        "description": "Text added after the submission number (e.g. \"-A\")."
+      }
+    },
+    "required": [
+      "form_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "deftform",
+    "action": "update_form_settings",
+    "input_map": {
+      "form_id": "formId",
+      "name": "name",
+      "description": "description",
+      "is_closed": "isClosed",
+      "responses_limit": "responsesLimit",
+      "after_message": "afterMessage",
+      "after_redirect_url": "afterRedirectUrl",
+      "after_redirect_delay": "afterRedirectDelay",
+      "cta_label": "ctaLabel",
+      "cta_label_continue": "ctaLabelContinue",
+      "closed_message": "closedMessage",
+      "admin_email_subject": "adminEmailSubject",
+      "admin_email_note": "adminEmailNote",
+      "admin_email_attach_pdf": "adminEmailAttachPdf",
+      "include_response_in_email": "includeResponseInEmail",
+      "after_message_email": "afterMessageEmail",
+      "after_message_email_subject": "afterMessageEmailSubject",
+      "seo_title": "seoTitle",
+      "seo_description": "seoDescription",
+      "seo_allow_bots": "seoAllowBots",
+      "discord_enabled": "discordEnabled",
+      "slack_enabled": "slackEnabled",
+      "google_sheets_enabled": "googleSheetsEnabled",
+      "hubspot_enabled": "hubspotEnabled",
+      "captcha": "captcha",
+      "capture_location": "captureLocation",
+      "show_form_title": "showFormTitle",
+      "show_multipage_progress": "showMultipageProgress",
+      "ai_summary_enabled": "aiSummaryEnabled",
+      "send_pdf_to_respondent": "sendPdfToRespondent",
+      "number_prefix": "numberPrefix",
+      "number_suffix": "numberSuffix"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

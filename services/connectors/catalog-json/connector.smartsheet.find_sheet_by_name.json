@@ -1,0 +1,165 @@
+{
+  "provider": "smartsheet",
+  "display_name": "Smartsheet",
+  "provider_description": "Dynamic work execution platform for teams to plan, capture, manage, automate, and report on work at scale.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Smartsheet is a Forms & Surveys platform. Dynamic work execution platform for teams to plan, capture, manage, automate, and report on work at scale. This connector enables you to integrate Smartsheet into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.smartsheet.find_sheet_by_name",
+  "version": "1",
+  "action": "find_sheet_by_name",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetches existings sheets matching provided filter criteria.",
+  "tags": [
+    "productivity",
+    "smartsheet"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sheet_name": {
+        "type": "string",
+        "description": "Filter sheets by name (partial or exact match). Leave empty to list all sheets."
+      },
+      "exact_match": {
+        "type": "boolean",
+        "description": "When filtering by name, require exact match instead of partial match"
+      },
+      "include_all": {
+        "type": "boolean",
+        "description": "If true, include all results without pagination (overrides page and page size)"
+      },
+      "page": {
+        "type": "number",
+        "description": "Which page to return (defaults to 1, ignored if \"Include All Results\" is true)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Maximum number of items to return per page (defaults to 100, max 10000, ignored if \"Include All Results\" is true)"
+      },
+      "access_api_level": {
+        "type": "string",
+        "enum": [
+          "0",
+          "1"
+        ],
+        "description": "API access level for viewing and filtering permissions"
+      },
+      "access_level_filter": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "OWNER",
+            "ADMIN",
+            "EDITOR_SHARE",
+            "EDITOR",
+            "COMMENTER",
+            "VIEWER"
+          ]
+        },
+        "description": "Only return sheets where you have specific access levels (leave empty for all)"
+      },
+      "modified_since": {
+        "type": "string",
+        "description": "Only return sheets modified on or after this date/time"
+      },
+      "include_sheet_version": {
+        "type": "boolean",
+        "description": "Include current version number of each sheet"
+      },
+      "include_source_info": {
+        "type": "boolean",
+        "description": "Include information about the source (template/sheet) each sheet was created from"
+      },
+      "numeric_dates": {
+        "type": "boolean",
+        "description": "Return dates as milliseconds since UNIX epoch instead of ISO strings"
+      },
+      "created_date_range": {
+        "type": "string",
+        "enum": [
+          "all",
+          "week",
+          "month",
+          "quarter",
+          "year"
+        ],
+        "description": "Filter sheets by creation date range"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "name",
+          "created_desc",
+          "created_asc",
+          "modified_desc",
+          "modified_asc",
+          "access"
+        ],
+        "description": "How to sort the returned sheets"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smartsheet",
+    "action": "find_sheet_by_name",
+    "input_map": {
+      "sheet_name": "sheet_name",
+      "exact_match": "exact_match",
+      "include_all": "include_all",
+      "page": "page",
+      "page_size": "page_size",
+      "access_api_level": "access_api_level",
+      "access_level_filter": "access_level_filter",
+      "modified_since": "modified_since",
+      "include_sheet_version": "include_sheet_version",
+      "include_source_info": "include_source_info",
+      "numeric_dates": "numeric_dates",
+      "created_date_range": "created_date_range",
+      "sort_by": "sort_by"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

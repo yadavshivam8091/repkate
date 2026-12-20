@@ -1,0 +1,135 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.booking_requests_listing",
+  "version": "1",
+  "action": "booking_requests_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all booking requests.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filter_status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "description": "Filter by booking request status"
+      },
+      "filter_user_id": {
+        "type": "number",
+        "description": "Filter by user ID"
+      },
+      "filter_location_id": {
+        "type": "number",
+        "description": "Filter by location ID"
+      },
+      "filter_start_after": {
+        "type": "string",
+        "description": "Filter requests with start time after this date"
+      },
+      "filter_start_before": {
+        "type": "string",
+        "description": "Filter requests with start time before this date"
+      },
+      "filter_end_after": {
+        "type": "string",
+        "description": "Filter requests with end time after this date"
+      },
+      "filter_end_before": {
+        "type": "string",
+        "description": "Filter requests with end time before this date"
+      },
+      "filter_created_after": {
+        "type": "string",
+        "description": "Filter requests that were created after this date"
+      },
+      "filter_created_before": {
+        "type": "string",
+        "description": "Filter requests that were created before this date"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "When pagination is enabled: maximum total results across all pages. When pagination is disabled: number of results per API request (max 100)."
+      },
+      "use_pagination": {
+        "type": "boolean",
+        "description": "Whether to automatically paginate to fetch all results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "bookingRequestsListing",
+    "input_map": {
+      "filter_status": "filter__status",
+      "filter_user_id": "filter__userId",
+      "filter_location_id": "filter__locationId",
+      "filter_start_after": "filter__startAfter",
+      "filter_start_before": "filter__startBefore",
+      "filter_end_after": "filter__endAfter",
+      "filter_end_before": "filter__endBefore",
+      "filter_created_after": "filter__createdAfter",
+      "filter_created_before": "filter__createdBefore",
+      "per_page": "per_page",
+      "use_pagination": "usePagination"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

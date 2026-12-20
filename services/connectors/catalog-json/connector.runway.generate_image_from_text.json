@@ -1,0 +1,149 @@
+{
+  "provider": "runway",
+  "display_name": "Runway",
+  "provider_description": "AI-powered content generation platform for creating high-quality images and videos using text prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Runway is a Forms & Surveys platform. AI-powered content generation platform for creating high-quality images and videos using text prompts. This connector enables you to integrate Runway into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.runway.generate_image_from_text",
+  "version": "1",
+  "action": "generate_image_from_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates an image using a text prompt via Runway's AI models",
+  "tags": [
+    "artificial_intelligence",
+    "runway"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "gen4_image",
+          "gen4_image_turbo"
+        ],
+        "description": "AI model to use for image generation"
+      },
+      "prompt_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Describe what you want to see in the image (max 1000 characters)"
+      },
+      "ratio": {
+        "type": "string",
+        "enum": [
+          "1920:1080",
+          "1080:1920",
+          "1024:1024",
+          "1360:768",
+          "1080:1080",
+          "1168:880",
+          "1440:1080",
+          "1080:1440",
+          "1808:768",
+          "2112:912",
+          "1280:720",
+          "720:1280",
+          "720:720",
+          "960:720",
+          "720:960",
+          "1680:720"
+        ],
+        "description": "Resolution of the output image"
+      },
+      "seed": {
+        "type": "number",
+        "description": "Random seed for reproducible results (0-4294967295)"
+      },
+      "reference_images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "uri": {
+              "type": "string",
+              "minLength": 1,
+              "description": "HTTPS URL or data URI of the reference image"
+            },
+            "tag": {
+              "type": "string",
+              "description": "Name to reference this image in your prompt using @tag (3-16 characters, alphanumeric + underscore)"
+            }
+          },
+          "required": [
+            "uri"
+          ]
+        },
+        "description": "Up to 3 reference images (required for gen4_image_turbo)"
+      },
+      "public_figure_threshold": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low"
+        ],
+        "description": "How strict content moderation should be for recognizable public figures"
+      }
+    },
+    "required": [
+      "model",
+      "prompt_text",
+      "ratio"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "runway",
+    "action": "generate_image_from_text",
+    "input_map": {
+      "model": "model",
+      "prompt_text": "promptText",
+      "ratio": "ratio",
+      "seed": "seed",
+      "reference_images": "referenceImages",
+      "public_figure_threshold": "publicFigureThreshold"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,134 @@
+{
+  "provider": "ghostcms",
+  "display_name": "GhostCMS",
+  "provider_description": "Publishing platform for professional bloggers",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "Admin API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "GhostCMS is a Website & CMS platform. Publishing platform for professional bloggers. This connector enables you to integrate GhostCMS into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.ghostcms.create_post",
+  "version": "1",
+  "action": "create_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new post",
+  "tags": [
+    "marketing",
+    "ghostcms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title"
+      },
+      "slug": {
+        "type": "string",
+        "description": "Slug"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "scheduled"
+        ],
+        "description": "Status"
+      },
+      "published_at": {
+        "type": "string",
+        "description": "Published At"
+      },
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Content (HTML)"
+      },
+      "custom_excerpt": {
+        "type": "string",
+        "description": "Custom Excerpt"
+      },
+      "author": {
+        "description": "Author"
+      },
+      "featured": {
+        "type": "boolean",
+        "description": "Featured"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags"
+      }
+    },
+    "required": [
+      "title",
+      "status",
+      "html",
+      "author"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ghostcms",
+    "action": "create_post",
+    "input_map": {
+      "title": "title",
+      "slug": "slug",
+      "status": "status",
+      "published_at": "publishedAt",
+      "html": "html",
+      "custom_excerpt": "customExcerpt",
+      "author": "author",
+      "featured": "featured",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

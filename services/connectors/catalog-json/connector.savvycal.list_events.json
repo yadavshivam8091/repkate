@@ -1,0 +1,122 @@
+{
+  "provider": "savvycal",
+  "display_name": "SavvyCal",
+  "provider_description": "Scheduling tool that lets invitees overlay their calendar when picking a time.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://savvycal.com/oauth/authorize",
+        "token_url": "https://savvycal.com/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SavvyCal is a Scheduling & Calendar platform. Scheduling tool that lets invitees overlay their calendar when picking a time. This connector enables you to integrate SavvyCal into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.savvycal.list_events",
+  "version": "1",
+  "action": "list_events",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns a list of scheduled meetings from your SavvyCal account.",
+  "tags": [
+    "productivity",
+    "savvycal"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "states": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "canceled",
+            "awaiting_reschedule",
+            "awaiting_checkout",
+            "checkout_expired",
+            "awaiting_approval",
+            "declined",
+            "tentative"
+          ]
+        },
+        "description": "Filter events by their current status. Leave empty to return all statuses."
+      },
+      "start_after": {
+        "type": "string",
+        "description": "Only return events that start after this date and time."
+      },
+      "start_before": {
+        "type": "string",
+        "description": "Only return events that start before this date and time."
+      },
+      "team_id": {
+        "description": "Filter scheduling links by team. Leave empty to show all teams."
+      },
+      "link_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Only return events booked through the selected scheduling links. Leave empty for all links."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of events to return. Leave empty to return all matching events."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "savvycal",
+    "action": "list_events",
+    "input_map": {
+      "states": "states",
+      "start_after": "start_after",
+      "start_before": "start_before",
+      "team_id": "team_id",
+      "link_ids": "link_ids",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

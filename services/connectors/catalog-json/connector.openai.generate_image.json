@@ -1,0 +1,105 @@
+{
+  "provider": "openai",
+  "display_name": "OpenAI",
+  "provider_description": "Use the many tools ChatGPT has to offer.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenAI is a AI / ML platform. Use the many tools ChatGPT has to offer. This connector enables you to integrate OpenAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openai.generate_image",
+  "version": "1",
+  "action": "generate_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an image using text-to-image models",
+  "tags": [
+    "artificial_intelligence",
+    "openai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The model which will generate the image."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Prompt"
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "1024x1024",
+          "1536x1024",
+          "1024x1536"
+        ],
+        "description": "The resolution to generate the image in."
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Image quality level."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openai",
+    "action": "generate_image",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "resolution": "resolution",
+      "quality": "quality"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

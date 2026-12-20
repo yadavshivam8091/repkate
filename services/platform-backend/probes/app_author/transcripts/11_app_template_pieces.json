@@ -1,0 +1,601 @@
+{
+  "scenario": "11_app_template_pieces",
+  "session_id": "conv_01M1J9BQ5GPA56WH55JC12ZK7H",
+  "model": "gpt-5.6-luna",
+  "tokens_in": 88011,
+  "tokens_out": 1766,
+  "cost_usd": 0.01972,
+  "turns": [
+    {
+      "user": "Start this app with \"Interview Slot Offers on WhatsApp\" \u2014 set that up first.",
+      "reply": "Here's what 'Interview Slot Offers on WhatsApp' sets up \u2014 fill in the blanks and approve to create it.",
+      "say": [
+        "Here's what 'Interview Slot Offers on WhatsApp' sets up \u2014 fill in the blanks and approve to create it."
+      ],
+      "intent_type": "",
+      "app_summary": {},
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "tpl_fca3182ba1d0",
+        "operations": [
+          {
+            "op": "add_trigger",
+            "capability_ref": "connector.google_sheets.google-sheets-new-or-updated-row",
+            "input": {
+              "sheet_id": "{{$.inputs.pipeline_sheet_id}}",
+              "spreadsheet_id": "{{$.inputs.pipeline_spreadsheet_id}}",
+              "trigger_column": "stage"
+            },
+            "replace_existing": true
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_phone",
+            "capability_ref": "transform.jsonata.apply",
+            "name": "Find the candidate's number",
+            "input": {
+              "data": {
+                "row": "{{$.steps.stage_moved.output.values}}"
+              },
+              "expression": "(\n  $r := row;\n  $raw := $string(\n    $exists($r.phone) and $r.phone != \"\" ? $r.phone\n    : $exists($r.mobile) and $r.mobile != \"\" ? $r.mobile\n    : $exists($r.whatsapp) and $r.whatsapp != \"\" ? $r.whatsapp\n    : $exists($r.candidate_phone) and $r.candidate_phone != \"\" ? $r.candidate_phone\n    : \"\"\n  );\n  $trim($replace($raw, /[^0-9+]/, \"\"))\n)"
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_from",
+            "capability_ref": "transform.jsonata.apply",
+            "name": "Start looking from tomorrow",
+            "input": {
+              "data": {},
+              "expression": "$fromMillis($millis() + 86400000, '[Y0001]-[M01]-[D01]') & \"T04:00:00Z\""
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_to",
+            "capability_ref": "transform.jsonata.apply",
+            "name": "Stop looking a week out",
+            "input": {
+              "data": {},
+              "expression": "$fromMillis($millis() + 604800000, '[Y0001]-[M01]-[D01]') & \"T12:30:00Z\""
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_slots",
+            "capability_ref": "connector.google_calendar.google_calendar_find_free_slots",
+            "name": "Google Calendar \u00b7 Find when the whole panel is free",
+            "input": {
+              "end_date": "{{$.steps.s_to.output.result}}",
+              "start_date": "{{$.steps.s_from.output.result}}",
+              "calendar_ids": [
+                "{{$.inputs.panel_calendar_id}}"
+              ],
+              "working_hours_end": 12,
+              "working_hours_start": 4,
+              "min_duration_minutes": "{{$.inputs.slot_minutes}}"
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_offer",
+            "capability_ref": "transform.report.compose",
+            "name": "Put the times to offer into words",
+            "input": {
+              "data": {
+                "rows": "{{$.steps.s_slots.output.free_slots}}"
+              },
+              "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $slots := $append([], $map($rows, function($s) {\n    $exists($s.start) and $string($s.start) != \"\" ? $s : undefined\n  }));\n  $ordered := $sort($slots, function($a, $b) { $toMillis($a.start) > $toMillis($b.start) });\n  $day := function($s) { $fromMillis($toMillis($s.start), '[Y0001]-[M01]-[D01]', '+0530') };\n  $when := function($s) { $fromMillis($toMillis($s.start), '[FNn,3-3] [D1] [MNn,3-3] [h]:[m01] [PN]', '+0530') };\n  $days := $append([], $distinct($append([], $map($ordered, $day))));\n  $firsts := $append([], $map($days[[0..2]], function($d) {\n    $append([], $map($ordered, function($s) { $day($s) = $d ? $s : undefined }))[0]\n  }));\n  $spare := $append([], $map($ordered, function($s) {\n    $count($firsts[start = $s.start]) = 0 ? $s : undefined\n  }));\n  $names := $append([], $map($append($firsts, $spare)[[0..2]], $when));\n  $n := $count($names);\n  {\n    \"summary\": $n = 0\n      ? \"the panel's diary is full this week, so we will send you times shortly\"\n      : \"we could speak on \" & ($n = 1\n          ? $names[0]\n          : $join($names[[0..($n - 2)]], \", \") & \" or \" & $names[$n - 1]),\n    \"flagged_count\": $n,\n    \"total_count\": $count($ordered)\n  }\n)"
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_send",
+            "capability_ref": "connector.whatsapp.send-template-message",
+            "name": "WhatsApp \u00b7 Offer the candidate the times",
+            "input": {
+              "to": "{{$.steps.s_phone.output.result}}",
+              "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+              "message_template_id": "{{$.inputs.candidate_template_id}}",
+              "message_template_fields": {
+                "slots": "{{$.steps.s_offer.output.summary}}"
+              }
+            }
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "pipeline_spreadsheet_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "pipeline_sheet_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "panel_calendar_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "slot_minutes",
+            "value": 45
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "whatsapp_phone_number_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "candidate_template_id",
+            "value": null
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "add_trigger",
+            "label": "add_trigger: google_sheets_new_or_updated_row"
+          },
+          {
+            "index": 1,
+            "op": "add_step",
+            "label": "add_step: Find the candidate's number"
+          },
+          {
+            "index": 2,
+            "op": "add_step",
+            "label": "add_step: Start looking from tomorrow"
+          },
+          {
+            "index": 3,
+            "op": "add_step",
+            "label": "add_step: Stop looking a week out"
+          },
+          {
+            "index": 4,
+            "op": "add_step",
+            "label": "add_step: Google Calendar \u00b7 Find when the whole panel is free"
+          },
+          {
+            "index": 5,
+            "op": "add_step",
+            "label": "add_step: Put the times to offer into words"
+          },
+          {
+            "index": 6,
+            "op": "add_step",
+            "label": "add_step: WhatsApp \u00b7 Offer the candidate the times"
+          }
+        ],
+        "missing": [
+          {
+            "key": "inputs.pipeline_spreadsheet_id",
+            "question": "The spreadsheet recruiters move candidates through. Needs columns: candidate, phone, role and stage.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.pipeline_sheet_id",
+            "question": "The tab candidates are moved in. This runs whenever the stage column on a row changes.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.panel_calendar_id",
+            "question": "Whose free time is being offered. Only the hours between 9:30am and 5:30pm India time are used.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.whatsapp_phone_number_id",
+            "question": "Your business number.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.candidate_template_id",
+            "question": "Your approved WhatsApp message with one blank in it, written so the blank completes the sentence. For example: Hello, thank you for your interest. On the interview \u2014 {blank}. Please reply with whichever suits you.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "s_phone.data.row",
+            "question": "Provide data row.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_phone"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "'Interview Slot Offers on WhatsApp' is set up and added to your app.",
+      "say": [
+        "'Interview Slot Offers on WhatsApp' is set up and added to your app."
+      ],
+      "intent_type": "",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1J9BQAY2P03XXM6XGA6YKB2",
+        "version_id": "wfv_01M1J9BQB8SQMVXX26SCH9YRWH"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1J9BQAY2P03XXM6XGA6YKB2",
+        "version_id": "wfv_01M1J9BQB8SQMVXX26SCH9YRWH"
+      },
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    {
+      "user": "Now add a part that chases customers with overdue invoices on WhatsApp.",
+      "reply": "Choose where the invoice records come from.",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {
+        "id": "papp_01M1J9BQBZA9Z27XV539WYYS9T",
+        "name": "Interview Slot Offers on WhatsApp",
+        "description": "",
+        "status": "draft",
+        "spec": {}
+      },
+      "card": null,
+      "clarification": {
+        "kind": "clarification",
+        "items": [
+          {
+            "key": "invoice_source",
+            "question": "Which invoicing system holds the invoice records and can signal invoice updates/status changes?",
+            "clarification_type": "general",
+            "input_type": "combobox",
+            "options": [
+              "Xero",
+              "Bexio"
+            ],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": null
+          }
+        ]
+      },
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 6182,
+      "tokens_out": 454
+    },
+    {
+      "user": "Google Sheets",
+      "reply": "",
+      "say": [],
+      "intent_type": "",
+      "app_summary": {
+        "id": "papp_01M1J9BQBZA9Z27XV539WYYS9T",
+        "name": "Interview Slot Offers on WhatsApp",
+        "description": "",
+        "status": "draft",
+        "spec": {}
+      },
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "call_LuRrOXGkLpGySQvP5to1BYpa",
+        "operations": [
+          {
+            "op": "rename_workflow",
+            "name": "Chase overdue invoices on WhatsApp"
+          },
+          {
+            "op": "add_trigger",
+            "capability_ref": "logic.schedule.cron",
+            "name": "Check for overdue invoices",
+            "input": {
+              "timezone": "UTC"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "get_many_rows",
+            "capability_ref": "connector.google_sheets.get-many-rows",
+            "name": "Read invoice records",
+            "input": {
+              "first_row_headers": true,
+              "spreadsheet_id": "probe-value",
+              "sheet_id": "probe-value"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "apply",
+            "capability_ref": "transform.jsonata.apply",
+            "name": "Build WhatsApp recipients and reminder fields",
+            "input": {
+              "data": "{{$.steps.get_many_rows.output.rows}}",
+              "expression": "probe-value"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "send_bulk_template",
+            "capability_ref": "connector.whatsapp.send_bulk_template",
+            "name": "Send overdue-invoice reminders",
+            "input": {
+              "recipients": "{{$.steps.apply.output.result}}",
+              "stop_on_error": false,
+              "phone_number_id": "probe-value",
+              "message_template_id": "probe-value"
+            }
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "rename_workflow",
+            "label": "rename_workflow: Chase overdue invoices on WhatsApp"
+          },
+          {
+            "index": 1,
+            "op": "add_trigger",
+            "label": "add_trigger: Check for overdue invoices"
+          },
+          {
+            "index": 2,
+            "op": "add_step",
+            "label": "add_step: Read invoice records"
+          },
+          {
+            "index": 3,
+            "op": "add_step",
+            "label": "add_step: Build WhatsApp recipients and reminder fields"
+          },
+          {
+            "index": 4,
+            "op": "add_step",
+            "label": "add_step: Send overdue-invoice reminders"
+          }
+        ],
+        "missing": [
+          {
+            "key": "cron.cron_expression",
+            "question": "How often, and at what time \u2014 for example every weekday at 9:00 AM.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "cron"
+          },
+          {
+            "key": "get_many_rows.spreadsheet_id",
+            "question": "The ID of the spreadsheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "get_many_rows.sheet_id",
+            "question": "The ID of the worksheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "apply.expression",
+            "question": "Provide expression.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "apply"
+          },
+          {
+            "key": "send_bulk_template.phone_number_id",
+            "question": "Which of your WhatsApp numbers to send from.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "send_bulk_template"
+          },
+          {
+            "key": "send_bulk_template.message_template_id",
+            "question": "The approved template to send.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "send_bulk_template"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 76174,
+      "tokens_out": 1138
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "'Chase overdue invoices on WhatsApp' is set up and added to your app.",
+      "say": [
+        "'Chase overdue invoices on WhatsApp' is set up and added to your app."
+      ],
+      "intent_type": "",
+      "app_summary": {
+        "id": "papp_01M1J9BQBZA9Z27XV539WYYS9T",
+        "name": "Interview Slot Offers on WhatsApp",
+        "description": "",
+        "status": "draft",
+        "spec": {}
+      },
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1J9E50C0QYT5J8KXFSNADTE",
+        "version_id": "wfv_01M1J9E50N1GX81GZ5VC5VZKG4"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1J9E50C0QYT5J8KXFSNADTE",
+        "version_id": "wfv_01M1J9E50N1GX81GZ5VC5VZKG4"
+      },
+      "tokens_in": 1798,
+      "tokens_out": 26
+    },
+    {
+      "user": "what parts does my app have now?",
+      "reply": "Your app currently has two parts:\n\n1. **Interview Slot Offers on WhatsApp**  \n   Finds interview times when the full panel is available, then offers those times to candidates on WhatsApp.\n\n2. **Chase Overdue Invoices on WhatsApp**  \n   Reads invoice records from Google Sheets, prepares the WhatsApp reminders, and sends them to customers with overdue invoices.\n\nBoth parts are built but not switched on yet.",
+      "say": [],
+      "intent_type": "information",
+      "app_summary": {
+        "id": "papp_01M1J9BQBZA9Z27XV539WYYS9T",
+        "name": "Interview Slot Offers on WhatsApp",
+        "description": "",
+        "status": "draft",
+        "spec": {}
+      },
+      "card": null,
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 3857,
+      "tokens_out": 148
+    }
+  ],
+  "db_after": {
+    "apps": [
+      {
+        "id": "papp_01M1J9BQBZA9Z27XV539WYYS9T",
+        "name": "Interview Slot Offers on WhatsApp",
+        "status": "draft"
+      }
+    ],
+    "sections": [
+      {
+        "id": "pasec_01M1J9E68GH7JVNQBA7M6XT4BK",
+        "name": "Chase overdue invoices on WhatsApp",
+        "workflow_id": "wf_01M1J9E50C0QYT5J8KXFSNADTE",
+        "design_status": "unpublished",
+        "app_id": "papp_01M1J9BQBZA9Z27XV539WYYS9T"
+      },
+      {
+        "id": "pasec_01M1J9BQBZY0F23ZAFYMXJP8R8",
+        "name": "Interview Slot Offers on WhatsApp",
+        "workflow_id": "wf_01M1J9BQAY2P03XXM6XGA6YKB2",
+        "design_status": "unpublished",
+        "app_id": "papp_01M1J9BQBZA9Z27XV539WYYS9T"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "wf_01M1J9BQAY2P03XXM6XGA6YKB2",
+        "name": "Interview Slot Offers on WhatsApp",
+        "kind": "workflow",
+        "status": "draft"
+      },
+      {
+        "id": "wf_01M1J9E50C0QYT5J8KXFSNADTE",
+        "name": "Chase overdue invoices on WhatsApp",
+        "kind": "workflow",
+        "status": "draft"
+      }
+    ]
+  },
+  "notes": [
+    "first card: True target={'kind': 'workflow', 'id': None}",
+    "apps: 1, sections: 2, workflows: 2",
+    "intents: ['', '', 'workflow_authoring', '', '', 'information']"
+  ]
+}

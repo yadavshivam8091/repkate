@@ -1,0 +1,186 @@
+{
+  "provider": "chargebee",
+  "display_name": "Chargebee",
+  "provider_description": "Subscription billing and revenue operations platform for managing customers and subscriptions.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "site",
+          "label": "Site",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Chargebee is a Payments platform. Subscription billing and revenue operations platform for managing customers and subscriptions. This connector enables you to integrate Chargebee into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.chargebee.cancel_subscription",
+  "version": "1",
+  "action": "cancel_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Cancel a Chargebee subscription immediately, at end of term, or on a specific date.",
+  "tags": [
+    "accounting",
+    "payment_processing",
+    "chargebee"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subscription_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subscription ID"
+      },
+      "cancel_option": {
+        "type": "string",
+        "enum": [
+          "immediately",
+          "end_of_term",
+          "specific_date",
+          "end_of_billing_term"
+        ],
+        "description": "When to cancel the subscription. Not applicable when the subscription has a contract term — use Contract Term Cancel Option instead."
+      },
+      "cancel_at": {
+        "type": "number",
+        "description": "UTC timestamp in seconds for when to cancel. Required when Cancel Option is \"Specific Date\"."
+      },
+      "cancel_reason_code": {
+        "type": "string",
+        "description": "Reason code from Settings > Configure Chargebee > Reason Codes > Subscriptions > Subscription Cancellation. Case-sensitive."
+      },
+      "credit_option_for_current_term_charges": {
+        "type": "string",
+        "enum": [
+          "none",
+          "prorate",
+          "full"
+        ],
+        "description": "How to handle credits for current term charges when canceling immediately."
+      },
+      "unbilled_charges_option": {
+        "type": "string",
+        "enum": [
+          "invoice",
+          "delete"
+        ],
+        "description": "How to handle unbilled charges when canceling immediately."
+      },
+      "contract_term_cancel_option": {
+        "type": "string",
+        "enum": [
+          "terminate_immediately",
+          "end_of_contract_term",
+          "specific_date",
+          "end_of_subscription_billing_term"
+        ],
+        "description": "Required when the subscription has a contract term. Determines when to cancel the subscription and contract term."
+      },
+      "account_receivables_handling": {
+        "type": "string",
+        "enum": [
+          "no_action",
+          "schedule_payment_collection",
+          "write_off"
+        ],
+        "description": "How to handle past due invoices when canceling immediately."
+      },
+      "refundable_credits_handling": {
+        "type": "string",
+        "enum": [
+          "no_action",
+          "schedule_refund"
+        ],
+        "description": "How to handle refundable credits when canceling immediately."
+      },
+      "invoice_date": {
+        "type": "number",
+        "description": "Document date displayed on the invoice PDF. Defaults to the current date. Provide to backdate the invoice."
+      },
+      "decommissioned": {
+        "type": "boolean",
+        "description": "When true, all subscription operations will be disabled except deletion. This is irreversible."
+      },
+      "termination_fee_item_price_id": {
+        "type": "string",
+        "description": "The unique ID of the charge item price representing the termination fee. Used only when the subscription has a contract term."
+      },
+      "termination_fee_quantity": {
+        "type": "number",
+        "description": "Quantity for the termination fee. Applicable only for quantity-based item prices."
+      },
+      "termination_fee_unit_price": {
+        "type": "number",
+        "description": "The termination fee in cents. For quantity-based items, this is the fee per unit."
+      },
+      "termination_fee_service_period_days": {
+        "type": "number",
+        "description": "Service period of the termination fee in days, starting from the current date."
+      }
+    },
+    "required": [
+      "subscription_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chargebee",
+    "action": "cancel_subscription",
+    "input_map": {
+      "subscription_id": "subscription_id",
+      "cancel_option": "cancel_option",
+      "cancel_at": "cancel_at",
+      "cancel_reason_code": "cancel_reason_code",
+      "credit_option_for_current_term_charges": "credit_option_for_current_term_charges",
+      "unbilled_charges_option": "unbilled_charges_option",
+      "contract_term_cancel_option": "contract_term_cancel_option",
+      "account_receivables_handling": "account_receivables_handling",
+      "refundable_credits_handling": "refundable_credits_handling",
+      "invoice_date": "invoice_date",
+      "decommissioned": "decommissioned",
+      "termination_fee_item_price_id": "termination_fee_item_price_id",
+      "termination_fee_quantity": "termination_fee_quantity",
+      "termination_fee_unit_price": "termination_fee_unit_price",
+      "termination_fee_service_period_days": "termination_fee_service_period_days"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

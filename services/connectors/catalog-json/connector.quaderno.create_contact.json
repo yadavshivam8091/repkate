@@ -1,0 +1,191 @@
+{
+  "provider": "quaderno",
+  "display_name": "Quaderno",
+  "provider_description": "Quaderno is a tax software that handles sales tax, VAT, and GST for your online business. Automatically calculates tax, sends receipts and invoices, and provides instant multi-channel tax reports for your sales around the world.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_name",
+          "label": "Account Name",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Quaderno is a Payments platform. Quaderno is a tax software that handles sales tax, VAT, and GST for your online business. Automatically calculates tax, sends receipts and invoices, and provides instant multi-channel tax reports for your sales around the world. This connector enables you to integrate Quaderno into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.quaderno.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact in Quaderno (customer or vendor)",
+  "tags": [
+    "commerce",
+    "quaderno"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The contact's first name (required for person contacts)"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "The contact's last name (optional)"
+      },
+      "email": {
+        "type": "string",
+        "description": "The contact's email address"
+      },
+      "full_name": {
+        "type": "string",
+        "description": "The contact's full name"
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "person",
+          "company"
+        ],
+        "description": "The type of contact"
+      },
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "2-letter ISO country code (e.g., US, GB)"
+      },
+      "city": {
+        "type": "string",
+        "description": "City/District/Suburb/Town/Village"
+      },
+      "postal_code": {
+        "type": "string",
+        "description": "ZIP or postal code"
+      },
+      "region": {
+        "type": "string",
+        "description": "State/Province/Region"
+      },
+      "street_line1": {
+        "type": "string",
+        "description": "Street address or PO Box"
+      },
+      "street_line2": {
+        "type": "string",
+        "description": "Apartment/Suite/Unit/Building"
+      },
+      "tax_id": {
+        "type": "string",
+        "description": "Tax identification number (VAT, ABN, etc.)"
+      },
+      "tax_status": {
+        "type": "string",
+        "enum": [
+          "taxable",
+          "exempt",
+          "reverse"
+        ],
+        "description": "Tax status of the contact"
+      },
+      "language": {
+        "type": "string",
+        "description": "2-letter ISO language code (e.g., EN, FR, ES)"
+      },
+      "phone": {
+        "type": "string",
+        "description": "The contact's phone number"
+      },
+      "website": {
+        "type": "string",
+        "description": "The contact's website URL"
+      },
+      "discount": {
+        "type": "number",
+        "description": "Default discount for this contact (as a percentage)"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Internal notes about the contact"
+      },
+      "processor_id": {
+        "type": "string",
+        "description": "The ID assigned by an external payment processor (e.g., Stripe customer ID)"
+      },
+      "processor": {
+        "type": "string",
+        "description": "The external platform where the contact was imported from (e.g., stripe)"
+      }
+    },
+    "required": [
+      "first_name",
+      "country"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quaderno",
+    "action": "createContact",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "email": "email",
+      "full_name": "fullName",
+      "kind": "kind",
+      "country": "country",
+      "city": "city",
+      "postal_code": "postalCode",
+      "region": "region",
+      "street_line1": "streetLine1",
+      "street_line2": "streetLine2",
+      "tax_id": "taxId",
+      "tax_status": "taxStatus",
+      "language": "language",
+      "phone": "phone",
+      "website": "website",
+      "discount": "discount",
+      "notes": "notes",
+      "processor_id": "processorId",
+      "processor": "processor"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,112 @@
+{
+  "provider": "clicksend",
+  "display_name": "ClickSend SMS",
+  "provider_description": "Cloud-based messaging platform for sending SMS, MMS, voice, email, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "ClickSend SMS is a SMS & Telephony platform. Cloud-based messaging platform for sending SMS, MMS, voice, email, and more. This connector enables you to integrate ClickSend SMS into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.clicksend.send_mms",
+  "version": "1",
+  "action": "send_mms",
+  "type": "action",
+  "category": "connector",
+  "description": "Send one or more MMS messages.",
+  "tags": [
+    "communication",
+    "clicksend"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number (with country code, e.g., +1234567890)"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body of the message to send"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "from": {
+        "description": "From"
+      },
+      "media_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the media file to send (image, video, etc.)"
+      }
+    },
+    "required": [
+      "to",
+      "body",
+      "subject",
+      "from",
+      "media_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clicksend",
+    "action": "send_mms",
+    "input_map": {
+      "to": "to",
+      "body": "body",
+      "subject": "subject",
+      "from": "from",
+      "media_url": "media_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

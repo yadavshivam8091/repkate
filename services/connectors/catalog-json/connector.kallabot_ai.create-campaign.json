@@ -1,0 +1,121 @@
+{
+  "provider": "kallabot_ai",
+  "display_name": "Kallabot",
+  "provider_description": "AI-powered voice agents and conversational interfaces.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Kallabot is a AI / ML platform. AI-powered voice agents and conversational interfaces. This connector enables you to integrate Kallabot into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.kallabot_ai.create-campaign",
+  "version": "1",
+  "action": "create-campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new outbound calling campaign.",
+  "tags": [
+    "artificial_intelligence",
+    "kallabot_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the campaign."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description of the campaign (optional)."
+      },
+      "agent_id": {
+        "description": "Select the AI agent to use for the campaign."
+      },
+      "list_id": {
+        "description": "Select the contact list for the campaign."
+      },
+      "sender_phone_numbers": {
+        "type": "array",
+        "items": {},
+        "description": "Select phone numbers to use for making calls."
+      },
+      "delay_between_calls": {
+        "type": "number",
+        "description": "Time to wait between calls in seconds."
+      },
+      "scheduled_time": {
+        "type": "string",
+        "description": "When to start the campaign (format: YYYY-MM-DDTHH:MM:SS) ISO 8601."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "Timezone for the scheduled time (e.g., America/New_York)."
+      },
+      "rotate_numbers_after": {
+        "type": "number",
+        "description": "Number of contacts to call before rotating to the next phone number."
+      }
+    },
+    "required": [
+      "name",
+      "agent_id",
+      "list_id",
+      "sender_phone_numbers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kallabot_ai",
+    "action": "create-campaign",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "agent_id": "agent_id",
+      "list_id": "list_id",
+      "sender_phone_numbers": "sender_phone_numbers",
+      "delay_between_calls": "delay_between_calls",
+      "scheduled_time": "scheduled_time",
+      "timezone": "timezone",
+      "rotate_numbers_after": "rotate_numbers_after"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

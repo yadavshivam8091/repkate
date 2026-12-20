@@ -1,0 +1,106 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_create_project",
+  "version": "1",
+  "action": "xero_create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new project for a contact.",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "contact_id": {
+        "description": "Select a contact"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Project Name"
+      },
+      "deadline_utc": {
+        "type": "string",
+        "description": "Example: 2017-04-23T18:25:43.511Z"
+      },
+      "estimate_amount": {
+        "type": "number",
+        "description": "Estimate Amount"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "contact_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_create_project",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "contact_id": "contact_id",
+      "name": "name",
+      "deadline_utc": "deadline_utc",
+      "estimate_amount": "estimate_amount"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

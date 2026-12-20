@@ -1,0 +1,93 @@
+{
+  "provider": "omni_co",
+  "display_name": "Omni",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "omni_api_key",
+          "label": "Omni API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "omni_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Omni is a HR & Recruiting platform. This connector enables you to integrate Omni into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.omni_co.move_document",
+  "version": "1",
+  "action": "move_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Moves a document to a new folder or to the root level",
+  "tags": [
+    "business_intelligence",
+    "omni_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "identifier": {
+        "description": "Select the document"
+      },
+      "folder_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The path of the destination folder. Use null to move the document to the root level (no folder)"
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "organization",
+          "restricted"
+        ],
+        "description": "Optional sharing scope for the document. If not provided, the scope will be computed"
+      }
+    },
+    "required": [
+      "identifier",
+      "folder_path"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omni_co",
+    "action": "moveDocument",
+    "input_map": {
+      "identifier": "identifier",
+      "folder_path": "folderPath",
+      "scope": "scope"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

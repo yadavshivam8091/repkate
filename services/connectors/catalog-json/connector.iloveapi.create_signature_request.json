@@ -1,0 +1,249 @@
+{
+  "provider": "iloveapi",
+  "display_name": "iLoveAPI",
+  "provider_description": "Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_public_key",
+          "label": "Project Public Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_public_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "iLoveAPI is a Documents & E-Sign platform. Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign. This connector enables you to integrate iLoveAPI into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.iloveapi.create_signature_request",
+  "version": "1",
+  "action": "create_signature_request",
+  "type": "action",
+  "category": "connector",
+  "description": "Send one or more PDF documents for electronic signature, with custom signers and signature placeholders.",
+  "tags": [
+    "content_and_files",
+    "iloveapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Documents to send for signature."
+      },
+      "signers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name"
+            },
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email"
+            },
+            "phone": {
+              "type": "string",
+              "description": "International format including country code, e.g. +14155550100."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "signer",
+                "validator",
+                "viewer"
+              ],
+              "description": "Role"
+            },
+            "force_signature_type": {
+              "type": "string",
+              "enum": [
+                "all",
+                "text",
+                "sign",
+                "image"
+              ],
+              "description": "Force Signature Type"
+            },
+            "access_code": {
+              "type": "string",
+              "description": "Extra code the signer must enter before opening the document."
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ]
+        },
+        "description": "People who will receive the document."
+      },
+      "elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "signer_email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email matching one of the signers above."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "signature",
+                "initials",
+                "date",
+                "text",
+                "input"
+              ],
+              "description": "Element Type"
+            },
+            "position": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Either a gravity keyword like \"bottom right\" or coordinates \"X Y\" (PDF origin is bottom-left; use negative Y to measure from top)."
+            },
+            "pages": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Pages to drop this element on, e.g. \"1\" or \"1-3\" or \"all\"."
+            },
+            "size": {
+              "type": "number",
+              "description": "Font size or element height. Defaults to 14 for text, 50 for signature."
+            },
+            "content": {
+              "type": "string",
+              "description": "Static text (for type \"text\") or default value (for \"input\" / \"date\")."
+            },
+            "color": {
+              "type": "string",
+              "description": "Hex color for text elements, e.g. #000000."
+            }
+          },
+          "required": [
+            "signer_email"
+          ]
+        },
+        "description": "Placeholders to drop on each PDF page. Match them to signers by email. If empty, iLovePDF will let signers place fields freely."
+      },
+      "brand_name": {
+        "type": "string",
+        "description": "Sender name shown in the email and signing page."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en-US",
+          "es",
+          "fr",
+          "de",
+          "it",
+          "pt",
+          "ca",
+          "nl"
+        ],
+        "description": "Language"
+      },
+      "subject_signer": {
+        "type": "string",
+        "description": "Subject line for the signature invitation email."
+      },
+      "message_signer": {
+        "type": "string",
+        "description": "Body for the signature invitation email."
+      },
+      "expiration_days": {
+        "type": "number",
+        "description": "Days until the request expires. 1 to 130. Default 120."
+      },
+      "lock_order": {
+        "type": "boolean",
+        "description": "When enabled, signers receive the document one at a time in the listed order."
+      },
+      "signer_reminders": {
+        "type": "boolean",
+        "description": "Send reminder emails to signers who have not yet signed."
+      },
+      "signer_reminder_days_cycle": {
+        "type": "number",
+        "description": "Days between auto-reminders. Default 1."
+      },
+      "certified": {
+        "type": "boolean",
+        "description": "Apply a certified-signature seal to the final PDF."
+      }
+    },
+    "required": [
+      "files",
+      "signers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "iloveapi",
+    "action": "create_signature_request",
+    "input_map": {
+      "files": "files",
+      "signers": "signers",
+      "elements": "elements",
+      "brand_name": "brand_name",
+      "language": "language",
+      "subject_signer": "subject_signer",
+      "message_signer": "message_signer",
+      "expiration_days": "expiration_days",
+      "lock_order": "lock_order",
+      "signer_reminders": "signer_reminders",
+      "signer_reminder_days_cycle": "signer_reminder_days_cycle",
+      "certified": "certified"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_contract_renewal_reminders",
+  "version": "1.2.0",
+  "name": "Google Calendar Contract Expiry Watch",
+  "inputs": [
+    {
+      "name": "contract_calendar_id",
+      "type": "string",
+      "required": true,
+      "label": "Calendar holding your contract end dates",
+      "description": "The shared calendar where each contract's end date is put in as an event. The event title is used as the contract name."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "notify_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who handles contracts",
+      "description": "WhatsApp number of whoever decides whether a contract is renewed."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_monday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_events",
+      "capabilityRef": "connector.google_calendar.google_calendar_list_events",
+      "name": "Google Calendar · Read the contract end dates",
+      "purpose": "Picks up every contract end date somebody has put in the shared calendar, which for most small businesses is the only place they are written down.",
+      "input": {
+        "calendar_id": "{{$.inputs.contract_calendar_id}}",
+        "single_events": true
+      },
+      "next": "s_soon",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_soon",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which contracts run out in the next 60 days",
+      "purpose": "Narrows a year of calendar entries down to the ones you can still do something about, soonest first.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $horizon := 60;\n  $rows := $type(events) = 'array' ? events : [];\n  $near := $append([], $map($rows, function($e) {(\n    $s := $exists($e.startDateTime) ? $trim($string($e.startDateTime)) : '';\n    $days := $s = '' ? 99999 : $floor(($toMillis($s) - $today) / 86400000);\n    $days >= 0 and $days <= $horizon\n      ? {\n          'contract': $string($exists($e.summary) ? $e.summary : 'untitled contract'),\n          'ends_on': $substring($s, 0, 10),\n          'days_left': $days,\n          'link': $string($exists($e.htmlLink) ? $e.htmlLink : '')\n        }\n      : undefined\n  )}));\n  $sort($near, function($a, $b) { $a.days_left > $b.days_left })\n)",
+        "data": {
+          "events": "{{$.steps.s_events.output.items}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything running out soon?",
+      "purpose": "Stays quiet in the weeks nothing is close to ending, so a message always means a decision is waiting.",
+      "input": {
+        "left": "{{$.steps.s_soon.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which renewals need deciding first",
+      "purpose": "Puts the contracts in the order they actually need attention, instead of handing over a raw calendar dump. The count and the days left are worked out from the dates themselves, so nothing in the message can drift from the calendar.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $when := function($d) {(\n    $s := $trim($string($exists($d) ? $d : ''));\n    $contains($s, /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) ? $fromMillis($toMillis($s), '[D1] [MNn,3-3] [Y0001]') : $s\n  )};\n  $line := function($r) {(\n    $d := $number($exists($r.days_left) ? $r.days_left : 0);\n    $dt := $when($r.ends_on);\n    '- ' & $trim($string($exists($r.contract) ? $r.contract : 'untitled contract'))\n      & ($dt = '' ? '' : ' — ends ' & $dt) & ', '\n      & ($d = 0 ? 'that is today' : ($d = 1 ? '1 day left' : $string($d) & ' days left'))\n  )};\n  $byDate := function($x, $y) { $x.days_left > $y.days_left };\n  $soon := $sort($append([], $filter($rows, function($r) { $number($exists($r.days_left) ? $r.days_left : 0) < 14 })), $byDate);\n  $later := $sort($append([], $filter($rows, function($r) { $number($exists($r.days_left) ? $r.days_left : 0) >= 14 })), $byDate);\n  $f := $count($soon);\n  $show := function($items) {(\n    $arr := $append([], $items);\n    $join($map($arr[[0..4]], $line), '\\n')\n      & ($count($arr) > 5 ? '\\n- and ' & $string($count($arr) - 5) & ' more' : '')\n  )};\n  $soonBlock := $f = 0 ? '' :\n    '\\n\\n' & ($f = 1 ? 'This one needs settling this week:' : 'These need settling this week:') & '\\n' & $show($soon);\n  $laterBlock := $count($later) = 0 ? '' :\n    '\\n\\n' & ($f = 0 ? 'In the order they end:' : 'After that, in the order they end:') & '\\n' & $show($later);\n  {\n    \"summary\": $n = 0\n      ? 'No contract ends in the next 60 days.'\n      : ($n = 1 ? '1 contract ends' : $string($n) & ' contracts end') & ' in the next 60 days'\n        & ($f = 0\n            ? ($n = 1 ? ', with more than a fortnight to go.' : ', none of them inside a fortnight.')\n            : ', ' & ($n = 1 ? 'and it has' : ($f = 1 ? 'and one of them has' : 'and ' & $string($f) & ' of them have')) & ' less than a fortnight left.')\n        & $soonBlock & $laterBlock,\n    \"flagged_count\": $f,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_soon.output.result}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the week's expiring contracts",
+      "purpose": "You hear about a contract while you can still renegotiate it, rather than after it has quietly lapsed or rolled over.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.notify_whatsapp}}",
+        "text": "Contracts ending in the next 60 days.\n\n{{$.steps.s_brief.output.summary}}\n\nWorth settling now whether each one is renewed, renegotiated or allowed to end. Once the date passes you have lost the leverage."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "expiring": "{{$.steps.s_soon.output.result}}"
+  }
+}

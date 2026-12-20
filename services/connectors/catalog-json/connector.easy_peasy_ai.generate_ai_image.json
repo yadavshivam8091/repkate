@@ -1,0 +1,123 @@
+{
+  "provider": "easy_peasy_ai",
+  "display_name": "Easy-Peasy.AI",
+  "provider_description": "Create professional-quality music in any genre with just a text prompt. From hip-hop to classical, our AI generates custom tracks for your projects in seconds.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Easy-Peasy.AI is a Project Management platform. Create professional-quality music in any genre with just a text prompt. From hip-hop to classical, our AI generates custom tracks for your projects in seconds. This connector enables you to integrate Easy-Peasy.AI into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.easy_peasy_ai.generate_ai_image",
+  "version": "1",
+  "action": "generate_ai_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate AI images based on text prompts using various models and styles",
+  "tags": [
+    "artificial_intelligence",
+    "easy_peasy_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Description of the image you want to generate"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "DALL-E 3",
+          "DALL-E 2",
+          "Midjourney",
+          "Stable Diffusion"
+        ],
+        "description": "AI model to use for image generation"
+      },
+      "style": {
+        "type": "string",
+        "description": "Art style or aesthetic for the generated image (e.g., \"oil painting\", \"watercolor\", \"cyberpunk\")"
+      },
+      "artist": {
+        "type": "string",
+        "description": "Art style inspired by a specific artist (e.g., \"Van Gogh\", \"Picasso\")"
+      },
+      "dimensions": {
+        "type": "string",
+        "enum": [
+          "1024x1024",
+          "1024x1792",
+          "1792x1024",
+          "512x512",
+          "256x256"
+        ],
+        "description": "Image dimensions/aspect ratio"
+      },
+      "use_hd": {
+        "type": "boolean",
+        "description": "Generate image in HD quality (may incur higher costs)"
+      },
+      "image": {
+        "type": "string",
+        "description": "Optional URL to a reference image for style consistency"
+      }
+    },
+    "required": [
+      "prompt",
+      "model"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "easy_peasy_ai",
+    "action": "generateAiImage",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "style": "style",
+      "artist": "artist",
+      "dimensions": "dimensions",
+      "use_hd": "useHD",
+      "image": "image"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

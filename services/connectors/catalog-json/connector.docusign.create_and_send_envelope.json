@@ -1,0 +1,209 @@
+{
+  "provider": "docusign",
+  "display_name": "Docusign",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Integration key / Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "RSA private key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "impersonated_user_id",
+          "label": "Impersonated user ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "scopes",
+          "label": "scopes",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Docusign is a Documents & E-Sign platform. This connector enables you to integrate Docusign into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.docusign.create_and_send_envelope",
+  "version": "1",
+  "action": "create_and_send_envelope",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a document and send it to one or more people to sign via DocuSign.",
+  "tags": [
+    "docusign"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Account ID"
+      },
+      "email_subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject line of the email sent to all recipients."
+      },
+      "email_blurb": {
+        "type": "string",
+        "description": "Optional message body included in the signing request email."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "created"
+        ],
+        "description": "Action"
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "PDF or other supported document to upload."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Display name shown to signers."
+            },
+            "fileExtension": {
+              "type": "string",
+              "description": "Extension without dot, e.g. pdf, docx."
+            }
+          },
+          "required": [
+            "file",
+            "name"
+          ]
+        },
+        "description": "Documents to include in the envelope."
+      },
+      "signers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name"
+            },
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email"
+            },
+            "routingOrder": {
+              "type": "number",
+              "description": "Order in which this signer receives the envelope. Lower numbers go first."
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ]
+        },
+        "description": "Recipients who must sign the envelope."
+      },
+      "carbon_copies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name"
+            },
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email"
+            },
+            "routingOrder": {
+              "type": "number",
+              "description": "Routing Order"
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ]
+        },
+        "description": "Recipients who receive a copy of the completed envelope but do not sign."
+      }
+    },
+    "required": [
+      "account_id",
+      "email_subject",
+      "documents",
+      "signers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "docusign",
+    "action": "createAndSendEnvelope",
+    "input_map": {
+      "account_id": "accountId",
+      "email_subject": "emailSubject",
+      "email_blurb": "emailBlurb",
+      "status": "status",
+      "documents": "documents",
+      "signers": "signers",
+      "carbon_copies": "carbonCopies"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

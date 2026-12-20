@@ -1,0 +1,184 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_person_profile",
+  "version": "1",
+  "action": "get_person_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Get structured data of a Person Profile from a professional network URL (1 credit)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "profile_url": {
+        "type": "string",
+        "description": "Professional network profile URL (e.g., https://linkedin.com/in/johnrmarty/). Provide only one of Profile URL, Twitter URL, or Facebook URL."
+      },
+      "twitter_profile_url": {
+        "type": "string",
+        "description": "Twitter/X profile URL (e.g., https://x.com/johnrmarty/). Provide only one of Profile URL, Twitter URL, or Facebook URL."
+      },
+      "facebook_profile_url": {
+        "type": "string",
+        "description": "Facebook profile URL (e.g., https://facebook.com/johnrmarty/). Provide only one of Profile URL, Twitter URL, or Facebook URL."
+      },
+      "extra": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with gender, birth date, industry, and interests (+1 credit)"
+      },
+      "github_profile_id": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with GitHub ID (+1 credit)"
+      },
+      "facebook_profile_id": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with Facebook ID (+1 credit)"
+      },
+      "twitter_profile_id": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with Twitter ID (+1 credit)"
+      },
+      "personal_contact_number": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with personal numbers (+1 credit per number)"
+      },
+      "personal_email": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Enrich with personal emails (+1 credit per email)"
+      },
+      "skills": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Include skills data (no extra credit)"
+      },
+      "inferred_salary": {
+        "type": "string",
+        "enum": [
+          "exclude",
+          "include"
+        ],
+        "description": "Include inferred salary range (+1 credit)"
+      },
+      "use_cache": {
+        "type": "string",
+        "enum": [
+          "if-present",
+          "if-recent"
+        ],
+        "description": "Control how cached data is used"
+      },
+      "fallback_to_cache": {
+        "type": "string",
+        "enum": [
+          "on-error",
+          "never"
+        ],
+        "description": "Fallback behavior if fetching a fresh profile fails"
+      },
+      "live_fetch": {
+        "type": "string",
+        "enum": [
+          "default",
+          "force"
+        ],
+        "description": "Force a fresh profile fetch (+9 credits)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_person_profile",
+    "input_map": {
+      "profile_url": "profile_url",
+      "twitter_profile_url": "twitter_profile_url",
+      "facebook_profile_url": "facebook_profile_url",
+      "extra": "extra",
+      "github_profile_id": "github_profile_id",
+      "facebook_profile_id": "facebook_profile_id",
+      "twitter_profile_id": "twitter_profile_id",
+      "personal_contact_number": "personal_contact_number",
+      "personal_email": "personal_email",
+      "skills": "skills",
+      "inferred_salary": "inferred_salary",
+      "use_cache": "use_cache",
+      "fallback_to_cache": "fallback_to_cache",
+      "live_fetch": "live_fetch"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

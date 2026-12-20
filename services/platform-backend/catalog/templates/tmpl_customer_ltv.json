@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_customer_ltv",
+  "version": "1.1.0",
+  "name": "Flipkart and Meesho Repeat Buyer Report",
+  "inputs": [
+    {
+      "name": "tracker_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Customer value tracker spreadsheet",
+      "description": "One row a month, so this month can be compared with the last six."
+    },
+    {
+      "name": "tracker_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the tracker."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "owner_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who reads the report",
+      "description": "WhatsApp number of the owner or whoever runs selling."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_meesho",
+      "capabilityRef": "connector.meesho.list_orders",
+      "name": "Meesho · Get the latest 500 orders",
+      "purpose": "Meesho order history is where repeat buying shows up first, and nobody opens that panel unless something has gone wrong.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_flipkart",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_flipkart",
+      "capabilityRef": "connector.flipkart.search_shipments",
+      "name": "Flipkart · Get the latest 500 orders",
+      "purpose": "The same buyer often orders on both marketplaces, so judging value from one of them alone undercounts your best customers.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_value",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_value",
+      "capabilityRef": "agent.report.summarise",
+      "name": "Work out who keeps buying and what they are worth",
+      "purpose": "Turns two order dumps into the only three numbers that change what you do next: how many buyers came back, what an order is worth, and which products bring them back.",
+      "input": {
+        "rows": "{{$.steps.s_meesho.output.result}}",
+        "extra": "{{$.steps.s_flipkart.output.result}}",
+        "focus": "Repeat buyers across both marketplaces. Count how many buyers ordered more than once and treat those as the flagged ones. Give the average order value, the average number of orders per repeat buyer, and roughly what a repeat buyer is worth over their life so far. Name the two or three products that bring buyers back, and say plainly whether repeat business grew or shrank against the rest of the book.",
+        "audience": "the owner of a small online selling business, who wants to know where to spend the next marketing rupee",
+        "max_length": 500
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Add this month's figures to the tracker",
+      "purpose": "One month's repeat rate means nothing on its own; the row underneath last month's is what shows whether it is going the right way.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.tracker_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.tracker_sheet_id}}",
+        "values": {
+          "orders_read": "{{$.steps.s_value.output.total_count}}",
+          "repeat_buyers": "{{$.steps.s_value.output.flagged_count}}",
+          "report": "{{$.steps.s_value.output.summary}}"
+        }
+      },
+      "next": "s_owner",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_owner",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the owner this month's report",
+      "purpose": "The report is only useful if it is read, and it gets read on the phone rather than in a spreadsheet.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.owner_whatsapp}}",
+        "text": "Repeat buyer report for the month.\n\n{{$.steps.s_value.output.summary}}\n\nOrders read: {{$.steps.s_value.output.total_count}}. Buyers who came back: {{$.steps.s_value.output.flagged_count}}.\n\nThe month-by-month figures are in your tracker sheet."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "report": "{{$.steps.s_value.output.summary}}",
+    "repeat_buyers": "{{$.steps.s_value.output.flagged_count}}",
+    "orders_read": "{{$.steps.s_value.output.total_count}}"
+  },
+  "on_failure": {
+    "strategy": "fail",
+    "notify": true
+  },
+  "requirements": [
+    {
+      "ref": "credential_ref:flipkart",
+      "kind": "credential",
+      "label": "Flipkart",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:flipkart"
+    },
+    {
+      "ref": "credential_ref:meesho",
+      "kind": "credential",
+      "label": "Meesho",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:meesho"
+    },
+    {
+      "ref": "credential_ref:google_sheets",
+      "kind": "credential",
+      "label": "Google Sheets",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:google_sheets"
+    },
+    {
+      "ref": "credential_ref:whatsapp",
+      "kind": "credential",
+      "label": "WhatsApp Business",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:whatsapp"
+    }
+  ]
+}

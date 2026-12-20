@@ -1,0 +1,89 @@
+{
+  "provider": "streak",
+  "display_name": "Streak",
+  "provider_description": "CRM built into Gmail. Manage pipelines, boxes, tasks, comments, contacts and organizations from your flows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Streak is a CRM platform. CRM built into Gmail. Manage pipelines, boxes, tasks, comments, contacts and organizations from your flows. This connector enables you to integrate Streak into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.streak.create_comment",
+  "version": "1",
+  "action": "create_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a comment to a box.",
+  "tags": [
+    "sales_and_crm",
+    "streak"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "pipeline_key": {
+        "description": "The pipeline to use. Pipelines are your workflows in Streak (e.g. Sales CRM, Hiring, Project Tracker)."
+      },
+      "box_key": {
+        "description": "The box (record) inside the selected pipeline to operate on."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The comment text to post on the box."
+      }
+    },
+    "required": [
+      "pipeline_key",
+      "box_key",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "streak",
+    "action": "create_comment",
+    "input_map": {
+      "pipeline_key": "pipelineKey",
+      "box_key": "boxKey",
+      "message": "message"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

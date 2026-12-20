@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_qr_collections_vs_books",
+  "version": "1.2.0",
+  "name": "Daily QR Collections vs Tally Books",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    },
+    {
+      "name": "tolerance",
+      "type": "number",
+      "required": true,
+      "default": 100,
+      "label": "Ignore differences under (Rs)",
+      "description": "Rounding and a late settlement are not theft. Set this just above the daily noise so you only hear about a real gap."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who reads the day-close",
+      "description": "Email address of the owner or the accounts head. They get a mail only on the mornings the two sides disagree."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_morning",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "30 7 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_collections",
+      "capabilityRef": "connector.bharatpe.list_transactions",
+      "name": "BharatPe · Read what the QR code collected",
+      "purpose": "Every UPI payment the counter actually took, read from the payment account itself rather than from the day's cash sheet.",
+      "input": {},
+      "next": "s_books",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_books",
+      "capabilityRef": "connector.tally.list_vouchers",
+      "name": "Tally · Read the receipts entered in the books",
+      "purpose": "The receipt vouchers your staff actually keyed in. What the counter took and what the books say should be the same number.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "voucher_type": "Receipt"
+      },
+      "next": "s_gap",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gap",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out the gap between the counter and the books",
+      "purpose": "A UPI narration is not a voucher number, so the honest comparison is the totals. Money collected and never entered is exactly what counter leakage looks like, and it stays under your tolerance until it does not.",
+      "input": {
+        "expression": "(\n  $txns := $type(collections) = 'array' ? collections : collections.data;\n  $collected := $sum($append([0], $map($txns, function($t) {(\n    $st := $lowercase($exists($t.status) ? $string($t.status) : \"success\");\n    ($st = \"success\" or $st = \"captured\" or $st = \"settled\")\n      ? ($exists($t.amount) ? $number($t.amount) : 0) : undefined\n  )})));\n  $booked := $sum($append([0], $map(vouchers, function($v) {(\n    $exists($v.is_cancelled) and $v.is_cancelled = true\n      ? undefined\n      : ($exists($v.amount) ? $number($v.amount) : 0)\n  )})));\n  $gap := $round($collected - $booked, 2);\n  $abs($gap) < $number(tolerance) ? [] : [{\n    \"collected\": $round($collected, 0),\n    \"entered_in_books\": $round($booked, 0),\n    \"gap\": $abs($gap),\n    \"which_way\": $gap > 0 ? \"collected at the counter but never entered in the books\"\n                          : \"entered in the books with no matching collection\"\n  }]\n)",
+        "data": {
+          "collections": "{{$.steps.s_collections.output.result}}",
+          "vouchers": "{{$.steps.s_books.output.vouchers}}",
+          "tolerance": "{{$.inputs.tolerance}}"
+        }
+      },
+      "next": "s_worth_saying",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_worth_saying",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is the gap worth explaining?",
+      "purpose": "On a clean morning the two sides agree and you should hear nothing. A day-close mail that arrives every day saying everything is fine is a day-close mail nobody opens.",
+      "input": {
+        "left": "{{$.steps.s_gap.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the day-close line",
+      "purpose": "Both totals and the difference between them, carried straight through from the count rather than restated, with one line on which way the gap runs and what to check.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $r := $n > 0 ? $rows[0] : {};\n  $short := $r.collected > $r.entered_in_books;\n  {\n    \"summary\": $n = 0\n      ? \"The counter and the books agree for the day, inside the difference you asked to ignore.\"\n      : \"The QR code collected ₹\" & $inr($r.collected)\n        & \" and the books show ₹\" & $inr($r.entered_in_books)\n        & \", a difference of ₹\" & $inr($r.gap) & \".\"\n        & \"\\n\\n\" & ($short\n            ? \"So ₹\" & $inr($r.gap) & \" came in at the counter and was never entered in the books, which is what money going missing at the counter looks like.\"\n            : \"So ₹\" & $inr($r.gap) & \" is entered with no collection behind it. That is usually a receipt keyed twice, or one keyed against the wrong day.\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_gap.output.result}}"
+        }
+      },
+      "next": "s_mail",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_mail",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email the day-close",
+      "purpose": "The same morning, while the staff who worked the counter are still reachable and the day is still explainable. A gap found at month end cannot be recovered.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Counter collections do not match the books",
+        "body_type": "plain_text",
+        "body": "{{$.steps.s_write.output.summary}}\n\nWorth checking before the day gets away: who was on the counter, whether a payment was taken on a personal UPI, and whether a receipt was entered twice.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "gap": "{{$.steps.s_gap.output.result}}"
+  }
+}

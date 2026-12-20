@@ -1,0 +1,143 @@
+{
+  "provider": "podio",
+  "display_name": "Podio",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://podio.com/oauth/authorize",
+        "token_url": "https://podio.com/oauth/token",
+        "scopes": [
+          "global:read",
+          "global:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Podio is a Project Management platform. This connector enables you to integrate Podio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.podio.update_item",
+  "version": "1",
+  "action": "update_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing record in a Podio app with specified field values. Only provided fields will be updated.",
+  "tags": [
+    "podio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "app_id": {
+        "description": "Select a Podio app"
+      },
+      "item_id": {
+        "description": "Select a Podio item"
+      },
+      "app_fields": {
+        "description": "Configure values for the fields you want to update in the selected app"
+      },
+      "revision": {
+        "type": "number",
+        "description": "The revision of the item that is being updated. Optional for conflict detection."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "The new external_id of the item"
+      },
+      "legacy_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Manual field configuration using field_id or external_id as keys. Use this for advanced scenarios or when dynamic fields are not sufficient."
+      },
+      "file_ids": {
+        "type": "array",
+        "items": {},
+        "description": "The list of attachments"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "The list of tags"
+      },
+      "reminder": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional reminder on this item. Format: {\"remind_delta\": minutes_before_due_date}"
+      },
+      "recurrence": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The recurrence for the task, if any. Format: {\"name\": \"weekly|monthly|yearly\", \"config\": {...}, \"step\": 1, \"until\": \"date\"}"
+      },
+      "linked_account_id": {
+        "type": "number",
+        "description": "The linked account to use for meetings"
+      },
+      "ref": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The reference of the item. Format: {\"type\": \"reference_type\", \"id\": reference_id}"
+      },
+      "hook": {
+        "type": "boolean",
+        "description": "If false, webhooks and integrations will not be triggered for this operation"
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "If true, notifications will not be triggered and the object will not appear in activity streams"
+      }
+    },
+    "required": [
+      "app_id",
+      "item_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "podio",
+    "action": "update_item",
+    "input_map": {
+      "app_id": "appId",
+      "item_id": "itemId",
+      "app_fields": "appFields",
+      "revision": "revision",
+      "external_id": "externalId",
+      "legacy_fields": "legacyFields",
+      "file_ids": "fileIds",
+      "tags": "tags",
+      "reminder": "reminder",
+      "recurrence": "recurrence",
+      "linked_account_id": "linkedAccountId",
+      "ref": "ref",
+      "hook": "hook",
+      "silent": "silent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

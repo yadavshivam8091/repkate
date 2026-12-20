@@ -1,0 +1,94 @@
+{
+  "provider": "saastic",
+  "display_name": "Saastic",
+  "provider_description": "Revenue and churn analytics for Stripe",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Api Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Saastic is a Payments platform. Revenue and churn analytics for Stripe. This connector enables you to integrate Saastic into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.saastic.create_charge",
+  "version": "1",
+  "action": "create_charge",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a customer charge.",
+  "tags": [
+    "marketing",
+    "saastic"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The customer's email address."
+      },
+      "amount": {
+        "type": "number",
+        "description": "The amount charged in the smallest currency unit."
+      },
+      "currency": {
+        "type": "string",
+        "description": "The ISO currency code."
+      },
+      "charged_at": {
+        "type": "string",
+        "description": "The date the customer was charged."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "saastic",
+    "action": "create_charge",
+    "input_map": {
+      "email": "email",
+      "amount": "amount",
+      "currency": "currency",
+      "charged_at": "charged_at"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_milestone_demand_and_interest",
+  "version": "1.2.0",
+  "name": "Flat Buyer Milestone Demands with Delay Interest",
+  "inputs": [
+    {
+      "name": "unit_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Unit collection schedule",
+      "description": "Needs columns: unit, buyer, buyer_phone, milestone, amount_due, due_date, status. Mark a row paid and it stops being demanded."
+    },
+    {
+      "name": "unit_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the collection schedule."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "buyer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Buyer demand message",
+      "description": "Your approved WhatsApp message with five blanks in it: unit, milestone, amount, due, interest."
+    },
+    {
+      "name": "lead_days",
+      "type": "number",
+      "required": false,
+      "label": "Raise the demand this many days ahead",
+      "description": "Long enough for a buyer to arrange the funds without feeling rushed.",
+      "default": 15
+    },
+    {
+      "name": "interest_pct",
+      "type": "number",
+      "required": false,
+      "label": "Delay interest, percent a year",
+      "description": "The rate your agreement already states. Working it out per buyer is what makes it chargeable rather than theoretical.",
+      "default": 12
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_units",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your unit collection schedule",
+      "purpose": "Reads the milestone, the amount and the due date against every unit — the schedule that pays for the construction itself.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.unit_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.unit_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which demands fall due and the interest on the late ones",
+      "purpose": "Picks out the milestones coming up shortly and the ones already past their date, and works out the delay interest owed on each late one at your agreed rate.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $lead := $exists(lead_days) ? $number(lead_days) : 15;\n  $rate := $exists(interest_pct) ? $number(interest_pct) : 12;\n  $rows := $append([], $map($type(units) = 'array' ? units : [], function($row) {\n    $exists($row.values) ? $row.values : $row\n  }));\n  $demands := $append([], $map($rows, function($u) {(\n    $dueDate := $exists($u.due_date) ? $trim($string($u.due_date)) : '';\n    $daysTo := $dueDate = '' ? 99999 : $floor(($toMillis($dueDate) - $today) / 86400000);\n    $status := $lowercase($string($exists($u.status) ? $u.status : 'due'));\n    $amount := $exists($u.amount_due) ? $number($u.amount_due) : 0;\n    $late := $daysTo < 0 ? $abs($daysTo) : 0;\n    $interest := $round($amount * $rate / 100 * $late / 365, 0);\n    $phone := $trim($string($exists($u.buyer_phone) ? $u.buyer_phone : ''));\n    $unit := $string($exists($u.unit) ? $u.unit : '');\n    $milestone := $string($exists($u.milestone) ? $u.milestone : '');\n    $status != 'paid' and $amount > 0 and $phone != '' and $daysTo <= $lead\n      ? {\n          'to': $phone,\n          'fields': {\n            'unit': $unit,\n            'milestone': $milestone,\n            'amount': $string($amount),\n            'due': $dueDate,\n            'interest': $string($interest)\n          },\n          'unit': $unit,\n          'buyer': $string($exists($u.buyer) ? $u.buyer : ''),\n          'milestone': $milestone,\n          'amount_due': $amount,\n          'due_date': $dueDate,\n          'days_late': $late,\n          'delay_interest': $interest\n        }\n      : undefined\n  )}));\n  $sort($demands, function($a, $b) { $a.days_late < $b.days_late })\n)",
+        "data": {
+          "units": "{{$.steps.s_units.output.rows}}",
+          "lead_days": "{{$.inputs.lead_days}}",
+          "interest_pct": "{{$.inputs.interest_pct}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything due?",
+      "purpose": "Stays quiet on the mornings the schedule is clear, so being asked to approve always means a collection is genuinely coming up.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put today's demand figures together",
+      "purpose": "How much is being called for and how much of it is already late, added up unit by unit with the interest each late one has run up, so the figures you approve are the figures the buyers will be sent.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $due := function($r) { $exists($r.amount_due) ? $number($r.amount_due) : 0 };\n  $int := function($r) { $exists($r.delay_interest) ? $number($r.delay_interest) : 0 };\n  $asked := $sum($append([0], $map($rows, $due)));\n  $late := $append([], $rows[$number(days_late) > 0]);\n  $l := $count($late);\n  $lateRs := $sum($append([0], $map($late, $due)));\n  $interest := $sum($append([0], $map($late, $int)));\n  $ordered := $sort($late, function($a, $b) { $number($a.days_late) < $number($b.days_late) });\n  $lines := $join($map($ordered[[0..4]], function($u) {(\n    $who := $string($u.buyer) != \"\" ? $string($u.buyer) : \"buyer not named\";\n    $d := $number($u.days_late);\n    \"- Unit \" & $string($u.unit) & \", \" & $who & \" — \" & $string($d)\n      & ($d = 1 ? \" day late, ₹\" : \" days late, ₹\") & $inr($due($u)) & \" due plus ₹\"\n      & $inr($int($u)) & \" interest (\" & $string($u.milestone) & \")\"\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No milestone payment falls due today.\"\n      : ($n = 1 ? \"1 demand is ready to go out\" : $string($n) & \" demands are ready to go out\")\n        & \", ₹\" & $inr($asked) & \" called for in all.\"\n        & \"\\n\" & ($l = 0\n            ? ($n = 1 ? \"It is not past its due date, so no delay interest applies.\"\n                      : \"None of them is past its due date, so no delay interest applies.\")\n            : ($n = 1 ? \"It is already past its due date\"\n                      : ($l = 1 ? \"1 of them is already past its due date\" : $string($l) & \" of them are already past their due date\"))\n              & \", ₹\" & $inr($lateRs) & \" overdue with ₹\" & $inr($interest) & \" of delay interest run up.\")\n        & ($l = 0 ? \"\" : \"\\n\\nLongest overdue first:\\n\" & $lines),\n    \"flagged_count\": $l,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's demand letters",
+      "purpose": "A demand with interest on it is a hard thing to take back, so you see every unit and every figure before any of it reaches a buyer.",
+      "input": {
+        "title": "Send today's milestone demands to buyers?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each of these buyers gets a WhatsApp demand naming their own unit, the milestone reached, the amount and the delay interest running on it. Hold it and nothing is sent — the same units come up again tomorrow morning.",
+        "context": {
+          "demands_ready": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each buyer their demand",
+      "purpose": "Each buyer sees their own unit, their own milestone, the amount and the interest already running, which is what gets construction-linked money in on the date it was promised.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.buyer_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "demands_ready": "{{$.steps.s_due.output.result}}"
+  }
+}

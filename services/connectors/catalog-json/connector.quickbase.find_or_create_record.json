@@ -1,0 +1,100 @@
+{
+  "provider": "quickbase",
+  "display_name": "Quickbase",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "realm_hostname",
+          "label": "Realm Hostname",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_token",
+          "label": "User Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "realm_hostname"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Quickbase is a Project Management platform. This connector enables you to integrate Quickbase into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.quickbase.find_or_create_record",
+  "version": "1",
+  "action": "find_or_create_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Find an existing record or create a new one if not found",
+  "tags": [
+    "productivity",
+    "quickbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "app_id": {
+        "description": "Select the Quickbase app"
+      },
+      "table_id": {
+        "description": "Select the table"
+      },
+      "merge_field": {
+        "description": "Field to use for matching existing records (for upsert operations)"
+      },
+      "fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Map the fields to update. Use field names or field IDs."
+      }
+    },
+    "required": [
+      "app_id",
+      "table_id",
+      "merge_field",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickbase",
+    "action": "find_or_create_record",
+    "input_map": {
+      "app_id": "appId",
+      "table_id": "tableId",
+      "merge_field": "mergeField",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

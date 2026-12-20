@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_inbox_triage_to_records",
+  "version": "1.1.0",
+  "name": "WhatsApp and Gmail Triage to Your Work List",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number messages come to",
+      "description": "Your operations number. Handovers are sent from the same number."
+    },
+    {
+      "name": "work_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Operations spreadsheet",
+      "description": "One file with two tabs: the work list, and the table of who handles what."
+    },
+    {
+      "name": "work_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Work list tab",
+      "description": "One row per message that turned out to be real work, with what kind it is and who owns it."
+    },
+    {
+      "name": "routing_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Who handles what tab",
+      "description": "Needs columns for the kind of request, the owner's name and the owner's phone. You fill this in once."
+    },
+    {
+      "name": "ops_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who picks up anything unassigned",
+      "description": "WhatsApp number of whoever runs operations, used when no owner is listed for that kind of request."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "by_whatsapp",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    },
+    {
+      "id": "by_email",
+      "capabilityRef": "connector.gmail.gmail_new_email_received",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_classify",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what kind of work just came in",
+      "purpose": "One stream carries orders, payment claims, complaints and idle chatter, and today the only thing separating them is somebody scrolling.",
+      "input": {
+        "message": {
+          "$coalesce": [
+            "{{$.steps.by_email.output.text}}",
+            "{{$.steps.by_whatsapp.output.message}}"
+          ]
+        },
+        "intents": [
+          "order",
+          "payment_claim",
+          "complaint",
+          "delivery_query",
+          "quotation_request",
+          "document_submission",
+          "general_query",
+          "noise"
+        ],
+        "context": {
+          "channel": "the operations WhatsApp number and the shared mailbox of a small business",
+          "wanted": "what kind of work this is, how urgent it is, and who should own it"
+        }
+      },
+      "next": "s_is_work",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_is_work",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is it actually work?",
+      "purpose": "A group carries plenty that is not work. Passing all of it on is how people stop reading what gets passed on.",
+      "input": {
+        "left": "{{$.steps.s_classify.output.intent}}",
+        "operator": "not_equals",
+        "right": "noise"
+      },
+      "then": "s_routing",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_routing",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read who handles what",
+      "purpose": "Who owns each kind of request is a decision you make once, not one you make again on every message.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.work_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.routing_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_owner",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_owner",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whose desk this belongs on",
+      "purpose": "Matches the kind of request to the person you named for it, and falls back to operations when you have not named anyone yet.",
+      "input": {
+        "expression": "(\n  $rules := $type(routing) = 'array' ? routing : [];\n  $want := $lowercase($trim($string(kind)));\n  $hits := $append([], $map($rules, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $named := $lowercase($trim($string($exists($v.kind) ? $v.kind : ($exists($v.intent) ? $v.intent : \"\"))));\n    $phone := $trim($replace($string($exists($v.owner_phone) ? $v.owner_phone : \"\"), /[^0-9+]/, \"\"));\n    ($named = $want and $phone != \"\") ? $phone : undefined\n  )}));\n  $count($hits) > 0 ? $hits[0] : $string(fallback)\n)",
+        "data": {
+          "routing": "{{$.steps.s_routing.output.rows}}",
+          "kind": "{{$.steps.s_classify.output.intent}}",
+          "fallback": "{{$.inputs.ops_whatsapp}}"
+        }
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Add it to the work list",
+      "purpose": "A chat group never tells you what was asked and whether anyone did it. A row does, and it is still there next month.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.work_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.work_sheet_id}}",
+        "values": {
+          "received_at": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.date}}",
+              "{{$.steps.by_whatsapp.output.timestamp}}"
+            ]
+          },
+          "from": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.from_address}}",
+              "{{$.steps.by_whatsapp.output.sender_phone}}"
+            ]
+          },
+          "message": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.text}}",
+              "{{$.steps.by_whatsapp.output.message}}"
+            ]
+          },
+          "kind": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}",
+          "owner_phone": "{{$.steps.s_owner.output.result}}",
+          "status": "open"
+        }
+      },
+      "next": "s_hand",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hand",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Hand it to whoever owns it",
+      "purpose": "The request arrives with a name against it within seconds, instead of waiting for someone to scroll far enough back to find it.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_owner.output.result}}",
+        "text": "New {{$.steps.s_classify.output.intent}} came in and it is yours.\n\nUrgency: {{$.steps.s_classify.output.urgency}}\nIt is row {{$.steps.s_log.output.row}} on the work list, with who sent it and what they said.\n\nMark the status closed on that row once it is done."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "kind": "{{$.steps.s_classify.output.intent}}",
+    "urgency": "{{$.steps.s_classify.output.urgency}}"
+  }
+}

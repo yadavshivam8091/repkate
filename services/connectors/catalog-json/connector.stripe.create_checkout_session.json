@@ -1,0 +1,231 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.create_checkout_session",
+  "version": "1",
+  "action": "create_checkout_session",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a Stripe-hosted Checkout Session.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": [
+          "payment",
+          "subscription",
+          "setup"
+        ],
+        "description": "The Checkout mode."
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "price": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The price ID (e.g., price_...)."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Quantity"
+            }
+          },
+          "required": [
+            "price",
+            "quantity"
+          ]
+        },
+        "description": "The prices and quantities. Required for payment and subscription modes."
+      },
+      "success_url": {
+        "type": "string",
+        "description": "URL to redirect to after successful payment."
+      },
+      "cancel_url": {
+        "type": "string",
+        "description": "URL to redirect to if the customer cancels."
+      },
+      "customer": {
+        "type": "string",
+        "description": "An existing customer (cus_...) to associate with the session."
+      }
+    },
+    "required": [
+      "mode"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Checkout Session ID"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "payment_status": {
+        "description": "Payment Status"
+      },
+      "mode": {
+        "description": "Mode"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL"
+      },
+      "success_url": {
+        "type": "string",
+        "description": "Success URL"
+      },
+      "cancel_url": {
+        "type": "string",
+        "description": "Cancel URL"
+      },
+      "amount_subtotal": {
+        "type": "number",
+        "description": "Amount Subtotal"
+      },
+      "amount_total": {
+        "type": "number",
+        "description": "Amount Total"
+      },
+      "currency": {
+        "description": "Currency"
+      },
+      "customer": {
+        "description": "Customer"
+      },
+      "customer_email": {
+        "type": "string",
+        "description": "Customer Email"
+      },
+      "payment_intent": {
+        "description": "Payment Intent"
+      },
+      "subscription": {
+        "description": "Subscription"
+      },
+      "invoice": {
+        "description": "Invoice"
+      },
+      "payment_link": {
+        "description": "Payment Link"
+      },
+      "client_reference_id": {
+        "description": "Client Reference ID"
+      },
+      "total_details": {
+        "type": "object",
+        "properties": {
+          "amount_discount": {
+            "type": "number",
+            "description": "Amount Discount"
+          },
+          "amount_shipping": {
+            "type": "number",
+            "description": "Amount Shipping"
+          },
+          "amount_tax": {
+            "type": "number",
+            "description": "Amount Tax"
+          }
+        },
+        "description": "Total Details"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "Expires At"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "create_checkout_session",
+    "input_map": {
+      "mode": "mode",
+      "line_items": "line_items",
+      "success_url": "success_url",
+      "cancel_url": "cancel_url",
+      "customer": "customer"
+    },
+    "output_map": {
+      "id": "id",
+      "status": "status",
+      "payment_status": "payment_status",
+      "mode": "mode",
+      "url": "url",
+      "success_url": "success_url",
+      "cancel_url": "cancel_url",
+      "amount_subtotal": "amount_subtotal",
+      "amount_total": "amount_total",
+      "currency": "currency",
+      "customer": "customer",
+      "customer_email": "customer_email",
+      "payment_intent": "payment_intent",
+      "subscription": "subscription",
+      "invoice": "invoice",
+      "payment_link": "payment_link",
+      "client_reference_id": "client_reference_id",
+      "total_details": "total_details",
+      "expires_at": "expires_at",
+      "created": "created",
+      "livemode": "livemode",
+      "metadata": "metadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

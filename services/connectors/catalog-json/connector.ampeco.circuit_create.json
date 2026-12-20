@@ -1,0 +1,198 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.circuit_create",
+  "version": "1",
+  "action": "circuit_create",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new circuit.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "parent_circuit_id": {
+        "type": "number",
+        "description": "Specify parent circuit in Multi-level DLM. Circuits used in flexibility assets or using load balancing integration can not be used in Multi-level DLM.\n"
+      },
+      "phases": {
+        "type": "string",
+        "enum": [
+          "single_phase",
+          "three_phase",
+          "split_phase"
+        ]
+      },
+      "phase_rotation": {
+        "type": "string",
+        "enum": [
+          "RST",
+          "RTS",
+          "SRT",
+          "STR",
+          "TRS",
+          "TSR"
+        ],
+        "description": "`R` stands for `L1`, </br>\n`S` - for `L2` </br>\n`T` - for `L3` </br>\nSo for example `RST` = `L1`, `L2`, `L3`, while `RTS` = `L1`, `L3`, `L2`, etc. </br>\nThe field is mandatory for Multi-level DLM when the `phases` value  is `three_phase`.\n"
+      },
+      "connected_phase": {
+        "type": "string",
+        "enum": [
+          "L1",
+          "L2",
+          "L3",
+          "L1_L2",
+          "L1_L3",
+          "L2_L3"
+        ],
+        "description": "Specifies the active line conductors used in the circuit. </br>\nSingle phase values (`phases` = `single_phase`): `L1`, `L2`, `L3` - Valid in `star` electrical configuration </br>\nSplit phase values (`phases` = `split_phase`): `L1_L2`, `L2_L3`, `L1_L3` - Valid in `star` electrical configuration </br>\nThis field is mandatory for Multi-level DLM when the `phases` value is `single_phase` or `split_phase`.\n"
+      },
+      "electrical_configuration": {
+        "type": "string",
+        "enum": [
+          "star",
+          "delta"
+        ],
+        "description": "Defines the type of electrical configuration of the circuit. A circuit must have the same electrical configuration as its parent circuit. To maintain safety and compatibility, only charge points with an identical electrical configuration to the circuit can be added. To modify a circuit's electrical configuration, all charge points with a different configuration must first be removed through Actions / Detach Charge Point. The available options are </br> `star` - TN system - Star (Y) (default)</br> `delta` - IT system - Delta (Δ)</br>"
+      },
+      "max_voltage": {
+        "type": "string",
+        "enum": [
+          "230",
+          "380",
+          "400",
+          "480",
+          "120",
+          "208",
+          "240",
+          "110-130",
+          "220-240"
+        ]
+      },
+      "max_current": {
+        "type": "number",
+        "description": "The current (A) limit for the whole circuit. This would usually be the circuit breaker rated current."
+      },
+      "min_charge_point_current": {
+        "type": "number",
+        "description": "Defines what is the lowest current (A) allowed per charge point. New sessions cannot start if any of the existing ones has to be lowered to less than the set minimum rate. This is to ensure that a connected car vehicle actually charge because the vehicles have a minimum charging rate below which they would not accept the charge. If left empty, there is no minimum."
+      },
+      "set_session_limit_to_zero_on_idle": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Sets the limit to 0 when the session enters an idle period."
+      },
+      "electricity_meter_id": {
+        "type": "number",
+        "description": "The ID of the Electricity Meter linked to the circuit (if any)."
+      },
+      "offline_reserved_current": {
+        "type": "number",
+        "description": "The current (A) reserved for other loads on the circuit (non-managed loads) when the Electricity Meter is offline."
+      },
+      "load_balancing_integration_id": {
+        "type": "number",
+        "description": "The id of the load balancing integration (can be found in the Ampeco backend). Provide `null` if you want to disable any load balancing integration and revert back to the Ampeco built-in load balancing."
+      },
+      "load_balancing_integration_fields_variant_type": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2"
+        ],
+        "description": "Select the type of the variant"
+      },
+      "load_balancing_integration_fields": {
+        "description": "Fields"
+      }
+    },
+    "required": [
+      "name",
+      "phases",
+      "max_current",
+      "load_balancing_integration_fields_variant_type",
+      "load_balancing_integration_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "circuitCreate",
+    "input_map": {
+      "name": "name",
+      "parent_circuit_id": "parentCircuitId",
+      "phases": "phases",
+      "phase_rotation": "phaseRotation",
+      "connected_phase": "connectedPhase",
+      "electrical_configuration": "electricalConfiguration",
+      "max_voltage": "maxVoltage",
+      "max_current": "maxCurrent",
+      "min_charge_point_current": "minChargePointCurrent",
+      "set_session_limit_to_zero_on_idle": "setSessionLimitToZeroOnIdle",
+      "electricity_meter_id": "electricityMeterId",
+      "offline_reserved_current": "offlineReservedCurrent",
+      "load_balancing_integration_id": "loadBalancingIntegration__id",
+      "load_balancing_integration_fields_variant_type": "loadBalancingIntegration__fields_VariantType",
+      "load_balancing_integration_fields": "loadBalancingIntegration__fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

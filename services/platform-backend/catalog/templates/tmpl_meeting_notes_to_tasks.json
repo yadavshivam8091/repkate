@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_meeting_notes_to_tasks",
+  "version": "1.1.0",
+  "name": "Meeting Notes to an Owned Task List",
+  "inputs": [
+    {
+      "name": "task_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Task spreadsheet",
+      "description": "Where the actions are written, one row each, with the owner and the date."
+    },
+    {
+      "name": "task_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the tasks."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "team_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Where the team reads it",
+      "description": "WhatsApp number or group that should see the agreed actions."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "notes",
+      "capabilityRef": "connector.gmail.gmail_new_email_received",
+      "input": {
+        "subject": "Meeting notes"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_actions",
+      "capabilityRef": "agent.meeting.extract_actions",
+      "name": "Work out what was agreed, who owns it and by when",
+      "purpose": "Notes taken in a meeting are a paragraph; what the business needs is a list with a name and a date on every line.",
+      "input": {
+        "text": "{{$.steps.notes.output.text}}"
+      },
+      "next": "s_confirm",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_confirm",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to confirm the action list",
+      "purpose": "You were in the room and it was not, so a person signs off who owns what before anyone is told they own it.",
+      "input": {
+        "title": "Send these actions to the team?",
+        "detail": "Here is what came out of the meeting.\n\n{{$.steps.s_actions.output.summary}}\n\nApprove and each action is written to your task sheet and sent to the team with its owner and due date. Decline and nothing is recorded or sent.",
+        "context": {
+          "actions": "{{$.steps.s_actions.output.action_items}}",
+          "decisions": "{{$.steps.s_actions.output.decisions}}"
+        }
+      },
+      "next": "s_tasks",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tasks",
+      "capabilityRef": "connector.google_sheets.google-sheets-insert-multiple-rows",
+      "name": "Google Sheets · Add every action to the task list",
+      "purpose": "The actions live somewhere they can be chased next week, instead of in notes nobody opens again.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.task_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.task_sheet_id}}",
+        "values": "{{$.steps.s_actions.output.action_items}}"
+      },
+      "when": {
+        "ref": "steps.s_confirm.output.approved",
+        "equals": true
+      },
+      "next": "s_share",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_share",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the team what they agreed to",
+      "purpose": "Everyone sees the same list with the same names on it, which is what stops the argument next week about who was supposed to do it.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.team_whatsapp}}",
+        "text": "Actions from today's meeting:\n\n{{$.steps.s_actions.output.summary}}\n\nEach one is on the task sheet with its owner and due date. Reply here if anything against your name is wrong."
+      },
+      "when": {
+        "ref": "steps.s_confirm.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "actions": "{{$.steps.s_actions.output.action_items}}",
+    "decisions": "{{$.steps.s_actions.output.decisions}}",
+    "notes_summary": "{{$.steps.s_actions.output.summary}}"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "provider": "predict_leads",
+  "display_name": "PredictLeads",
+  "provider_description": "Company Intelligence Data Source",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "PredictLeads is a CRM platform. Company Intelligence Data Source. This connector enables you to integrate PredictLeads into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.predict_leads.predict-leads_find_news_by_domain",
+  "version": "1",
+  "action": "predict-leads_find_news_by_domain",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves news events by company domain",
+  "tags": [
+    "business_intelligence",
+    "sales_and_crm",
+    "marketing",
+    "predict_leads"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The domain of the company to find."
+      },
+      "found_at_from": {
+        "type": "string",
+        "description": "Only return data first seen after given date . Example 2024-09-25"
+      },
+      "found_at_until": {
+        "type": "string",
+        "description": "Only return data first seen before given date . Example 2024-09-25"
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "acquires",
+            "merges_with",
+            "sells_assets_to",
+            "signs_new_client",
+            "files_suit_against",
+            "has_issues_with",
+            "closes_offices_in",
+            "decreases_headcount_by",
+            "attends_event",
+            "expands_facilities",
+            "expands_offices_in",
+            "expands_offices_to",
+            "increases_headcount_by",
+            "opens_new_location",
+            "goes_public",
+            "invests_into",
+            "invests_into_assets",
+            "receives_financing",
+            "hires",
+            "leaves",
+            "promotes",
+            "retires_from",
+            "integrates_with",
+            "is_developing",
+            "launches",
+            "partners_with",
+            "receives_award",
+            "recognized_as",
+            "identified_as_competitor_of"
+          ]
+        },
+        "description": "The categories of news to find."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number of shown items"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Limit the number of shown items per page. Max 1000."
+      }
+    },
+    "required": [
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "predict_leads",
+    "action": "predict-leads_find_news_by_domain",
+    "input_map": {
+      "domain": "domain",
+      "found_at_from": "found_at_from",
+      "found_at_until": "found_at_until",
+      "categories": "categories",
+      "page": "page",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

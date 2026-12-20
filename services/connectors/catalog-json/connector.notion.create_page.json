@@ -1,0 +1,162 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.create_page",
+  "version": "1",
+  "action": "create_page",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Notion page as a sub-page with custom title and content. Perfect for organizing documentation, notes, or creating structured page hierarchies.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page_id": {
+        "description": "Choose the Notion page you want to work with. This list shows your 100 most recently edited pages for easy selection."
+      },
+      "title": {
+        "type": "string",
+        "description": "The title of the page."
+      },
+      "content": {
+        "type": "string",
+        "description": "The content of the page."
+      }
+    },
+    "required": [
+      "page_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Page URL"
+      },
+      "id": {
+        "description": "Page ID"
+      },
+      "object": {
+        "description": "Object Type"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "last_edited_time": {
+        "type": "string",
+        "description": "Last Edited Time"
+      },
+      "is_archived": {
+        "type": "boolean",
+        "description": "Is Archived"
+      },
+      "is_locked": {
+        "type": "boolean",
+        "description": "Is Locked"
+      },
+      "in_trash": {
+        "type": "boolean",
+        "description": "In Trash"
+      },
+      "parent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "description": "Parent Type"
+          },
+          "page_id": {
+            "description": "Parent Page ID"
+          }
+        },
+        "description": "Parent"
+      },
+      "created_by": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "User ID"
+          }
+        },
+        "description": "Created By"
+      },
+      "last_edited_by": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "User ID"
+          }
+        },
+        "description": "Last Edited By"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "createPage",
+    "input_map": {
+      "page_id": "pageId",
+      "title": "title",
+      "content": "content"
+    },
+    "output_map": {
+      "url": "url",
+      "id": "id",
+      "object": "object",
+      "created_time": "created_time",
+      "last_edited_time": "last_edited_time",
+      "is_archived": "is_archived",
+      "is_locked": "is_locked",
+      "in_trash": "in_trash",
+      "parent": "parent",
+      "created_by": "created_by",
+      "last_edited_by": "last_edited_by"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

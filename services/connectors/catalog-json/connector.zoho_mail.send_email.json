@@ -1,0 +1,141 @@
+{
+  "provider": "zoho_mail",
+  "display_name": "Zoho Mail",
+  "provider_description": "Zoho Mail is a powerful email service that allows you to manage your email, contacts, and calendars efficiently.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.{location}/oauth/v2/auth",
+        "token_url": "https://accounts.{location}/oauth/v2/token",
+        "scopes": [
+          "ZohoMail.accounts.READ",
+          "ZohoMail.messages.ALL",
+          "ZohoMail.folders.ALL",
+          "ZohoMail.organization.accounts.READ"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Zoho Mail is a Email platform. Zoho Mail is a powerful email service that allows you to manage your email, contacts, and calendars efficiently. This connector enables you to integrate Zoho Mail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.zoho_mail.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends an email.",
+  "tags": [
+    "communication",
+    "zoho_mail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "description": "Account"
+      },
+      "from_address": {
+        "description": "From Email Address"
+      },
+      "to_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient's email address."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "mail_format": {
+        "type": "string",
+        "enum": [
+          "html",
+          "plaintext"
+        ],
+        "description": "Mail Format"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTML or plain text content of the email."
+      },
+      "cc_address": {
+        "type": "string",
+        "description": "CC recipient's email address."
+      },
+      "bcc_address": {
+        "type": "string",
+        "description": "BCC recipient's email address."
+      },
+      "ask_receipt": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no"
+        ],
+        "description": "Ask for Read Receipt"
+      },
+      "attachment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Attachment"
+      },
+      "attachment_name": {
+        "type": "string",
+        "description": "In case you want to change the name of the attachment."
+      }
+    },
+    "required": [
+      "account_id",
+      "from_address",
+      "to_address",
+      "subject",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoho_mail",
+    "action": "send_email",
+    "input_map": {
+      "account_id": "accountId",
+      "from_address": "fromAddress",
+      "to_address": "toAddress",
+      "subject": "subject",
+      "mail_format": "mailFormat",
+      "content": "content",
+      "cc_address": "ccAddress",
+      "bcc_address": "bccAddress",
+      "ask_receipt": "askReceipt",
+      "attachment": "attachment",
+      "attachment_name": "attachmentName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

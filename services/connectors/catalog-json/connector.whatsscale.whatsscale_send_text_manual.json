@@ -1,0 +1,103 @@
+{
+  "provider": "whatsscale",
+  "display_name": "WhatsScale",
+  "provider_description": "Send WhatsApp messages, manage contacts, and automate conversations via WAHA",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "WhatsScale is a Communication platform. Send WhatsApp messages, manage contacts, and automate conversations via WAHA. This connector enables you to integrate WhatsScale into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.whatsscale.whatsscale_send_text_manual",
+  "version": "1",
+  "action": "whatsscale_send_text_manual",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a text message by entering a phone number or group ID manually",
+  "tags": [
+    "communication",
+    "marketing",
+    "sales_and_crm",
+    "whatsscale"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session": {
+        "description": "WhatsApp Session"
+      },
+      "chat_type": {
+        "type": "string",
+        "enum": [
+          "contact",
+          "group"
+        ],
+        "description": "Send To"
+      },
+      "recipient": {
+        "type": "string",
+        "minLength": 1,
+        "description": "For contacts: phone number with country code (e.g., +31649931832). For groups: group ID (e.g., 120363318673245672)"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text message to send"
+      }
+    },
+    "required": [
+      "session",
+      "chat_type",
+      "recipient",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "whatsscale",
+    "action": "whatsscale_send_text_manual",
+    "input_map": {
+      "session": "session",
+      "chat_type": "chatType",
+      "recipient": "recipient",
+      "text": "text"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

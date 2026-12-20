@@ -1,0 +1,120 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.authorizations_listing",
+  "version": "1",
+  "action": "authorizations_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all authorizations.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filter_created_after": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the authorizations created after this datetime"
+      },
+      "filter_created_before": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the authorizations created before this datetime"
+      },
+      "filter_last_updated_after": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the authorizations that were last updated after this datetime"
+      },
+      "filter_last_updated_before": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the authorizations that were last updated before this datetime"
+      },
+      "filter_status": {
+        "type": "string",
+        "description": "Lists only authorizations with one of the following statuses: \"accepted\", \"rejected\", \"pending\""
+      },
+      "filter_method": {
+        "type": "string",
+        "description": "Lists only authorizations with one of the following methods: \"mobile_device\", \"rfid_tag\", \"admin_account\", \"plug_and_charge\", \"plug_and_charge_iso15118\", \"roaming\", \"payment_terminal\""
+      },
+      "filter_partner_id": {
+        "type": "number",
+        "description": "Lists only authorizations of users who are associated to a particular partner"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "When pagination is enabled: maximum total results across all pages. When pagination is disabled: number of results per API request (max 100)."
+      },
+      "use_pagination": {
+        "type": "boolean",
+        "description": "Whether to automatically paginate to fetch all results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "authorizationsListing",
+    "input_map": {
+      "filter_created_after": "filter__createdAfter",
+      "filter_created_before": "filter__createdBefore",
+      "filter_last_updated_after": "filter__lastUpdatedAfter",
+      "filter_last_updated_before": "filter__lastUpdatedBefore",
+      "filter_status": "filter__status",
+      "filter_method": "filter__method",
+      "filter_partner_id": "filter__partnerId",
+      "per_page": "per_page",
+      "use_pagination": "usePagination"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

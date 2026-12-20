@@ -1,0 +1,171 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_search_files",
+  "version": "1",
+  "action": "drive_search_files",
+  "type": "action",
+  "category": "connector",
+  "description": "Search a Google Drive folder for files/sub-folders",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query_term": {
+        "type": "string",
+        "enum": [
+          "name",
+          "fullText",
+          "mimeType"
+        ],
+        "description": "The Query term or field of file/folder to search upon."
+      },
+      "operator": {
+        "type": "string",
+        "enum": [
+          "contains",
+          "="
+        ],
+        "description": "The operator to create criteria."
+      },
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Value of the field of file/folder to search for."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "file",
+          "folder"
+        ],
+        "description": "(Optional) Choose between files and folders."
+      },
+      "parent_folder_id": {
+        "type": "string",
+        "description": "(Optional) Restrict the search to files/folders inside this folder ID."
+      },
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Determines if folders from Team Drives should be included in the results."
+      }
+    },
+    "required": [
+      "value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "File ID"
+            },
+            "name": {
+              "description": "File Name"
+            },
+            "mimeType": {
+              "description": "MIME Type"
+            },
+            "size": {
+              "description": "Size"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "modifiedTime": {
+              "type": "string",
+              "description": "Modified Time"
+            },
+            "webViewLink": {
+              "type": "string",
+              "description": "View Link"
+            },
+            "webContentLink": {
+              "type": "string",
+              "description": "Download Link"
+            },
+            "fileExtension": {
+              "description": "File Extension"
+            }
+          }
+        },
+        "description": "Search Results"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_search_files",
+    "input_map": {
+      "query_term": "query_term",
+      "operator": "operator",
+      "value": "value",
+      "type": "type",
+      "parent_folder_id": "parent_folder_id",
+      "include_team_drives": "include_team_drives"
+    },
+    "output_map": {
+      "files": "files"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

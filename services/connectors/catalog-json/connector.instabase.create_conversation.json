@@ -1,0 +1,158 @@
+{
+  "provider": "instabase",
+  "display_name": "Instabase",
+  "provider_description": "Integrate with Instabase AI Hub to automate document processing and AI workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "ib_context",
+          "label": "IB Context",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "api_root",
+          "label": "API Root URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Instabase is a Project Management platform. Integrate with Instabase AI Hub to automate document processing and AI workflows. This connector enables you to integrate Instabase into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.instabase.create_conversation",
+  "version": "1",
+  "action": "create_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new conversation and upload files to it",
+  "tags": [
+    "artificial_intelligence",
+    "instabase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Name of the conversation"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the conversation"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File to upload"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "Files to upload to the conversation"
+      },
+      "org": {
+        "type": "string",
+        "description": "Organization ID (for organization accounts)"
+      },
+      "workspace": {
+        "type": "string",
+        "description": "Workspace name where the conversation is created"
+      },
+      "enable_object_detection": {
+        "type": "boolean",
+        "description": "Enable object detection for extracting tables and checkboxes"
+      },
+      "enable_entity_detection": {
+        "type": "boolean",
+        "description": "Enable entity detection for signatures and barcodes"
+      },
+      "write_converted_image": {
+        "type": "boolean",
+        "description": "Save image files generated when processing documents"
+      },
+      "write_thumbnail": {
+        "type": "boolean",
+        "description": "Generate and save thumbnails of processed documents"
+      },
+      "fast_mode": {
+        "type": "boolean",
+        "description": "Skip preprocessing steps for faster processing"
+      },
+      "enable_multilanguage_support": {
+        "type": "boolean",
+        "description": "Enable support for non-Latin languages"
+      },
+      "enable_multilanguage_advanced_mode": {
+        "type": "boolean",
+        "description": "Enable advanced support for complex non-Latin languages"
+      }
+    },
+    "required": [
+      "files"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "instabase",
+    "action": "create_conversation",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "files": "files",
+      "org": "org",
+      "workspace": "workspace",
+      "enable_object_detection": "enable_object_detection",
+      "enable_entity_detection": "enable_entity_detection",
+      "write_converted_image": "write_converted_image",
+      "write_thumbnail": "write_thumbnail",
+      "fast_mode": "fast_mode",
+      "enable_multilanguage_support": "enable_multilanguage_support",
+      "enable_multilanguage_advanced_mode": "enable_multilanguage_advanced_mode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,146 @@
+{
+  "provider": "ninjapipe",
+  "display_name": "NinjaPipe",
+  "provider_description": "NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "NinjaPipe is a CRM platform. NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery. This connector enables you to integrate NinjaPipe into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.ninjapipe.update_task",
+  "version": "1",
+  "action": "update_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a task within a project.",
+  "tags": [
+    "sales_and_crm",
+    "ninjapipe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select the project this task belongs to."
+      },
+      "task_id": {
+        "description": "Select a task. Pick the project first."
+      },
+      "title": {
+        "type": "string",
+        "description": "Title"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "To Do",
+          "In Progress",
+          "Done",
+          "Cancelled"
+        ],
+        "description": "Task status."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "High",
+          "Medium",
+          "Low"
+        ],
+        "description": "Priority level."
+      },
+      "assignee_id": {
+        "type": "string",
+        "description": "Account ID of the user to assign this task to."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Due Date"
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "Move under another task in the same project."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags"
+      },
+      "settings_json": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Extra Settings"
+      }
+    },
+    "required": [
+      "project_id",
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ninjapipe",
+    "action": "update_task",
+    "input_map": {
+      "project_id": "projectId",
+      "task_id": "taskId",
+      "title": "title",
+      "description": "description",
+      "status": "status",
+      "priority": "priority",
+      "assignee_id": "assigneeId",
+      "due_date": "dueDate",
+      "parent_id": "parentId",
+      "tags": "tags",
+      "settings_json": "settingsJson"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

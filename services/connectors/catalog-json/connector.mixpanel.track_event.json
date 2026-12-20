@@ -1,0 +1,90 @@
+{
+  "provider": "mixpanel",
+  "display_name": "Mixpanel",
+  "provider_description": "Simple and powerful product analytics that helps everyone make better decisions",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "mixpanel_token",
+          "label": "Mixpanel token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "mixpanel_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Mixpanel is a Analytics platform. Simple and powerful product analytics that helps everyone make better decisions. This connector enables you to integrate Mixpanel into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.mixpanel.track_event",
+  "version": "1",
+  "action": "track_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an Event to Mixpanel.",
+  "tags": [
+    "business_intelligence",
+    "mixpanel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A name for this Event. For example, 'Brand Mentioned in Tweet' or 'Payment Made'."
+      },
+      "distinct_id": {
+        "type": "string",
+        "description": "A way to uniquely identify your users (or more generally, profiles). If you are sending Profiles to Mixpanel in addition to events, this property value should be identical to the Distinct ID property attached to the Profile so that you can connect events to people records."
+      },
+      "event_properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Event Properties are bits of extra information that you send along with your Events describing the details of that action. They are usually specific to the Event they’re describing and don’t apply universally to other Events. Leveraging Event Properties allows you to conduct deeper analysis to better understand user behavior for a specific action. For example, a 'Song Added to Playlist' event could have 'Artist' and 'Playlist' as the properties. Properties are sent as key-value pairs where the key is the property name and the value is the property value."
+      }
+    },
+    "required": [
+      "event"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mixpanel",
+    "action": "track_event",
+    "input_map": {
+      "event": "event",
+      "distinct_id": "distinct_id",
+      "event_properties": "event_properties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

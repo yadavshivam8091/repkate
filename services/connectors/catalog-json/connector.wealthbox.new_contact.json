@@ -1,0 +1,135 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.new_contact",
+  "version": "1",
+  "action": "new_contact",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new contact is created",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_type": {
+        "type": "string",
+        "enum": [
+          "Client",
+          "Past Client",
+          "Prospect",
+          "Vendor",
+          "Organization"
+        ],
+        "description": "Only trigger for contacts of this type (optional)"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "person",
+          "household",
+          "organization",
+          "trust"
+        ],
+        "description": "Only trigger for contacts of this entity type (optional)"
+      },
+      "household_title": {
+        "type": "string",
+        "enum": [
+          "Head",
+          "Spouse",
+          "Partner",
+          "Child",
+          "Grandchild",
+          "Parent",
+          "Grandparent",
+          "Sibling",
+          "Other",
+          "Dependent"
+        ],
+        "description": "Only trigger for contacts with this household title (optional)"
+      },
+      "assigned_to": {
+        "description": "Only trigger for contacts assigned to this user (optional)"
+      },
+      "tags_filter": {
+        "type": "array",
+        "items": {},
+        "description": "Only trigger for contacts with one of these tags (optional)"
+      },
+      "active": {
+        "type": "string",
+        "enum": [
+          "",
+          "true",
+          "false"
+        ],
+        "description": "Filter by active status"
+      },
+      "include_deleted": {
+        "type": "boolean",
+        "description": "Include contacts that have been deleted"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "new_contact",
+    "input_map": {
+      "contact_type": "contact_type",
+      "type": "type",
+      "household_title": "household_title",
+      "assigned_to": "assigned_to",
+      "tags_filter": "tags_filter",
+      "active": "active",
+      "include_deleted": "include_deleted"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

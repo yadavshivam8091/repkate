@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_import_clearance_demurrage_watch",
+  "version": "1.2.0",
+  "name": "Import Container Demurrage Watch",
+  "inputs": [
+    {
+      "name": "shipment_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Import shipment spreadsheet",
+      "description": "The sheet your import desk already keeps. Needs columns for the bill of lading number, supplier, arrival date, last free day, whether documents are ready, invoice value, duty percentage and status."
+    },
+    {
+      "name": "shipment_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab the shipments in flight are listed on."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who chases the clearing agent",
+      "description": "Email address. They hear from this only on the mornings a container is close to charging or arriving without papers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_ship",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the import shipments in flight",
+      "purpose": "Arrival date, last free day and whether the documents are actually in hand — the three things that decide whether a container sits at the port on your money.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.shipment_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.shipment_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_risk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_risk",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which containers will start charging",
+      "purpose": "Flags a shipment when free time runs out within three days, or when it lands within five days and the documents are still not ready. It also works out the duty on each one, because the amount you have to arrange has to be a calculation and not somebody's estimate.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysTo := function($d) { $exists($d) and $string($d) != \"\" ? $floor(($toMillis($string($d)) - $today) / 86400000) : 9999 };\n  $append([], $map($type(shipments) = 'array' ? shipments : [], function($row) {(\n    $s := $exists($row.values) ? $row.values : $row;\n    $free := $daysTo($s.free_days_end);\n    $eta := $daysTo($s.eta);\n    $ready := $lowercase($string($exists($s.documents_ready) ? $s.documents_ready : \"no\")) = \"yes\";\n    $val := $exists($s.invoice_value) ? $number($s.invoice_value) : 0;\n    $duty := $round($val * ($exists($s.duty_pct) ? $number($s.duty_pct) : 0) / 100, 0);\n    $st := $lowercase($string($exists($s.status) ? $s.status : \"in transit\"));\n    $st != \"cleared\" and ($free <= 3 or ($eta <= 5 and $ready = false)) ? {\n      \"bl\": $string($exists($s.bl_number) ? $s.bl_number : \"\"),\n      \"supplier\": $string($exists($s.supplier) ? $s.supplier : \"\"),\n      \"free_time_left_days\": $free,\n      \"arrives_in_days\": $eta,\n      \"documents_ready\": $ready,\n      \"duty_expected\": $duty,\n      \"why\": $ready = false\n        ? \"documents not ready and it arrives in \" & $string($eta) & \" days\"\n        : \"free time ends in \" & $string($free) & \" days\"\n    } : undefined\n  )}))\n)",
+        "data": {
+          "shipments": "{{$.steps.s_ship.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything at risk today?",
+      "purpose": "Most mornings nothing is close, and a mail that arrives every day with nothing in it is a mail nobody opens. Silence means the desk is on top of it.",
+      "input": {
+        "left": "{{$.steps.s_risk.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the morning note together for the import desk",
+      "purpose": "Which container starts charging first, which one lands without papers, and the duty to have arranged, in the order the desk has to act on them. The days and the duty figure are counted from the shipment rows rather than written, because the money has to be arranged against a real number.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $duty := $sum($append([0], $rows.duty_expected));\n  $who := function($r) { $r.bl != \"\" ? $r.bl & ($r.supplier != \"\" ? \", \" & $r.supplier : \"\") : ($r.supplier != \"\" ? $r.supplier & \" (no bill of lading number on the row)\" : \"a row with no bill of lading number on it\") };\n  $freeText := function($d) {\n    $d < 0 ? \"free time ran out \" & $string($abs($d)) & ($d = -1 ? \" day ago, on demurrage now\" : \" days ago, on demurrage now\")\n      : ($d = 0 ? \"free time ends today\" : ($d = 1 ? \"free time ends tomorrow\" : \"free time ends in \" & $string($d) & \" days\"))\n  };\n  $etaText := function($d) {\n    ($d < 0 ? \"landed \" & $string($abs($d)) & ($d = -1 ? \" day ago\" : \" days ago\")\n      : ($d = 0 ? \"lands today\" : ($d = 1 ? \"lands tomorrow\" : \"lands in \" & $string($d) & \" days\")))\n      & \", papers still not in hand\"\n  };\n  $ending := $sort($append([], $filter($rows, function($r) { $r.free_time_left_days <= 3 })), function($a, $b) { $a.free_time_left_days > $b.free_time_left_days });\n  $unready := $sort($append([], $filter($rows, function($r) { $r.free_time_left_days > 3 and $r.documents_ready != true })), function($a, $b) { $a.arrives_in_days > $b.arrives_in_days });\n  $first := $count($ending) > 0 ? $ending[0] : $unready[0];\n  $lead := $exists($first)\n    ? \" Nearest is \" & $who($first) & \" — \" & ($count($ending) > 0 ? $freeText($first.free_time_left_days) : $etaText($first.arrives_in_days)) & \".\"\n    : \"\";\n  $secs := $append([], $filter([\n    $count($ending) = 0 ? \"\" : \"Free time running out:\\n\" & $join($map($ending[[0..4]], function($r) {\n      \"- \" & $who($r) & \" — \" & $freeText($r.free_time_left_days) & ($r.duty_expected > 0 ? \"; duty of ₹\" & $inr($r.duty_expected) & \" to arrange\" : \"\")\n    }), \"\\n\") & ($count($ending) > 5 ? \"\\nand \" & $string($count($ending) - 5) & \" more\" : \"\"),\n    $count($unready) = 0 ? \"\" : \"Arriving before the papers are ready:\\n\" & $join($map($unready[[0..4]], function($r) {\n      \"- \" & $who($r) & \" — \" & $etaText($r.arrives_in_days) & ($r.duty_expected > 0 ? \"; duty of ₹\" & $inr($r.duty_expected) & \" to arrange\" : \"\")\n    }), \"\\n\") & ($count($unready) > 5 ? \"\\nand \" & $string($count($unready) - 5) & \" more\" : \"\")\n  ], function($s) { $s != \"\" }));\n  {\n    \"summary\": $n = 0\n      ? \"No container is close to charging this morning and nothing is landing without its papers.\"\n      : ($n = 1 ? \"1 container needs attention today.\" : $string($n) & \" containers need attention today.\") & $lead\n        & ($count($secs) = 0 ? \"\" : \"\\n\\n\" & $join($secs, \"\\n\\n\"))\n        & ($duty > 0 ? \"\\n\\nDuty to have arranged across all of them: ₹\" & $inr($duty) & \".\" : \"\")\n        & \"\\n\\nDemurrage is entirely a paperwork-timing cost — the port charges for the days the documents were not ready.\",\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_risk.output.result}}"
+        }
+      },
+      "next": "s_desk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_desk",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell the import desk what starts charging first",
+      "purpose": "Free time runs whether or not anyone is watching it, and once the container is on demurrage the money is gone. Email rather than WhatsApp because this is your own desk and an internal alert should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Containers close to demurrage",
+        "body_type": "plain_text",
+        "body": "Good morning.\n\n{{$.steps.s_write.output.summary}}\n\nChase the clearing agent for the documents on anything landing this week, and get the duty arranged before the container is out of free time. A day of detention costs more than a day of chasing.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "at_risk": "{{$.steps.s_risk.output.result}}"
+  }
+}

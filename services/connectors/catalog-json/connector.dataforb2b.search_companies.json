@@ -1,0 +1,170 @@
+{
+  "provider": "dataforb2b",
+  "display_name": "DataForB2B",
+  "provider_description": "Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DataForB2B is a Developer Tools platform. Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more. This connector enables you to integrate DataForB2B into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.dataforb2b.search_companies",
+  "version": "1",
+  "action": "search_companies",
+  "type": "action",
+  "category": "connector",
+  "description": "Find companies with advanced filters (industry, LinkedIn URL, size, location, growth, funding, investor...).",
+  "tags": [
+    "sales_and_crm",
+    "dataforb2b"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "match": {
+        "type": "string",
+        "enum": [
+          "and",
+          "or"
+        ],
+        "description": "How to combine multiple filters"
+      },
+      "filters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "name",
+                "tagline",
+                "description",
+                "domain",
+                "universal_name",
+                "keyword",
+                "industry",
+                "employee_count",
+                "country_iso_code",
+                "city",
+                "region",
+                "office_country",
+                "office_city",
+                "office_region",
+                "employee_growth_1m",
+                "employee_growth_6m",
+                "employee_growth_12m",
+                "recent_hires_count",
+                "founded_year",
+                "company_type",
+                "follower_count",
+                "page_verified",
+                "category",
+                "last_funding_amount_usd",
+                "last_funding_date",
+                "funding_stage_normalized",
+                "has_funding"
+              ],
+              "description": "Field"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "like",
+                "not_like",
+                "in",
+                "not_in",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "between"
+              ],
+              "description": "Operator"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "For \"In List\" / \"Not In List\" use comma-separated values"
+            },
+            "value2": {
+              "type": "string",
+              "description": "Second value, only used with the \"Between\" operator"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "description": "Conditions used to filter the search"
+      },
+      "advanced_filters": {
+        "description": "Optional raw filter group, e.g. {\"op\":\"or\",\"conditions\":[{\"column\":\"skill\",\"type\":\"like\",\"value\":\"python\"}]}. Merged with the filters above."
+      },
+      "count": {
+        "type": "number",
+        "description": "Number of results to return (max 1000)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Pagination offset - number of results to skip"
+      },
+      "enrich_live": {
+        "type": "boolean",
+        "description": "Enrich results with fresh live data"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dataforb2b",
+    "action": "search_companies",
+    "input_map": {
+      "match": "match",
+      "filters": "filters",
+      "advanced_filters": "advancedFilters",
+      "count": "count",
+      "offset": "offset",
+      "enrich_live": "enrichLive"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

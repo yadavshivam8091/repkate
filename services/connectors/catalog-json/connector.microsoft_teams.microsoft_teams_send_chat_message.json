@@ -1,0 +1,105 @@
+{
+  "provider": "microsoft_teams",
+  "display_name": "Microsoft Teams",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/{tenantId}/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/{tenantId}/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "User.Read",
+          "Channel.Create",
+          "Channel.ReadBasic.All",
+          "ChannelMessage.Send",
+          "Team.ReadBasic.All",
+          "Chat.ReadWrite",
+          "ChannelMessage.Read.All",
+          "TeamMember.Read.All",
+          "User.ReadBasic.All",
+          "Presence.Read.All",
+          "OnlineMeetingTranscript.Read.All",
+          "OnlineMeetingRecording.Read.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Microsoft Teams is a Communication platform. This connector enables you to integrate Microsoft Teams into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.microsoft_teams.microsoft_teams_send_chat_message",
+  "version": "1",
+  "action": "microsoft_teams_send_chat_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a message in an existing chat.",
+  "tags": [
+    "business_intelligence",
+    "communication",
+    "microsoft_teams"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "description": "Chat ID"
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "html"
+        ],
+        "description": "Content Type"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message"
+      }
+    },
+    "required": [
+      "chat_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_teams",
+    "action": "microsoft_teams_send_chat_message",
+    "input_map": {
+      "chat_id": "chatId",
+      "content_type": "contentType",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

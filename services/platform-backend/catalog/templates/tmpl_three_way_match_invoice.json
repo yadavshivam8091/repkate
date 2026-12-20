@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_three_way_match_invoice",
+  "version": "1.2.0",
+  "name": "Vendor Invoice Three-Way Match Before Payment",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who passes an invoice for payment",
+      "description": "Email address. They get the verdict on every supplier invoice that arrives, with anything that does not tie named."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "invoice_mail",
+      "capabilityRef": "connector.gmail.new_attachment",
+      "input": {
+        "filename_extension": "pdf"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read the invoice the supplier emailed",
+      "purpose": "Supplier, invoice number, taxable value and the GST split, pulled out of whatever layout the supplier happens to use.",
+      "input": {
+        "file_url": "{{$.steps.invoice_mail.output.attachment.data}}",
+        "document_type": "vendor invoice"
+      },
+      "next": "s_po",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_po",
+      "capabilityRef": "connector.tally.purchase_orders",
+      "name": "Tally · Read the open purchase orders",
+      "purpose": "The rate and quantity that were actually agreed. Keeping a second copy of your orders in a spreadsheet is exactly the work this is supposed to remove.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "status": "open"
+      },
+      "next": "s_grn",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_grn",
+      "capabilityRef": "connector.tally.delivery_notes",
+      "name": "Tally · Read what the store actually received",
+      "purpose": "Quantity accepted and quantity rejected at the gate. An invoice for goods that never arrived is caught here and nowhere else.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "direction": "inward"
+      },
+      "next": "s_match",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_match",
+      "capabilityRef": "agent.reconciliation.match_po_bill",
+      "name": "Match the invoice to the order and the goods received",
+      "purpose": "Quantity against the order, quantity against what came in, rate against what was agreed. Three checks that almost never get done by hand on a busy day.",
+      "input": {
+        "bill": {
+          "vendor": "{{$.steps.s_read.output.vendor}}",
+          "gstin": "{{$.steps.s_read.output.gstin}}",
+          "invoice_number": "{{$.steps.s_read.output.invoice_number}}",
+          "date": "{{$.steps.s_read.output.date}}",
+          "total": "{{$.steps.s_read.output.total}}",
+          "tax": "{{$.steps.s_read.output.tax}}",
+          "cgst": "{{$.steps.s_read.output.cgst}}",
+          "sgst": "{{$.steps.s_read.output.sgst}}",
+          "igst": "{{$.steps.s_read.output.igst}}",
+          "line_items": "{{$.steps.s_read.output.line_items}}"
+        },
+        "purchase_order": {
+          "orders": "{{$.steps.s_po.output.orders}}"
+        },
+        "grn": {
+          "notes": "{{$.steps.s_grn.output.notes}}"
+        }
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the verdict for finance",
+      "purpose": "Whoever releases the payment needs one short answer and the reasons, not three lists to compare themselves. The rupee effect is added up from the differences found rather than written, so the amount held back is the amount that does not tie.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : ($type(rows) = 'object' ? [rows] : ($type(rows) = 'string' and rows != \"\" ? [rows] : []));\n  $text := function($v) { $string($exists($v) ? $v : \"\") };\n  $num := function($v) { $exists($v) and $v != \"\" ? $number($v) : 0 };\n  $bill := $text(invoice) != \"\" ? \"invoice \" & $text(invoice) : \"this invoice\";\n  $from := $text(vendor) != \"\" ? \" from \" & $text(vendor) : \"\";\n  $what := function($d) {(\n    $type($d) = 'string' ? $d : (\n      $text($d.item) != \"\" ? $text($d.item)\n        : ($text($d.description) != \"\" ? $text($d.description)\n        : ($text($d.line_item) != \"\" ? $text($d.line_item)\n        : ($text($d.particulars) != \"\" ? $text($d.particulars)\n        : ($text($d.sku) != \"\" ? $text($d.sku) : \"a line on the invoice\"))))\n    )\n  )};\n  $kind := function($d) {(\n    $type($d) = 'string' ? \"\" : (\n      $raw := $lowercase($text($d.type) & \" \" & $text($d.kind) & \" \" & $text($d.field) & \" \" & $text($d.category) & \" \" & $text($d.reason));\n      $contains($raw, \"qty\") or $contains($raw, \"quantity\") ? \"billed for a different quantity\"\n        : ($contains($raw, \"rate\") or $contains($raw, \"price\") ? \"billed at a different rate\"\n        : ($contains($raw, \"tax\") or $contains($raw, \"gst\") ? \"the tax does not tie\"\n        : ($contains($raw, \"missing\") or $contains($raw, \"not received\") ? \"nothing received against it\"\n        : \"does not tie\")))\n    )\n  )};\n  $effect := function($d) {(\n    $type($d) = 'string' ? 0 : (\n      $exists($d.difference) ? $num($d.difference)\n        : ($exists($d.variance) ? $num($d.variance)\n        : ($exists($d.impact) ? $num($d.impact)\n        : ($exists($d.amount_difference) ? $num($d.amount_difference)\n        : ($exists($d.delta) ? $num($d.delta)\n        : ($exists($d.amount) ? $num($d.amount) : 0)))))\n    )\n  )};\n  $n := $count($rows);\n  $held := matched = false;\n  $ordered := $sort($rows, function($a, $b) { $abs($effect($a)) < $abs($effect($b)) });\n  $money := $sum($append([0], $map($rows, function($d) { $abs($effect($d)) })));\n  $lines := $join($map($ordered[[0..5]], function($d) {\n    \"- \" & $what($d)\n      & ($kind($d) != \"\" ? \" — \" & $kind($d) : \"\")\n      & ($abs($effect($d)) > 0 ? ($kind($d) != \"\" ? \", ₹\" : \" — ₹\") & $inr($abs($effect($d))) : \"\")\n  }), \"\\n\") & ($n > 6 ? \"\\n- and \" & $string($n - 6) & \" more\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? ($held\n          ? \"Something on \" & $bill & $from & \" does not tie to the purchase order or to what the store received, but no line was named against it. Do not pass it until somebody has checked it by hand.\"\n          : \"Everything on \" & $bill & $from & \" ties to the purchase order and to what the store received. It can be passed for payment.\")\n      : \"Hold \" & $bill & $from & \". \"\n        & ($n = 1\n            ? \"One thing does not tie\" & ($money > 0 ? \", worth ₹\" & $inr($money) : \"\")\n            : $string($n) & \" things do not tie\" & ($money > 0 ? \", ₹\" & $inr($money) & \" between them\" : \"\"))\n        & \":\\n\" & $lines\n        & \"\\n\\nRaise these with the supplier before the payment goes out.\",\n    \"flagged_count\": $n = 0 and $held ? 1 : $n,\n    \"total_count\": $n = 0 and $held ? 1 : $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_match.output.discrepancies}}",
+          "matched": "{{$.steps.s_match.output.matched}}",
+          "invoice": "{{$.steps.s_read.output.invoice_number}}",
+          "vendor": "{{$.steps.s_read.output.vendor}}"
+        }
+      },
+      "next": "s_mail",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_mail",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell whoever releases payment",
+      "purpose": "Paying for goods that never arrived, or at a rate nobody agreed, is the leak this closes — and it has to reach the person before the payment goes out, not after.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Supplier invoice checked against the order and the delivery",
+        "body_type": "plain_text",
+        "body": "A supplier invoice has arrived and been checked against the purchase order and the goods receipt in Tally.\n\n{{$.steps.s_write.output.summary}}\n\nIf anything is held, please raise it with the supplier before the payment run rather than after.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "matched": "{{$.steps.s_match.output.matched}}",
+    "discrepancies": "{{$.steps.s_match.output.discrepancies}}",
+    "verdict": "{{$.steps.s_write.output.summary}}"
+  }
+}

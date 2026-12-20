@@ -1,0 +1,99 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.update_supplier_invoice",
+  "version": "1",
+  "action": "update_supplier_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing supplier invoice in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the supplier invoice to update."
+      },
+      "invoice_date": {
+        "type": "string",
+        "description": "Invoice date (YYYY-MM-DD)."
+      },
+      "invoice_number": {
+        "type": "string",
+        "description": "Invoice number."
+      },
+      "total": {
+        "type": "string",
+        "description": "Invoice total amount."
+      },
+      "additional_data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional fields as key-value pairs."
+      }
+    },
+    "required": [
+      "invoice_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "update_supplier_invoice",
+    "input_map": {
+      "invoice_id": "invoiceId",
+      "invoice_date": "invoiceDate",
+      "invoice_number": "invoiceNumber",
+      "total": "total",
+      "additional_data": "additionalData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

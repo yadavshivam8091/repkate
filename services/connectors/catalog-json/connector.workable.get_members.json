@@ -1,0 +1,95 @@
+{
+  "provider": "workable",
+  "display_name": "Workable",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Workable is a HR & Recruiting platform. This connector enables you to integrate Workable into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.workable.get_members",
+  "version": "1",
+  "action": "get_members",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets members of hiring team.",
+  "tags": [
+    "human_resources",
+    "workable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Default is 50"
+      },
+      "role": {
+        "type": "string",
+        "description": "Filter for member of specified role"
+      },
+      "shortcode": {
+        "type": "string",
+        "description": "Shortcode of specific job"
+      },
+      "email": {
+        "type": "string",
+        "description": "Filter for specific member by email"
+      },
+      "name": {
+        "type": "string",
+        "description": "Filter for members of specified name (Exact Match)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workable",
+    "action": "getMembers",
+    "input_map": {
+      "limit": "limit",
+      "role": "role",
+      "shortcode": "shortcode",
+      "email": "email",
+      "name": "name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

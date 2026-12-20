@@ -1,0 +1,136 @@
+{
+  "provider": "vercel",
+  "display_name": "Vercel",
+  "provider_description": "Deploy projects and manage environment variables on Vercel.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Vercel Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "team_id",
+          "label": "Team ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "slug",
+          "label": "Team Slug",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Vercel is a Developer Tools platform. Deploy projects and manage environment variables on Vercel. This connector enables you to integrate Vercel into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.vercel.upsert_environment_variable",
+  "version": "1",
+  "action": "upsert_environment_variable",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or update a Vercel environment variable using Vercel's upsert API.",
+  "tags": [
+    "developer_tools",
+    "vercel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select a Vercel project."
+      },
+      "key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Environment variable key."
+      },
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Environment variable value."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "plain",
+          "sensitive",
+          "encrypted"
+        ],
+        "description": "Vercel environment variable type."
+      },
+      "target": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "production",
+            "preview",
+            "development"
+          ]
+        },
+        "description": "Environment(s) where this variable should apply."
+      },
+      "git_branch": {
+        "type": "string",
+        "description": "Optional branch. Only valid when Preview is one of the selected targets."
+      },
+      "comment": {
+        "type": "string",
+        "description": "Optional note describing the variable usage."
+      }
+    },
+    "required": [
+      "project",
+      "key",
+      "value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vercel",
+    "action": "upsert_environment_variable",
+    "input_map": {
+      "project": "project",
+      "key": "key",
+      "value": "value",
+      "type": "type",
+      "target": "target",
+      "git_branch": "git_branch",
+      "comment": "comment"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

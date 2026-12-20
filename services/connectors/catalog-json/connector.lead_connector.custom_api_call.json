@@ -1,0 +1,144 @@
+{
+  "provider": "lead_connector",
+  "display_name": "LeadConnector",
+  "provider_description": "Lead Connector - Go High Level",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://marketplace.gohighlevel.com/oauth/chooselocation",
+        "token_url": "https://services.leadconnectorhq.com/oauth/token",
+        "scopes": [
+          "campaigns.readonly",
+          "contacts.write",
+          "contacts.readonly",
+          "locations.readonly",
+          "locations/tags.readonly",
+          "locations/tags.write",
+          "opportunities.readonly",
+          "opportunities.write",
+          "users.readonly",
+          "workflows.readonly",
+          "forms.readonly"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "LeadConnector is a CRM platform. Lead Connector - Go High Level. This connector enables you to integrate LeadConnector into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.lead_connector.custom_api_call",
+  "version": "1",
+  "action": "custom_api_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a custom API call to a specific endpoint",
+  "tags": [
+    "sales_and_crm",
+    "lead_connector"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {},
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PATCH",
+          "PUT",
+          "DELETE",
+          "HEAD"
+        ],
+        "description": "Method"
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Authorization headers are injected automatically from your connection."
+      },
+      "query_params": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Query Parameters"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "none",
+          "json",
+          "form_data",
+          "raw"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "description": "Body"
+      },
+      "response_is_binary": {
+        "type": "boolean",
+        "description": "Enable for files like PDFs, images, etc."
+      },
+      "failsafe": {
+        "type": "boolean",
+        "description": "No Error on Failure"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout (in seconds)"
+      },
+      "follow_redirects": {
+        "type": "boolean",
+        "description": "Follow redirects"
+      }
+    },
+    "required": [
+      "url",
+      "method",
+      "headers",
+      "query_params"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lead_connector",
+    "action": "custom_api_call",
+    "input_map": {
+      "url": "url",
+      "method": "method",
+      "headers": "headers",
+      "query_params": "queryParams",
+      "body_type": "body_type",
+      "body": "body",
+      "response_is_binary": "response_is_binary",
+      "failsafe": "failsafe",
+      "timeout": "timeout",
+      "follow_redirects": "followRedirects"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,84 @@
+{
+  "provider": "parallel",
+  "display_name": "Parallel",
+  "provider_description": "Web research APIs for AI: search, extract, multi-hop research tasks, entity discovery (FindAll), and web monitoring.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Parallel is a Developer Tools platform. Web research APIs for AI: search, extract, multi-hop research tasks, entity discovery (FindAll), and web monitoring. This connector enables you to integrate Parallel into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.parallel.get_task_run_result",
+  "version": "1",
+  "action": "get_task_run_result",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a task run result by run ID. Blocks until the run completes (or until the timeout is reached).",
+  "tags": [
+    "artificial_intelligence",
+    "parallel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "run_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The task run ID returned from Create Task Run."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "How long to wait for the run to complete. Defaults to 600 seconds."
+      }
+    },
+    "required": [
+      "run_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "parallel",
+    "action": "get_task_run_result",
+    "input_map": {
+      "run_id": "run_id",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

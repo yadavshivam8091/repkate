@@ -1,0 +1,107 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.new_task",
+  "version": "1",
+  "action": "new_task",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new task is created",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "assigned_to": {
+        "description": "Only trigger for tasks assigned to this user (optional)"
+      },
+      "assigned_to_team": {
+        "type": "number",
+        "description": "Only trigger for tasks assigned to this team (optional)"
+      },
+      "created_by": {
+        "description": "Only trigger for tasks created by this user (optional)"
+      },
+      "task_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "parents",
+          "subtasks"
+        ],
+        "description": "Type of tasks to monitor"
+      },
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "Contact",
+          "Project",
+          "Opportunity"
+        ],
+        "description": "Only trigger for tasks linked to this type of resource (optional)"
+      },
+      "resource_record": {
+        "description": "Select the specific resource to filter tasks by"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "new_task",
+    "input_map": {
+      "assigned_to": "assigned_to",
+      "assigned_to_team": "assigned_to_team",
+      "created_by": "created_by",
+      "task_type": "task_type",
+      "resource_type": "resource_type",
+      "resource_record": "resource_record"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_eway_bill_generator",
+  "version": "1.1.0",
+  "name": "E-Way Bill from a WhatsApp Invoice Photo",
+  "inputs": [
+    {
+      "name": "gstin",
+      "type": "string",
+      "required": true,
+      "label": "Your GSTIN",
+      "description": "The GSTIN the e-way bill is raised under."
+    },
+    {
+      "name": "eway_threshold",
+      "type": "number",
+      "required": false,
+      "label": "Consignment value that needs an e-way bill",
+      "description": "Below this nothing is raised. Fifty thousand rupees unless your state says otherwise.",
+      "default": 50000
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to work on",
+      "description": "The business number your dispatch desk sends invoice photos to."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "trg_invoice",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.read_receipt",
+      "name": "Read the invoice that was photographed",
+      "purpose": "Turns the photo of the sales invoice into the buyer, the invoice number, the value and the tax split, so nobody retypes them into the portal.",
+      "input": {
+        "file_url": "{{$.steps.trg_invoice.output.media_url}}",
+        "document_type": "tax_invoice"
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is the consignment above the e-way bill limit?",
+      "purpose": "Small local dispatches need no e-way bill, and the dispatch desk should not be asked about them.",
+      "input": {
+        "left": "{{$.steps.s_read.output.total}}",
+        "operator": "greater_than",
+        "right": "{{$.inputs.eway_threshold}}"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the e-way bill",
+      "purpose": "An e-way bill cannot be edited once raised and a wrong one has to be cancelled within 24 hours, so a person confirms the invoice and the vehicle first.",
+      "input": {
+        "title": "Raise the e-way bill for this dispatch?",
+        "detail": "This consignment is above the e-way bill limit. Check the invoice details and the vehicle number read off the message, then approve to raise the bill on the portal.",
+        "context": {
+          "invoice": "{{$.steps.s_read.output}}",
+          "vehicle_number": "{{$.steps.trg_invoice.output.message}}",
+          "sent_by": "{{$.steps.trg_invoice.output.sender_name}}"
+        }
+      },
+      "next": "s_generate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_generate",
+      "capabilityRef": "browser.repkate.generate_eway_bill",
+      "name": "GST portal · Raise the e-way bill",
+      "purpose": "The portal has no other way in, so this signs in, fills the consignment and transport details, and brings back the bill number and how long it is valid.",
+      "input": {
+        "gstin": "{{$.inputs.gstin}}",
+        "invoice": "{{$.steps.s_read.output}}",
+        "transport": {
+          "vehicle_number": "{{$.steps.trg_invoice.output.message}}",
+          "mode": "road"
+        }
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_media",
+      "name": "WhatsApp · Send the e-way bill back to the dispatch desk",
+      "purpose": "The bill reaches the person loading the vehicle within a minute, on the same chat they sent the invoice from, so the driver leaves with it.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.trg_invoice.output.sender_phone}}",
+        "type": "document",
+        "media": "{{$.steps.s_generate.output.pdf_url}}",
+        "filename": "eway-bill.pdf",
+        "caption": "E-way bill {{$.steps.s_generate.output.ewb_number}} is ready. It is valid until {{$.steps.s_generate.output.valid_until}} — the vehicle must reach or the bill must be extended before then. Give this to the driver with the invoice."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "invoice_number": "{{$.steps.s_read.output.invoice_number}}",
+    "invoice_date": "{{$.steps.s_read.output.date}}",
+    "consignment_value": "{{$.steps.s_read.output.total}}",
+    "needs_eway_bill": "{{$.steps.s_check.output.passed}}"
+  }
+}

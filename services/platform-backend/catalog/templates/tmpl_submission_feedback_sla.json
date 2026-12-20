@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_submission_feedback_sla",
+  "version": "1.2.0",
+  "name": "Candidate Submission Feedback Chaser",
+  "inputs": [
+    {
+      "name": "submission_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Submission log spreadsheet",
+      "description": "Needs columns: client, client_phone, role, candidate, submitted_on, status."
+    },
+    {
+      "name": "submission_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding this quarter's submissions."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "client_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the client",
+      "description": "The approved WhatsApp message asking for feedback. It is filled in with: client, pending, oldest."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1-5",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_subs",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the submission log",
+      "purpose": "Who was sent to which client, for which role and when — the same log that stops two of your recruiters sending the same profile twice.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.submission_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.submission_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_waiting",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_waiting",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which clients owe you feedback",
+      "purpose": "Finds every profile a client has been sitting on for three days or more and gathers them into one list per client, so a client with four pending candidates gets one message and not four.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $sla := 3;\n  $rows := $type(submissions) = 'array' ? submissions : [];\n  $open := $append([], $map($rows, function($s) {(\n    $r := $exists($s.values) ? $s.values : $s;\n    $st := $lowercase($string($exists($r.status) ? $r.status : \"submitted\"));\n    $on := $string($exists($r.submitted_on) ? $r.submitted_on : \"\");\n    $age := $on = \"\" ? -1 : $floor(($todayMs - $toMillis($on)) / 86400000);\n    $phone := $string($exists($r.client_phone) ? $r.client_phone : \"\");\n    $st = \"submitted\" and $age >= $sla and $phone != \"\" ? {\n      \"client\": $string($exists($r.client) ? $r.client : \"\"),\n      \"phone\": $phone,\n      \"role\": $string($exists($r.role) ? $r.role : \"\"),\n      \"candidate\": $string($exists($r.candidate) ? $r.candidate : \"\"),\n      \"age\": $age\n    } : undefined\n  )}));\n  $append([], $map($distinct($open.client), function($c) {(\n    $mine := $open[client = $c];\n    {\n      \"to\": $mine[0].phone,\n      \"fields\": {\n        \"client\": $c,\n        \"pending\": $join($mine.(candidate & \" for \" & role), \"; \"),\n        \"oldest\": $string($max($mine.age))\n      },\n      \"client\": $c,\n      \"waiting_count\": $count($mine),\n      \"oldest_days\": $max($mine.age),\n      \"candidates\": $join($mine.candidate, \", \"),\n      \"roles\": $join($distinct($mine.role), \", \")\n    }\n  )}))\n)",
+        "data": {
+          "submissions": "{{$.steps.s_subs.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is anyone waiting on feedback?",
+      "purpose": "Stays quiet on the days every client has come back inside your three days, so a chase always means something.",
+      "input": {
+        "left": "{{$.steps.s_waiting.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out who is holding up which candidate",
+      "purpose": "Names the accounts slowing your pipeline down, so the account manager knows which client to ring before approving a chase. Counted off the submission log itself, so the days waiting are the days waiting.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $text := function($v) { $string($exists($v) ? $v : \"\") };\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $c := $count($rows);\n  $cand := $sum($append([0], $map($rows, function($r) { $num($r.waiting_count) })));\n  $worst := $sort($rows, function($a, $b) { $num($a.oldest_days) < $num($b.oldest_days) });\n  $lines := $join($map($worst[[0..2]], function($r) {\n    \"- \" & ($text($r.client) != \"\" ? $text($r.client) : \"a client with no name in the log\")\n      & \" — \" & ($num($r.waiting_count) = 1 ? \"1 candidate\" : $string($num($r.waiting_count)) & \" candidates\")\n      & \", waiting \" & ($num($r.oldest_days) = 1 ? \"1 day\" : $string($num($r.oldest_days)) & \" days\")\n      & ($text($r.candidates) != \"\" ? \": \" & $text($r.candidates) : \"\")\n      & ($text($r.roles) != \"\" ? \" (\" & $text($r.roles) & \")\" : \"\")\n  }), \"\\n\") & ($c > 3 ? \"\\n- and \" & $string($c - 3) & \" more\" : \"\");\n  {\n    \"summary\": $c = 0\n      ? \"Every client has come back on the candidates you sent them.\"\n      : ($cand = 1 ? \"1 candidate is\" : $string($cand) & \" candidates are\") & \" waiting on feedback, across \"\n        & ($c = 1 ? \"1 client\" : $string($c) & \" clients\") & \".\\n\\nSitting on them longest:\\n\" & $lines,\n    \"flagged_count\": $c,\n    \"total_count\": $cand\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_waiting.output.result}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's chase",
+      "purpose": "You decide whether today is the day to push these clients, so no client is nudged every single morning about the same profile.",
+      "input": {
+        "title": "Chase these clients for candidate feedback?",
+        "detail": "{{$.steps.s_summary.output.summary}}\n\nApprove and each client gets one WhatsApp listing only their own pending candidates and how long they have been waiting. Decline and nothing goes out today."
+      },
+      "next": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Ask each client about their own candidates",
+      "purpose": "Naming the candidate and the days waiting is what gets a decision; a general nudge gets ignored, and a candidate goes cold while a client thinks about it.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.client_template_id}}",
+        "recipients": "{{$.steps.s_waiting.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "waiting": "{{$.steps.s_waiting.output.result}}"
+  }
+}

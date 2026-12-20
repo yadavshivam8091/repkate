@@ -1,0 +1,115 @@
+{
+  "provider": "feedhive",
+  "display_name": "FeedHive",
+  "provider_description": "Schedule, manage and publish social media content with FeedHive.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "FeedHive is a Social Media platform. Schedule, manage and publish social media content with FeedHive. This connector enables you to integrate FeedHive into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.feedhive.create_post",
+  "version": "1",
+  "action": "create_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new post in FeedHive (draft or scheduled).",
+  "tags": [
+    "marketing",
+    "feedhive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The main content of your post."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "scheduled"
+        ],
+        "description": "Choose \"Draft\" to save without scheduling, or \"Scheduled\" to set a publish date."
+      },
+      "scheduled_at": {
+        "type": "string",
+        "description": "Required when Status is \"Scheduled\". The exact date and time the post should be published."
+      },
+      "accounts": {
+        "type": "array",
+        "items": {},
+        "description": "Select the social media accounts to publish this post to."
+      },
+      "labels": {
+        "type": "array",
+        "items": {},
+        "description": "Optionally assign labels to organise this post in FeedHive."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Private notes visible only to your team in FeedHive. Not published."
+      },
+      "short_link_enabled": {
+        "type": "boolean",
+        "description": "Automatically shorten URLs in your post text."
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "feedhive",
+    "action": "create_post",
+    "input_map": {
+      "text": "text",
+      "status": "status",
+      "scheduled_at": "scheduled_at",
+      "accounts": "accounts",
+      "labels": "labels",
+      "notes": "notes",
+      "short_link_enabled": "short_link_enabled"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

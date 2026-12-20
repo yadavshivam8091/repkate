@@ -1,0 +1,134 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.add_card_attachment",
+  "version": "1",
+  "action": "add_card_attachment",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds an attachment to a card.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "card_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the card to add attachment to"
+      },
+      "attachment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Attachment File"
+      },
+      "name": {
+        "type": "string",
+        "description": "Attachment Name"
+      },
+      "mime_type": {
+        "type": "string",
+        "description": "MIME Type"
+      },
+      "set_cover": {
+        "type": "boolean",
+        "description": "Set this attachment as the card cover"
+      }
+    },
+    "required": [
+      "card_id",
+      "attachment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Attachment ID"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL"
+      },
+      "mime_type": {
+        "description": "MIME Type"
+      },
+      "bytes": {
+        "description": "Size (Bytes)"
+      },
+      "is_upload": {
+        "type": "boolean",
+        "description": "Is Upload"
+      },
+      "date": {
+        "type": "string",
+        "description": "Added At"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "add_card_attachment",
+    "input_map": {
+      "card_id": "card_id",
+      "attachment": "attachment",
+      "name": "name",
+      "mime_type": "mime_type",
+      "set_cover": "set_cover"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "url": "url",
+      "mime_type": "mimeType",
+      "bytes": "bytes",
+      "is_upload": "isUpload",
+      "date": "date"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

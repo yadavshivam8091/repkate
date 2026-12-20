@@ -1,0 +1,154 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_duckduckgo",
+  "version": "1",
+  "action": "search_duckduckgo",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a DuckDuckGo web search for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The web search query to execute, e.g. \"open source databases\"."
+      },
+      "kl": {
+        "type": "string",
+        "description": "Region locale in country-language form, e.g. \"us-en\", \"uk-en\", \"de-de\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "snippet": {
+                  "description": "Snippet"
+                },
+                "date": {
+                  "description": "Date"
+                },
+                "favicon": {
+                  "description": "Favicon"
+                },
+                "sitelinks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Title"
+                      },
+                      "link": {
+                        "type": "string",
+                        "description": "Link"
+                      },
+                      "snippet": {
+                        "description": "Snippet"
+                      }
+                    }
+                  },
+                  "description": "Sitelinks"
+                }
+              }
+            },
+            "description": "Results"
+          },
+          "related_searches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "description": "Query"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                }
+              }
+            },
+            "description": "Related Searches"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_duckduckgo",
+    "input_map": {
+      "query": "query",
+      "kl": "kl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

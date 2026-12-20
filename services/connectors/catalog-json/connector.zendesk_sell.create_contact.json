@@ -1,0 +1,129 @@
+{
+  "provider": "zendesk_sell",
+  "display_name": "Zendesk-sell",
+  "provider_description": "Sales CRM for pipeline management, lead tracking, and contact organization.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Zendesk-sell is a CRM platform. Sales CRM for pipeline management, lead tracking, and contact organization. This connector enables you to integrate Zendesk-sell into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.zendesk_sell.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact.",
+  "tags": [
+    "sales_and_crm",
+    "zendesk_sell"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "is_organization": {
+        "type": "boolean",
+        "description": "Check this box if the contact is an organization."
+      },
+      "name": {
+        "type": "string",
+        "description": "The name of the organization. Required if \"Is Organization\" is checked."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "The last name of the individual. Required if \"Is Organization\" is not checked."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "email": {
+        "type": "string",
+        "description": "The contact's primary email address."
+      },
+      "phone": {
+        "type": "string",
+        "description": "The contact's phone number."
+      },
+      "mobile": {
+        "type": "string",
+        "description": "The contact's mobile phone number."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "A list of tags to associate with the record."
+      },
+      "address": {
+        "description": "An object containing address details (e.g., {\"line1\": \"2726 Smith Street\", \"city\": \"Hyannis\", \"country\": \"US\"})."
+      },
+      "custom_fields": {
+        "description": "A key-value object for any custom fields (e.g., {\"referral_website\": \"http://www.example.com\"})."
+      },
+      "other_fields": {
+        "description": "Enter additional fields as a JSON object (e.g., {\"title\": \"CEO\", \"website\": \"http://example.com\"})."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk_sell",
+    "action": "create_contact",
+    "input_map": {
+      "is_organization": "is_organization",
+      "name": "name",
+      "last_name": "last_name",
+      "first_name": "first_name",
+      "email": "email",
+      "phone": "phone",
+      "mobile": "mobile",
+      "tags": "tags",
+      "address": "address",
+      "custom_fields": "custom_fields",
+      "other_fields": "other_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

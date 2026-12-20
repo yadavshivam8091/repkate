@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_26as_tds_credit_reconciliation",
+  "version": "1.3.0",
+  "name": "Form 26AS TDS Credit Reconciliation",
+  "inputs": [
+    {
+      "name": "pan",
+      "type": "string",
+      "required": true,
+      "label": "PAN",
+      "description": "The PAN whose tax credit statement you are reconciling."
+    },
+    {
+      "name": "financial_year",
+      "type": "string",
+      "required": true,
+      "label": "Financial year",
+      "description": "For example 2026-27."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "finance_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who gets the summary",
+      "description": "WhatsApp number of whoever files your return."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "monthly_20th",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 20 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_26as",
+      "capabilityRef": "connector.traces.download_26as",
+      "name": "TRACES · Download the year's Form 26AS",
+      "purpose": "Every rupee of tax your customers have actually reported against your PAN, taken from the tax department's own record rather than from anyone's notes.",
+      "input": {
+        "pan": "{{$.inputs.pan}}",
+        "financial_year": "{{$.inputs.financial_year}}"
+      },
+      "next": "s_books",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_books",
+      "capabilityRef": "connector.tally.tds_summary",
+      "name": "Tally · Read the tax your books say was deducted",
+      "purpose": "Your own side of the same year, so the two can be held against each other.",
+      "input": {},
+      "next": "s_match",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_match",
+      "capabilityRef": "agent.tds.reconcile_26as",
+      "name": "Match the credits deductor by deductor",
+      "purpose": "Separates credit you can still claim, credit no customer has reported yet, and entries where the amount or the section disagrees.",
+      "input": {
+        "form_26as": "{{$.steps.s_26as.output.result}}",
+        "books": "{{$.steps.s_books.output.result}}",
+        "financial_year": "{{$.inputs.financial_year}}"
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the chase list for whoever files the return",
+      "purpose": "A list of names and amounts can be acted on this week; a total cannot. Every figure here is added up from the entries themselves, so the amount you chase is the amount in your books.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $free := $type(unclaimed) = 'array' ? unclaimed : [];\n  $who := function($r) { $exists($r.deductor) ? $string($r.deductor) : ($exists($r.party) ? $string($r.party) : ($exists($r.customer) ? $string($r.customer) : ($exists($r.name) ? $string($r.name) : \"a customer not named\"))) };\n  $amt := function($r) { $exists($r.tds) ? $number($r.tds) : ($exists($r.tax_deducted) ? $number($r.tax_deducted) : ($exists($r.amount) ? $number($r.amount) : 0)) };\n  $mk := function($v) { $append([], $map($v, function($r) { { \"name\": $who($r), \"amount\": $amt($r) } })) };\n  $chase := $sort($mk($rows), function($a, $b) { $a.amount < $b.amount });\n  $take := $sort($mk($free), function($a, $b) { $a.amount < $b.amount });\n  $n := $count($chase);\n  $u := $count($take);\n  $atRisk := $sum($append([0], $chase.amount));\n  $waiting := $sum($append([0], $take.amount));\n  $list := function($v) { $join($map($v[[0..4]], function($r) { \"- \" & $r.name & \" — ₹\" & $inr($r.amount) }), \"\\n\") };\n  {\n    \"summary\": $n = 0 and $u = 0\n      ? \"Every rupee of tax credit in your books is backed by the department's statement, and nothing in the statement is left unclaimed.\"\n      : ($n = 0\n          ? \"Every rupee of tax credit in your books is backed by the statement.\"\n          : \"₹\" & $inr($atRisk) & \" of credit your books claim is not in the statement yet, from \" & ($n = 1 ? \"1 customer\" : $string($n) & \" customers\") & \". Chase these before the return is filed:\" & \"\\n\" & $list($chase))\n        & \"\\n\\n\"\n        & ($u = 0\n            ? \"Nothing in the statement is sitting unclaimed.\"\n            : \"₹\" & $inr($waiting) & \" of credit is sitting in the statement that your books never took, from \" & ($u = 1 ? \"1 customer\" : $string($u) & \" customers\") & \":\" & \"\\n\" & $list($take)),\n    \"flagged_count\": $n,\n    \"total_count\": $n + $u\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_match.output.missing_in_26as}}",
+          "unclaimed": "{{$.steps.s_match.output.missing_in_books}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the month's tax credit position",
+      "purpose": "The person signing the return sees which credit is unsupported while there is still time to have it corrected.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.finance_whatsapp}}",
+        "text": "TDS credit position for {{$.inputs.financial_year}}\n\n{{$.steps.s_note.output.summary}}\n\nPlease chase the deductors named above before the return is filed, and take up any credit the books have missed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_note.output.summary}}",
+    "credit_at_risk": "{{$.steps.s_match.output.credit_at_risk}}",
+    "credit_unclaimed": "{{$.steps.s_match.output.credit_unclaimed}}",
+    "missing_in_26as": "{{$.steps.s_match.output.missing_in_26as}}",
+    "missing_in_books": "{{$.steps.s_match.output.missing_in_books}}",
+    "amount_mismatch": "{{$.steps.s_match.output.amount_mismatch}}",
+    "section_mismatch": "{{$.steps.s_match.output.section_mismatch}}"
+  }
+}

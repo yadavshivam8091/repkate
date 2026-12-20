@@ -1,0 +1,90 @@
+{
+  "provider": "ninjapipe",
+  "display_name": "NinjaPipe",
+  "provider_description": "NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "NinjaPipe is a CRM platform. NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery. This connector enables you to integrate NinjaPipe into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.ninjapipe.send_to_databin",
+  "version": "1",
+  "action": "send_to_databin",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a JSON payload to a Databin webhook URL on your connected NinjaPipe workspace.",
+  "tags": [
+    "sales_and_crm",
+    "ninjapipe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "webhook_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The full HTTPS webhook URL from your Databin. Must point to your connected NinjaPipe host and contain /api/webhooks/."
+      },
+      "payload": {
+        "description": "JSON object to send."
+      }
+    },
+    "required": [
+      "webhook_url",
+      "payload"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ninjapipe",
+    "action": "send_to_databin",
+    "input_map": {
+      "webhook_url": "webhookUrl",
+      "payload": "payload"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

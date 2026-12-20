@@ -1,0 +1,93 @@
+{
+  "provider": "clarifai",
+  "display_name": "Clarifai",
+  "provider_description": "AI-powered visual recognition",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "pat_key",
+          "label": "PAT Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pat_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Clarifai is a AI / ML platform. AI-powered visual recognition. This connector enables you to integrate Clarifai into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.clarifai.post_inputs",
+  "version": "1",
+  "action": "post_inputs",
+  "type": "action",
+  "category": "connector",
+  "description": "Add inputs to your clarifai app",
+  "tags": [
+    "artificial_intelligence",
+    "clarifai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User ID to associate with the input"
+      },
+      "app_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "App ID (project) to associate with the input"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "URL or base64 bytes of the audio to classify"
+      }
+    },
+    "required": [
+      "user_id",
+      "app_id",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clarifai",
+    "action": "post_inputs",
+    "input_map": {
+      "user_id": "userId",
+      "app_id": "appId",
+      "file": "file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

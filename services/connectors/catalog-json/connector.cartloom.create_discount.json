@@ -1,0 +1,172 @@
+{
+  "provider": "cartloom",
+  "display_name": "Cartloom",
+  "provider_description": "Sell products beautifully",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Cartloom Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Cartloom is a Payments platform. Sell products beautifully. This connector enables you to integrate Cartloom into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.cartloom.create_discount",
+  "version": "1",
+  "action": "create_discount",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a discount in Cartloom",
+  "tags": [
+    "commerce",
+    "cartloom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the title of the discount"
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "Is this discount enabled?"
+      },
+      "auto": {
+        "type": "boolean",
+        "description": "Is this discount automatically applied?"
+      },
+      "unlimited": {
+        "type": "boolean",
+        "description": "Is this discount unlimited?"
+      },
+      "self_destruct": {
+        "type": "boolean",
+        "description": "Remove the discount after use"
+      },
+      "apply_once": {
+        "type": "boolean",
+        "description": "Apply the discount once per order"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "percent"
+        ],
+        "description": "Select the type of discount"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Enter the amount of the discount"
+      },
+      "target": {
+        "type": "string",
+        "enum": [
+          "product",
+          "total",
+          "all"
+        ],
+        "description": "Select the target of the discount"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "The start date of the discount. YYYY-MM-DD HH:MM:SS"
+      },
+      "stop_date": {
+        "type": "string",
+        "description": "The stop date of the discount. YYYY-MM-DD HH:MM:SS"
+      },
+      "code": {
+        "type": "string",
+        "description": "Enter the discount code. Leave blank for no code."
+      },
+      "target_pids": {
+        "type": "array",
+        "items": {},
+        "description": "Select the products to apply the discount to"
+      },
+      "target_amount": {
+        "type": "number",
+        "description": "The target amount for the discount when the target is set to Total"
+      },
+      "target_quantity": {
+        "type": "number",
+        "description": "The target quantity for the discount when the target is set to All or Products"
+      },
+      "allowance": {
+        "type": "number",
+        "description": "The number of times the discount can be used"
+      }
+    },
+    "required": [
+      "title",
+      "start_date",
+      "stop_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cartloom",
+    "action": "create_discount",
+    "input_map": {
+      "title": "title",
+      "enabled": "enabled",
+      "auto": "auto",
+      "unlimited": "unlimited",
+      "self_destruct": "selfDestruct",
+      "apply_once": "applyOnce",
+      "type": "type",
+      "amount": "amount",
+      "target": "target",
+      "start_date": "startDate",
+      "stop_date": "stopDate",
+      "code": "code",
+      "target_pids": "targetPids",
+      "target_amount": "targetAmount",
+      "target_quantity": "targetQuantity",
+      "allowance": "allowance"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

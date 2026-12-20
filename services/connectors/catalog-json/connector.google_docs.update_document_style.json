@@ -1,0 +1,126 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.update_document_style",
+  "version": "1",
+  "action": "update_document_style",
+  "type": "action",
+  "category": "connector",
+  "description": "Update the page margins or other document-level style properties of a Google Docs document.",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document whose style to update."
+      },
+      "margin_top_pt": {
+        "type": "number",
+        "description": "Top page margin in points. Leave empty to keep the current value."
+      },
+      "margin_bottom_pt": {
+        "type": "number",
+        "description": "Bottom page margin in points. Leave empty to keep the current value."
+      },
+      "margin_left_pt": {
+        "type": "number",
+        "description": "Left page margin in points. Leave empty to keep the current value."
+      },
+      "margin_right_pt": {
+        "type": "number",
+        "description": "Right page margin in points. Leave empty to keep the current value."
+      }
+    },
+    "required": [
+      "document_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "updated_fields": {
+        "description": "Updated Fields"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "update_document_style",
+    "input_map": {
+      "document_id": "documentId",
+      "margin_top_pt": "marginTopPt",
+      "margin_bottom_pt": "marginBottomPt",
+      "margin_left_pt": "marginLeftPt",
+      "margin_right_pt": "marginRightPt"
+    },
+    "output_map": {
+      "success": "success",
+      "document_id": "documentId",
+      "updated_fields": "updatedFields"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

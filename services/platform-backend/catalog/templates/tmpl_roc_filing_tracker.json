@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_roc_filing_tracker",
+  "version": "1.2.0",
+  "name": "ROC Filing Chase with Digital Signature Check",
+  "inputs": [
+    {
+      "name": "calendar_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "ROC filing calendar",
+      "description": "Needs columns: entity, form, due_date, status, signatory, signatory_phone, dsc_expiry."
+    },
+    {
+      "name": "calendar_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the calendar."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "signatory_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Signatory reminder template",
+      "description": "Approved template with placeholders for entity, form, due, days and dsc."
+    },
+    {
+      "name": "cs_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who files",
+      "description": "WhatsApp number of the company secretary."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_calendar",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the ROC filing calendar",
+      "purpose": "Every entity, form and due date, with each signatory's digital signature expiry beside it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.calendar_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.calendar_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what is due in three weeks and who can sign it",
+      "purpose": "Picks out every unfiled form falling due, and marks the ones whose signatory's digital signature has already run out — usually discovered on the due date, when it is too late.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysTo := function($d) { $exists($d) and $d != \"\" ? $floor(($toMillis($d) - $todayMs) / 86400000) : 9999 };\n  $lead := 21;\n  $append([], $map(($type(calendar) = 'array' ? calendar : calendar.rows), function($r) {(\n    $f := $exists($r.values) ? $r.values : $r;\n    $due := $daysTo($f.due_date);\n    $state := $lowercase($string($exists($f.status) ? $f.status : \"pending\"));\n    $phone := $string($exists($f.signatory_phone) ? $f.signatory_phone : \"\");\n    $state != \"filed\" and $due <= $lead and $phone != \"\" ? {\n      \"to\": $phone,\n      \"fields\": {\n        \"entity\": $string($exists($f.entity) ? $f.entity : \"\"),\n        \"form\": $string($exists($f.form) ? $f.form : \"\"),\n        \"due\": $string($exists($f.due_date) ? $f.due_date : \"\"),\n        \"days\": $string($due),\n        \"dsc\": $string($exists($f.dsc_expiry) ? $f.dsc_expiry : \"not recorded\")\n      },\n      \"entity\": $string($exists($f.entity) ? $f.entity : \"\"),\n      \"form\": $string($exists($f.form) ? $f.form : \"\"),\n      \"days_left\": $due,\n      \"overdue\": $due < 0,\n      \"signature_expired\": $daysTo($f.dsc_expiry) < 0\n    } : undefined\n  )}))\n)",
+        "data": {
+          "calendar": "{{$.steps.s_calendar.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything due?",
+      "purpose": "Stays silent on the days the calendar is clear.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Chase each signatory",
+      "purpose": "Signatures are the bottleneck, and a director answers a message about their own company far faster than one about the filing calendar.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.signatory_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the filing position together",
+      "purpose": "How many filings are coming due, how many have already passed their date, and which ones cannot be signed until a signatory renews their digital signature — counted off the calendar rather than written up, so the penalty exposure is stated exactly.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $recs := $append([], $map($rows, function($r) {\n    {\n      \"who\": $trim($string($exists($r.entity) ? $r.entity : \"\")),\n      \"form\": $trim($string($exists($r.form) ? $r.form : \"\")),\n      \"days\": $exists($r.days_left) ? $number($r.days_left) : 0,\n      \"blocked\": $exists($r.signature_expired) ? $r.signature_expired = true : false\n    }\n  }));\n  $n := $count($recs);\n  $late := $append([], $recs[days < 0]);\n  $l := $count($late);\n  $blocked := $append([], $recs[blocked = true]);\n  $b := $count($blocked);\n  $label := function($r) {\n    ($r.who != \"\" ? $r.who : \"company not named on the calendar\") & ($r.form != \"\" ? \" — \" & $r.form : \"\")\n  };\n  $when := function($d) {\n    $d < 0\n      ? ($d = -1 ? \"1 day overdue\" : $string(0 - $d) & \" days overdue\")\n      : ($d = 0 ? \"due today\" : ($d = 1 ? \"due tomorrow\" : \"due in \" & $string($d) & \" days\"))\n  };\n  $ordered := $sort($recs, function($a, $b) { $a.days > $b.days });\n  $lines := $join($map($ordered[[0..4]], function($r) { \"- \" & $label($r) & \", \" & $when($r.days) }), \"\\n\");\n  $blocked_lines := $join($map($blocked[[0..4]], function($r) { \"- \" & $label($r) }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Nothing is coming due on the filing calendar in the next three weeks.\"\n      : ($n = 1 ? \"1 filing is due\" : $string($n) & \" filings are due\")\n        & \" in the next three weeks\"\n        & ($n = 1\n            ? ($l = 0 ? \", and it has not passed its date yet.\" : \", and it has already passed its date.\")\n            : ($l = 0\n                ? \", and none has passed its date yet.\"\n                : \", and \" & ($l = 1 ? \"1 of them is already past its date.\" : $string($l) & \" of them are already past their date.\")))\n        & \"\\n\\nMost urgent first:\\n\" & $lines\n        & ($b = 0\n            ? \"\\n\\nEvery signatory on the list can sign today.\"\n            : \"\\n\\n\" & ($b = 1\n                ? \"This one cannot be signed at all until the signatory renews their digital signature:\"\n                : $string($b) & \" of them cannot be signed at all until the signatory renews their digital signature:\")\n              & \"\\n\" & $blocked_lines)\n        & \"\\n\\nLate filing carries a penalty for every single day.\",\n    \"flagged_count\": $l,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_cs",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_cs",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the company secretary",
+      "purpose": "Statutory compliance normally runs on one person's memory and calendar; this makes it something the firm holds instead.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.cs_whatsapp}}",
+        "text": "ROC filings coming up. {{$.steps.s_summary.output.summary}}\n\nEvery signatory on the list has already been messaged this morning about their own company's form."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "due_filings": "{{$.steps.s_due.output.result}}"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "provider": "medullar",
+  "display_name": "Medullar",
+  "provider_description": "AI-powered discovery & insight platform that acts as your extended digital mind",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Medullar is a Forms & Surveys platform. AI-powered discovery & insight platform that acts as your extended digital mind. This connector enables you to integrate Medullar into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.medullar.ask_space",
+  "version": "1",
+  "action": "ask_space",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask anything to a Space",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "medullar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Select an Space"
+      },
+      "chat_id": {
+        "description": "Optional. Select a Chat where messages will be stored, if not selected, a default chat will be created with the name `automated`"
+      },
+      "selected_mode": {
+        "type": "string",
+        "enum": [
+          "single_agent",
+          "single_agent_xai",
+          "fact_check_agent",
+          "research_agent",
+          "sales_research_agent",
+          "`search_agent`"
+        ],
+        "description": "Select chat mode."
+      },
+      "is_reasoning": {
+        "type": "boolean",
+        "description": "Optional. Enable Deep Analysis to get more accurate results but slower response time"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message to send to the Space"
+      }
+    },
+    "required": [
+      "space_id",
+      "selected_mode",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "medullar",
+    "action": "askSpace",
+    "input_map": {
+      "space_id": "spaceId",
+      "chat_id": "chatId",
+      "selected_mode": "selectedMode",
+      "is_reasoning": "isReasoning",
+      "text": "text"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

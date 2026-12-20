@@ -1,0 +1,137 @@
+{
+  "provider": "woocommerce",
+  "display_name": "WooCommerce",
+  "provider_description": "E-commerce platform built on WordPress",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "consumer_key",
+          "label": "Consumer Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "consumer_secret",
+          "label": "Consumer Secret",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "consumer_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "WooCommerce is a Forms & Surveys platform. E-commerce platform built on WordPress. This connector enables you to integrate WooCommerce into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.woocommerce.create_product",
+  "version": "1",
+  "action": "create_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a Product",
+  "tags": [
+    "commerce",
+    "woocommerce"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the name"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "simple",
+          "grouped",
+          "external",
+          "variable"
+        ],
+        "description": "Select the type"
+      },
+      "regular_price": {
+        "type": "number",
+        "description": "Enter the regular price"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the description"
+      },
+      "short_description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the short description"
+      },
+      "categories": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the category IDs (comma separated)"
+      },
+      "images": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the URLs of images you want to upload (comma separated)"
+      }
+    },
+    "required": [
+      "name",
+      "type",
+      "regular_price",
+      "description",
+      "short_description",
+      "categories",
+      "images"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "woocommerce",
+    "action": "Create Product",
+    "input_map": {
+      "name": "name",
+      "type": "type",
+      "regular_price": "regular_price",
+      "description": "description",
+      "short_description": "short_description",
+      "categories": "categories",
+      "images": "images"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

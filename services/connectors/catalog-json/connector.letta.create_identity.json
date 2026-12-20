@@ -1,0 +1,143 @@
+{
+  "provider": "letta",
+  "display_name": "Letta",
+  "provider_description": "Letta is the platform for building stateful agents: open AI with advanced memory that can learn and self-improve over time.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Letta is a AI / ML platform. Letta is the platform for building stateful agents: open AI with advanced memory that can learn and self-improve over time. This connector enables you to integrate Letta into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.letta.create_identity",
+  "version": "1",
+  "action": "create_identity",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a Letta identity",
+  "tags": [
+    "artificial_intelligence",
+    "letta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "identifier_key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "External, user-generated identifier key of the identity"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the identity"
+      },
+      "identity_type": {
+        "type": "string",
+        "enum": [
+          "org",
+          "user",
+          "other"
+        ],
+        "description": "The type of the identity"
+      },
+      "project_id": {
+        "type": "string",
+        "description": "The project ID of the identity (optional)"
+      },
+      "properties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Property key"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "string",
+                "number",
+                "boolean",
+                "json"
+              ],
+              "description": "Property type"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Property value (for JSON type, enter valid JSON string)"
+            }
+          },
+          "required": [
+            "key",
+            "type",
+            "value"
+          ]
+        },
+        "description": "List of properties associated with the identity"
+      }
+    },
+    "required": [
+      "identifier_key",
+      "name",
+      "identity_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "letta",
+    "action": "createIdentity",
+    "input_map": {
+      "identifier_key": "identifierKey",
+      "name": "name",
+      "identity_type": "identityType",
+      "project_id": "projectId",
+      "properties": "properties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

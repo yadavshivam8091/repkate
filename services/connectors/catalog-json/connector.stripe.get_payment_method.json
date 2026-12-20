@@ -1,0 +1,174 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.get_payment_method",
+  "version": "1",
+  "action": "get_payment_method",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a PaymentMethod by its ID.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payment_method_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The PaymentMethod ID (e.g., pm_...). Obtain it from List Customer Payment Methods."
+      }
+    },
+    "required": [
+      "payment_method_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Payment Method ID"
+      },
+      "type": {
+        "description": "Type"
+      },
+      "customer": {
+        "description": "Customer"
+      },
+      "billing_details": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Name"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          },
+          "phone": {
+            "description": "Phone"
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "line1": {
+                "description": "Line 1"
+              },
+              "line2": {
+                "description": "Line 2"
+              },
+              "city": {
+                "description": "City"
+              },
+              "state": {
+                "description": "State"
+              },
+              "postal_code": {
+                "description": "Postal Code"
+              },
+              "country": {
+                "description": "Country"
+              }
+            },
+            "description": "Address"
+          }
+        },
+        "description": "Billing Details"
+      },
+      "card": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "description": "Brand"
+          },
+          "last4": {
+            "description": "Last 4"
+          },
+          "exp_month": {
+            "type": "number",
+            "description": "Expiry Month"
+          },
+          "exp_year": {
+            "type": "number",
+            "description": "Expiry Year"
+          },
+          "funding": {
+            "description": "Funding"
+          },
+          "country": {
+            "description": "Country"
+          },
+          "display_brand": {
+            "description": "Display Brand"
+          }
+        },
+        "description": "Card"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "get_payment_method",
+    "input_map": {
+      "payment_method_id": "payment_method_id"
+    },
+    "output_map": {
+      "id": "id",
+      "type": "type",
+      "customer": "customer",
+      "billing_details": "billing_details",
+      "card": "card",
+      "created": "created",
+      "livemode": "livemode",
+      "metadata": "metadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

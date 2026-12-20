@@ -1,0 +1,116 @@
+{
+  "provider": "docusign",
+  "display_name": "Docusign",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Integration key / Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "RSA private key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "impersonated_user_id",
+          "label": "Impersonated user ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "scopes",
+          "label": "scopes",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Docusign is a Documents & E-Sign platform. This connector enables you to integrate Docusign into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.docusign.get_document",
+  "version": "1",
+  "action": "get_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Download a document (or all documents) from a signing request as a file.",
+  "tags": [
+    "docusign"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Account ID"
+      },
+      "envelope_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Envelope ID"
+      },
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document to retrieve. Alternatively, you can use one of the following special keywords:\n\ncombined: Retrieves all of the documents as a single PDF file. When the query parameter certificate is true, the certificate of completion is included in the PDF file. When the query parameter certificate is false, the certificate of completion is not included in the PDF file.\narchive: Retrieves a ZIP archive that contains all of the PDF documents and the certificate of completion.\ncertificate: Retrieves only the certificate of completion as a PDF file.\nportfolio: Retrieves the envelope documents as a PDF portfolio.\n"
+      }
+    },
+    "required": [
+      "account_id",
+      "envelope_id",
+      "document_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "docusign",
+    "action": "getDocument",
+    "input_map": {
+      "account_id": "accountId",
+      "envelope_id": "envelopeId",
+      "document_id": "documentId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

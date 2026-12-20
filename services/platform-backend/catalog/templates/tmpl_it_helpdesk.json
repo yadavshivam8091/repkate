@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_it_helpdesk",
+  "version": "1.1.0",
+  "name": "WhatsApp IT Helpdesk with First Reply and Escalation",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number staff write to",
+      "description": "The number your team already messages when something stops working. Replies go out from it too."
+    },
+    {
+      "name": "it_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "IT team",
+      "description": "WhatsApp number of whoever fixes things, for the requests that need a person."
+    },
+    {
+      "name": "log_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Ticket spreadsheet",
+      "description": "Where every request is written down, with the answer that went back."
+    },
+    {
+      "name": "log_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the tickets."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "asked",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_answer",
+      "capabilityRef": "agent.support_writer.reply",
+      "name": "Work out the answer to give, and whether it needs a person",
+      "purpose": "Most of what reaches an IT desk is a password, a printer or a setting, and answering those in seconds is the whole job.",
+      "input": {
+        "message": "{{$.steps.asked.output.message}}",
+        "context": {
+          "channel": "an internal IT helpdesk reached on WhatsApp by the company's own staff",
+          "asked_by": "{{$.steps.asked.output.sender_name}}",
+          "house_rule": "Answer only the everyday problems you can genuinely walk someone through in a few lines. Anything involving hardware failure, lost data, account access, money or a site visit must be handed to the IT team instead of guessed at."
+        },
+        "tone": "short, plain and practical, the way a helpful colleague replies"
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Add the request to the ticket list",
+      "purpose": "Every request and the answer that went back are written down, so repeat problems show up instead of being solved fresh each time.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.log_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.log_sheet_id}}",
+        "values": {
+          "raised_at": "{{$.steps.asked.output.timestamp}}",
+          "raised_by": "{{$.steps.asked.output.sender_name}}",
+          "phone": "{{$.steps.asked.output.sender_phone}}",
+          "request": "{{$.steps.asked.output.message}}",
+          "answer_sent": "{{$.steps.s_answer.output.reply}}",
+          "needs_it_team": "{{$.steps.s_answer.output.escalate}}",
+          "status": "open"
+        }
+      },
+      "next": "s_reply",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reply",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send them the first answer",
+      "purpose": "The person who is stuck hears back immediately rather than at whatever hour somebody opens the group.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.asked.output.sender_phone}}",
+        "text": "{{$.steps.s_answer.output.reply}}\n\nIf that does not sort it out, reply here and our IT team will pick it up."
+      },
+      "next": "s_needs_person",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_needs_person",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Does this one need the IT team?",
+      "purpose": "Only the requests that cannot be answered from the desk reach a person, so the team is not reading every password reset.",
+      "input": {
+        "left": "{{$.steps.s_answer.output.escalate}}",
+        "operator": "is_true"
+      },
+      "then": "s_escalate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_escalate",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Hand it to the IT team",
+      "purpose": "The hard ones arrive with a name, the original words and a row to update, rather than as a forwarded screenshot.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.it_whatsapp}}",
+        "text": "This one needs you.\n\nFrom: {{$.steps.asked.output.sender_name}} ({{$.steps.asked.output.sender_phone}})\nThey said: {{$.steps.asked.output.message}}\n\nThey have been told you are picking it up. It is row {{$.steps.s_log.output.row}} on the ticket list — close it there when it is done."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "answer_sent": "{{$.steps.s_answer.output.reply}}",
+    "needs_it_team": "{{$.steps.s_answer.output.escalate}}",
+    "ticket_row": "{{$.steps.s_log.output.row}}"
+  }
+}

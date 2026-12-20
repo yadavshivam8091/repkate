@@ -1,0 +1,170 @@
+{
+  "provider": "murf_api",
+  "display_name": "Murf AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Murf AI is a Developer Tools platform. This connector enables you to integrate Murf AI into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.murf_api.text_to_speech",
+  "version": "1",
+  "action": "text_to_speech",
+  "type": "action",
+  "category": "connector",
+  "description": "Converts input text into speech using Murf AI.",
+  "tags": [
+    "artificial_intelligence",
+    "murf_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "language": {
+        "description": "Select your preferred language for the translated output."
+      },
+      "voice_id": {
+        "description": "Choose a voice for converting text into speech"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to be synthesized."
+      },
+      "audio_duration": {
+        "type": "number",
+        "description": "Specify audio length. If 0, Murf ignores this. Only for Gen2 model."
+      },
+      "channel_type": {
+        "type": "string",
+        "enum": [
+          "MONO",
+          "STEREO"
+        ],
+        "description": "Mono or Stereo output."
+      },
+      "encode_as_base64": {
+        "type": "boolean",
+        "description": "Return Base64 encoded audio instead of URL (zero retention)."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "MP3",
+          "WAV",
+          "FLAC",
+          "ALAW",
+          "ULAW",
+          "PCM",
+          "OGG"
+        ],
+        "description": "Select audio format."
+      },
+      "model_version": {
+        "type": "string",
+        "enum": [
+          "GEN1",
+          "GEN2"
+        ],
+        "description": "Choose Gen1 or Gen2."
+      },
+      "multi_native_locale": {
+        "type": "string",
+        "description": "Set multi-language voice (e.g., en-US, es-ES). Only for Gen2."
+      },
+      "pitch": {
+        "type": "number",
+        "description": "Pitch adjustment (-50 to 50)."
+      },
+      "rate": {
+        "type": "number",
+        "description": "Speed adjustment (-50 to 50)."
+      },
+      "style": {
+        "type": "string",
+        "description": "Voice style (e.g., 'default', 'calm', 'energetic'). Check voice details."
+      },
+      "sample_rate": {
+        "type": "number",
+        "description": "Defaults to 44100. Allowed: 8000, 24000, 44100, 48000."
+      },
+      "variation": {
+        "type": "number",
+        "description": "Variation level (0–5). Defaults to 1. Higher = more natural pauses/pitch/speed."
+      },
+      "word_durations_as_original_text": {
+        "type": "boolean",
+        "description": "If true, response word timings map to original text. (English only)."
+      },
+      "pronunciation_dictionary": {
+        "description": "Custom word pronunciations."
+      }
+    },
+    "required": [
+      "language",
+      "voice_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "murf_api",
+    "action": "text_to_speech",
+    "input_map": {
+      "language": "language",
+      "voice_id": "voiceId",
+      "text": "text",
+      "audio_duration": "audioDuration",
+      "channel_type": "channelType",
+      "encode_as_base64": "encodeAsBase64",
+      "format": "format",
+      "model_version": "modelVersion",
+      "multi_native_locale": "multiNativeLocale",
+      "pitch": "pitch",
+      "rate": "rate",
+      "style": "style",
+      "sample_rate": "sampleRate",
+      "variation": "variation",
+      "word_durations_as_original_text": "wordDurationsAsOriginalText",
+      "pronunciation_dictionary": "pronunciationDictionary"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,245 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repkate-platform-backend"
+version = "0.1.0"
+description = "Backend API and platform orchestration service for Repkate"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = { text = "Proprietary" }
+
+# Core runtime dependencies. Infra SDKs that are only needed for a specific
+# adapter live under [project.optional-dependencies] so a deployment installs
+# only the backends it actually uses (Airflow-style provider extras).
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "sqlalchemy[asyncio]>=2.0",
+    "alembic>=1.14",
+    "asyncpg>=0.30",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    # RFC-6902 JSON Patch for workflow_json STATE_DELTA (server side)
+    "jsonpatch>=1.33",
+    # Checks intent parameter values against a capability's published input schema
+    "jsonschema>=4.20",
+    "email-validator>=2.1",
+    "structlog>=24.4",
+    "prometheus-client>=0.21",
+    "redis>=5.2",
+    "docker>=7.1",
+    # Auth
+    "authlib>=1.3",
+    "joserfc>=0.12",
+    "pwdlib[argon2,bcrypt]>=0.3",
+    "python-jose[cryptography]>=3.3",
+    "httpx>=0.28",
+    "python-multipart>=0.0.12",
+    # Scheduler
+    "apscheduler>=4.0.0a1",
+    # Workflow orchestration engine (control-plane node pipeline)
+    # AsyncCallbackHandler base class for the orchestration step-progress callback
+    # (orchestration/progress/step_callback.py) — not the full langchain/model-
+    # provider stack, which conversation_service dropped when it moved to pydantic-ai.
+    "langchain-core>=0.3",
+    # Authorization
+    "casbin>=1.36",
+    "casbin-sqlalchemy-adapter>=1.4",
+    "psycopg2-binary>=2.9",
+    "dbos==2.26.0",
+    # Observability: full-trace view of every LLM call (prompt/response/tool calls),
+    # HTTP request, and DB query — no-op until LOGFIRE_TOKEN is set (see
+    # core/observability.py / `logfire auth`).
+    "logfire[httpx]>=3.0",
+    "temporalio>=1.31.0",
+]
+
+[project.optional-dependencies]
+# Swappable-adapter extras — install only what a deployment needs.
+rabbitmq = ["aio-pika>=9.5"]
+s3 = ["aioboto3>=13.2"]
+gcs = ["google-cloud-storage>=2.18"]
+ses = ["aioboto3>=13.2"]
+vault = ["hvac>=2.3"]
+# LLM-backed workflow composer (pydantic-ai). Optional + lazily imported, so the
+# orchestration service runs without it when composer_use_llm is False.
+composer = [
+    # anthropic = Claude; openai = OpenAI AND any OpenAI-compatible gateway (OpenRouter).
+    # ag-ui = AG-UI protocol streaming (conversation_service_v1 chat endpoint).
+    "pydantic-ai-slim[anthropic,openai,ag-ui]>=1.0",
+]
+
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/repkate_backend"]
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM"]
+ignore = [
+    "B027", # empty method in abstract base class is intentional in stubs
+    "B024", # abstract base classes used as markers / shared boilerplate (no abstractmethod)
+    "UP046", # keep Generic[T] base — broader tooling/Pydantic compatibility than PEP 695
+]
+# Note: flake8-type-checking (TC) is intentionally NOT enabled — Pydantic,
+# SQLAlchemy and FastAPI need their type annotations available at runtime, so
+# moving those imports into TYPE_CHECKING blocks would break them.
+
+[tool.ruff.lint.per-file-ignores]
+# Stubs and __init__ re-exports legitimately keep unused imports / empty bodies.
+"**/__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["repkate_backend"]
+mypy_path = "src"
+strict = true
+# Stubs raise NotImplementedError; don't flag unreachable/uncovered bodies.
+warn_unreachable = false
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+# Archived modules reference deleted siblings (kept for reference only, never
+# imported by live code / MODULES) — not part of the typed surface.
+exclude = ["repkate_backend/modules/archived/"]
+
+[[tool.mypy.overrides]]
+module = ["redis.*", "aio_pika.*", "aioboto3.*", "docker.*", "google.*", "hvac.*", "authlib.*", "jose.*", "apscheduler.*", "joserfc.*", "jsonpatch.*", "casbin.*", "casbin_sqlalchemy_adapter.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["repkate_backend.modules.archived.*"]
+follow_imports = "skip"
+ignore_errors = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.importlinter]
+root_package = "repkate_backend"
+
+# Permanent guardrail: the framework layer never depends on business services.
+# Holds today and must hold forever — services import core/shared, never the reverse.
+[[tool.importlinter.contracts]]
+name = "Framework (core/shared) must not import service modules"
+type = "forbidden"
+source_modules = ["repkate_backend.core", "repkate_backend.shared"]
+forbidden_modules = ["repkate_backend.modules"]
+
+# Permanent guardrail: identity (user_service) is THE BASE service — every module
+# imports its auth deps, so ANY sibling import from identity would be a cycle.
+# Identity's outward needs (e.g. sending an invite email) go through its own
+# consumer-side ports (ports.py Protocols) resolved structurally at runtime.
+[[tool.importlinter.contracts]]
+name = "identity: user_service imports NO other service module"
+type = "forbidden"
+source_modules = ["repkate_backend.modules.user_service"]
+forbidden_modules = [
+    "repkate_backend.modules.billing_service",
+    "repkate_backend.modules.notification_service",
+    "repkate_backend.modules.scheduler_service",
+    "repkate_backend.modules.integration_service",
+    "repkate_backend.modules.conversation_service_v1",
+    "repkate_backend.modules.workflow_service",
+    "repkate_backend.modules.workflow_app_service",
+]
+
+# ── Conversation (Lavanya chat). Checked by tests/architecture/test_import_contracts.py ──
+
+# The chat's layers, top to bottom: each imports only the layers below it.
+# Agents are the bottom: they know nothing of the chat around them.
+[[tool.importlinter.contracts]]
+id = "conversation-layers"
+name = "conversation: module > api > services > chat_engine > repository > runtime > subjects > agents"
+type = "layers"
+containers = ["repkate_backend.modules.conversation_service_v1"]
+layers = ["module", "api", "services", "chat_engine", "repository", "runtime", "subjects", "agents"]
+ignore_imports = [
+    # Type hints only: the chat runtime is handed the service; a subject is handed the turn.
+    "repkate_backend.modules.conversation_service_v1.chat_engine.chat_runtime -> repkate_backend.modules.conversation_service_v1.services.conversation_service",
+    "repkate_backend.modules.conversation_service_v1.subjects -> repkate_backend.modules.conversation_service_v1.runtime.context",
+    "repkate_backend.modules.conversation_service_v1.subjects.* -> repkate_backend.modules.conversation_service_v1.runtime.context",
+]
+
+# Agents run on their own: none of the chat's storage, schemas or errors, and
+# no settings. Whoever builds an agent hands it what it needs.
+[[tool.importlinter.contracts]]
+id = "conversation-agents-standalone"
+name = "conversation: agents import no chat module and no settings"
+type = "forbidden"
+source_modules = ["repkate_backend.modules.conversation_service_v1.agents"]
+forbidden_modules = [
+    "repkate_backend.modules.conversation_service_v1.exceptions",
+    "repkate_backend.modules.conversation_service_v1.models",
+    "repkate_backend.modules.conversation_service_v1.retention",
+    "repkate_backend.modules.conversation_service_v1.schemas",
+    "repkate_backend.core.config",
+]
+allow_indirect_imports = true
+
+# One folder per agent. Agents never import each other, and the kit below them
+# never imports an agent. A new agent folder joins the second layer.
+[[tool.importlinter.contracts]]
+id = "conversation-agents-independent"
+name = "conversation: agents never import each other"
+type = "layers"
+containers = ["repkate_backend.modules.conversation_service_v1.agents"]
+layers = [
+    "registry",
+    "agent_author | app_author | information | intent | kind | workflow_author",
+    "authoring | kit",
+    "leg | toolbox | compaction",
+    "contract | events | limits | ports",
+]
+exhaustive = true
+
+# The chat reaches an agent only through its adapter (chat_engine/adapters);
+# everywhere else it uses the kit (events, contract, ports, toolbox, leg).
+[[tool.importlinter.contracts]]
+id = "conversation-agents-via-adapters"
+name = "conversation: the chat reaches an agent only through its adapter"
+type = "forbidden"
+source_modules = [
+    "repkate_backend.modules.conversation_service_v1.api",
+    "repkate_backend.modules.conversation_service_v1.chat_engine",
+    "repkate_backend.modules.conversation_service_v1.repository",
+    "repkate_backend.modules.conversation_service_v1.runtime",
+    "repkate_backend.modules.conversation_service_v1.services",
+    "repkate_backend.modules.conversation_service_v1.subjects",
+]
+forbidden_modules = [
+    "repkate_backend.modules.conversation_service_v1.agents.agent_author",
+    "repkate_backend.modules.conversation_service_v1.agents.app_author",
+    "repkate_backend.modules.conversation_service_v1.agents.authoring",
+    "repkate_backend.modules.conversation_service_v1.agents.information",
+    "repkate_backend.modules.conversation_service_v1.agents.intent",
+    "repkate_backend.modules.conversation_service_v1.agents.kind",
+    "repkate_backend.modules.conversation_service_v1.agents.registry",
+    "repkate_backend.modules.conversation_service_v1.agents.workflow_author",
+]
+ignore_imports = ["repkate_backend.modules.conversation_service_v1.chat_engine.adapters.** -> repkate_backend.modules.conversation_service_v1.agents.**"]
+allow_indirect_imports = true
+
+[tool.uv.sources]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.0",
+]

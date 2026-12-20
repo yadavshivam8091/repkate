@@ -1,0 +1,155 @@
+{
+  "provider": "bland_ai",
+  "display_name": "Bland AI",
+  "provider_description": "AI phone calling platform for outbound and conversational voice workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Bland AI is a SMS & Telephony platform. AI phone calling platform for outbound and conversational voice workflows. This connector enables you to integrate Bland AI into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.bland_ai.send_call",
+  "version": "1",
+  "action": "send_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Initiate an AI phone call to a recipient.",
+  "tags": [
+    "communication",
+    "bland_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The number to call in E.164 format (e.g. +12223334444). Must include the country code."
+      },
+      "task": {
+        "type": "string",
+        "description": "Instructions for the AI agent — what it should say, ask, or accomplish during the call. Not required if using a Pathway ID."
+      },
+      "pathway_id": {
+        "type": "string",
+        "description": "UUID of a pre-built Pathway from your Bland AI dashboard. When provided, it overrides the Task field. Find it in the Pathways section of your dashboard."
+      },
+      "first_sentence": {
+        "type": "string",
+        "description": "Exact opening line the agent will say when the call is answered. Leave blank to let the agent decide."
+      },
+      "voice": {
+        "type": "string",
+        "enum": [
+          "maya",
+          "ryan",
+          "mason",
+          "tina",
+          "josh",
+          "florian",
+          "derek",
+          "june",
+          "nat",
+          "paige"
+        ],
+        "description": "The voice the AI agent will use. Choose from Bland AI preset voices optimised for phone quality."
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "base",
+          "turbo"
+        ],
+        "description": "\"Base\" is the standard model. \"Turbo\" is faster with lower latency, recommended for time-sensitive conversations."
+      },
+      "language": {
+        "type": "string",
+        "description": "Language code for transcription and speech (e.g. \"en\", \"es\", \"fr\"). Defaults to \"babel-en\" (English with accent tolerance)."
+      },
+      "max_duration": {
+        "type": "number",
+        "description": "Maximum call length in minutes. The call ends automatically after this time. Defaults to 30."
+      },
+      "wait_for_greeting": {
+        "type": "boolean",
+        "description": "When enabled, the AI waits for the recipient to speak first before responding. Useful when calling into IVR systems."
+      },
+      "record": {
+        "type": "boolean",
+        "description": "When enabled, the call is recorded. The recording URL is included in the post-call data."
+      },
+      "transfer_phone_number": {
+        "type": "string",
+        "description": "E.164 phone number to transfer the call to if the AI decides a human is needed (e.g. +12223334444)."
+      },
+      "webhook": {
+        "type": "string",
+        "description": "URL that receives a POST request with full call data (transcript, summary, recording URL) after the call ends."
+      },
+      "summary_prompt": {
+        "type": "string",
+        "description": "Custom instructions for how the post-call summary should be written (max 2000 characters). Leave blank to use the default summary format."
+      }
+    },
+    "required": [
+      "phone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bland_ai",
+    "action": "send_call",
+    "input_map": {
+      "phone_number": "phoneNumber",
+      "task": "task",
+      "pathway_id": "pathwayId",
+      "first_sentence": "firstSentence",
+      "voice": "voice",
+      "model": "model",
+      "language": "language",
+      "max_duration": "maxDuration",
+      "wait_for_greeting": "waitForGreeting",
+      "record": "record",
+      "transfer_phone_number": "transferPhoneNumber",
+      "webhook": "webhook",
+      "summary_prompt": "summaryPrompt"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

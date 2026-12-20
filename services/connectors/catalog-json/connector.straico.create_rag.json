@@ -1,0 +1,134 @@
+{
+  "provider": "straico",
+  "display_name": "Straico",
+  "provider_description": "All-in-one generative AI platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Straico is a AI / ML platform. All-in-one generative AI platform. This connector enables you to integrate Straico into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.straico.create_rag",
+  "version": "1",
+  "action": "create_rag",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new RAG (Retrieval-Augmented Generation) base in the database.",
+  "tags": [
+    "artificial_intelligence",
+    "straico"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Represents the name of the RAG base"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Represents the description of the agent"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Represents the file to be attached. Accepted file extensions are: pdf, docx, csv, txt, xlsx, py"
+      },
+      "chunking_method": {
+        "description": "Represents the chunking method to be used for generating the RAG base. The default value is fixed_size"
+      },
+      "chunk_size": {
+        "type": "number",
+        "description": "The size of each chunk (default: 1000)"
+      },
+      "chunk_overlap": {
+        "type": "number",
+        "description": "The overlap between chunks (default: 50)"
+      },
+      "separator": {
+        "type": "string",
+        "description": "The separator to use for fixed_size chunking method"
+      },
+      "separators": {
+        "type": "array",
+        "items": {},
+        "description": "The separators to use for recursive chunking method"
+      },
+      "breakpoint_threshold_type": {
+        "type": "string",
+        "enum": [
+          "percentile",
+          "interquartile",
+          "standard_deviation",
+          "gradient"
+        ],
+        "description": "The breakpoint threshold type for semantic chunking method"
+      },
+      "buffer_size": {
+        "type": "number",
+        "description": "The buffer size for semantic chunking method"
+      }
+    },
+    "required": [
+      "name",
+      "description",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "straico",
+    "action": "create_rag",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "file": "file",
+      "chunking_method": "chunkingMethod",
+      "chunk_size": "chunkSize",
+      "chunk_overlap": "chunkOverlap",
+      "separator": "separator",
+      "separators": "separators",
+      "breakpoint_threshold_type": "breakpointThresholdType",
+      "buffer_size": "bufferSize"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

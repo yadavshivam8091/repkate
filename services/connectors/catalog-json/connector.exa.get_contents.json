@@ -1,0 +1,111 @@
+{
+  "provider": "exa",
+  "display_name": "Exa",
+  "provider_description": "AI-powered search and content extraction from the web.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Exa is a AI / ML platform. AI-powered search and content extraction from the web. This connector enables you to integrate Exa into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.exa.get_contents",
+  "version": "1",
+  "action": "get_contents",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve clean HTML content from specified URLs.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "exa"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {},
+        "description": "Array of URLs to crawl"
+      },
+      "text": {
+        "type": "boolean",
+        "description": "If true, returns full page text. If false, disables text return."
+      },
+      "livecrawl": {
+        "type": "string",
+        "enum": [
+          "never",
+          "fallback",
+          "always",
+          "auto"
+        ],
+        "description": "Options for livecrawling pages."
+      },
+      "livecrawl_timeout": {
+        "type": "number",
+        "description": "Timeout for livecrawling in milliseconds."
+      },
+      "subpages": {
+        "type": "number",
+        "description": "Number of subpages to crawl."
+      },
+      "subpage_target": {
+        "type": "string",
+        "description": "Keyword(s) to find specific subpages."
+      }
+    },
+    "required": [
+      "urls"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "exa",
+    "action": "get_contents",
+    "input_map": {
+      "urls": "urls",
+      "text": "text",
+      "livecrawl": "livecrawl",
+      "livecrawl_timeout": "livecrawlTimeout",
+      "subpages": "subpages",
+      "subpage_target": "subpageTarget"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

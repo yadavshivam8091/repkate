@@ -1,0 +1,167 @@
+{
+  "provider": "supabase",
+  "display_name": "Supabase",
+  "provider_description": "The open-source Firebase alternative",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Project URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Supabase is a Developer Tools platform. The open-source Firebase alternative. This connector enables you to integrate Supabase into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.supabase.update_row",
+  "version": "1",
+  "action": "update_row",
+  "type": "action",
+  "category": "connector",
+  "description": "Update rows in a table based on filter criteria",
+  "tags": [
+    "developer_tools",
+    "supabase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table_name": {
+        "description": "Select a table from your database"
+      },
+      "filter_type": {
+        "type": "string",
+        "enum": [
+          "eq",
+          "in",
+          "gt"
+        ],
+        "description": "How to identify rows to update"
+      },
+      "filter_column": {
+        "description": "Select the column to filter on"
+      },
+      "filter_value": {
+        "type": "string",
+        "description": "The value to match against (not used for \"in list\" filter)"
+      },
+      "filter_values": {
+        "type": "array",
+        "items": {},
+        "description": "List of values for \"in list\" filter type"
+      },
+      "update_data": {
+        "description": "Select which columns to update (auto-generated fields excluded)"
+      },
+      "count_updated": {
+        "type": "boolean",
+        "description": "Whether to count the number of updated rows"
+      },
+      "return_updated": {
+        "type": "boolean",
+        "description": "Whether to return the updated rows data"
+      }
+    },
+    "required": [
+      "table_name",
+      "filter_column",
+      "update_data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "updated_count": {
+        "type": "number",
+        "description": "Updated Count"
+      },
+      "updated_rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "Title"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "id": {
+              "description": "ID"
+            },
+            "priority": {
+              "type": "number",
+              "description": "Priority"
+            },
+            "is_done": {
+              "type": "boolean",
+              "description": "Is Done"
+            },
+            "tags": {
+              "description": "Tags"
+            },
+            "due_date": {
+              "type": "string",
+              "description": "Due Date"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            }
+          }
+        },
+        "description": "Updated Rows"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "supabase",
+    "action": "update_row",
+    "input_map": {
+      "table_name": "table_name",
+      "filter_type": "filter_type",
+      "filter_column": "filter_column",
+      "filter_value": "filter_value",
+      "filter_values": "filter_values",
+      "update_data": "update_data",
+      "count_updated": "count_updated",
+      "return_updated": "return_updated"
+    },
+    "output_map": {
+      "success": "success",
+      "updated_count": "updated_count",
+      "updated_rows": "updated_rows"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

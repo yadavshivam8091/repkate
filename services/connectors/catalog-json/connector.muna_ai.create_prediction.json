@@ -1,0 +1,101 @@
+{
+  "provider": "muna_ai",
+  "display_name": "Muna",
+  "provider_description": "Run on-device AI predictions using Muna predictors.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Muna is a AI / ML platform. Run on-device AI predictions using Muna predictors. This connector enables you to integrate Muna into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.muna_ai.create_prediction",
+  "version": "1",
+  "action": "create_prediction",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a predictor and get back prediction resources.",
+  "tags": [
+    "artificial_intelligence",
+    "muna_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tag": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The tag of the predictor to run (e.g. `@org/my-model`)."
+      },
+      "client_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique identifier for the client making the prediction. Used to track usage per device or user."
+      },
+      "configuration_id": {
+        "type": "string",
+        "description": "Optional predictor configuration identifier."
+      },
+      "device_id": {
+        "type": "string",
+        "description": "Optional device identifier. Muna uses this to choose the optimal implementation to respond with."
+      },
+      "prediction_id": {
+        "type": "string",
+        "description": "For embedded predictors — providing the original prediction ID ensures the same implementation is delivered."
+      }
+    },
+    "required": [
+      "tag",
+      "client_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "muna_ai",
+    "action": "create_prediction",
+    "input_map": {
+      "tag": "tag",
+      "client_id": "clientId",
+      "configuration_id": "configurationId",
+      "device_id": "deviceId",
+      "prediction_id": "predictionId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

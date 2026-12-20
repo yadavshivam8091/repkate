@@ -1,0 +1,117 @@
+{
+  "provider": "clickup",
+  "display_name": "ClickUp",
+  "provider_description": "All-in-one productivity platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.clickup.com/api",
+        "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ClickUp is a Forms & Surveys platform. All-in-one productivity platform. This connector enables you to integrate ClickUp into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.clickup.get_message_replies",
+  "version": "1",
+  "action": "get_message_replies",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets the replies of a message in a ClickUp channel",
+  "tags": [
+    "productivity",
+    "clickup"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The ID of the ClickUp workspace"
+      },
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the message to get replies for"
+      }
+    },
+    "required": [
+      "workspace_id",
+      "message_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "description": "Content"
+            },
+            "id": {
+              "description": "Reply ID"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "user_id": {
+              "description": "User ID"
+            },
+            "date": {
+              "type": "string",
+              "description": "Date"
+            },
+            "resolved": {
+              "type": "boolean",
+              "description": "Resolved"
+            },
+            "parent_message": {
+              "description": "Parent Message ID"
+            },
+            "parent_channel": {
+              "description": "Parent Channel"
+            },
+            "date_assigned": {
+              "type": "string",
+              "description": "Date Assigned"
+            }
+          }
+        },
+        "description": "Replies"
+      },
+      "next_cursor": {
+        "description": "Next Cursor"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clickup",
+    "action": "get_message_replies",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "message_id": "message_id"
+    },
+    "output_map": {
+      "data": "data",
+      "next_cursor": "next_cursor"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

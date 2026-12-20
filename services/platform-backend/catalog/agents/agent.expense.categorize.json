@@ -1,0 +1,78 @@
+{
+  "provider": "expense",
+  "display_name": "Expense Agent",
+  "provider_description": "Classifies spend into ledger categories.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Classifies spend into ledger categories.",
+  "capability_ref": "agent.expense.categorize",
+  "version": "1",
+  "action": "categorize",
+  "type": "action",
+  "category": "agent",
+  "description": "Assign an expense to a ledger category with a confidence score.",
+  "tags": [
+    "agent",
+    "expense",
+    "categorize"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "expense": {
+        "type": "object",
+        "description": "Expense record with amount, vendor and description"
+      },
+      "categories": {
+        "type": "array",
+        "description": "Allowed ledger categories"
+      }
+    },
+    "required": [
+      "expense"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "type": "string",
+        "description": "Chosen category"
+      },
+      "confidence": {
+        "type": "number",
+        "description": "0-1"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Why this category"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "expense",
+    "action": "categorize",
+    "input_map": {
+      "expense": "expense",
+      "categories": "categories"
+    },
+    "output_map": {
+      "category": "category",
+      "confidence": "confidence",
+      "reason": "reason"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

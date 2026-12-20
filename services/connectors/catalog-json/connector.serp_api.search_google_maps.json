@@ -1,0 +1,171 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_maps",
+  "version": "1",
+  "action": "search_google_maps",
+  "type": "action",
+  "category": "connector",
+  "description": "Find local businesses and places on Google Maps for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What to search for, e.g. \"coffee shops\" or \"Pizza Hut\"."
+      },
+      "ll": {
+        "type": "string",
+        "description": "GPS coordinates of the map center as \"@latitude,longitude,zoom\", e.g. \"@40.7455096,-74.0083012,14z\". Required once you paginate with Start. Optional otherwise."
+      },
+      "start": {
+        "type": "number",
+        "description": "Zero-based offset for pagination (multiples of 20). Requires Map Center (ll). Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "local_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "place_id": {
+                  "description": "Place ID"
+                },
+                "data_id": {
+                  "description": "Data ID"
+                },
+                "data_cid": {
+                  "description": "Data CID"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "Rating"
+                },
+                "reviews": {
+                  "type": "number",
+                  "description": "Review Count"
+                },
+                "price": {
+                  "description": "Price Range"
+                },
+                "type": {
+                  "description": "Primary Type"
+                },
+                "address": {
+                  "description": "Address"
+                },
+                "phone": {
+                  "description": "Phone"
+                },
+                "website": {
+                  "type": "string",
+                  "description": "Website"
+                },
+                "hours": {
+                  "description": "Hours"
+                },
+                "gps_coordinates": {
+                  "type": "object",
+                  "properties": {
+                    "latitude": {
+                      "type": "number",
+                      "description": "Latitude"
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "description": "Longitude"
+                    }
+                  },
+                  "description": "GPS Coordinates"
+                }
+              }
+            },
+            "description": "Places"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_maps",
+    "input_map": {
+      "query": "query",
+      "ll": "ll",
+      "start": "start",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

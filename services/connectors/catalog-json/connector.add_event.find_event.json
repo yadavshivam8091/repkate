@@ -1,0 +1,93 @@
+{
+  "provider": "add_event",
+  "display_name": "AddEvent",
+  "provider_description": "Create and manage calendars, events, and RSVPs with AddEvent — the add-to-calendar service.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "AddEvent is a Scheduling & Calendar platform. Create and manage calendars, events, and RSVPs with AddEvent — the add-to-calendar service. This connector enables you to integrate AddEvent into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.add_event.find_event",
+  "version": "1",
+  "action": "find_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds events matching a search term. Returns up to 20 of the best matches.",
+  "tags": [
+    "productivity",
+    "add_event"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Searches the title, internal name, description, and location of your events."
+      },
+      "calendar_id": {
+        "description": "The calendar to use."
+      },
+      "datetime_min": {
+        "type": "string",
+        "description": "Only return events starting on or after this time. Format: 'YYYY-MM-DD HH:mm:ss' or 'YYYY-MM-DD'."
+      },
+      "datetime_max": {
+        "type": "string",
+        "description": "Only return events starting on or before this time. Format: 'YYYY-MM-DD HH:mm:ss' or 'YYYY-MM-DD'."
+      }
+    },
+    "required": [
+      "search"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "add_event",
+    "action": "find_event",
+    "input_map": {
+      "search": "search",
+      "calendar_id": "calendar_id",
+      "datetime_min": "datetime_min",
+      "datetime_max": "datetime_max"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

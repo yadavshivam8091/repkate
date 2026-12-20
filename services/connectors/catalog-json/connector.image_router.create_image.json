@@ -1,0 +1,110 @@
+{
+  "provider": "image_router",
+  "display_name": "ImageRouter",
+  "provider_description": "Generate images with any model available on ImageRouter.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "ImageRouter is a AI / ML platform. Generate images with any model available on ImageRouter. This connector enables you to integrate ImageRouter into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.image_router.create_image",
+  "version": "1",
+  "action": "create_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an image from a text prompt using any available model",
+  "tags": [
+    "artificial_intelligence",
+    "image_router"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text prompt describing the image you want to generate"
+      },
+      "model": {
+        "description": "Select an image generation model"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Image quality (not all models support this)"
+      },
+      "size": {
+        "type": "string",
+        "description": "Image size (e.g., 1024x1024). Use \"auto\" for default size."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "url",
+          "b64_json",
+          "b64_ephemeral"
+        ],
+        "description": "How to receive the generated image"
+      }
+    },
+    "required": [
+      "prompt",
+      "model"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "image_router",
+    "action": "createImage",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "quality": "quality",
+      "size": "size",
+      "response_format": "responseFormat"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

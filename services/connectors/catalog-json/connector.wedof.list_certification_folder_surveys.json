@@ -1,0 +1,108 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.list_certification_folder_surveys",
+  "version": "1",
+  "action": "list_certification_folder_surveys",
+  "type": "action",
+  "category": "connector",
+  "description": "Récupérer l'ensemble des enquêtes de l'organisme de l'utilisateur connecté",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "certif_info": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les enquêtes liées à la certification considérée"
+      },
+      "limit": {
+        "type": "string",
+        "description": "Nombre d'éléments retourné par requête - par défaut 100"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Tri les résultats par ordre ascendant ou descendant"
+      },
+      "page": {
+        "type": "number",
+        "description": "Par défaut : 1"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "all",
+          "created",
+          "beforeCertificationSuccess",
+          "afterSixMonthsCertificationSuccess",
+          "finished"
+        ],
+        "description": "Permet de n'obtenir que les enquêtes en fonction de l'état considéré"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "listCertificationFolderSurveys",
+    "input_map": {
+      "certif_info": "certifInfo",
+      "limit": "limit",
+      "order": "order",
+      "page": "page",
+      "state": "state"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

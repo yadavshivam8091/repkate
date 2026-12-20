@@ -1,0 +1,126 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_create_folder",
+  "version": "1",
+  "action": "drive_create_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new empty folder in your Google Drive",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "folder_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the new folder"
+      },
+      "parent_folder_id": {
+        "type": "string",
+        "description": "The ID of the folder to create the new folder inside. Leave empty to create it in the root of My Drive. Resolve a folder ID with `drive_search_files`."
+      }
+    },
+    "required": [
+      "folder_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Folder ID"
+      },
+      "name": {
+        "description": "Folder Name"
+      },
+      "mime_type": {
+        "description": "MIME Type"
+      },
+      "kind": {
+        "description": "Kind"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "parents": {
+        "description": "Parent Folder IDs"
+      },
+      "web_view_link": {
+        "type": "string",
+        "description": "View Link"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_create_folder",
+    "input_map": {
+      "folder_name": "folder_name",
+      "parent_folder_id": "parent_folder_id"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "mime_type": "mimeType",
+      "kind": "kind",
+      "created_time": "createdTime",
+      "parents": "parents",
+      "web_view_link": "webViewLink"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

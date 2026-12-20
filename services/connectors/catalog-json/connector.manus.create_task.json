@@ -1,0 +1,132 @@
+{
+  "provider": "manus",
+  "display_name": "Manus",
+  "provider_description": "AI-powered automation and task execution platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Manus is a AI / ML platform. AI-powered automation and task execution platform. This connector enables you to integrate Manus into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.manus.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new task for Manus AI to execute",
+  "tags": [
+    "artificial_intelligence",
+    "manus"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The task prompt or instruction for the Manus agent"
+      },
+      "agent_profile": {
+        "type": "string",
+        "enum": [
+          "manus-1.5",
+          "manus-1.5-lite",
+          "speed",
+          "quality"
+        ],
+        "description": "The AI model profile to use for the task"
+      },
+      "task_mode": {
+        "type": "string",
+        "enum": [
+          "chat",
+          "adaptive",
+          "agent"
+        ],
+        "description": "The interaction mode for the task"
+      },
+      "connectors": {
+        "type": "array",
+        "items": {},
+        "description": "List of connector IDs to enable for this task"
+      },
+      "hide_in_task_list": {
+        "type": "boolean",
+        "description": "Whether to hide this task from the Manus webapp task list"
+      },
+      "create_shareable_link": {
+        "type": "boolean",
+        "description": "Whether to make the chat publicly accessible to others on the Manus website"
+      },
+      "task_id": {
+        "type": "string",
+        "description": "For continuing existing tasks (multi-turn conversations)"
+      },
+      "locale": {
+        "type": "string",
+        "description": "Your default locale that you've set on Manus (e.g., \"en-US\", \"zh-CN\")"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {},
+        "description": "Array of file/image attachments (URLs or base64 data)"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "manus",
+    "action": "create_task",
+    "input_map": {
+      "prompt": "prompt",
+      "agent_profile": "agentProfile",
+      "task_mode": "taskMode",
+      "connectors": "connectors",
+      "hide_in_task_list": "hideInTaskList",
+      "create_shareable_link": "createShareableLink",
+      "task_id": "taskId",
+      "locale": "locale",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

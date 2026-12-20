@@ -1,0 +1,105 @@
+{
+  "provider": "discourse",
+  "display_name": "Discourse",
+  "provider_description": "Modern open source forum software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_username",
+          "label": "API Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "website_url",
+          "label": "Website URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Discourse is a Communication platform. Modern open source forum software. This connector enables you to integrate Discourse into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.discourse.send_private_message",
+  "version": "1",
+  "action": "send_private_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a private message in Discourse",
+  "tags": [
+    "communication",
+    "discourse"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title for the PM"
+      },
+      "raw": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Content of the post"
+      },
+      "target_recipients": {
+        "type": "array",
+        "items": {},
+        "description": "List of users to send the PM to (can be one or more)"
+      }
+    },
+    "required": [
+      "title",
+      "raw",
+      "target_recipients"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "discourse",
+    "action": "send_private_message",
+    "input_map": {
+      "title": "title",
+      "raw": "raw",
+      "target_recipients": "target_recipients"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

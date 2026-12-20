@@ -1,0 +1,87 @@
+{
+  "provider": "seek_table",
+  "display_name": "SeekTable",
+  "provider_description": "Generate and automate reports from SeekTable.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SeekTable is a Developer Tools platform. Generate and automate reports from SeekTable. This connector enables you to integrate SeekTable into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.seek_table.upload_csv",
+  "version": "1",
+  "action": "upload_csv",
+  "type": "action",
+  "category": "connector",
+  "description": "Uploads a CSV file and creates new or refreshes existing CSV cube.",
+  "tags": [
+    "seek_table"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "cube_id": {
+        "description": "Select an existing CSV cube to refresh, or leave empty to create a new cube"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Custom filename for the uploaded CSV. Include .gz or .zip extension if the file is compressed."
+      },
+      "csv_file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The CSV file to upload. Can be plain CSV or compressed (.gz, .zip)"
+      }
+    },
+    "required": [
+      "csv_file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "seek_table",
+    "action": "upload_csv",
+    "input_map": {
+      "cube_id": "cubeId",
+      "filename": "filename",
+      "csv_file": "csvFile"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

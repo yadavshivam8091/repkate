@@ -1,0 +1,220 @@
+{
+  "provider": "senja",
+  "display_name": "Senja",
+  "provider_description": "Collect, manage, and share testimonials with Senja.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Senja is a Marketing platform. Collect, manage, and share testimonials with Senja. This connector enables you to integrate Senja into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.senja.create_testimonial",
+  "version": "1",
+  "action": "create_testimonial",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new testimonial to your Senja project.",
+  "tags": [
+    "marketing",
+    "senja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "video"
+        ],
+        "description": "Choose \"Text\" for a written testimonial or \"Video\" for a video testimonial."
+      },
+      "customer_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Full name of the person giving the testimonial."
+      },
+      "title": {
+        "type": "string",
+        "description": "A short headline for the testimonial."
+      },
+      "text": {
+        "type": "string",
+        "description": "The body of the testimonial. Required for text testimonials."
+      },
+      "rating": {
+        "type": "number",
+        "description": "Star rating from 1 (lowest) to 5 (highest)."
+      },
+      "approved": {
+        "type": "boolean",
+        "description": "Check to mark the testimonial as approved immediately. Leave unchecked to keep it pending."
+      },
+      "date": {
+        "type": "string",
+        "description": "Date the testimonial was given. Leave empty to use today's date."
+      },
+      "url": {
+        "type": "string",
+        "description": "Link to the original testimonial (e.g. a tweet URL, Google review link)."
+      },
+      "video_url": {
+        "type": "string",
+        "description": "URL of the video testimonial. Required when Testimonial Type is \"Video\"."
+      },
+      "customer_email": {
+        "type": "string",
+        "description": "Email address of the customer."
+      },
+      "customer_company": {
+        "type": "string",
+        "description": "Company or organisation the customer belongs to."
+      },
+      "customer_tagline": {
+        "type": "string",
+        "description": "Short role or tagline for the customer (e.g. \"CEO at Acme\")."
+      },
+      "customer_username": {
+        "type": "string",
+        "description": "Social media handle or username of the customer (e.g. \"@johndoe\")."
+      },
+      "customer_url": {
+        "type": "string",
+        "description": "Link to the customer's social profile or website."
+      },
+      "customer_avatar": {
+        "type": "string",
+        "description": "Direct URL to the customer's profile picture."
+      },
+      "customer_company_logo": {
+        "type": "string",
+        "description": "Direct URL to the customer's company logo."
+      },
+      "integration": {
+        "type": "string",
+        "enum": [
+          "twitter",
+          "linkedin",
+          "google",
+          "facebook",
+          "airbnb",
+          "amazon",
+          "app_store",
+          "apple_podcasts",
+          "appsumo",
+          "capterra",
+          "chrome-web-store",
+          "embedsocial",
+          "fiverr",
+          "g2",
+          "homestars",
+          "instagram",
+          "play-store",
+          "product-hunt",
+          "realtor",
+          "reddit",
+          "skillshare",
+          "sourceforge",
+          "testimonial-to",
+          "tiktok",
+          "trustpilot",
+          "udemy",
+          "upwork",
+          "whop",
+          "wordpress",
+          "yelp",
+          "youtube",
+          "zillow"
+        ],
+        "description": "The platform where this testimonial originally came from."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to attach to this testimonial for organisation and filtering."
+      },
+      "thumbnail_url": {
+        "type": "string",
+        "description": "URL of the thumbnail image for this testimonial."
+      },
+      "form_id": {
+        "type": "string",
+        "description": "ID of the Senja form to associate this testimonial with."
+      },
+      "media": {
+        "type": "array",
+        "items": {},
+        "description": "List of image URLs to attach to this testimonial. Each entry must be a JSON object with a \"url\" field and optionally \"alt\" text, e.g. {\"url\": \"https://...\", \"alt\": \"description\"}."
+      }
+    },
+    "required": [
+      "type",
+      "customer_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "senja",
+    "action": "create_testimonial",
+    "input_map": {
+      "type": "type",
+      "customer_name": "customer_name",
+      "title": "title",
+      "text": "text",
+      "rating": "rating",
+      "approved": "approved",
+      "date": "date",
+      "url": "url",
+      "video_url": "video_url",
+      "customer_email": "customer_email",
+      "customer_company": "customer_company",
+      "customer_tagline": "customer_tagline",
+      "customer_username": "customer_username",
+      "customer_url": "customer_url",
+      "customer_avatar": "customer_avatar",
+      "customer_company_logo": "customer_company_logo",
+      "integration": "integration",
+      "tags": "tags",
+      "thumbnail_url": "thumbnail_url",
+      "form_id": "form_id",
+      "media": "media"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

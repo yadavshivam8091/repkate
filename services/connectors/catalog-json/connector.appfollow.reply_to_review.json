@@ -1,0 +1,105 @@
+{
+  "provider": "appfollow",
+  "display_name": "AppFollow",
+  "provider_description": "Appfollow helps to manage and improve app reviews and ratings.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "appfollow_api_key",
+          "label": "Appfollow API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "appfollow_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "AppFollow is a Other platform. Appfollow helps to manage and improve app reviews and ratings. This connector enables you to integrate AppFollow into your workflows for automation of other tasks.",
+  "capability_ref": "connector.appfollow.reply_to_review",
+  "version": "1",
+  "action": "reply_to_review",
+  "type": "action",
+  "category": "connector",
+  "description": "Reply to a specific review within a date range for a selected application and collection",
+  "tags": [
+    "business_intelligence",
+    "appfollow"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "collection_id": {
+        "description": "Select the collection name"
+      },
+      "app_ext_id": {
+        "description": "Select the application"
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Start date for the reviews to reply to (eg. YYYY-MM-DD)"
+      },
+      "to_date": {
+        "type": "string",
+        "description": "End date for the reviews to reply to (eg. YYYY-MM-DD)"
+      },
+      "review_id": {
+        "description": "Select the Review ID"
+      },
+      "answer_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text of the reply to the review"
+      }
+    },
+    "required": [
+      "collection_id",
+      "app_ext_id",
+      "from_date",
+      "review_id",
+      "answer_text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "appfollow",
+    "action": "replyToReview",
+    "input_map": {
+      "collection_id": "collection_id",
+      "app_ext_id": "app_ext_id",
+      "from_date": "fromDate",
+      "to_date": "toDate",
+      "review_id": "review_id",
+      "answer_text": "answer_text"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

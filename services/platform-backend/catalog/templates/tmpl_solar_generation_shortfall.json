@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_solar_generation_shortfall",
+  "version": "1.2.0",
+  "name": "Solar Site Generation Shortfall Alert",
+  "inputs": [
+    {
+      "name": "expected_kwh_per_kw",
+      "type": "number",
+      "required": true,
+      "default": 4.0,
+      "label": "Units a kW should produce in a day",
+      "description": "Your sites' design yield. Anything materially under this is revenue you are not billing."
+    },
+    {
+      "name": "tolerance_pct",
+      "type": "number",
+      "required": true,
+      "default": 15,
+      "label": "Only flag a shortfall bigger than (%)",
+      "description": "Below this it is cloud cover; above it is dust, a dead string or a tripped inverter."
+    },
+    {
+      "name": "tariff",
+      "type": "number",
+      "required": true,
+      "default": 7,
+      "label": "What one unit earns you (Rs)",
+      "description": "Used to put a rupee figure on the loss, which is what actually gets a technician sent out."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business's own number."
+    },
+    {
+      "name": "om_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who sends technicians out",
+      "description": "WhatsApp number of your O&M lead. They hear from this only on mornings a site is actually down."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_devices",
+      "capabilityRef": "connector.iot_gateway.list_devices",
+      "name": "Sensors · Read every site's generation meter",
+      "purpose": "Collects the latest reading and the capacity of every site in one go, including the meters that have gone quiet, which are usually the worst news of the lot.",
+      "input": {
+        "device_type": "meter"
+      },
+      "next": "s_short",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_short",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which sites generated less than they should have",
+      "purpose": "Measures each site against what its own capacity should have produced rather than against yesterday, and puts an exact rupee figure on the shortfall so the worst site is obvious.",
+      "input": {
+        "expression": "(\n  $exp := $number(expected);\n  $tol := $number(tolerance);\n  $rate := $number(tariff);\n  $rows := $type(devices) = 'array' ? devices : devices.devices;\n  $append([], $map($rows, function($d) {(\n    $kw := $exists($d.capacity_kw) ? $number($d.capacity_kw) : 0;\n    $gen := $exists($d.last_value) ? $number($d.last_value) : 0;\n    $should := $kw * $exp;\n    $gap := $should > 0 ? $round(($should - $gen) * 100 / $should, 1) : 0;\n    $offline := $exists($d.online) ? $d.online = false : false;\n    $kw > 0 and ($gap > $tol or $offline) ? {\n      \"site\": $string($exists($d.name) ? $d.name : $d.device_id),\n      \"location\": $string($exists($d.location) ? $d.location : \"\"),\n      \"capacity_kw\": $kw,\n      \"generated\": $gen,\n      \"expected\": $round($should, 1),\n      \"shortfall_pct\": $gap,\n      \"offline\": $offline,\n      \"lost_rupees\": $round(($should - $gen) * $rate, 0)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "devices": "{{$.steps.s_devices.output.devices}}",
+          "expected": "{{$.inputs.expected_kwh_per_kw}}",
+          "tolerance": "{{$.inputs.tolerance_pct}}",
+          "tariff": "{{$.inputs.tariff}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any site underperforming?",
+      "purpose": "On a morning when the whole fleet is healthy nothing is sent, so a message arriving always means somebody has to go somewhere.",
+      "input": {
+        "left": "{{$.steps.s_short.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the morning dispatch list together",
+      "purpose": "How many sites are down, what the lost generation is worth, which meters have gone quiet and the worst three by money — added up rather than written, because the rupee figure is what decides today's route.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $recs := $append([], $map($rows, function($r) {\n    {\n      \"site\": $trim($string($exists($r.site) ? $r.site : \"\")) != \"\" ? $trim($string($r.site)) : \"site not named\",\n      \"where\": $trim($string($exists($r.location) ? $r.location : \"\")),\n      \"gap\": $exists($r.shortfall_pct) ? $number($r.shortfall_pct) : 0,\n      \"lost\": $exists($r.lost_rupees) ? $number($r.lost_rupees) : 0,\n      \"quiet\": $exists($r.offline) ? $r.offline = true : false\n    }\n  }));\n  $n := $count($recs);\n  $lost := $sum($append([0], $recs.lost));\n  $dark := $append([], $recs[quiet = true]);\n  $d := $count($dark);\n  $place := function($r) { $r.where != \"\" ? \" (\" & $r.where & \")\" : \"\" };\n  $dark_lines := $join($map($dark[[0..4]], function($r) { \"- \" & $r.site & $place($r) }), \"\\n\");\n  $ordered := $sort($recs, function($a, $b) { $a.lost < $b.lost });\n  $lines := $join($map($ordered[[0..2]], function($r) {\n    \"- \" & $r.site & $place($r) & \" — \" & $string($r.gap) & \"% below par, ₹\" & $inr($r.lost) & \" lost\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Every site generated what it should have.\"\n      : ($n = 1 ? \"1 site is generating below par\" : $string($n) & \" sites are generating below par\")\n        & \", ₹\" & $inr($lost) & \" of generation lost.\"\n        & ($d = 0\n            ? \"\"\n            : \"\\n\\n\" & ($d = $n\n                ? ($n = 1\n                    ? \"It has stopped reporting altogether and needs somebody there today:\"\n                    : \"All \" & $string($n) & \" have stopped reporting altogether and need somebody there today:\")\n                : ($d = 1\n                    ? \"1 of them has stopped reporting altogether and needs somebody there today:\"\n                    : $string($d) & \" of them have stopped reporting altogether and need somebody there today:\"))\n              & \"\\n\" & $dark_lines\n              & ($d > 5 ? \"\\nand \" & $string($d - 5) & \" more not reporting.\" : \"\"))\n        & \"\\n\\n\" & ($n = 1 ? \"The site to visit:\" : \"Biggest loss first:\") & \"\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_short.output.result}}"
+        }
+      },
+      "next": "s_om",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_om",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the O&M lead the sites to visit",
+      "purpose": "Gets the shortfall in front of the person who plans the day's route, while the day it happened is still the day before.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.om_whatsapp}}",
+        "text": "Solar sites generating below par\n\n{{$.steps.s_write.output.summary}}\n\nGeneration lost while a site sits down cannot be recovered later, so please put the biggest loss on today's route.\n\nChange this wording whenever you like — it is part of the template."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "underperforming_sites": "{{$.steps.s_short.output.result}}"
+  }
+}

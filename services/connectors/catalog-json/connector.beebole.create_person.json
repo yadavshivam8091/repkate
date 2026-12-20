@@ -1,0 +1,105 @@
+{
+  "provider": "beebole",
+  "display_name": "Beebole",
+  "provider_description": "Time tracking and project management. Create companies, projects, people, and log time entries.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Beebole is a Project Management platform. Time tracking and project management. Create companies, projects, people, and log time entries. This connector enables you to integrate Beebole into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.beebole.create_person",
+  "version": "1",
+  "action": "create_person",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new person in Beebole. An available license is required for the person to be active.",
+  "tags": [
+    "productivity",
+    "human_resources",
+    "beebole"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company": {
+        "description": "The company this person belongs to."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The full name of the person (e.g. \"Jane Doe\")."
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address. Required if you want to invite the person to log in to Beebole."
+      },
+      "invite": {
+        "type": "boolean",
+        "description": "Send an invitation email so the person can log in to Beebole. Requires an email address."
+      },
+      "user_group": {
+        "type": "string",
+        "enum": [
+          "employee",
+          "project_lead",
+          "admin"
+        ],
+        "description": "The permission level for this person. \"Employee\" can log time; \"Project Lead\" can also manage projects; \"Admin\" has full access."
+      }
+    },
+    "required": [
+      "company",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "beebole",
+    "action": "create_person",
+    "input_map": {
+      "company": "company",
+      "name": "name",
+      "email": "email",
+      "invite": "invite",
+      "user_group": "userGroup"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

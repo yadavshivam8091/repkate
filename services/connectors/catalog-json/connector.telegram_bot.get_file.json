@@ -1,0 +1,103 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.get_file",
+  "version": "1",
+  "action": "get_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Get file information and optionally download a file from Telegram",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "File identifier to get information about"
+      },
+      "download": {
+        "type": "boolean",
+        "description": "If enabled, the file is downloaded and returned as base64."
+      }
+    },
+    "required": [
+      "file_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "file_url": {
+        "type": "string",
+        "description": "File URL"
+      },
+      "file_info": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "description": "File Path"
+          },
+          "file_size": {
+            "description": "File Size"
+          },
+          "file_id": {
+            "description": "File ID"
+          },
+          "file_unique_id": {
+            "description": "File Unique ID"
+          }
+        },
+        "description": "File Info"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "get_file",
+    "input_map": {
+      "file_id": "file_id",
+      "download": "download"
+    },
+    "output_map": {
+      "file_url": "file_url",
+      "file_info": "file_info"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

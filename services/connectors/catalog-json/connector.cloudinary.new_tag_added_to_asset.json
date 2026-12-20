@@ -1,0 +1,98 @@
+{
+  "provider": "cloudinary",
+  "display_name": "Cloudinary",
+  "provider_description": "Cloudinary is a cloud-based image and video management platform that allows you to upload, store, manage, and deliver your media assets. It provides a range of features for image and video optimization, transformation, and delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "cloud_name",
+          "label": "Cloud Name",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Cloudinary is a Developer Tools platform. Cloudinary is a cloud-based image and video management platform that allows you to upload, store, manage, and deliver your media assets. It provides a range of features for image and video optimization, transformation, and delivery. This connector enables you to integrate Cloudinary into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cloudinary.new_tag_added_to_asset",
+  "version": "1",
+  "action": "new_tag_added_to_asset",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a tag is added to an asset in Cloudinary.",
+  "tags": [
+    "content_and_files",
+    "cloudinary"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video",
+          "raw"
+        ],
+        "description": "The type of resources to monitor for tag changes"
+      },
+      "asset_folder": {
+        "type": "string",
+        "description": "Optional: Watch only assets in this specific folder. Leave empty to watch all assets."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloudinary",
+    "action": "new_tag_added_to_asset",
+    "input_map": {
+      "resource_type": "resource_type",
+      "asset_folder": "asset_folder"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

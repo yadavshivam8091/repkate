@@ -1,0 +1,111 @@
+{
+  "provider": "lokalise",
+  "display_name": "Lokalise",
+  "provider_description": "Lokalise is a collaborative translation platform.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Lokalise is a Forms & Surveys platform. Lokalise is a collaborative translation platform. This connector enables you to integrate Lokalise into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.lokalise.create_project",
+  "version": "1",
+  "action": "create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new project in your Lokalise team",
+  "tags": [
+    "developer_tools",
+    "lokalise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the project"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the project"
+      },
+      "project_type": {
+        "type": "string",
+        "enum": [
+          "localization_files",
+          "paged_documents",
+          "content_integration",
+          "marketing",
+          "marketing_integrations"
+        ],
+        "description": "Type of the project"
+      },
+      "base_lang_iso": {
+        "type": "string",
+        "description": "Language/locale code of the project base language (e.g., \"en\", \"en-us\")"
+      },
+      "team_id": {
+        "type": "string",
+        "description": "ID of the team to create a project in (numerical ID or UUID). If omitted, the project will be created in your current team"
+      },
+      "is_segmentation_enabled": {
+        "type": "boolean",
+        "description": "Enable Segmentation feature for project"
+      }
+    },
+    "required": [
+      "project_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lokalise",
+    "action": "createProject",
+    "input_map": {
+      "project_name": "projectName",
+      "description": "description",
+      "project_type": "projectType",
+      "base_lang_iso": "baseLangIso",
+      "team_id": "teamId",
+      "is_segmentation_enabled": "isSegmentationEnabled"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

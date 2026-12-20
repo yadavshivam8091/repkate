@@ -1,0 +1,166 @@
+{
+  "provider": "cloudconvert",
+  "display_name": "CloudConvert",
+  "provider_description": "File conversion and processing platform supporting 200+ formats",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://cloudconvert.com/oauth/authorize",
+        "token_url": "https://cloudconvert.com/oauth/token",
+        "scopes": [
+          "task.read",
+          "task.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "CloudConvert is a Developer Tools platform. File conversion and processing platform supporting 200+ formats. This connector enables you to integrate CloudConvert into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cloudconvert.optimize_file",
+  "version": "1",
+  "action": "optimize_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a task to optimize and compress a file",
+  "tags": [
+    "developer_tools",
+    "content_and_files",
+    "cloudconvert"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "import_method": {
+        "type": "string",
+        "enum": [
+          "upload",
+          "url",
+          "stored_file"
+        ],
+        "description": "How to import the file for optimization"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "File to upload and optimize (PDF, PNG, JPG)"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL of the file to optimize"
+      },
+      "stored_file_id": {
+        "type": "string",
+        "description": "ID of a previously stored file in Activepieces to optimize"
+      },
+      "input_format": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "png",
+          "jpg"
+        ],
+        "description": "The current format of the file. If not set, the extension of the input file is used"
+      },
+      "profile": {
+        "type": "string",
+        "enum": [
+          "web",
+          "print",
+          "archive",
+          "mrc",
+          "max"
+        ],
+        "description": "Optimization profile for specific target needs"
+      },
+      "flatten_signatures": {
+        "type": "boolean",
+        "description": "Flatten visible signatures and keep them as non-editable graphics"
+      },
+      "colorspace": {
+        "type": "string",
+        "enum": [
+          "unchanged",
+          "rgb",
+          "cmyk",
+          "grayscale"
+        ],
+        "description": "Color space of raster images"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Choose a filename (including extension) for the output file"
+      },
+      "engine": {
+        "type": "string",
+        "enum": [
+          "3heights",
+          "pdftools"
+        ],
+        "description": "Use a specific engine for the optimization"
+      },
+      "engine_version": {
+        "type": "string",
+        "description": "Use a specific engine version for the optimization"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout in seconds after which the task will be cancelled"
+      },
+      "wait_for_completion": {
+        "type": "boolean",
+        "description": "Wait for the optimization to complete before returning"
+      },
+      "store_file": {
+        "type": "boolean",
+        "description": "Download and store the optimized file in Activepieces"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloudconvert",
+    "action": "optimize_file",
+    "input_map": {
+      "import_method": "import_method",
+      "file": "file",
+      "url": "url",
+      "stored_file_id": "stored_file_id",
+      "input_format": "input_format",
+      "profile": "profile",
+      "flatten_signatures": "flatten_signatures",
+      "colorspace": "colorspace",
+      "filename": "filename",
+      "engine": "engine",
+      "engine_version": "engine_version",
+      "timeout": "timeout",
+      "wait_for_completion": "wait_for_completion",
+      "store_file": "store_file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

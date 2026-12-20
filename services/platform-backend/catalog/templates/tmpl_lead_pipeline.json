@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_lead_pipeline",
+  "version": "1.1.0",
+  "name": "WhatsApp Lead Capture and Sales Alert",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number enquiries come to",
+      "description": "The business number. Alerts are sent from it too."
+    },
+    {
+      "name": "lead_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Lead register spreadsheet",
+      "description": "One row per enquiry. This is also what a returning caller is checked against, so keep it as the single list."
+    },
+    {
+      "name": "lead_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "icp",
+      "type": "string",
+      "required": true,
+      "label": "What a good lead looks like",
+      "description": "The products, order sizes and areas worth chasing. This is what the score is measured against."
+    },
+    {
+      "name": "sales_rep_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who calls new leads",
+      "description": "WhatsApp number of the salesperson on duty."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "enquiry",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_existing",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your lead register",
+      "purpose": "The list you already have is the only way to tell a new enquiry apart from a customer messaging again.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.lead_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.lead_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_dedupe",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dedupe",
+      "capabilityRef": "agent.lead.dedupe",
+      "name": "Check whether this person is already on your list",
+      "purpose": "Stops the same buyer being logged three times and stops your salesperson being pulled off a call for someone they spoke to yesterday.",
+      "input": {
+        "lead": {
+          "name": "{{$.steps.enquiry.output.sender_name}}",
+          "phone": "{{$.steps.enquiry.output.sender_phone}}",
+          "message": "{{$.steps.enquiry.output.message}}"
+        },
+        "existing_leads": "{{$.steps.s_existing.output.rows}}"
+      },
+      "next": "s_score",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_score",
+      "capabilityRef": "agent.lead.score",
+      "name": "Score the enquiry against your ideal customer",
+      "purpose": "Tells the salesperson how hard to push before they dial, instead of every enquiry looking the same in a chat list.",
+      "input": {
+        "lead": {
+          "name": "{{$.steps.enquiry.output.sender_name}}",
+          "phone": "{{$.steps.enquiry.output.sender_phone}}",
+          "enquiry": "{{$.steps.enquiry.output.message}}",
+          "came_in_at": "{{$.steps.enquiry.output.timestamp}}"
+        },
+        "criteria": {
+          "icp": "{{$.inputs.icp}}"
+        }
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Add the enquiry to your register",
+      "purpose": "Every enquiry lands in one list whether it is new or a repeat, which is what stops leads dying in a WhatsApp thread nobody scrolls back through.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.lead_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.lead_sheet_id}}",
+        "values": {
+          "received_at": "{{$.steps.enquiry.output.timestamp}}",
+          "name": "{{$.steps.enquiry.output.sender_name}}",
+          "phone": "{{$.steps.enquiry.output.sender_phone}}",
+          "enquiry": "{{$.steps.enquiry.output.message}}",
+          "score": "{{$.steps.s_score.output.score}}",
+          "band": "{{$.steps.s_score.output.band}}",
+          "next_action": "{{$.steps.s_score.output.next_action}}",
+          "already_known": "{{$.steps.s_dedupe.output.is_duplicate}}",
+          "same_as": "{{$.steps.s_dedupe.output.match_id}}",
+          "status": "new"
+        }
+      },
+      "next": "s_new",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_new",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Someone you have not spoken to before?",
+      "purpose": "A returning customer is logged but does not set off another sales alert.",
+      "input": {
+        "left": "{{$.steps.s_dedupe.output.is_duplicate}}",
+        "operator": "is_false"
+      },
+      "then": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Put the new lead on your salesperson's phone",
+      "purpose": "A new enquiry is worth most in the first hour, and this puts everything needed for the call on one screen.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.sales_rep_whatsapp}}",
+        "text": "New enquiry on the business number, nobody has spoken to this person before.\n\nName: {{$.steps.enquiry.output.sender_name}}\nPhone: {{$.steps.enquiry.output.sender_phone}}\nThey wrote: {{$.steps.enquiry.output.message}}\n\nScore: {{$.steps.s_score.output.score}} out of 100 ({{$.steps.s_score.output.band}})\nWhy: {{$.steps.s_score.output.reason}}\nDo this next: {{$.steps.s_score.output.next_action}}\n\nThe row is already in the lead register — update the status there once you have called."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "score": "{{$.steps.s_score.output.score}}",
+    "band": "{{$.steps.s_score.output.band}}",
+    "next_action": "{{$.steps.s_score.output.next_action}}",
+    "already_known": "{{$.steps.s_dedupe.output.is_duplicate}}"
+  },
+  "on_failure": {
+    "strategy": "fail",
+    "notify": true
+  },
+  "requirements": [
+    {
+      "ref": "credential_ref:whatsapp",
+      "kind": "credential",
+      "label": "WhatsApp Business",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:whatsapp"
+    },
+    {
+      "ref": "credential_ref:google_sheets",
+      "kind": "credential",
+      "label": "Google Sheets",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:google_sheets"
+    }
+  ]
+}

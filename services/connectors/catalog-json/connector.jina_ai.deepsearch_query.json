@@ -1,0 +1,136 @@
+{
+  "provider": "jina_ai",
+  "display_name": "Jina AI",
+  "provider_description": "AI-powered web content extraction, search, and classification",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Jina AI is a AI / ML platform. AI-powered web content extraction, search, and classification. This connector enables you to integrate Jina AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jina_ai.deepsearch_query",
+  "version": "1",
+  "action": "deepsearch_query",
+  "type": "action",
+  "category": "connector",
+  "description": "Answer complex questions through iterative search, reading, and reasoning with the DeepSearch API.",
+  "tags": [
+    "artificial_intelligence",
+    "jina_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "jina-deepsearch-v1"
+        ],
+        "description": "Model"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Prompt"
+      },
+      "reasoning_effort": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Constrains effort on reasoning for reasoning models. Reducing reasoning effort can result in faster responses and fewer tokens used on reasoning in a response."
+      },
+      "budget_tokens": {
+        "type": "number",
+        "description": "This determines the maximum number of tokens allowed for DeepSearch process. Larger budgets can improve response quality by enabling more exhaustive search for complex queries."
+      },
+      "max_attempts": {
+        "type": "number",
+        "description": "The maximum number of retries for solving a problem in DeepSearch process. A larger value allows DeepSearch to retry solving the problem by using different reasoning approaches and strategies."
+      },
+      "no_direct_answer": {
+        "type": "boolean",
+        "description": "Forces the model to take further thinking/search steps even when the query seems trivial. Useful if you're using DeepSearch in scenarios where you're certain the query always needs DeepSearch, rather than for trivial questions."
+      },
+      "max_returned_urls": {
+        "type": "number",
+        "description": "The maximum number of URLs to include in the final answer/chunk. URLs are sorted by relevance and other important factors."
+      },
+      "response_format": {
+        "description": "JSON schema for structured output format. Example: { \"type\": \"json_schema\", \"json_schema\": { \"type\": \"object\", \"properties\": { \"numerical_answer_only\": { \"type\": \"number\" } } } }"
+      },
+      "boost_hostnames": {
+        "type": "string",
+        "description": "A list of domains that are given a higher priority for content retrieval. Useful for domain-specific, high-quality sources that provide valuable content."
+      },
+      "bad_hostnames": {
+        "type": "string",
+        "description": "A list of domains to be strictly excluded from content retrieval. Typically used to filter out known spam, low-quality, or irrelevant websites."
+      },
+      "only_hostnames": {
+        "type": "string",
+        "description": "A list of domains to be exclusively included in content retrieval. All other domains will be ignored. Useful for domain-specific searches."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jina_ai",
+    "action": "deepsearch_query",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "reasoning_effort": "reasoning_effort",
+      "budget_tokens": "budget_tokens",
+      "max_attempts": "max_attempts",
+      "no_direct_answer": "no_direct_answer",
+      "max_returned_urls": "max_returned_urls",
+      "response_format": "response_format",
+      "boost_hostnames": "boost_hostnames",
+      "bad_hostnames": "bad_hostnames",
+      "only_hostnames": "only_hostnames"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

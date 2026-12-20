@@ -1,0 +1,208 @@
+{
+  "provider": "slack",
+  "display_name": "Slack",
+  "provider_description": "Channel-based messaging platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://slack.com/oauth/v2/authorize?user_scope=search:read,users.profile:write,reactions:read,reactions:write,im:history,stars:read,channels:write,groups:write,im:write,mpim:write,channels:write.invites,groups:write.invites,channels:history,groups:history,chat:write,users:read,usergroups:write",
+        "token_url": "https://slack.com/api/oauth.v2.access",
+        "scopes": [
+          "channels:read",
+          "channels:manage",
+          "channels:history",
+          "chat:write",
+          "groups:read",
+          "groups:write",
+          "groups:history",
+          "reactions:read",
+          "mpim:read",
+          "mpim:write",
+          "mpim:history",
+          "im:write",
+          "im:read",
+          "im:history",
+          "users:read",
+          "files:write",
+          "files:read",
+          "users:read.email",
+          "reactions:write",
+          "usergroups:read",
+          "usergroups:write",
+          "chat:write.customize",
+          "links:read",
+          "links:write",
+          "emoji:read",
+          "users.profile:read",
+          "channels:write.invites",
+          "groups:write.invites",
+          "channels:join",
+          "conversations.connect:write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "user_token",
+          "label": "User Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Slack is a Communication platform. Channel-based messaging platform. This connector enables you to integrate Slack into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.slack.slack_list_files",
+  "version": "1",
+  "action": "slack_list_files",
+  "type": "action",
+  "category": "connector",
+  "description": "List files in the workspace, optionally filtered by channel, user, or type.",
+  "tags": [
+    "communication",
+    "slack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "description": "Only return files shared in this channel (e.g. C0123ABCD). Pass a channel ID, or resolve a #name first with Find Channel. Leave empty for all channels."
+      },
+      "user": {
+        "type": "string",
+        "description": "Only return files uploaded by this user ID (e.g. U0123ABCD). Leave empty for all users."
+      },
+      "types": {
+        "type": "string",
+        "description": "Comma-separated file types to filter by. One or more of: 'all', 'spaces', 'snippets', 'images', 'gdocs', 'zips', 'pdfs'. Defaults to 'all'."
+      },
+      "ts_from": {
+        "type": "string",
+        "description": "Only return files created at or after this Unix timestamp (e.g. 1710304378)."
+      },
+      "ts_to": {
+        "type": "string",
+        "description": "Only return files created at or before this Unix timestamp (e.g. 1710304378)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of files to return per page (1-1000). Defaults to 100."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "File ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "title": {
+              "description": "Title"
+            },
+            "mimetype": {
+              "description": "MIME Type"
+            },
+            "filetype": {
+              "description": "File Type"
+            },
+            "pretty_type": {
+              "description": "Pretty Type"
+            },
+            "size": {
+              "description": "Size"
+            },
+            "user": {
+              "description": "Uploaded By User ID"
+            },
+            "created": {
+              "type": "number",
+              "description": "Created (Unix Timestamp)"
+            },
+            "url_private": {
+              "type": "string",
+              "description": "Private URL"
+            },
+            "url_private_download": {
+              "type": "string",
+              "description": "Download URL"
+            },
+            "permalink": {
+              "type": "string",
+              "description": "Permalink"
+            },
+            "permalink_public": {
+              "type": "string",
+              "description": "Public Permalink"
+            },
+            "is_public": {
+              "type": "boolean",
+              "description": "Is Public"
+            },
+            "is_external": {
+              "type": "boolean",
+              "description": "Is External"
+            }
+          }
+        },
+        "description": "Files"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slack",
+    "action": "slack_list_files",
+    "input_map": {
+      "channel": "channel",
+      "user": "user",
+      "types": "types",
+      "ts_from": "ts_from",
+      "ts_to": "ts_to",
+      "limit": "limit"
+    },
+    "output_map": {
+      "files": "files",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

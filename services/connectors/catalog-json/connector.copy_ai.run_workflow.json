@@ -1,0 +1,86 @@
+{
+  "provider": "copy_ai",
+  "display_name": "Copy.ai",
+  "provider_description": "AI-powered content generation and copywriting platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Copy.ai is a Forms & Surveys platform. AI-powered content generation and copywriting platform. This connector enables you to integrate Copy.ai into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.copy_ai.run_workflow",
+  "version": "1",
+  "action": "run_workflow",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a Copy.ai workflow execution.",
+  "tags": [
+    "artificial_intelligence",
+    "copy_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workflow_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the workflow to run."
+      },
+      "inputs": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The input data for the workflow."
+      }
+    },
+    "required": [
+      "workflow_id",
+      "inputs"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "copy_ai",
+    "action": "run_workflow",
+    "input_map": {
+      "workflow_id": "workflowId",
+      "inputs": "inputs"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

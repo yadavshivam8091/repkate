@@ -1,0 +1,238 @@
+{
+  "provider": "browserless",
+  "display_name": "Browserless",
+  "provider_description": "Browserless is a headless browser automation tool that allows you to scrape websites, take screenshots, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "custom_base_url",
+          "label": "Custom Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Browserless is a Developer Tools platform. Browserless is a headless browser automation tool that allows you to scrape websites, take screenshots, and more. This connector enables you to integrate Browserless into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.browserless.run_bql_query",
+  "version": "1",
+  "action": "run_bql_query",
+  "type": "action",
+  "category": "connector",
+  "description": "Execute Browser Query Language (BQL) GraphQL-based queries for advanced browser automation",
+  "tags": [
+    "developer_tools",
+    "browserless"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "GraphQL-based BQL query for browser automation. Example: mutation { goto(url: \"https://example.com\") { status } }"
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Variables to pass to the BQL query (JSON object)"
+      },
+      "operation_name": {
+        "type": "string",
+        "description": "Name of the GraphQL operation to execute"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum execution time in milliseconds"
+      },
+      "stealth": {
+        "type": "boolean",
+        "description": "Enable stealth mode for bot detection bypass"
+      },
+      "headless": {
+        "type": "boolean",
+        "description": "Run browser in headless mode (set to false for GUI)"
+      },
+      "humanlike": {
+        "type": "boolean",
+        "description": "Enable human-like mouse movement, typing, and delays"
+      },
+      "proxy": {
+        "type": "string",
+        "enum": [
+          "residential",
+          "none"
+        ],
+        "description": "Type of proxy to use"
+      },
+      "proxy_country": {
+        "type": "string",
+        "description": "Country code for residential proxy (e.g., us, gb, de)"
+      },
+      "proxy_sticky": {
+        "type": "boolean",
+        "description": "Maintain same proxy IP across session"
+      },
+      "block_ads": {
+        "type": "boolean",
+        "description": "Enable ad blocker (uBlock Origin)"
+      },
+      "block_consent_modals": {
+        "type": "boolean",
+        "description": "Automatically block/dismiss cookie consent banners"
+      },
+      "record": {
+        "type": "boolean",
+        "description": "Enable session recording for debugging"
+      },
+      "slow_mo": {
+        "type": "number",
+        "description": "Add delays between browser actions in milliseconds"
+      },
+      "ignore_httpserrors": {
+        "type": "boolean",
+        "description": "Ignore HTTPS certificate errors during navigation"
+      },
+      "user_agent": {
+        "type": "string",
+        "description": "Custom user agent string"
+      },
+      "viewport_width": {
+        "type": "number",
+        "description": "Browser viewport width"
+      },
+      "viewport_height": {
+        "type": "number",
+        "description": "Browser viewport height"
+      },
+      "cookies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie Name"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Cookie Value"
+            },
+            "url": {
+              "type": "string",
+              "description": "Request-URI to associate with the cookie"
+            },
+            "domain": {
+              "type": "string",
+              "description": "Domain"
+            },
+            "path": {
+              "type": "string",
+              "description": "Path"
+            },
+            "secure": {
+              "type": "boolean",
+              "description": "Indicates if the cookie is secure"
+            },
+            "httpOnly": {
+              "type": "boolean",
+              "description": "Indicates if the cookie is HTTP-only"
+            },
+            "sameSite": {
+              "type": "string",
+              "enum": [
+                "Strict",
+                "Lax",
+                "None"
+              ],
+              "description": "SameSite policy for the cookie"
+            },
+            "expires": {
+              "type": "number",
+              "description": "Expiration date as timestamp (session cookie if not set)"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        "description": "Cookies to set before executing BQL query"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "browserless",
+    "action": "run_bql_query",
+    "input_map": {
+      "query": "query",
+      "variables": "variables",
+      "operation_name": "operationName",
+      "timeout": "timeout",
+      "stealth": "stealth",
+      "headless": "headless",
+      "humanlike": "humanlike",
+      "proxy": "proxy",
+      "proxy_country": "proxyCountry",
+      "proxy_sticky": "proxySticky",
+      "block_ads": "blockAds",
+      "block_consent_modals": "blockConsentModals",
+      "record": "record",
+      "slow_mo": "slowMo",
+      "ignore_httpserrors": "ignoreHTTPSErrors",
+      "user_agent": "userAgent",
+      "viewport_width": "viewportWidth",
+      "viewport_height": "viewportHeight",
+      "cookies": "cookies"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

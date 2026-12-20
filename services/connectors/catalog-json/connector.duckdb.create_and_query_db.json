@@ -1,0 +1,94 @@
+{
+  "provider": "duckdb",
+  "display_name": "DuckDB",
+  "provider_description": "Run SQL queries on an in-memory DuckDB database.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "DuckDB is a Database platform. Run SQL queries on an in-memory DuckDB database. This connector enables you to integrate DuckDB into your workflows for automation of database tasks.",
+  "capability_ref": "connector.duckdb.create_and_query_db",
+  "version": "1",
+  "action": "create_and_query_db",
+  "type": "action",
+  "category": "connector",
+  "description": "Create DB from data and run query",
+  "tags": [
+    "developer_tools",
+    "duckdb"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the table to create"
+            },
+            "data": {
+              "description": "Table data in the form of a JSON array of objects. Object keys would be taken as column names."
+            },
+            "schema": {
+              "description": "Provide the schema as a JSON object. Note that only the specified columns would be loaded.\nLeave empty to autodetect schema, although it is recommended to specify the schema for consistency and avoid unexpected behaviour.\n\nMore information on data types and accepted values:\n- https://duckdb.org/2023/03/03/json\n- https://duckdb.org/docs/stable/sql/data_types/overview"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "List of tables to create in the database"
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Please use $1, $2, etc. for parameterized queries to avoid SQL injection."
+      },
+      "args": {
+        "type": "array",
+        "items": {},
+        "description": "Arguments to be used in the query"
+      }
+    },
+    "required": [
+      "tables",
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "duckdb",
+    "action": "createAndQueryDB",
+    "input_map": {
+      "tables": "tables",
+      "query": "query",
+      "args": "args"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

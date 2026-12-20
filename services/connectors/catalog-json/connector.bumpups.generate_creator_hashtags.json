@@ -1,0 +1,112 @@
+{
+  "provider": "bumpups",
+  "display_name": "Bumpups",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bumpups_api_key",
+          "label": "Bumpups API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bumpups_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Logistics & Shipping",
+  "long_description": "Bumpups is a Logistics & Shipping platform. This connector enables you to integrate Bumpups into your workflows for automation of logistics & shipping tasks.",
+  "capability_ref": "connector.bumpups.generate_creator_hashtags",
+  "version": "1",
+  "action": "generate_creator_hashtags",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates relevant hashtags for a YouTube video based on its content.",
+  "tags": [
+    "bumpups"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "video_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The YouTube video URL."
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "bump-1.0"
+        ],
+        "description": "Model"
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "hi",
+          "es",
+          "pt",
+          "ru",
+          "de",
+          "fr",
+          "ja",
+          "ko",
+          "ar"
+        ],
+        "description": "Language"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "hashtags",
+          "keywords"
+        ],
+        "description": "Output Format"
+      }
+    },
+    "required": [
+      "video_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bumpups",
+    "action": "generateCreatorHashtags",
+    "input_map": {
+      "video_url": "videoUrl",
+      "model": "model",
+      "language": "language",
+      "output_format": "output_format"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

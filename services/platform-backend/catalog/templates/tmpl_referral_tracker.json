@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_referral_tracker",
+  "version": "1.2.0",
+  "name": "Employee Referral Bonus Due List",
+  "inputs": [
+    {
+      "name": "referral_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Referral register spreadsheet",
+      "description": "Needs columns: referrer, candidate, role, joined_on, bonus_amount, bonus_paid_on. Leave bonus_paid_on blank until the bonus is actually paid."
+    },
+    {
+      "name": "referral_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the referrals."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number the payroll message comes from."
+    },
+    {
+      "name": "payroll_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs payroll",
+      "description": "WhatsApp number of the person who prepares the salary run."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "before_payroll",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 25 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the referral register",
+      "purpose": "Who referred whom, when the candidate joined, what was promised, and whether it has been paid.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.referral_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.referral_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out whose referral bonus has fallen due",
+      "purpose": "A bonus counts as earned once the candidate has stayed 90 days, and it stays on the list until the register says it was paid.",
+      "input": {
+        "expression": "(\n  $rows := $type(register) = 'array' ? register : register.rows;\n  $filled := function($x) { $exists($x) and $string($x) != \"\" };\n  $append([], $map($rows, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $since := $filled($v.joined_on) ? $floor(($millis() - $toMillis($string($v.joined_on))) / 86400000) : -1;\n    $amount := $filled($v.bonus_amount) ? $number($v.bonus_amount) : 0;\n    ($since >= 90 and $amount > 0 and $not($filled($v.bonus_paid_on))) ? {\n      \"referrer\": $string($v.referrer),\n      \"candidate\": $string($v.candidate),\n      \"role\": $string($filled($v.role) ? $v.role : \"\"),\n      \"amount\": $amount,\n      \"days_since_joining\": $since\n    } : undefined\n  )}))\n)",
+        "data": {
+          "register": "{{$.steps.s_register.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any bonuses due?",
+      "purpose": "Stays quiet in the months when nothing has come due, so the message still means something when it arrives.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the month's referral bonus list",
+      "purpose": "One line per bonus with the amount, and the total at the top. Added up from the register rather than written, so payroll can pay straight off it.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $n := $count($rows);\n  $tot := $sum($append([0], $rows.amount));\n  $ordered := $sort($rows, function($a, $b) { $a.days_since_joining < $b.days_since_joining });\n  $lines := $join($map($ordered[[0..19]], function($r) {\n    \"- \" & $string($r.referrer) & \" — referred \" & $string($r.candidate)\n      & ($exists($r.role) and $string($r.role) != \"\" ? \" for \" & $string($r.role) : \"\")\n      & \" — ₹\" & $inr($r.amount) & \", joined \" & $string($r.days_since_joining) & \" days ago\"\n  }), \"\\n\");\n  $extra := $n - 20;\n  {\n    \"summary\": $n = 0\n      ? \"No referral bonus has come due this month.\"\n      : ($n = 1 ? \"1 referral bonus has\" : $string($n) & \" referral bonuses have\")\n        & \" come due, ₹\" & $inr($tot) & \" to pay in total.\"\n        & \"\\n\\nLongest waiting first:\\n\" & $lines\n        & ($extra > 0 ? \"\\n- and \" & $string($extra) & \" more, all of them in the register\" : \"\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the list to whoever runs payroll",
+      "purpose": "It lands before the salary run closes, which is the only moment it can still be acted on this month.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.payroll_whatsapp}}",
+        "text": "Referral bonuses due with this month's salary:\n\n{{$.steps.s_brief.output.summary}}\n\nPlease include these in the salary run, then put the payment date against each one in the referral register. Anything left blank there will show up on this list again next month."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "bonuses_due": "{{$.steps.s_due.output.result}}"
+  }
+}

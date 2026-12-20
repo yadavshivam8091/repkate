@@ -1,0 +1,96 @@
+{
+  "provider": "jina_ai",
+  "display_name": "Jina AI",
+  "provider_description": "AI-powered web content extraction, search, and classification",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Jina AI is a AI / ML platform. AI-powered web content extraction, search, and classification. This connector enables you to integrate Jina AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jina_ai.classify_content",
+  "version": "1",
+  "action": "classify_content",
+  "type": "action",
+  "category": "connector",
+  "description": "Assign categories to text or images using the Classifier API (zero-shot/few-shot).",
+  "tags": [
+    "artificial_intelligence",
+    "jina_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "jina-clip-v2",
+          "jina-embeddings-v3",
+          "jina-clip-v1"
+        ],
+        "description": "The model to use for classification."
+      },
+      "input": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text or image URL to classify. URLs will be treated as images, other strings as text."
+      },
+      "labels": {
+        "type": "array",
+        "items": {},
+        "description": "The labels to classify the content into."
+      }
+    },
+    "required": [
+      "input",
+      "labels"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jina_ai",
+    "action": "classify_content",
+    "input_map": {
+      "model": "model",
+      "input": "input",
+      "labels": "labels"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

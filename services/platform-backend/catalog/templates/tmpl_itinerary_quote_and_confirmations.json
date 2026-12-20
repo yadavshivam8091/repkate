@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_itinerary_quote_and_confirmations",
+  "version": "1.2.0",
+  "name": "Trip Supplier Confirmation Chase",
+  "inputs": [
+    {
+      "name": "booking_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Booking spreadsheet",
+      "description": "Needs columns: booking_id, traveller, component, travel_date, supplier, supplier_phone, cost, confirmed. Put yes in confirmed once a supplier comes back and they stop being chased."
+    },
+    {
+      "name": "booking_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding live bookings."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "supplier_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Supplier chase template",
+      "description": "Your approved WhatsApp message with three blanks, booking, component and travel_date. Wording that works: Please confirm {component} for booking {booking}, travel date {travel_date}. Reply with a confirmation number when done."
+    },
+    {
+      "name": "agent_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who owns the bookings",
+      "description": "WhatsApp number of the person answerable if a supplier never confirms."
+    },
+    {
+      "name": "chase_days_before",
+      "type": "number",
+      "required": false,
+      "label": "Start chasing this many days before travel",
+      "description": "Late enough not to nag, early enough to replace a supplier. Two weeks unless you change it.",
+      "default": 14
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_bookings",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your live bookings",
+      "purpose": "Every component you have sold, its travel date, and whether the supplier has come back on it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.booking_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.booking_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_unconfirmed",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_unconfirmed",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the suppliers who have not confirmed yet",
+      "purpose": "Picks out exactly which components are still open and close enough to travel to matter, so the chase goes to the right supplier about the right booking.",
+      "input": {
+        "expression": "(\n  $lead := $type(chase_days) = 'number' and chase_days > 0 ? chase_days : 14;\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysTo := function($d) {\n    $exists($d) and $string($d) != \"\"\n      ? $floor(($toMillis($string($d)) - $todayMs) / 86400000) : 9999 };\n  $raw := $type(bookings) = 'array' ? bookings : bookings.rows;\n  $rows := $map($raw, function($r) { $exists($r.values) ? $r.values : $r });\n  $append([], $map($rows, function($b) {(\n    $days := $daysTo($b.travel_date);\n    $done := $lowercase($string($exists($b.confirmed) ? $b.confirmed : \"no\"));\n    $done != \"yes\" and $days >= 0 and $days <= $lead and $exists($b.supplier_phone) ? {\n      \"to\": $string($b.supplier_phone),\n      \"fields\": {\n        \"booking\": $string($exists($b.booking_id) ? $b.booking_id : \"\"),\n        \"component\": $string($exists($b.component) ? $b.component : \"\"),\n        \"travel_date\": $string($exists($b.travel_date) ? $b.travel_date : \"\")\n      },\n      \"booking\": $string($exists($b.booking_id) ? $b.booking_id : \"\"),\n      \"traveller\": $string($exists($b.traveller) ? $b.traveller : \"\"),\n      \"component\": $string($exists($b.component) ? $b.component : \"\"),\n      \"supplier\": $string($exists($b.supplier) ? $b.supplier : \"\"),\n      \"travel_date\": $string($exists($b.travel_date) ? $b.travel_date : \"\"),\n      \"days_to_travel\": $days,\n      \"cost\": $exists($b.cost) ? $number($b.cost) : 0\n    } : undefined\n  )}))\n)",
+        "data": {
+          "bookings": "{{$.steps.s_bookings.output.rows}}",
+          "chase_days": "{{$.inputs.chase_days_before}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything still unconfirmed?",
+      "purpose": "No supplier is messaged on a morning when every one of them has already come back.",
+      "input": {
+        "left": "{{$.steps.s_unconfirmed.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Chase each supplier about their own component",
+      "purpose": "Each supplier is asked about their own booking and date rather than being copied into a general trip thread, which is why they actually reply.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.supplier_template_id}}",
+        "recipients": "{{$.steps.s_unconfirmed.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put today's open confirmations into words",
+      "purpose": "The two lines that decide the morning: which trips need a phone call today, and which suppliers can be cleared with one call each. The count and the cost are added up rather than written, so they match the booking sheet.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $txt := function($v) { $exists($v) ? $trim($string($v)) : \"\" };\n  $n := $count($rows);\n  $money := $sum($append([0], $map($rows, function($r) { $exists($r.cost) ? $number($r.cost) : 0 })));\n  $urgent := $sort($append([], $map($rows, function($r) {\n    $exists($r.days_to_travel) and $number($r.days_to_travel) <= 3 ? $r : undefined\n  })), function($a, $b) { $number($a.days_to_travel) > $number($b.days_to_travel) });\n  $rest := $append([], $map($rows, function($r) {\n    $exists($r.days_to_travel) and $number($r.days_to_travel) <= 3 ? undefined : $r\n  }));\n  $u := $count($urgent);\n  $callLines := $join($append([], $map($urgent[[0..5]], function($r) {(\n    $days := $number($r.days_to_travel);\n    \"- \" & $txt($r.booking) & \", \" & $txt($r.component) & \", \" & $txt($r.supplier)\n      & \" (\" & ($days = 0 ? \"travels today\" : $days = 1 ? \"travels tomorrow\" : \"travels in \" & $string($days) & \" days\") & \")\"\n  )})), \"\\n\") & ($u > 6 ? \"\\n(and \" & $string($u - 6) & \" more)\" : \"\");\n  $suppliers := $sort($append([], $distinct($append([], $map($rest, function($r) { $txt($r.supplier) })))),\n    function($a, $b) { $count($rest[supplier = $a]) < $count($rest[supplier = $b]) });\n  $restLines := $join($append([], $map($suppliers[[0..5]], function($s) {(\n    $mine := $append([], $map($rest, function($r) { $txt($r.supplier) = $s ? $r : undefined }));\n    $c := $count($mine);\n    \"- \" & ($s = \"\" ? \"supplier not named\" : $s) & \" — \" & ($c = 1 ? \"1 component\" : $string($c) & \" components\")\n      & \" (\" & $join($append([], $map($mine[[0..2]], function($r) { $txt($r.booking) })), \", \")\n      & ($c > 3 ? \" and \" & $string($c - 3) & \" more\" : \"\") & \")\"\n  )})), \"\\n\") & ($count($suppliers) > 6 ? \"\\n(and \" & $string($count($suppliers) - 6) & \" more suppliers)\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"Every supplier has come back. Nothing is open this morning.\"\n      : ($n = 1 ? \"1 component is\" : $string($n) & \" components are\") & \" still unconfirmed, ₹\"\n        & $inr($money) & \" of supplier cost riding on \" & ($n = 1 ? \"it.\" : \"them.\")\n        & (\n          $u = 0\n            ? \"\\n\\nNothing travels within three days, so the chase messages sent this morning have time to land.\"\n            : \"\\n\\n\" & ($u = 1 ? \"1 travels within three days — call today:\" : $string($u) & \" travel within three days — call these today:\")\n              & \"\\n\" & $callLines\n        )\n        & ($count($suppliers) = 0 ? \"\" : \"\\n\\n\" & ($u = 0 ? \"By supplier:\" : \"The rest, by supplier:\") & \"\\n\" & $restLines),\n    \"flagged_count\": $u,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_unconfirmed.output.result}}"
+        }
+      },
+      "next": "s_agent",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_agent",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the open list to whoever owns the trips",
+      "purpose": "One message a morning that says what is still not confirmed, instead of opening every booking thread to find out.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.agent_whatsapp}}",
+        "text": "Supplier confirmations for today.\n\n{{$.steps.s_summary.output.summary}}\n\nStill open: {{$.steps.s_summary.output.total_count}}. Needing a call today: {{$.steps.s_summary.output.flagged_count}}.\n\nEvery supplier on this list has already been messaged about their own component this morning. Mark confirmed as yes in the booking sheet and they stop being chased."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "unconfirmed": "{{$.steps.s_unconfirmed.output.result}}"
+  }
+}

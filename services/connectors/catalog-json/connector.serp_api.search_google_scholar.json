@@ -1,0 +1,198 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_scholar",
+  "version": "1",
+  "action": "search_google_scholar",
+  "type": "action",
+  "category": "connector",
+  "description": "Search academic papers and citations on Google Scholar for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The academic search query, e.g. \"transformer neural networks\"."
+      },
+      "num_results": {
+        "type": "number",
+        "description": "Number of results to return (1-20). Optional."
+      },
+      "start": {
+        "type": "number",
+        "description": "Zero-based offset for pagination (multiples of 10). Optional."
+      },
+      "as_ylo": {
+        "type": "number",
+        "description": "Lower bound of the publication year range, e.g. 2018. Optional."
+      },
+      "as_yhi": {
+        "type": "number",
+        "description": "Upper bound of the publication year range, e.g. 2024. Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "organic_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "result_id": {
+                  "description": "Result ID"
+                },
+                "link": {
+                  "type": "string",
+                  "description": "Link"
+                },
+                "snippet": {
+                  "description": "Snippet"
+                },
+                "publication_info": {
+                  "type": "object",
+                  "properties": {
+                    "summary": {
+                      "description": "Summary"
+                    }
+                  },
+                  "description": "Publication Info"
+                },
+                "resources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "description": "Source"
+                      },
+                      "file_format": {
+                        "description": "File Format"
+                      },
+                      "link": {
+                        "type": "string",
+                        "description": "Link"
+                      }
+                    }
+                  },
+                  "description": "Resources"
+                },
+                "inline_links": {
+                  "type": "object",
+                  "properties": {
+                    "cited_by": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number",
+                          "description": "Citation Count"
+                        },
+                        "link": {
+                          "type": "string",
+                          "description": "Citations Link"
+                        }
+                      },
+                      "description": "Cited By"
+                    },
+                    "versions": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number",
+                          "description": "Version Count"
+                        },
+                        "link": {
+                          "type": "string",
+                          "description": "Versions Link"
+                        }
+                      },
+                      "description": "Versions"
+                    }
+                  },
+                  "description": "Links"
+                }
+              }
+            },
+            "description": "Results"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_scholar",
+    "input_map": {
+      "query": "query",
+      "num_results": "num_results",
+      "start": "start",
+      "as_ylo": "as_ylo",
+      "as_yhi": "as_yhi",
+      "hl": "hl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

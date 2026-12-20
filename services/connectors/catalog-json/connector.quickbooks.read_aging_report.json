@@ -1,0 +1,91 @@
+{
+  "provider": "quickbooks",
+  "display_name": "Quickbooks Online",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://appcenter.intuit.com/connect/oauth2",
+        "token_url": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        "scopes": [
+          "com.intuit.quickbooks.accounting"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Quickbooks Online is a Communication platform. This connector enables you to integrate Quickbooks Online into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.quickbooks.read_aging_report",
+  "version": "1",
+  "action": "read_aging_report",
+  "type": "action",
+  "category": "connector",
+  "description": "Reads an accounts receivable or accounts payable aging report from QuickBooks.",
+  "tags": [
+    "quickbooks"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "report_type": {
+        "type": "string",
+        "enum": [
+          "AgedReceivables",
+          "AgedReceivableDetail",
+          "AgedPayables",
+          "AgedPayableDetail"
+        ],
+        "description": "Report"
+      },
+      "report_date": {
+        "type": "string",
+        "description": "The date to age balances against. Defaults to today if empty."
+      },
+      "aging_period": {
+        "type": "number",
+        "description": "Number of days in each aging bucket (e.g. 30)."
+      },
+      "num_periods": {
+        "type": "number",
+        "description": "How many aging buckets to include."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickbooks",
+    "action": "read_aging_report",
+    "input_map": {
+      "report_type": "reportType",
+      "report_date": "reportDate",
+      "aging_period": "agingPeriod",
+      "num_periods": "numPeriods"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

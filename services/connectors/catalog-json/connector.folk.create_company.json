@@ -1,0 +1,165 @@
+{
+  "provider": "folk",
+  "display_name": "Folk",
+  "provider_description": "Folk is a CRM for building relationships at scale. Manage your contacts, companies, and relationships in one place.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Folk is a CRM platform. Folk is a CRM for building relationships at scale. Manage your contacts, companies, and relationships in one place. This connector enables you to integrate Folk into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.folk.create_company",
+  "version": "1",
+  "action": "create_company",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new company in your Folk workspace. You can add emails, links, phone numbers, and assign it to a group.",
+  "tags": [
+    "sales_and_crm",
+    "folk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the company"
+      },
+      "description": {
+        "type": "string",
+        "description": "A short description of the company"
+      },
+      "industry": {
+        "type": "string",
+        "description": "The industry the company operates in"
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Address"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "description": "Physical addresses for the company. The first address is primary."
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "description": "Email addresses for the company. The first email is primary."
+      },
+      "phones": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Phone Number"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "description": "Phone numbers for the company. The first phone is primary."
+      },
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "URL"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "description": "Website URLs for the company. The first URL is primary."
+      },
+      "group_id": {
+        "description": "Enter a Folk group ID (e.g., grp_abc123). Groups help you organize your contacts."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "folk",
+    "action": "createCompany",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "industry": "industry",
+      "addresses": "addresses",
+      "emails": "emails",
+      "phones": "phones",
+      "urls": "urls",
+      "group_id": "groupId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

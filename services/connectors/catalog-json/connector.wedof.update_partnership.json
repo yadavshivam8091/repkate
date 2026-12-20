@@ -1,0 +1,115 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.update_partnership",
+  "version": "1",
+  "action": "update_partnership",
+  "type": "action",
+  "category": "connector",
+  "description": "Permet de mettre à jour le partenariat",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "certif_info": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner le {certifInfo} de la certification considérée"
+      },
+      "siret": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner le {siret} du partenaire"
+      },
+      "fields_to_update": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "state",
+            "habilitation",
+            "comment",
+            "pendingActivation",
+            "pendingRevocation",
+            "pendingSuspension",
+            "amountHt",
+            "compliance",
+            "tags",
+            "metadata",
+            "trainingsZone",
+            "skillSets"
+          ]
+        },
+        "description": "Sélectionner les champs que vous souhaitez mettre à jour"
+      },
+      "dynamic_fields": {
+        "description": "Champs sélectionnés"
+      }
+    },
+    "required": [
+      "certif_info",
+      "siret",
+      "fields_to_update"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "updatePartnership",
+    "input_map": {
+      "certif_info": "certifInfo",
+      "siret": "siret",
+      "fields_to_update": "fieldsToUpdate",
+      "dynamic_fields": "dynamicFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

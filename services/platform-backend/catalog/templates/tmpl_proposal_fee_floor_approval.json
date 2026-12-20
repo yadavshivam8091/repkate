@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_proposal_fee_floor_approval",
+  "version": "1.2.0",
+  "name": "HubSpot Proposal Fee Floor Approval",
+  "inputs": [
+    {
+      "name": "pipeline_id",
+      "type": "string",
+      "required": true,
+      "label": "HubSpot pipeline",
+      "description": "The pipeline your client work moves through."
+    },
+    {
+      "name": "proposal_stage_id",
+      "type": "string",
+      "required": true,
+      "label": "The stage that means a proposal is being written",
+      "description": "Reaching this stage is what starts the fee check."
+    },
+    {
+      "name": "catalogue_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Your service catalogue spreadsheet",
+      "description": "Needs columns: service, effort_hours, rate_per_hour, floor_rate. These are your own effort norms and the least you will work for."
+    },
+    {
+      "name": "catalogue_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the catalogue."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "at_proposal",
+      "capabilityRef": "connector.hubspot.deal-stage-updated",
+      "input": {
+        "pipeline_id": "{{$.inputs.pipeline_id}}",
+        "stage_id": "{{$.inputs.proposal_stage_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_catalogue",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get your service catalogue and floor rates",
+      "purpose": "Brings in your own effort norms and the least you will work for, which is the pricing discipline that lives nowhere else.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.catalogue_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.catalogue_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_price",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_price",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out the catalogue fee, the floor and what has been quoted",
+      "purpose": "Prices the work from your own effort norms so the three numbers that matter come out the same way every time, whoever wrote the proposal.",
+      "input": {
+        "expression": "(\n  $cat := $type(catalogue) = 'array' ? catalogue : catalogue.rows;\n  $rows := $append([], $map($cat, function($c) { $exists($c.values) ? $c.values : $c }));\n  $d := deal;\n  $name := $lowercase($string($exists($d.dealname) ? $d.dealname : \"\"));\n  $svc := $rows[$contains($name, $lowercase($string($exists(service) ? service : \"~none~\")))][0];\n  $hours := $exists($svc.effort_hours) ? $number($svc.effort_hours) : 0;\n  $rate := $exists($svc.rate_per_hour) ? $number($svc.rate_per_hour) : 0;\n  $floor := $exists($svc.floor_rate) ? $number($svc.floor_rate) : 0;\n  $listed := $round($hours * $rate, 0);\n  $floorFee := $round($hours * $floor, 0);\n  $quoted := $exists($d.amount) ? $number($d.amount) : 0;\n  [{\n    \"deal\": $string($exists($d.dealname) ? $d.dealname : \"\"),\n    \"service\": $hours > 0 and $exists($svc.service) ? $string($svc.service) : \"\",\n    \"matched\": $hours > 0,\n    \"effort_hours\": $hours,\n    \"catalogue_fee\": $listed,\n    \"floor_fee\": $floorFee,\n    \"quoted_fee\": $quoted,\n    \"shortfall_vs_floor\": $quoted > 0 and $floorFee > $quoted ? $round($floorFee - $quoted, 0) : 0,\n    \"discount_vs_catalogue\": $quoted > 0 and $listed > $quoted ? $round($listed - $quoted, 0) : 0,\n    \"below_floor\": $quoted > 0 and $quoted < $floorFee\n  }]\n)",
+        "data": {
+          "catalogue": "{{$.steps.s_catalogue.output.rows}}",
+          "deal": "{{$.steps.at_proposal.output.result}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out whether the quote clears your floor and by how much",
+      "purpose": "Puts the catalogue fee, the least you will work for and the quoted fee side by side with the gap between them worked out, so the partner approves against a figure that was counted rather than written.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $r := $n > 0 ? $rows[0] : {};\n  $deal := $string($exists($r.deal) and $r.deal != \"\" ? $r.deal : \"this proposal\");\n  $svc := $string($exists($r.service) ? $r.service : \"\");\n  $head := $deal & ($svc != \"\" and $contains($lowercase($deal), $lowercase($svc)) = false ? \" — \" & $svc : \"\");\n  $quoted := $exists($r.quoted_fee) ? $r.quoted_fee : 0;\n  $matched := $r.matched = true;\n  $priced := $matched and $quoted > 0;\n  $below := $r.below_floor = true;\n  $overFloor := $quoted - ($exists($r.floor_fee) ? $r.floor_fee : 0);\n  $facts := $head & \"\\n\"\n    & \"Catalogue fee for \" & $string($r.effort_hours) & \" hours of work: ₹\" & $inr($r.catalogue_fee) & \"\\n\"\n    & \"The least you will do it for: ₹\" & $inr($r.floor_fee) & \"\\n\"\n    & \"Quoted: ₹\" & $inr($quoted);\n  {\n    \"summary\": $n = 0\n      ? \"Nothing came through to price this proposal against your catalogue, so the fee has to be checked by hand.\"\n      : ($matched\n          ? ($quoted > 0\n              ? $facts & \"\\n\\n\" & ($below\n                  ? \"That is ₹\" & $inr($r.shortfall_vs_floor) & \" under the least you will do it for.\"\n                  : ($r.discount_vs_catalogue > 0\n                      ? \"That is a ₹\" & $inr($r.discount_vs_catalogue) & \" discount on the catalogue fee, and still ₹\" & $inr($overFloor) & \" above the least you will do it for.\"\n                      : \"That is at or above the catalogue fee, so there is no discount to approve.\"))\n              : $head & \"\\nNo fee has been put on this proposal yet, so there is nothing to check against your catalogue fee of ₹\" & $inr($r.catalogue_fee)\n                & \". Price it before it goes out.\")\n          : $head & \"\\nNothing in your catalogue matches this one, so it has to be priced by hand.\"\n            & ($quoted > 0 ? \" It is quoted at ₹\" & $inr($quoted) & \".\" : \" No fee has been put on it yet.\")\n            & \" Worth adding this service to the catalogue so the next one prices itself.\"),\n    \"flagged_count\": $n = 0 or $priced = false or $below ? 1 : 0,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_price.output.result}}"
+        }
+      },
+      "next": "s_below",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_below",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is the fee below your floor, or unpriced?",
+      "purpose": "Lets a proposal priced at or above the catalogue fee go out without anyone being asked, so the approval still means something when it is asked for.",
+      "input": {
+        "left": "{{$.steps.s_note.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the fee before the proposal goes out",
+      "purpose": "Fee discipline can only be enforced while the proposal is still being written, not in a realised-rate report three months later.",
+      "input": {
+        "title": "Approve a fee below your floor rate?",
+        "detail": "This proposal has been priced against your own effort norms and floor rate.\n\n{{$.steps.s_note.output.summary}}\n\nApprove and the proposal goes out at the quoted fee. Reject and it goes back to be repriced.\n\nBefore you approve: a fee below the floor is not a discount, it is work done at a loss once the hours are actually spent. If you are letting it through for a reason — a first engagement, a client you want on the books — write that reason in the note, so the next person pricing this service knows it was an exception and not the new rate.",
+        "context": {
+          "pricing": "{{$.steps.s_price.output.result}}",
+          "deal": "{{$.steps.at_proposal.output.result}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "pricing": "{{$.steps.s_price.output.result}}",
+    "pricing_note": "{{$.steps.s_note.output.summary}}"
+  }
+}

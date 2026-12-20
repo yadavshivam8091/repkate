@@ -1,0 +1,209 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.create_payment_intent_ai",
+  "version": "1",
+  "action": "create_payment_intent_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a Stripe PaymentIntent to start a payment flow.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "number",
+        "description": "The amount to charge, as a decimal in the major currency unit (e.g., 10.50 for $10.50)."
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The three-letter ISO currency code (e.g., usd, eur, gbp)."
+      },
+      "customer": {
+        "type": "string",
+        "description": "The Stripe customer ID (e.g., cus_...) to associate. Obtain it from Search Customers or List Customers."
+      },
+      "payment_method": {
+        "type": "string",
+        "description": "The PaymentMethod ID to attach (e.g., pm_...). Required to confirm the payment immediately."
+      },
+      "confirm": {
+        "type": "boolean",
+        "description": "If true, Stripe attempts to charge the provided payment method. Requires a Payment Method ID and a Return URL."
+      },
+      "capture_method": {
+        "type": "string",
+        "enum": [
+          "automatic",
+          "manual"
+        ],
+        "description": "When to capture funds. 'automatic' (default) captures immediately on confirmation; 'manual' authorizes only — funds are held and you capture later with Capture Payment Intent (auth-and-capture)."
+      },
+      "return_url": {
+        "type": "string",
+        "description": "URL to redirect the customer back to after authenticating the payment. Required when confirming."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "receipt_email": {
+        "type": "string",
+        "description": "Email to send a receipt to. Overrides the customer's email."
+      }
+    },
+    "required": [
+      "amount",
+      "currency"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Payment Intent ID"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Amount"
+      },
+      "amount_received": {
+        "type": "number",
+        "description": "Amount Received"
+      },
+      "amount_capturable": {
+        "type": "number",
+        "description": "Amount Capturable"
+      },
+      "currency": {
+        "description": "Currency"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "customer": {
+        "description": "Customer"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "payment_method": {
+        "description": "Payment Method"
+      },
+      "latest_charge": {
+        "description": "Latest Charge"
+      },
+      "capture_method": {
+        "description": "Capture Method"
+      },
+      "confirmation_method": {
+        "description": "Confirmation Method"
+      },
+      "client_secret": {
+        "description": "Client Secret"
+      },
+      "receipt_email": {
+        "type": "string",
+        "description": "Receipt Email"
+      },
+      "setup_future_usage": {
+        "description": "Setup Future Usage"
+      },
+      "cancellation_reason": {
+        "description": "Cancellation Reason"
+      },
+      "canceled_at": {
+        "type": "string",
+        "description": "Canceled At"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "create_payment_intent_ai",
+    "input_map": {
+      "amount": "amount",
+      "currency": "currency",
+      "customer": "customer",
+      "payment_method": "payment_method",
+      "confirm": "confirm",
+      "capture_method": "capture_method",
+      "return_url": "return_url",
+      "description": "description",
+      "receipt_email": "receipt_email"
+    },
+    "output_map": {
+      "id": "id",
+      "amount": "amount",
+      "amount_received": "amount_received",
+      "amount_capturable": "amount_capturable",
+      "currency": "currency",
+      "status": "status",
+      "customer": "customer",
+      "description": "description",
+      "payment_method": "payment_method",
+      "latest_charge": "latest_charge",
+      "capture_method": "capture_method",
+      "confirmation_method": "confirmation_method",
+      "client_secret": "client_secret",
+      "receipt_email": "receipt_email",
+      "setup_future_usage": "setup_future_usage",
+      "cancellation_reason": "cancellation_reason",
+      "canceled_at": "canceled_at",
+      "created": "created",
+      "livemode": "livemode",
+      "metadata": "metadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

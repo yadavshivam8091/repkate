@@ -1,0 +1,93 @@
+{
+  "provider": "recurly",
+  "display_name": "Recurly",
+  "provider_description": "Manage subscriptions, billing accounts, and recurring revenue with Recurly.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Recurly is a Payments platform. Manage subscriptions, billing accounts, and recurring revenue with Recurly. This connector enables you to integrate Recurly into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.recurly.list_subscriptions",
+  "version": "1",
+  "action": "list_subscriptions",
+  "type": "action",
+  "category": "connector",
+  "description": "Browse subscriptions in Recurly, with an option to filter by account and state.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "recurly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_code": {
+        "description": "Optionally select an account to list only that account’s subscriptions."
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "active",
+          "canceled",
+          "expired",
+          "future",
+          "paused",
+          ""
+        ],
+        "description": "Filter subscriptions by state."
+      },
+      "limit": {
+        "type": "number",
+        "description": "The maximum number of subscriptions to return."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "recurly",
+    "action": "list_subscriptions",
+    "input_map": {
+      "account_code": "accountCode",
+      "state": "state",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

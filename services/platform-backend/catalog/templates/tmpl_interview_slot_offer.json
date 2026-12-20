@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_interview_slot_offer",
+  "version": "1.2.0",
+  "name": "Interview Slot Offers on WhatsApp",
+  "inputs": [
+    {
+      "name": "pipeline_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Hiring pipeline sheet",
+      "description": "The spreadsheet recruiters move candidates through. Needs columns: candidate, phone, role and stage."
+    },
+    {
+      "name": "pipeline_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab candidates are moved in. This runs whenever the stage column on a row changes."
+    },
+    {
+      "name": "panel_calendar_id",
+      "type": "string",
+      "required": true,
+      "label": "Interview panel's calendar",
+      "description": "Whose free time is being offered. Only the hours between 9:30am and 5:30pm India time are used."
+    },
+    {
+      "name": "slot_minutes",
+      "type": "number",
+      "required": true,
+      "label": "How long an interview runs (minutes)",
+      "description": "Any gap shorter than this is ignored.",
+      "default": 45
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "candidate_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the candidate",
+      "description": "Your approved WhatsApp message with one blank in it, written so the blank completes the sentence. For example: Hello, thank you for your interest. On the interview — {blank}. Please reply with whichever suits you."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "stage_moved",
+      "capabilityRef": "connector.google_sheets.google-sheets-new-or-updated-row",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.pipeline_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.pipeline_sheet_id}}",
+        "trigger_column": "stage"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_phone",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the candidate's number",
+      "purpose": "Takes whichever column the recruiter typed the number into and strips it back to digits, so a number saved with spaces or brackets still reaches them.",
+      "input": {
+        "expression": "(\n  $r := row;\n  $raw := $string(\n    $exists($r.phone) and $r.phone != \"\" ? $r.phone\n    : $exists($r.mobile) and $r.mobile != \"\" ? $r.mobile\n    : $exists($r.whatsapp) and $r.whatsapp != \"\" ? $r.whatsapp\n    : $exists($r.candidate_phone) and $r.candidate_phone != \"\" ? $r.candidate_phone\n    : \"\"\n  );\n  $trim($replace($raw, /[^0-9+]/, \"\"))\n)",
+        "data": {
+          "row": "{{$.steps.stage_moved.output.values}}"
+        }
+      },
+      "next": "s_from",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_from",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Start looking from tomorrow",
+      "purpose": "Today is already committed, so an interview offered for today is not a credible offer.",
+      "input": {
+        "expression": "$fromMillis($millis() + 86400000, '[Y0001]-[M01]-[D01]') & \"T04:00:00Z\"",
+        "data": {}
+      },
+      "next": "s_to",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_to",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Stop looking a week out",
+      "purpose": "Beyond a week the offer goes stale before the candidate has replied to it.",
+      "input": {
+        "expression": "$fromMillis($millis() + 604800000, '[Y0001]-[M01]-[D01]') & \"T12:30:00Z\"",
+        "data": {}
+      },
+      "next": "s_slots",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_slots",
+      "capabilityRef": "connector.google_calendar.google_calendar_find_free_slots",
+      "name": "Google Calendar · Find when the whole panel is free",
+      "purpose": "A time only comes back when every calendar on the panel is open, between 9:30 in the morning and 5:30 in the evening. Offering a time the panel cannot make is what turns scheduling into a week of email.",
+      "input": {
+        "calendar_ids": [
+          "{{$.inputs.panel_calendar_id}}"
+        ],
+        "start_date": "{{$.steps.s_from.output.result}}",
+        "end_date": "{{$.steps.s_to.output.result}}",
+        "min_duration_minutes": "{{$.inputs.slot_minutes}}",
+        "working_hours_start": 4,
+        "working_hours_end": 12
+      },
+      "next": "s_offer",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_offer",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the times to offer into words",
+      "purpose": "Two or three concrete times beat an open question. The earliest free period on each of the next few days is picked and written out in India time by calculation, so the message can never offer an hour the panel is not free.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $slots := $append([], $map($rows, function($s) {\n    $exists($s.start) and $string($s.start) != \"\" ? $s : undefined\n  }));\n  $ordered := $sort($slots, function($a, $b) { $toMillis($a.start) > $toMillis($b.start) });\n  $day := function($s) { $fromMillis($toMillis($s.start), '[Y0001]-[M01]-[D01]', '+0530') };\n  $when := function($s) { $fromMillis($toMillis($s.start), '[FNn,3-3] [D1] [MNn,3-3] [h]:[m01] [PN]', '+0530') };\n  $days := $append([], $distinct($append([], $map($ordered, $day))));\n  $firsts := $append([], $map($days[[0..2]], function($d) {\n    $append([], $map($ordered, function($s) { $day($s) = $d ? $s : undefined }))[0]\n  }));\n  $spare := $append([], $map($ordered, function($s) {\n    $count($firsts[start = $s.start]) = 0 ? $s : undefined\n  }));\n  $names := $append([], $map($append($firsts, $spare)[[0..2]], $when));\n  $n := $count($names);\n  {\n    \"summary\": $n = 0\n      ? \"the panel's diary is full this week, so we will send you times shortly\"\n      : \"we could speak on \" & ($n = 1\n          ? $names[0]\n          : $join($names[[0..($n - 2)]], \", \") & \" or \" & $names[$n - 1]),\n    \"flagged_count\": $n,\n    \"total_count\": $count($ordered)\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_slots.output.free_slots}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Offer the candidate the times",
+      "purpose": "Reaches them within minutes of the recruiter moving them, on the one channel a candidate reliably opens.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_phone.output.result}}",
+        "message_template_id": "{{$.inputs.candidate_template_id}}",
+        "message_template_fields": {
+          "slots": "{{$.steps.s_offer.output.summary}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "candidate_number": "{{$.steps.s_phone.output.result}}",
+    "times_offered": "{{$.steps.s_offer.output.summary}}",
+    "free_slots": "{{$.steps.s_slots.output.free_slots}}"
+  }
+}

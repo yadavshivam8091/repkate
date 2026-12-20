@@ -1,0 +1,90 @@
+{
+  "provider": "pinterest",
+  "display_name": "Pinterest",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.pinterest.com/oauth/",
+        "token_url": "https://api.pinterest.com/v5/oauth/token",
+        "scopes": [
+          "ads:read",
+          "boards:read",
+          "boards:write",
+          "boards:read_secret",
+          "pins:read",
+          "pins:write",
+          "pins:read_secret",
+          "user_accounts:read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Pinterest is a Social Media platform. This connector enables you to integrate Pinterest into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.pinterest.find_board_by_name",
+  "version": "1",
+  "action": "find_board_by_name",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for boards by name using Pinterest's search API.",
+  "tags": [
+    "pinterest"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The search term to find boards (required)."
+      },
+      "ad_account_id": {
+        "description": "Ad account Id"
+      },
+      "bookmark": {
+        "type": "string",
+        "description": "Pagination bookmark from previous response."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinterest",
+    "action": "findBoardByName",
+    "input_map": {
+      "query": "query",
+      "ad_account_id": "ad_account_id",
+      "bookmark": "bookmark"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

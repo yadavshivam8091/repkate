@@ -1,0 +1,103 @@
+{
+  "provider": "convertkit",
+  "display_name": "ConvertKit",
+  "provider_description": "Email marketing for creators",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "ConvertKit is a Email platform. Email marketing for creators. This connector enables you to integrate ConvertKit into your workflows for automation of email tasks.",
+  "capability_ref": "connector.convertkit.create_webhook",
+  "version": "1",
+  "action": "create_webhook",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a webhook automation",
+  "tags": [
+    "marketing",
+    "convertkit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "target_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL that will be called when the webhook is triggered"
+      },
+      "event": {
+        "type": "string",
+        "enum": [
+          "subscriber.subscriber_activate",
+          "subscriber.subscriber_unsubscribe",
+          "subscriber.subscriber_bounce",
+          "subscriber.subscriber_complain",
+          "subscriber.form_subscribe",
+          "subscriber.course_subscribe",
+          "subscriber.course_complete",
+          "subscriber.link_click",
+          "subscriber.product_purchase",
+          "subscriber.tag_add",
+          "subscriber.tag_remove",
+          "purchase.purchase_create"
+        ],
+        "description": "The event that will trigger the webhook"
+      },
+      "event_parameter": {
+        "description": "The required parameter for the event"
+      }
+    },
+    "required": [
+      "target_url",
+      "event"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "convertkit",
+    "action": "create_webhook",
+    "input_map": {
+      "target_url": "targetUrl",
+      "event": "event",
+      "event_parameter": "eventParameter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

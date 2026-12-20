@@ -1,0 +1,92 @@
+{
+  "provider": "azure_devops",
+  "display_name": "Azure DevOps",
+  "provider_description": "Track work, code, and ship software with Azure Boards, Repos, and Pipelines.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "organization_url",
+          "label": "Organization URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "pat",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pat"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Azure DevOps is a Developer Tools platform. Track work, code, and ship software with Azure Boards, Repos, and Pipelines. This connector enables you to integrate Azure DevOps into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.azure_devops.new_updated_work_item",
+  "version": "1",
+  "action": "new_updated_work_item",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Polls Azure DevOps every few minutes and fires when a work item is created or updated. Use this when your Activepieces instance is not reachable from the public internet; otherwise prefer the Instant trigger. Pick a work item type to unlock the state filter.",
+  "tags": [
+    "developer_tools",
+    "azure_devops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select the Azure DevOps project"
+      },
+      "work_item_type": {
+        "description": "Filter by work item type. Leave empty to trigger for all types."
+      },
+      "state_filter": {
+        "description": "Filter by state. Leave empty to trigger for all states."
+      }
+    },
+    "required": [
+      "project"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_devops",
+    "action": "new_updated_work_item",
+    "input_map": {
+      "project": "project",
+      "work_item_type": "work_item_type",
+      "state_filter": "state_filter"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

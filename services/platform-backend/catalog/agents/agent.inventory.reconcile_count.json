@@ -1,0 +1,80 @@
+{
+  "provider": "inventory",
+  "display_name": "Inventory Agent",
+  "provider_description": "Reads stock levels and explains variance.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Reads stock levels and explains variance.",
+  "capability_ref": "agent.inventory.reconcile_count",
+  "version": "1",
+  "action": "reconcile_count",
+  "type": "action",
+  "category": "agent",
+  "description": "Compare counted stock against system stock and explain the variance.",
+  "tags": [
+    "agent",
+    "inventory",
+    "reconcile",
+    "count"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "system_stock": {
+        "type": "array",
+        "description": ""
+      },
+      "counted_stock": {
+        "type": "array",
+        "description": ""
+      }
+    },
+    "required": [
+      "system_stock",
+      "counted_stock"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "variances": {
+        "type": "array",
+        "description": ""
+      },
+      "total_variance_value": {
+        "type": "number",
+        "description": ""
+      },
+      "summary": {
+        "type": "string",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "inventory",
+    "action": "reconcile_count",
+    "input_map": {
+      "system_stock": "system_stock",
+      "counted_stock": "counted_stock"
+    },
+    "output_map": {
+      "variances": "variances",
+      "total_variance_value": "total_variance_value",
+      "summary": "summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

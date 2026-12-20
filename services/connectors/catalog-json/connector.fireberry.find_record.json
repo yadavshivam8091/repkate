@@ -1,0 +1,110 @@
+{
+  "provider": "fireberry",
+  "display_name": "Fireberry",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Fireberry is a CRM platform. This connector enables you to integrate Fireberry into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.fireberry.find_record",
+  "version": "1",
+  "action": "find_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for records in Fireberry.",
+  "tags": [
+    "sales_and_crm",
+    "fireberry"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "object_type": {
+        "description": "Object Type"
+      },
+      "search_query": {
+        "type": "string",
+        "description": "Enter search criteria (e.g., \"accountname=John\" or \"email contains @example.com\"). Leave empty to get all records."
+      },
+      "fields_to_return": {
+        "description": "Fields to Return"
+      },
+      "sort_by": {
+        "type": "string",
+        "description": "System name of field to sort by (e.g., \"createdon\", \"accountname\")"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Sort Order"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of records to return (max 50)"
+      },
+      "page_number": {
+        "type": "number",
+        "description": "Page number to retrieve (max 10)"
+      }
+    },
+    "required": [
+      "object_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fireberry",
+    "action": "find_record",
+    "input_map": {
+      "object_type": "objectType",
+      "search_query": "searchQuery",
+      "fields_to_return": "fieldsToReturn",
+      "sort_by": "sortBy",
+      "sort_order": "sortOrder",
+      "page_size": "pageSize",
+      "page_number": "pageNumber"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

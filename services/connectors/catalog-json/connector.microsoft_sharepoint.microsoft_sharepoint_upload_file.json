@@ -1,0 +1,105 @@
+{
+  "provider": "microsoft_sharepoint",
+  "display_name": "Microsoft SharePoint",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "Sites.Read.All",
+          "Sites.ReadWrite.All",
+          "Sites.Manage.All",
+          "Files.ReadWrite.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft SharePoint is a Storage & File Management platform. This connector enables you to integrate Microsoft SharePoint into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_sharepoint.microsoft_sharepoint_upload_file",
+  "version": "1",
+  "action": "microsoft_sharepoint_upload_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Uploads a new file at path you specify.",
+  "tags": [
+    "content_and_files",
+    "microsoft_sharepoint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Site"
+      },
+      "drive_id": {
+        "description": "Drive"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file or url you want to upload"
+      },
+      "parent_folder": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Parent folder, like \"/demo/\" or \"/docs/assignment/\".Leave it default if you want to create folder at the root (**CHANGE THIS BACK//**) level."
+      },
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "File Name"
+      }
+    },
+    "required": [
+      "site_id",
+      "drive_id",
+      "file",
+      "file_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_sharepoint",
+    "action": "microsoft_sharepoint_upload_file",
+    "input_map": {
+      "site_id": "siteId",
+      "drive_id": "driveId",
+      "file": "file",
+      "parent_folder": "parentFolder",
+      "file_name": "fileName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

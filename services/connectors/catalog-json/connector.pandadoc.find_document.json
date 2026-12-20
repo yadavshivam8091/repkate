@@ -1,0 +1,242 @@
+{
+  "provider": "pandadoc",
+  "display_name": "PandaDoc",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PandaDoc is a Storage & File Management platform. This connector enables you to integrate PandaDoc into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pandadoc.find_document",
+  "version": "1",
+  "action": "find_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds documents based various filter.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "pandadoc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Search documents by name or reference number"
+      },
+      "id": {
+        "type": "string",
+        "description": "Search for document by its specific ID"
+      },
+      "status": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "description": "Filter documents by status"
+      },
+      "status_ne": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "description": "Exclude documents with this status"
+      },
+      "template_id": {
+        "description": "Filter by parent template (cannot be used with Form)"
+      },
+      "form_id": {
+        "description": "Select a form from your PandaDoc workspace"
+      },
+      "folder_uuid": {
+        "description": "Select a folder from your PandaDoc workspace"
+      },
+      "contact_id": {
+        "description": "Select a contact from your PandaDoc workspace"
+      },
+      "membership_id": {
+        "description": "Select a workspace member"
+      },
+      "tag": {
+        "type": "string",
+        "enum": [
+          "contract",
+          "proposal",
+          "quote",
+          "invoice",
+          "agreement",
+          "nda",
+          "employment",
+          "vendor",
+          "client",
+          "urgent",
+          "priority",
+          "review",
+          "approval",
+          "legal",
+          "finance",
+          "hr",
+          "sales",
+          "marketing",
+          "template",
+          "final",
+          "draft",
+          "custom"
+        ],
+        "description": "Select a common tag or choose \"Custom\" to enter your own"
+      },
+      "custom_tag": {
+        "type": "string",
+        "description": "Enter a custom tag (only used if \"Custom\" is selected above)"
+      },
+      "created_from": {
+        "type": "string",
+        "description": "Include only documents created on or after this date"
+      },
+      "created_to": {
+        "type": "string",
+        "description": "Include only documents created before this date"
+      },
+      "completed_from": {
+        "type": "string",
+        "description": "Include only documents completed on or after this date"
+      },
+      "completed_to": {
+        "type": "string",
+        "description": "Include only documents completed before this date"
+      },
+      "modified_from": {
+        "type": "string",
+        "description": "Include only documents modified on or after this date"
+      },
+      "modified_to": {
+        "type": "string",
+        "description": "Include only documents modified before this date"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "Return only deleted documents"
+      },
+      "count": {
+        "type": "number",
+        "description": "Number of documents to return (default: 50, max: 100)"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination (starts with 1)"
+      },
+      "order_by": {
+        "type": "string",
+        "enum": [
+          "date_status_changed",
+          "date_created",
+          "-date_created",
+          "date_modified",
+          "-date_modified",
+          "name",
+          "-name"
+        ],
+        "description": "Sort results by field"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Filter by metadata key-value pairs. Use format: {\"key\": \"value\"}"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pandadoc",
+    "action": "findDocument",
+    "input_map": {
+      "q": "q",
+      "id": "id",
+      "status": "status",
+      "status_ne": "status__ne",
+      "template_id": "template_id",
+      "form_id": "form_id",
+      "folder_uuid": "folder_uuid",
+      "contact_id": "contact_id",
+      "membership_id": "membership_id",
+      "tag": "tag",
+      "custom_tag": "custom_tag",
+      "created_from": "created_from",
+      "created_to": "created_to",
+      "completed_from": "completed_from",
+      "completed_to": "completed_to",
+      "modified_from": "modified_from",
+      "modified_to": "modified_to",
+      "deleted": "deleted",
+      "count": "count",
+      "page": "page",
+      "order_by": "order_by",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

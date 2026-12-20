@@ -1,0 +1,140 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.get_page_or_block_children",
+  "version": "1",
+  "action": "get_page_or_block_children",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve the actual content of a page (represented by blocks).",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "parent_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Page or parent block ID"
+      },
+      "markdown": {
+        "type": "boolean",
+        "description": "Convert Notion JSON blocks to Markdown"
+      },
+      "dynamic": {
+        "description": "Dynamic properties"
+      }
+    },
+    "required": [
+      "parent_id",
+      "dynamic"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "blocks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "Type"
+            },
+            "paragraph_text": {
+              "description": "Paragraph Text"
+            },
+            "heading_2_text": {
+              "description": "Heading 2 Text"
+            },
+            "bulleted_list_item_text": {
+              "description": "Bulleted List Item Text"
+            },
+            "child_database_title": {
+              "description": "Child Database Title"
+            },
+            "id": {
+              "description": "Block ID"
+            },
+            "has_children": {
+              "type": "boolean",
+              "description": "Has Children"
+            },
+            "parent_page_id": {
+              "description": "Parent Page ID"
+            },
+            "created_time": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "last_edited_time": {
+              "type": "string",
+              "description": "Last Edited Time"
+            },
+            "archived": {
+              "type": "boolean",
+              "description": "Archived"
+            }
+          }
+        },
+        "description": "Blocks"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "getPageOrBlockChildren",
+    "input_map": {
+      "parent_id": "parentId",
+      "markdown": "markdown",
+      "dynamic": "dynamic"
+    },
+    "output_map": {
+      "blocks": "blocks"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

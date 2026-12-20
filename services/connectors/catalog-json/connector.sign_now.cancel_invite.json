@@ -1,0 +1,97 @@
+{
+  "provider": "sign_now",
+  "display_name": "SignNow",
+  "provider_description": "eSignature platform for sending, signing, and managing documents.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.signnow.com/authorize",
+        "token_url": "https://api.signnow.com/oauth2/token",
+        "scopes": [
+          "*"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "SignNow is a Documents & E-Sign platform. eSignature platform for sending, signing, and managing documents. This connector enables you to integrate SignNow into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.sign_now.cancel_invite",
+  "version": "1",
+  "action": "cancel_invite",
+  "type": "action",
+  "category": "connector",
+  "description": "Cancels an invite to sign a document.",
+  "tags": [
+    "productivity",
+    "sign_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document whose invite you want to cancel."
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The reason for cancelling the invite."
+      }
+    },
+    "required": [
+      "document_id",
+      "reason"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sign_now",
+    "action": "cancel_invite",
+    "input_map": {
+      "document_id": "document_id",
+      "reason": "reason"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

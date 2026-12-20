@@ -1,0 +1,178 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.edit_message_text",
+  "version": "1",
+  "action": "edit_message_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Edit the text of a previously sent message or an inline message",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "description": "Required when editing a message sent by the bot. Leave empty to edit an inline message (use Inline Message Id instead)."
+      },
+      "message_id": {
+        "type": "number",
+        "description": "Identifier of the message to edit (used together with Chat Id)."
+      },
+      "inline_message_id": {
+        "type": "string",
+        "description": "Identifier of the inline message (mutually exclusive with Chat Id + Message Id)."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "New text of the message (1–4096 chars)."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "MarkdownV2",
+          "HTML",
+          "None"
+        ],
+        "description": "How the message text should be parsed by Telegram."
+      },
+      "disable_web_page_preview": {
+        "type": "boolean",
+        "description": "Disable link previews for links in this message."
+      },
+      "reply_markup": {
+        "description": "Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user."
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Message Text"
+          },
+          "message_id": {
+            "description": "Message ID"
+          },
+          "date": {
+            "type": "string",
+            "description": "Sent Date"
+          },
+          "edit_date": {
+            "type": "string",
+            "description": "Edit Date"
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "description": "First Name"
+              },
+              "username": {
+                "description": "Username"
+              },
+              "id": {
+                "description": "User ID"
+              },
+              "is_bot": {
+                "type": "boolean",
+                "description": "Is Bot"
+              }
+            },
+            "description": "From"
+          },
+          "chat": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "description": "First Name"
+              },
+              "last_name": {
+                "description": "Last Name"
+              },
+              "username": {
+                "description": "Username"
+              },
+              "type": {
+                "description": "Chat Type"
+              },
+              "id": {
+                "description": "Chat ID"
+              }
+            },
+            "description": "Chat"
+          }
+        },
+        "description": "Result"
+      },
+      "status": {
+        "description": "Status Code"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "edit_message_text",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message_id": "message_id",
+      "inline_message_id": "inline_message_id",
+      "text": "text",
+      "format": "format",
+      "disable_web_page_preview": "disable_web_page_preview",
+      "reply_markup": "reply_markup"
+    },
+    "output_map": {
+      "ok": "ok",
+      "result": "result",
+      "status": "status"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

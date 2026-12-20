@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_joiner_day_one_readiness",
+  "version": "1.2.0",
+  "name": "New Joiner Day-One Readiness Check",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "hr_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs onboarding",
+      "description": "WhatsApp number of the person who gets the joiner list."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_joiners",
+      "capabilityRef": "connector.greythr.list_employees",
+      "name": "greytHR · Read everyone on the payroll",
+      "purpose": "Joining dates, PF and ESIC numbers, work email and phone are already in greytHR, so nobody has to retype them.",
+      "input": {
+        "status": "active"
+      },
+      "next": "s_gaps",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gaps",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which joiners are missing something",
+      "purpose": "Picks out everyone starting in the next week, or who started in the last two days, and lists exactly what has not been set up for them yet.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(joiners) = 'array' ? joiners : [];\n  $append([], $map($rows, function($j) {(\n    $doj := $exists($j.date_of_joining) and $j.date_of_joining != \"\" ? $floor(($toMillis($j.date_of_joining) - $todayMs) / 86400000) : 9999;\n    $gaps := $append(\n      $append(\n        $exists($j.pf_number) and $j.pf_number != \"\" ? [] : [\"no PF number\"],\n        $exists($j.esi_number) and $j.esi_number != \"\" ? [] : [\"no ESIC number\"]),\n      $append(\n        $exists($j.email) and $j.email != \"\" ? [] : [\"no work email\"],\n        $exists($j.phone) and $j.phone != \"\" ? [] : [\"no contact number\"]));\n    $doj <= 7 and $doj >= -2 and $count($gaps) > 0 ? {\n      \"employee\": $string($exists($j.name) and $j.name != \"\" ? $j.name : $j.employee_id),\n      \"department\": $exists($j.department) ? $string($j.department) : \"\",\n      \"joins_in_days\": $doj,\n      \"missing\": $join($gaps, \", \")\n    } : undefined\n  )}))\n)",
+        "data": {
+          "joiners": "{{$.steps.s_joiners.output.employees}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is anyone not ready?",
+      "purpose": "Stays quiet on the mornings every joiner is fully set up, so the message means something when it does arrive.",
+      "input": {
+        "left": "{{$.steps.s_gaps.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the joiner gaps into words",
+      "purpose": "The few lines the onboarding owner can act on before the person walks in, with whoever starts soonest at the top. Counted off the payroll records, so nobody is named who is already set up.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $txt := function($v) { $exists($v) ? $trim($string($v)) : \"\" };\n  $days := function($r) { $exists($r.joins_in_days) ? $number($r.joins_in_days) : 0 };\n  $ordered := $sort($rows, function($a, $b) { $days($a) > $days($b) });\n  $started := $append([], $map($rows, function($r) { $days($r) <= 0 ? $r : undefined }));\n  $when := function($d) {\n    $d < -1 ? \"started \" & $string(-$d) & \" days ago\"\n      : $d = -1 ? \"started yesterday\"\n      : $d = 0 ? \"joins today\"\n      : $d = 1 ? \"joins tomorrow\"\n      : \"joins in \" & $string($d) & \" days\"\n  };\n  $lines := $join($append([], $map($ordered[[0..5]], function($r) {\n    \"- \" & $txt($r.employee) & ($txt($r.department) != \"\" ? \" (\" & $txt($r.department) & \")\" : \"\")\n      & \" — \" & $when($days($r)) & \": \" & $txt($r.missing)\n  })), \"\\n\") & ($n > 6 ? \"\\n(and \" & $string($n - 6) & \" more)\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"Every joiner starting this week is fully set up.\"\n      : ($n = 1 ? \"1 joiner is not ready.\" : $string($n) & \" joiners are not ready.\")\n        & ($count($started) = 0 or $n = 1 ? \"\" : \" \" & ($count($started) = 1 ? \"1 of them starts today or has already started.\" : $string($count($started)) & \" of them start today or have already started.\"))\n        & \"\\n\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_gaps.output.result}}"
+        }
+      },
+      "next": "s_hr",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hr",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the joiner gaps to HR",
+      "purpose": "A missing PF number costs a phone call a week before someone joins and a statutory correction a month after.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.hr_whatsapp}}",
+        "text": "Day-one readiness check\n\n{{$.steps.s_summary.output.summary}}\n\nPlease close these before they start — a joiner without a PF or ESIC number on day one becomes a correction and a penalty later."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "not_ready": "{{$.steps.s_gaps.output.result}}"
+  }
+}

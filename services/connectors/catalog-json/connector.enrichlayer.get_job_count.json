@@ -1,0 +1,134 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_job_count",
+  "version": "1",
+  "action": "get_job_count",
+  "type": "action",
+  "category": "connector",
+  "description": "Count the number of jobs posted by a company (2 credits)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_id": {
+        "type": "string",
+        "description": "The search_id of the company (from Company Profile API)"
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Keyword to search for (e.g., engineer)"
+      },
+      "job_type": {
+        "type": "string",
+        "enum": [
+          "anything",
+          "full-time",
+          "part-time",
+          "contract",
+          "internship",
+          "temporary",
+          "volunteer"
+        ],
+        "description": "Filter by job type"
+      },
+      "experience_level": {
+        "type": "string",
+        "enum": [
+          "anything",
+          "internship",
+          "entry_level",
+          "associate",
+          "mid_senior_level",
+          "director"
+        ],
+        "description": "Filter by experience level"
+      },
+      "when": {
+        "type": "string",
+        "enum": [
+          "anytime",
+          "yesterday",
+          "past-week",
+          "past-month"
+        ],
+        "description": "Filter by when the job was posted"
+      },
+      "flexibility": {
+        "type": "string",
+        "enum": [
+          "anything",
+          "remote",
+          "on-site",
+          "hybrid"
+        ],
+        "description": "Filter by work flexibility"
+      },
+      "geo_id": {
+        "type": "string",
+        "description": "Geographic location ID (e.g., 92000000 for worldwide)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_job_count",
+    "input_map": {
+      "search_id": "search_id",
+      "keyword": "keyword",
+      "job_type": "job_type",
+      "experience_level": "experience_level",
+      "when": "when",
+      "flexibility": "flexibility",
+      "geo_id": "geo_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

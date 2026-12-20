@@ -1,0 +1,138 @@
+{
+  "provider": "amazon_bedrock",
+  "display_name": "AWS Bedrock",
+  "provider_description": "Build generative AI applications with foundation models",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "AWS Bedrock is a AI / ML platform. Build generative AI applications with foundation models. This connector enables you to integrate AWS Bedrock into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.amazon_bedrock.custom_api_call",
+  "version": "1",
+  "action": "custom_api_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a custom API call to any AWS Bedrock endpoint. Requests are automatically signed with AWS Signature V4.",
+  "tags": [
+    "artificial_intelligence",
+    "amazon_bedrock"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "service": {
+        "type": "string",
+        "enum": [
+          "bedrock",
+          "bedrock-runtime",
+          "bedrock-agent",
+          "bedrock-agent-runtime"
+        ],
+        "description": "Select the AWS Bedrock service endpoint to call. Use \"Bedrock\" for control plane operations (e.g., ListFoundationModels) and \"Bedrock Runtime\" for inference operations (e.g., InvokeModel)."
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PATCH",
+          "PUT",
+          "DELETE",
+          "HEAD"
+        ],
+        "description": "HTTP method for the request. Use GET to fetch data, POST/PUT to create or update, DELETE to remove."
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The API path (e.g., /foundation-models, /model/{modelId}/invoke). See the AWS Bedrock API Reference for available endpoints."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional headers to include. Authorization headers are automatically added via AWS Signature V4."
+      },
+      "query_params": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Query parameters to include in the request URL."
+      },
+      "body": {
+        "description": "JSON body for POST/PUT requests."
+      },
+      "failsafe": {
+        "type": "boolean",
+        "description": "When enabled, errors (e.g. 4xx/5xx responses) are returned as output instead of stopping the flow. Useful when you want to handle errors in a later step."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "How long to wait for a response before the request is cancelled. Defaults to 30 seconds."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_bedrock",
+    "action": "custom_api_call",
+    "input_map": {
+      "service": "service",
+      "method": "method",
+      "path": "path",
+      "headers": "headers",
+      "query_params": "queryParams",
+      "body": "body",
+      "failsafe": "failsafe",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

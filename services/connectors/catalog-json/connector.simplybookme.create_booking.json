@@ -1,0 +1,149 @@
+{
+  "provider": "simplybookme",
+  "display_name": "SimplyBook.me",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "company_login",
+          "label": "Company Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_login",
+          "label": "User Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_password",
+          "label": "User Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "company_login"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SimplyBook.me is a Scheduling & Calendar platform. This connector enables you to integrate SimplyBook.me into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.simplybookme.create_booking",
+  "version": "1",
+  "action": "create_booking",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new booking using the book API method. Returns appointment info or throws exception if time not available.",
+  "tags": [
+    "simplybookme"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_id": {
+        "description": "Select a service"
+      },
+      "unit_id": {
+        "description": "Select a service provider"
+      },
+      "client_id": {
+        "description": "Select a client"
+      },
+      "start_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Booking start date (format: YYYY-MM-DD, e.g., 2024-03-01)"
+      },
+      "start_time": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Booking start time (format: HH:MM:SS, e.g., 09:00:00). Must be multiple of company timeframe."
+      },
+      "end_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Booking end date (format: YYYY-MM-DD, e.g., 2024-03-01). Should be later than start date."
+      },
+      "end_time": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Booking end time (format: HH:MM:SS, e.g., 10:00:00). Should be later than start time."
+      },
+      "client_time_offset": {
+        "type": "number",
+        "description": "Difference between company and client time zone in seconds (e.g., -3600 for GMT+3 client with GMT+2 company)"
+      },
+      "additional_fields": {
+        "description": "Additional params and fields as object (e.g., {\"promocode\": \"CODE123\", \"location_id\": \"1\"}). Use for promo codes, location ID, intake forms."
+      },
+      "count": {
+        "type": "number",
+        "description": "Number of bookings for group booking batch (min. 1). Cannot be used with Batch ID."
+      },
+      "batch_id": {
+        "type": "number",
+        "description": "Add booking to existing group bookings batch. Cannot be used with Count > 1."
+      },
+      "recurring_data": {
+        "description": "Make booking recurrent (optional, array format)"
+      }
+    },
+    "required": [
+      "event_id",
+      "unit_id",
+      "client_id",
+      "start_date",
+      "start_time",
+      "end_date",
+      "end_time"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplybookme",
+    "action": "create_booking",
+    "input_map": {
+      "event_id": "eventId",
+      "unit_id": "unitId",
+      "client_id": "clientId",
+      "start_date": "startDate",
+      "start_time": "startTime",
+      "end_date": "endDate",
+      "end_time": "endTime",
+      "client_time_offset": "clientTimeOffset",
+      "additional_fields": "additionalFields",
+      "count": "count",
+      "batch_id": "batchId",
+      "recurring_data": "recurringData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

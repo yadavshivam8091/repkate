@@ -1,0 +1,185 @@
+{
+  "provider": "airtop",
+  "display_name": "Airtop",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Airtop is a AI / ML platform. This connector enables you to integrate Airtop into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.airtop.click",
+  "version": "1",
+  "action": "click",
+  "type": "action",
+  "category": "connector",
+  "description": "Execute a click interaction in a specific browser window.",
+  "tags": [
+    "airtop"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "description": "Select an active Airtop session to use for browser automation"
+      },
+      "window_id": {
+        "description": "Select a browser window within the chosen session"
+      },
+      "element_description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Describe the element to click (e.g. \"Login button\")."
+      },
+      "client_request_id": {
+        "type": "string",
+        "description": "Optional ID to track this request."
+      },
+      "click_type": {
+        "type": "string",
+        "enum": [
+          "click",
+          "doubleClick",
+          "rightClick"
+        ],
+        "description": "The type of click to perform (default: left click)."
+      },
+      "scroll_within": {
+        "type": "string",
+        "description": "Describe the scrollable area to search within (e.g. \"main content area\")."
+      },
+      "analysis_scope": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "viewport",
+          "page",
+          "scan"
+        ],
+        "description": "Controls how much of the page is visually analyzed (default: auto)."
+      },
+      "result_selection_strategy": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "first",
+          "bestMatch"
+        ],
+        "description": "How to select from multiple matches (default: auto)."
+      },
+      "partition_direction": {
+        "type": "string",
+        "enum": [
+          "vertical",
+          "horizontal",
+          "bidirectional"
+        ],
+        "description": "How to partition screenshots for analysis (default: vertical)."
+      },
+      "max_scan_scrolls": {
+        "type": "number",
+        "description": "Maximum number of scrolls in scan mode (default: 50)."
+      },
+      "scan_scroll_delay": {
+        "type": "number",
+        "description": "Delay between scrolls in scan mode (default: 1000ms)."
+      },
+      "overlap_percentage": {
+        "type": "number",
+        "description": "Percentage of overlap between screenshot chunks (default: 30)."
+      },
+      "wait_for_navigation": {
+        "type": "boolean",
+        "description": "Wait for page navigation to complete after clicking (default: false)."
+      },
+      "navigation_wait_until": {
+        "type": "string",
+        "enum": [
+          "load",
+          "domcontentloaded",
+          "networkidle0",
+          "networkidle2"
+        ],
+        "description": "When to consider navigation complete (default: load)."
+      },
+      "navigation_timeout_seconds": {
+        "type": "number",
+        "description": "Max seconds to wait for navigation (default: 30)."
+      },
+      "cost_threshold_credits": {
+        "type": "number",
+        "description": "Abort if the credit cost exceeds this amount. Set to 0 to disable."
+      },
+      "time_threshold_seconds": {
+        "type": "number",
+        "description": "Abort if the operation takes longer than this. Set to 0 to disable."
+      }
+    },
+    "required": [
+      "session_id",
+      "window_id",
+      "element_description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtop",
+    "action": "click",
+    "input_map": {
+      "session_id": "sessionId",
+      "window_id": "windowId",
+      "element_description": "elementDescription",
+      "client_request_id": "clientRequestId",
+      "click_type": "clickType",
+      "scroll_within": "scrollWithin",
+      "analysis_scope": "analysisScope",
+      "result_selection_strategy": "resultSelectionStrategy",
+      "partition_direction": "partitionDirection",
+      "max_scan_scrolls": "maxScanScrolls",
+      "scan_scroll_delay": "scanScrollDelay",
+      "overlap_percentage": "overlapPercentage",
+      "wait_for_navigation": "waitForNavigation",
+      "navigation_wait_until": "navigationWaitUntil",
+      "navigation_timeout_seconds": "navigationTimeoutSeconds",
+      "cost_threshold_credits": "costThresholdCredits",
+      "time_threshold_seconds": "timeThresholdSeconds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.4</version>
+  </parent>
+
+  <groupId>com.repkate</groupId>
+  <artifactId>repkate-workflow-execution-engine</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>repkate-workflow-execution-engine</name>
+  <description>plan.v1 executor (engine) + polling entrypoint (poller) — two deployables, one repo. See docs/architecture/16-workflow-execution-new-design-v1.md.</description>
+
+  <properties>
+    <java.version>21</java.version>
+    <temporal.version>1.36.0</temporal.version>
+    <protobuf.version>3.25.8</protobuf.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!--
+        micrometer-registry-otlp pulls opentelemetry-proto, which drags in
+        protobuf-java 3.23.x. Maven's nearest-wins picks it over Temporal's 3.25.x
+        because it sits shallower in the tree, and the mismatch is invisible until
+        runtime — the Temporal test server dies on NoClassDefFoundError:
+        MapFieldReflectionAccessor, a class added in 3.25. Managed here because a
+        version property cannot override a transitive that no BOM manages.
+      -->
+      <dependency>
+        <groupId>com.google.protobuf</groupId>
+        <artifactId>protobuf-java</artifactId>
+        <version>${protobuf.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!--
+      A worker, not a web app. `spring-boot-starter` gives DI, config binding and
+      logging with no embedded server; `spring-boot-starter-json` brings spring-web
+      (for RestClient and HttpServiceProxyFactory) plus Jackson. Using
+      spring-boot-starter-web here would ship Tomcat to serve nothing.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-json</artifactId>
+    </dependency>
+    <!-- Postgres, for the poller's one table. No ORM: poll_source is a SQL contract. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+    <!--
+      Redis/Valkey, for publishing step reports. The engine is the producer and
+      the backend is a consumer, so a report survives the backend being down.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-redis</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <!--
+      Actuator is here for the MeterRegistry autoconfiguration, NOT for web
+      endpoints — there is no server. Metrics are PUSHED via OTLP, so nothing has
+      to scrape us.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-registry-otlp</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.temporal</groupId>
+      <artifactId>temporal-sdk</artifactId>
+      <version>${temporal.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.temporal</groupId>
+      <artifactId>temporal-testing</artifactId>
+      <version>${temporal.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

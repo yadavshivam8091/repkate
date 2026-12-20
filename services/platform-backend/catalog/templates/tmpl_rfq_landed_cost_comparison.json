@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_rfq_landed_cost_comparison",
+  "version": "1.2.0",
+  "name": "Vendor Quote Landed Cost Comparison",
+  "inputs": [
+    {
+      "name": "quote_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Quote spreadsheet",
+      "description": "Needs columns: rfq_id, item, vendor, rate, freight, gst_pct, lead_days, payment_terms."
+    },
+    {
+      "name": "quote_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab quotes are recorded in."
+    },
+    {
+      "name": "rfq_id",
+      "type": "string",
+      "required": true,
+      "label": "Which enquiry to compare",
+      "description": "The enquiry number as it appears in the rfq_id column."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "buyer_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who awards the order",
+      "description": "WhatsApp number of the purchase officer."
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_quotes",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the quotes recorded against this enquiry",
+      "purpose": "Takes what each vendor actually offered, freight and terms included, from where your team already types quotes in.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.quote_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.quote_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_compare",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_compare",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what each vendor really costs, delivered and taxed",
+      "purpose": "Vendors quote on different bases — ex-works against delivered, tax included against extra — so the cheapest rate on paper is regularly the most expensive purchase.",
+      "input": {
+        "expression": "(\n  $id := $string(rfq);\n  $all := $type(quotes) = 'array' ? quotes : [];\n  $priced := $append([], $map($all, function($q) {(\n    $v := $exists($q.values) ? $q.values : $q;\n    $rate := $exists($v.rate) ? $number($v.rate) : 0;\n    $frt := $exists($v.freight) ? $number($v.freight) : 0;\n    $gst := $exists($v.gst_pct) ? $number($v.gst_pct) : 0;\n    $string($exists($v.rfq_id) ? $v.rfq_id : \"\") = $id and $rate > 0\n      ? {\n          \"vendor\": $string($exists($v.vendor) ? $v.vendor : \"\"),\n          \"item\": $string($exists($v.item) ? $v.item : \"\"),\n          \"quoted_rate\": $rate,\n          \"freight\": $frt,\n          \"tax_percent\": $gst,\n          \"landed_cost\": $round(($rate + $frt) * (1 + $gst / 100), 2),\n          \"lead_days\": $exists($v.lead_days) ? $number($v.lead_days) : 0,\n          \"payment_terms\": $string($exists($v.payment_terms) ? $v.payment_terms : \"\")\n        }\n      : undefined\n  )}));\n  $sort($priced, function($a, $b) { $a.landed_cost > $b.landed_cost })\n)",
+        "data": {
+          "quotes": "{{$.steps.s_quotes.output.rows}}",
+          "rfq": "{{$.inputs.rfq_id}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the vendor comparison",
+      "purpose": "Every quote ranked by what you will actually pay, the gap to the next vendor, and where the lowest rate is not the lowest cost. Worked out from the quotes rather than written, so the figures you award against are the vendors' own.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $q := $sort($rows, function($a, $b) { $a.landed_cost > $b.landed_cost });\n  $n := $count($q);\n  $best := $q[0];\n  $second := $q[1];\n  $item := ($exists($best.item) and $string($best.item) != \"\") ? \" for \" & $string($best.item) : \"\";\n  $lines := $join($map($q[[0..5]], function($r) {\n    \"- \" & $string($r.vendor) & \" — ₹\" & $inr($r.landed_cost) & \" delivered (rate ₹\" & $inr($r.quoted_rate)\n      & ($r.freight > 0 ? \" plus freight ₹\" & $inr($r.freight) : \", no freight\")\n      & \", tax \" & $string($r.tax_percent) & \"%)\"\n      & ($r.lead_days > 0 ? \", \" & $string($r.lead_days) & \" days to deliver\" : \", delivery not stated\")\n      & (($exists($r.payment_terms) and $string($r.payment_terms) != \"\") ? \", \" & $string($r.payment_terms) : \"\")\n  }), \"\\n\");\n  $extra := $n - 6;\n  $lowestRate := $min($q.quoted_rate);\n  $cheapRate := $q[quoted_rate = $lowestRate][0];\n  $withLead := $append([], $q[lead_days > 0]);\n  $quickest := $count($withLead) > 0 ? $min($withLead.lead_days) : 0;\n  $slow := $append([], $quickest > 0 ? $q[lead_days >= $quickest * 2 and lead_days >= $quickest + 14] : []);\n  $s := $count($slow);\n  {\n    \"summary\": $n = 0\n      ? \"No quotes have been recorded against this enquiry yet.\"\n      : ($n = 1\n          ? \"Only one quote has been recorded\" & $item & \": \" & $string($best.vendor) & \" at ₹\" & $inr($best.landed_cost)\n            & \" delivered. There is nothing to compare it against yet.\"\n          : $string($n) & \" quotes\" & $item & \", cheapest delivered first:\\n\" & $lines\n            & ($extra > 0 ? \"\\n- and \" & $string($extra) & \" more, all of them in the quote sheet\" : \"\")\n            & \"\\n\\n\" & $string($best.vendor) & \" is the cheapest delivered, ₹\"\n            & $inr($second.landed_cost - $best.landed_cost) & \" less than \" & $string($second.vendor) & \".\"\n            & ($best.quoted_rate > $lowestRate\n                ? \"\\n\" & $string($cheapRate.vendor) & \" quoted the lower rate at ₹\" & $inr($lowestRate)\n                  & \", but freight and tax bring it to ₹\" & $inr($cheapRate.landed_cost) & \" delivered.\"\n                : \"\")\n            & ($s = 0\n                ? \"\"\n                : \"\\n\" & ($s = 1 ? \"One quote takes\" : $string($s) & \" quotes take\")\n                  & \" much longer to deliver — \" & $join($map($slow[[0..2]], function($r) {\n                      $string($r.vendor) & \" at \" & $string($r.lead_days) & \" days\" }), \", \")\n                  & \" against \" & $string($quickest) & \" days at the quickest.\")),\n    \"flagged_count\": $s,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_compare.output.result}}"
+        }
+      },
+      "next": "s_buyer",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_buyer",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send purchase the comparison",
+      "purpose": "Hands over a comparison built from what the vendors actually quoted, instead of one retyped into a sheet by hand the night before the award.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.buyer_whatsapp}}",
+        "text": "Quote comparison for enquiry {{$.inputs.rfq_id}} — ranked by what you will actually pay.\n\n{{$.steps.s_note.output.summary}}\n\nCheck the freight and tax figures against each quote before you award."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "ranked_quotes": "{{$.steps.s_compare.output.result}}",
+    "comparison": "{{$.steps.s_note.output.summary}}"
+  }
+}

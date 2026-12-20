@@ -1,0 +1,113 @@
+{
+  "provider": "weekdone",
+  "display_name": "Weekdone",
+  "provider_description": "OKR & weekly status reporting tool for teams.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://weekdone.com/oauth_authorize",
+        "token_url": "https://weekdone.com/oauth_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Weekdone is a Communication platform. OKR & weekly status reporting tool for teams. This connector enables you to integrate Weekdone into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.weekdone.update_item",
+  "version": "1",
+  "action": "update_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing report item in Weekdone.",
+  "tags": [
+    "productivity",
+    "weekdone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_period": {
+        "type": "string",
+        "description": "Filter the item list by week in YYYYWW format (e.g. \"202403\" for week 3 of 2024). Leave empty to search the current week."
+      },
+      "item_id": {
+        "description": "The report item to update. Change \"Search Week\" above to find items from other weeks."
+      },
+      "description": {
+        "type": "string",
+        "description": "The new text content for the item. Leave empty to keep the current value."
+      },
+      "type_id": {
+        "type": "number",
+        "enum": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "description": "Move this item to a different report category. If you change this, you must also fill in \"Target Week\" below."
+      },
+      "move_to_period": {
+        "type": "string",
+        "description": "Required when changing the Report Category. The week to move the item into, in YYYYWW format (e.g. \"202403\")."
+      },
+      "priority": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "description": "The new priority level for this item. Leave empty to keep the current value."
+      },
+      "due_on": {
+        "type": "string",
+        "description": "The new due date in YYYY-MM-DD format (e.g. \"2024-03-15\"). Leave empty to keep the current value."
+      }
+    },
+    "required": [
+      "item_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "weekdone",
+    "action": "update_item",
+    "input_map": {
+      "search_period": "search_period",
+      "item_id": "item_id",
+      "description": "description",
+      "type_id": "type_id",
+      "move_to_period": "move_to_period",
+      "priority": "priority",
+      "due_on": "due_on"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

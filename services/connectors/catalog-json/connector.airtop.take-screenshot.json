@@ -1,0 +1,140 @@
+{
+  "provider": "airtop",
+  "display_name": "Airtop",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Airtop is a AI / ML platform. This connector enables you to integrate Airtop into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.airtop.take-screenshot",
+  "version": "1",
+  "action": "take-screenshot",
+  "type": "action",
+  "category": "connector",
+  "description": "Captures a screenshot of the current window.",
+  "tags": [
+    "airtop"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "description": "Select an active Airtop session to use for browser automation"
+      },
+      "window_id": {
+        "description": "Select a browser window within the chosen session"
+      },
+      "client_request_id": {
+        "type": "string",
+        "description": "Optional ID for tracking this request"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "base64",
+          "url"
+        ],
+        "description": "How to return the screenshot. Default: base64 for viewport, url for page/scan"
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "viewport",
+          "page",
+          "scan"
+        ],
+        "description": "What part of the page to capture. Default: auto"
+      },
+      "max_height": {
+        "type": "number",
+        "description": "Maximum height of screenshot. Will scale down if needed, preserving aspect ratio."
+      },
+      "max_width": {
+        "type": "number",
+        "description": "Maximum width of screenshot. Will scale down if needed, preserving aspect ratio."
+      },
+      "quality": {
+        "type": "number",
+        "description": "Image quality for JPEG compression. Higher = better quality. Note: Feature in development."
+      },
+      "enable_visual_analysis": {
+        "type": "boolean",
+        "description": "Enable advanced visual analysis features for better page processing"
+      },
+      "visual_analysis_config": {
+        "description": "Visual Analysis Settings"
+      },
+      "cost_threshold_credits": {
+        "type": "number",
+        "description": "Stop screenshot if it costs more than this. Leave blank for default limit."
+      },
+      "time_threshold_seconds": {
+        "type": "number",
+        "description": "Stop screenshot if it takes longer than this. Leave blank for default timeout."
+      }
+    },
+    "required": [
+      "session_id",
+      "window_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtop",
+    "action": "take-screenshot",
+    "input_map": {
+      "session_id": "sessionId",
+      "window_id": "windowId",
+      "client_request_id": "clientRequestId",
+      "format": "format",
+      "scope": "scope",
+      "max_height": "maxHeight",
+      "max_width": "maxWidth",
+      "quality": "quality",
+      "enable_visual_analysis": "enableVisualAnalysis",
+      "visual_analysis_config": "visualAnalysisConfig",
+      "cost_threshold_credits": "costThresholdCredits",
+      "time_threshold_seconds": "timeThresholdSeconds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

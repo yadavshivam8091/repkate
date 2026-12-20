@@ -1,0 +1,111 @@
+{
+  "provider": "googlechat",
+  "display_name": "Google Chat",
+  "provider_description": "Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.messages",
+          "https://www.googleapis.com/auth/chat.spaces",
+          "https://www.googleapis.com/auth/chat.memberships",
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/directory.readonly"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Google Chat is a Communication platform. Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more. This connector enables you to integrate Google Chat into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.googlechat.send_amessage",
+  "version": "1",
+  "action": "send_amessage",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a message to a space or direct conversation.",
+  "tags": [
+    "communication",
+    "googlechat"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Select a Space"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message content to send. Supports basic formatting like *bold*, _italic_, and @mentions."
+      },
+      "thread": {
+        "description": "Select a thread to reply to, leave empty for new thread"
+      },
+      "message_reply_option": {
+        "type": "string",
+        "enum": [
+          "REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD",
+          "REPLY_MESSAGE_OR_FAIL"
+        ],
+        "description": "How to handle replies when thread ID is provided."
+      },
+      "custom_message_id": {
+        "type": "string",
+        "description": "Optional unique ID for this message (auto-generated if empty). Useful for deduplication."
+      },
+      "is_private": {
+        "type": "boolean",
+        "description": "Send this message privately to a specific user. Requires app authentication."
+      },
+      "private_message_viewer": {
+        "description": "Select the user who can view this private message."
+      }
+    },
+    "required": [
+      "space_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "googlechat",
+    "action": "sendAMessage",
+    "input_map": {
+      "space_id": "spaceId",
+      "text": "text",
+      "thread": "thread",
+      "message_reply_option": "messageReplyOption",
+      "custom_message_id": "customMessageId",
+      "is_private": "isPrivate",
+      "private_message_viewer": "privateMessageViewer"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,193 @@
+{
+  "provider": "iloveapi",
+  "display_name": "iLoveAPI",
+  "provider_description": "Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_public_key",
+          "label": "Project Public Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_public_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "iLoveAPI is a Documents & E-Sign platform. Compress, merge, split, convert, OCR, watermark, protect and sign PDFs and images using iLovePDF / iLoveIMG / iLoveSign. This connector enables you to integrate iLoveAPI into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.iloveapi.watermark_pdf",
+  "version": "1",
+  "action": "watermark_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Stamp a text or image watermark across pages of a PDF.",
+  "tags": [
+    "content_and_files",
+    "iloveapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "PDF File"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "text",
+          "image"
+        ],
+        "description": "Watermark Mode"
+      },
+      "text": {
+        "type": "string",
+        "description": "Required when mode is \"Text\". The watermark text to stamp."
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Required when mode is \"Image\". JPG/PNG image used as the watermark."
+      },
+      "pages": {
+        "type": "string",
+        "description": "Pages to apply watermark to. Use \"all\", a single page, or ranges like \"1-3,5\"."
+      },
+      "vertical_position": {
+        "type": "string",
+        "enum": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "description": "Vertical Position"
+      },
+      "horizontal_position": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "description": "Horizontal Position"
+      },
+      "rotation": {
+        "type": "number",
+        "description": "Rotation between 0 and 360 degrees."
+      },
+      "transparency": {
+        "type": "number",
+        "description": "0 = solid, 100 = fully transparent."
+      },
+      "mosaic": {
+        "type": "boolean",
+        "description": "Repeat the watermark across the entire page."
+      },
+      "layer": {
+        "type": "string",
+        "enum": [
+          "above",
+          "below"
+        ],
+        "description": "Place the watermark above or below the page content."
+      },
+      "font_family": {
+        "type": "string",
+        "enum": [
+          "Arial",
+          "Arial Unicode MS",
+          "Verdana",
+          "Courier",
+          "Times New Roman",
+          "Comic Sans MS",
+          "WenQuanYi Zen Hei",
+          "Lohit Marathi"
+        ],
+        "description": "Font (text mode)"
+      },
+      "font_size": {
+        "type": "number",
+        "description": "Font Size (text mode)"
+      },
+      "font_color": {
+        "type": "string",
+        "description": "Hex color, e.g. #000000."
+      },
+      "font_style": {
+        "type": "string",
+        "enum": [
+          "",
+          "Bold",
+          "Italic"
+        ],
+        "description": "Font Style (text mode)"
+      },
+      "output_filename": {
+        "type": "string",
+        "description": "Output file name without extension. Use {date}, {n} or {filename} placeholders."
+      },
+      "packaged_filename": {
+        "type": "string",
+        "description": "Name of the ZIP archive when the result contains multiple files. No extension."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "iloveapi",
+    "action": "watermark_pdf",
+    "input_map": {
+      "file": "file",
+      "mode": "mode",
+      "text": "text",
+      "image": "image",
+      "pages": "pages",
+      "vertical_position": "vertical_position",
+      "horizontal_position": "horizontal_position",
+      "rotation": "rotation",
+      "transparency": "transparency",
+      "mosaic": "mosaic",
+      "layer": "layer",
+      "font_family": "font_family",
+      "font_size": "font_size",
+      "font_color": "font_color",
+      "font_style": "font_style",
+      "output_filename": "output_filename",
+      "packaged_filename": "packaged_filename"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

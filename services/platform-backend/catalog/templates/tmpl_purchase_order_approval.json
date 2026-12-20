@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_purchase_order_approval",
+  "version": "1.2.0",
+  "name": "Tally Purchase Order Sign-Off Above Your Limit",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    },
+    {
+      "name": "approval_limit",
+      "type": "number",
+      "required": true,
+      "default": 50000,
+      "label": "Orders above this need your sign-off (Rs)",
+      "description": "Anything below this goes ahead without troubling you."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who places the orders",
+      "description": "Email address. They are told which orders you cleared, and only on the mornings you cleared some."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_morning",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_orders",
+      "capabilityRef": "connector.tally.purchase_orders",
+      "name": "Tally · Read the purchase orders still open",
+      "purpose": "Supplier, item, quantity, rate and value for every order raised and not yet closed — read from the books rather than from a parallel list someone maintains by hand.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "status": "open"
+      },
+      "next": "s_above",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_above",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the orders above your sign-off limit",
+      "purpose": "Only the orders big enough to be worth your attention. This has to be plain arithmetic on the order value, because the answer decides which supplier gets committed money.",
+      "input": {
+        "expression": "$append([], $map(orders, function($o) {(\n  $amt := $exists($o.amount) ? $number($o.amount) : 0;\n  $amt >= $number(limit) ? {\n    \"order\": $string($exists($o.po_number) ? $o.po_number : \"\"),\n    \"supplier\": $string($exists($o.party) ? $o.party : \"\"),\n    \"item\": $string($exists($o.item) ? $o.item : \"\"),\n    \"quantity\": $exists($o.ordered_qty) ? $number($o.ordered_qty) : 0,\n    \"rate\": $exists($o.rate) ? $number($o.rate) : 0,\n    \"value\": $amt,\n    \"raised_on\": $string($exists($o.date) ? $o.date : \"\"),\n    \"wanted_by\": $string($exists($o.expected_on) ? $o.expected_on : \"\")\n  } : undefined\n)}))",
+        "data": {
+          "orders": "{{$.steps.s_orders.output.orders}}",
+          "limit": "{{$.inputs.approval_limit}}"
+        }
+      },
+      "next": "s_anything",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_anything",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything needing your sign-off?",
+      "purpose": "On most mornings every order is a small one and you should hear nothing at all. An approval that arrives daily with nothing in it stops being read.",
+      "input": {
+        "left": "{{$.steps.s_above.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the sign-off note",
+      "purpose": "Supplier, item, rate and rupee value in a few lines, added up rather than written, so the decision can be made on a phone without opening Tally.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $total := $sum($append([0], $rows.value));\n  $mon := [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"];\n  $day := function($iso) {\n    $length($string($iso)) >= 10\n      ? $string($number($substring($iso, 8, 2))) & \" \" & $mon[$number($substring($iso, 5, 2)) - 1]\n      : \"\"\n  };\n  $ordered := $sort($rows, function($x, $y) { $x.value < $y.value });\n  $lines := $join($map($ordered[[0..7]], function($o) {(\n    $same := $rows[item = $o.item and rate > 0];\n    $lowest := $count($same) > 0 ? $min($same.rate) : 0;\n    $odd := $count($same) > 1 and $o.rate > $lowest * 1.1\n      ? \"\\n  This rate is higher than the ₹\" & $inr($lowest) & \" on another order for the same item.\"\n      : \"\";\n    $by := $day($o.wanted_by);\n    \"- \" & $o.supplier & \" — \" & $o.item & \"\\n  \"\n      & $string($o.quantity) & \" at ₹\" & $inr($o.rate) & \" each, ₹\" & $inr($o.value) & \" in all\"\n      & ($by != \"\" ? \", wanted by \" & $by : \"\")\n      & ($o.order != \"\" ? \" (order \" & $o.order & \")\" : \"\")\n      & $odd\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No order is waiting for your sign-off.\"\n      : ($n = 1 ? \"1 order is waiting for your sign-off, ₹\" : $string($n) & \" orders are waiting for your sign-off, ₹\")\n        & $inr($total) & \" in all.\"\n        & \"\\n\\n\" & $lines\n        & ($n > 8 ? \"\\n…and \" & $string($n - 8) & \" smaller ones.\" : \"\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_above.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to clear the purchase orders",
+      "purpose": "This is the point where the money is committed to a supplier. Nobody is told to place anything until you have said yes.",
+      "input": {
+        "title": "Clear these purchase orders?",
+        "detail": "These orders are above your sign-off limit. Approve and whoever places orders is told to go ahead with them. Reject and they stay waiting — you will see them again tomorrow.",
+        "context": {
+          "note": "{{$.steps.s_write.output.summary}}",
+          "orders": "{{$.steps.s_above.output.result}}"
+        }
+      },
+      "next": "s_mail",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_mail",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell whoever places the orders",
+      "purpose": "The person who actually rings the supplier gets the cleared list in writing, so there is no argument later about what was approved.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Purchase orders cleared — please place them",
+        "body_type": "plain_text",
+        "body": "These purchase orders have been cleared and can go to the suppliers.\n\n{{$.steps.s_write.output.summary}}\n\nPlease confirm back once each one is placed, and tell me if any supplier has changed the rate since the order was raised.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "waiting_for_sign_off": "{{$.steps.s_above.output.result}}"
+  }
+}

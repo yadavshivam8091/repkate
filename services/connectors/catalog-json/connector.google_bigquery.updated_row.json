@@ -1,0 +1,122 @@
+{
+  "provider": "google_bigquery",
+  "display_name": "Google BigQuery",
+  "provider_description": "Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instructions",
+          "label": "Markdown",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "service_account_json",
+          "label": "Service Account JSON",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instructions"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Google BigQuery is a Database platform. Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse. This connector enables you to integrate Google BigQuery into your workflows for automation of database tasks.",
+  "capability_ref": "connector.google_bigquery.updated_row",
+  "version": "1",
+  "action": "updated_row",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when an existing row is updated in a BigQuery table. Requires an `updated_at` TIMESTAMP column that is set whenever a row changes.",
+  "tags": [
+    "business_intelligence",
+    "google_bigquery"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select your Google Cloud project"
+      },
+      "dataset_id": {
+        "description": "Select the BigQuery dataset"
+      },
+      "table_id": {
+        "description": "Select the BigQuery table"
+      },
+      "updated_at_column": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the TIMESTAMP column that records when a row was last updated, e.g. `updated_at`. Rows where this column is newer than the last check are returned."
+      },
+      "created_at_column": {
+        "type": "string",
+        "description": "If provided, only rows where the updated timestamp is newer than the created timestamp are returned, excluding brand-new rows from the results."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of updated rows to return per poll (default: 500)."
+      }
+    },
+    "required": [
+      "project_id",
+      "dataset_id",
+      "table_id",
+      "updated_at_column"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_bigquery",
+    "action": "updated_row",
+    "input_map": {
+      "project_id": "project_id",
+      "dataset_id": "dataset_id",
+      "table_id": "table_id",
+      "updated_at_column": "updated_at_column",
+      "created_at_column": "created_at_column",
+      "max_results": "max_results"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

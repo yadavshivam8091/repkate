@@ -1,0 +1,167 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.search_code",
+  "version": "1",
+  "action": "search_code",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches file contents across repositories.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Code search query, e.g. \"addClass in:file language:js repo:jquery/jquery\"."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Results per page (max 100)."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page"
+      }
+    },
+    "required": [
+      "q"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "total_count": {
+        "type": "number",
+        "description": "Total Count"
+      },
+      "incomplete_results": {
+        "type": "boolean",
+        "description": "Incomplete Results"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Name"
+            },
+            "path": {
+              "description": "Path"
+            },
+            "sha": {
+              "description": "SHA"
+            },
+            "html_url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "url": {
+              "type": "string",
+              "description": "API URL"
+            },
+            "score": {
+              "type": "number",
+              "description": "Score"
+            },
+            "repository": {
+              "type": "object",
+              "properties": {
+                "full_name": {
+                  "description": "Full Name"
+                },
+                "html_url": {
+                  "type": "string",
+                  "description": "URL"
+                },
+                "description": {
+                  "description": "Description"
+                }
+              },
+              "description": "Repository"
+            }
+          }
+        },
+        "description": "Items"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "search_code",
+    "input_map": {
+      "q": "q",
+      "per_page": "per_page",
+      "page": "page"
+    },
+    "output_map": {
+      "total_count": "total_count",
+      "incomplete_results": "incomplete_results",
+      "items": "items"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

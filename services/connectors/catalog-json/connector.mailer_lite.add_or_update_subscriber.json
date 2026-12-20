@@ -1,0 +1,122 @@
+{
+  "provider": "mailer_lite",
+  "display_name": "MailerLite",
+  "provider_description": "Email marketing software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "MailerLite is a Email platform. Email marketing software. This connector enables you to integrate MailerLite into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailer_lite.add_or_update_subscriber",
+  "version": "1",
+  "action": "add_or_update_subscriber",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new subscriber or updates an existing one if the email already exists.",
+  "tags": [
+    "marketing",
+    "mailer_lite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email of the new contact"
+      },
+      "subscriber_fields": {
+        "description": "Fields"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "unsubscribed",
+          "unconfirmed",
+          "bounced",
+          "junk"
+        ],
+        "description": "If empty, status Active is used by default."
+      },
+      "subscriber_group_id": {
+        "type": "array",
+        "items": {},
+        "description": "Group IDs"
+      },
+      "subscribed_at": {
+        "type": "string",
+        "description": "Subscribed On"
+      },
+      "opted_in_at": {
+        "type": "string",
+        "description": "Opt-in Date"
+      },
+      "ip_address": {
+        "type": "string",
+        "description": "Signup IP address"
+      },
+      "optin_ip": {
+        "type": "string",
+        "description": "Opt-in IP address"
+      }
+    },
+    "required": [
+      "email",
+      "subscriber_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailer_lite",
+    "action": "add_or_update_subscriber",
+    "input_map": {
+      "email": "email",
+      "subscriber_fields": "subscriberFields",
+      "status": "status",
+      "subscriber_group_id": "subscriberGroupId",
+      "subscribed_at": "subscribed_at",
+      "opted_in_at": "opted_in_at",
+      "ip_address": "ip_address",
+      "optin_ip": "optin_ip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,176 @@
+{
+  "provider": "bigin_by_zoho",
+  "display_name": "Bigin by Zoho CRM",
+  "provider_description": "Bigin by Zoho CRM is a lightweight CRM designed for small businesses to manage contacts, companies, deals (pipeline records), tasks, calls, and events.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "{domain}/oauth/v2/auth",
+        "token_url": "{domain}/oauth/v2/token",
+        "scopes": [
+          "ZohoBigin.modules.ALL",
+          "ZohoBigin.settings.ALL",
+          "ZohoBigin.users.ALL",
+          "ZohoBigin.notifications.ALL",
+          "ZohoSearch.securesearch.READ"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Bigin by Zoho CRM is a CRM platform. Bigin by Zoho CRM is a lightweight CRM designed for small businesses to manage contacts, companies, deals (pipeline records), tasks, calls, and events. This connector enables you to integrate Bigin by Zoho CRM into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.bigin_by_zoho.create_event",
+  "version": "1",
+  "action": "create_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new event in Bigin",
+  "tags": [
+    "sales_and_crm",
+    "bigin_by_zoho"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Provide the title or name of the event"
+      },
+      "owner": {
+        "description": "Select the owner to which the record will be assigned."
+      },
+      "start_date_time": {
+        "type": "string",
+        "description": "Start date and time of the event"
+      },
+      "end_date_time": {
+        "type": "string",
+        "description": "End date and time of the event"
+      },
+      "all_day": {
+        "type": "boolean",
+        "description": "Mark this as an all-day event"
+      },
+      "enable_recurring": {
+        "type": "boolean",
+        "description": "Make this event recurring"
+      },
+      "recurring_info": {
+        "description": "Recurring Info"
+      },
+      "enable_reminder": {
+        "type": "boolean",
+        "description": "Enable reminder for this event"
+      },
+      "reminder_info": {
+        "description": "Reminder Information"
+      },
+      "venue": {
+        "type": "string",
+        "description": "Location or venue of the event"
+      },
+      "related_module": {
+        "type": "string",
+        "enum": [
+          "Contacts",
+          "Pipelines",
+          "Companies"
+        ],
+        "description": "Select the type of entity the event is related to"
+      },
+      "related_to": {
+        "description": "Select the specific record the event is related to"
+      },
+      "participants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "user",
+                "email",
+                "contact"
+              ],
+              "description": "Participant Type"
+            },
+            "participant": {
+              "type": "string",
+              "minLength": 1,
+              "description": "User ID, email address, or contact ID based on type"
+            }
+          },
+          "required": [
+            "type",
+            "participant"
+          ]
+        },
+        "description": "Add participants to the event"
+      },
+      "description": {
+        "type": "string",
+        "description": "Additional descriptions or notes related to the event"
+      },
+      "tag": {
+        "type": "array",
+        "items": {},
+        "description": "Select tags to associate with this module, \"Events\"."
+      }
+    },
+    "required": [
+      "event_title",
+      "start_date_time",
+      "end_date_time"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bigin_by_zoho",
+    "action": "createEvent",
+    "input_map": {
+      "event_title": "eventTitle",
+      "owner": "owner",
+      "start_date_time": "startDateTime",
+      "end_date_time": "endDateTime",
+      "all_day": "allDay",
+      "enable_recurring": "enableRecurring",
+      "recurring_info": "recurringInfo",
+      "enable_reminder": "enableReminder",
+      "reminder_info": "reminderInfo",
+      "venue": "venue",
+      "related_module": "relatedModule",
+      "related_to": "relatedTo",
+      "participants": "participants",
+      "description": "description",
+      "tag": "tag"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

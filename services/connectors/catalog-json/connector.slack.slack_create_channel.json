@@ -1,0 +1,212 @@
+{
+  "provider": "slack",
+  "display_name": "Slack",
+  "provider_description": "Channel-based messaging platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://slack.com/oauth/v2/authorize?user_scope=search:read,users.profile:write,reactions:read,reactions:write,im:history,stars:read,channels:write,groups:write,im:write,mpim:write,channels:write.invites,groups:write.invites,channels:history,groups:history,chat:write,users:read,usergroups:write",
+        "token_url": "https://slack.com/api/oauth.v2.access",
+        "scopes": [
+          "channels:read",
+          "channels:manage",
+          "channels:history",
+          "chat:write",
+          "groups:read",
+          "groups:write",
+          "groups:history",
+          "reactions:read",
+          "mpim:read",
+          "mpim:write",
+          "mpim:history",
+          "im:write",
+          "im:read",
+          "im:history",
+          "users:read",
+          "files:write",
+          "files:read",
+          "users:read.email",
+          "reactions:write",
+          "usergroups:read",
+          "usergroups:write",
+          "chat:write.customize",
+          "links:read",
+          "links:write",
+          "emoji:read",
+          "users.profile:read",
+          "channels:write.invites",
+          "groups:write.invites",
+          "channels:join",
+          "conversations.connect:write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "user_token",
+          "label": "User Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Slack is a Communication platform. Channel-based messaging platform. This connector enables you to integrate Slack into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.slack.slack_create_channel",
+  "version": "1",
+  "action": "slack_create_channel",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new public or private channel.",
+  "tags": [
+    "communication",
+    "slack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name for the new channel, without the leading '#'. Slack lowercases it and replaces spaces with hyphens, e.g. 'project-updates'. Max 80 characters."
+      },
+      "is_private": {
+        "type": "boolean",
+        "description": "Create the channel as private (invite-only) instead of public."
+      }
+    },
+    "required": [
+      "channel_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Channel ID"
+          },
+          "name": {
+            "description": "Name"
+          },
+          "is_channel": {
+            "type": "boolean",
+            "description": "Is Channel"
+          },
+          "is_group": {
+            "type": "boolean",
+            "description": "Is Group"
+          },
+          "is_private": {
+            "type": "boolean",
+            "description": "Is Private"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "description": "Is Archived"
+          },
+          "is_general": {
+            "type": "boolean",
+            "description": "Is General"
+          },
+          "is_member": {
+            "type": "boolean",
+            "description": "Is Member"
+          },
+          "is_shared": {
+            "type": "boolean",
+            "description": "Is Shared"
+          },
+          "created": {
+            "type": "number",
+            "description": "Created (Unix Timestamp)"
+          },
+          "creator": {
+            "description": "Creator User ID"
+          },
+          "num_members": {
+            "type": "number",
+            "description": "Member Count"
+          },
+          "topic": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "description": "Value"
+              },
+              "creator": {
+                "description": "Set By User ID"
+              },
+              "last_set": {
+                "type": "number",
+                "description": "Last Set (Unix Timestamp)"
+              }
+            },
+            "description": "Topic"
+          },
+          "purpose": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "description": "Value"
+              },
+              "creator": {
+                "description": "Set By User ID"
+              },
+              "last_set": {
+                "type": "number",
+                "description": "Last Set (Unix Timestamp)"
+              }
+            },
+            "description": "Purpose"
+          },
+          "previous_names": {
+            "description": "Previous Names"
+          }
+        },
+        "description": "Channel"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slack",
+    "action": "slack_create_channel",
+    "input_map": {
+      "channel_name": "channelName",
+      "is_private": "isPrivate"
+    },
+    "output_map": {
+      "channel": "channel"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

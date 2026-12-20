@@ -1,0 +1,142 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.add_comment",
+  "version": "1",
+  "action": "add_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a comment to any Notion page to start discussions, provide feedback, or leave notes for team collaboration.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page_id": {
+        "description": "Choose the Notion page you want to work with. This list shows your 100 most recently edited pages for easy selection."
+      },
+      "comment_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter your comment text. Supports plain text and will be posted as a new comment thread on the selected page."
+      }
+    },
+    "required": [
+      "page_id",
+      "comment_text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "message": {
+        "description": "Message"
+      },
+      "comment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Comment ID"
+          },
+          "discussion_id": {
+            "description": "Discussion ID"
+          },
+          "created_time": {
+            "type": "string",
+            "description": "Created Time"
+          },
+          "last_edited_time": {
+            "type": "string",
+            "description": "Last Edited Time"
+          },
+          "parentPageId": {
+            "description": "Parent Page ID"
+          },
+          "createdById": {
+            "description": "Created By (User ID)"
+          },
+          "displayName": {
+            "description": "Display Name"
+          },
+          "rich_text": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "plain_text": {
+                  "description": "Plain Text"
+                },
+                "content": {
+                  "description": "Content"
+                }
+              }
+            },
+            "description": "Rich Text"
+          }
+        },
+        "description": "Comment"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "add_comment",
+    "input_map": {
+      "page_id": "page_id",
+      "comment_text": "comment_text"
+    },
+    "output_map": {
+      "success": "success",
+      "message": "message",
+      "comment": "comment"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

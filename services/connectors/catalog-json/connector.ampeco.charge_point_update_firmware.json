@@ -1,0 +1,137 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.charge_point_update_firmware",
+  "version": "1",
+  "action": "charge_point_update_firmware",
+  "type": "action",
+  "category": "connector",
+  "description": "Charge Point / Update Firmware.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "charge_point": {
+        "type": "number",
+        "description": "Charge Point"
+      },
+      "url": {
+        "type": "string",
+        "description": "Location (URL) from which to retrieve the firmware. Either this or `firmwareVersionId` must be provided."
+      },
+      "firmware_version_id": {
+        "type": "number",
+        "description": "ID of a Firmware Version. Either this or `url` must be provided."
+      },
+      "retrieve_after": {
+        "type": "string",
+        "description": "Specifies the date and time after which the Charge Point should retrieve the new firmware. If not provided, the current *datetime* will be used."
+      },
+      "retries": {
+        "type": "number",
+        "description": "Specifies how many times the Charge Point must try to retrieve the (new) firmware before giving up."
+      },
+      "interval": {
+        "type": "number",
+        "description": "The interval in seconds between each retry."
+      },
+      "signed": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Indicates a Signed Firmware Update."
+      },
+      "signing_certificate": {
+        "type": "string",
+        "description": "Required if \"signed\" is true."
+      },
+      "signature": {
+        "type": "string",
+        "description": "Required if \"signed\" is true."
+      },
+      "download_url_protocol": {
+        "type": "string",
+        "enum": [
+          "http",
+          "https"
+        ],
+        "description": "Protocol to use for the firmware download URL when using firmware repository. Use HTTP only if the charge point does not support encrypted connections."
+      }
+    },
+    "required": [
+      "charge_point",
+      "signed"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "chargePointUpdateFirmware",
+    "input_map": {
+      "charge_point": "chargePoint",
+      "url": "url",
+      "firmware_version_id": "firmwareVersionId",
+      "retrieve_after": "retrieveAfter",
+      "retries": "retries",
+      "interval": "interval",
+      "signed": "signed",
+      "signing_certificate": "signingCertificate",
+      "signature": "signature",
+      "download_url_protocol": "downloadUrlProtocol"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

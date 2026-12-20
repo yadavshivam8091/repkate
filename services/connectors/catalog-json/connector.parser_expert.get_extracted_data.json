@@ -1,0 +1,86 @@
+{
+  "provider": "parser_expert",
+  "display_name": "Parser Expert",
+  "provider_description": "Parse documents and extract data from PDFs, DOCX files, images, and webpages using Parser Expert's powerful API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Parser Expert is a Storage & File Management platform. Parse documents and extract data from PDFs, DOCX files, images, and webpages using Parser Expert's powerful API. This connector enables you to integrate Parser Expert into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.parser_expert.get_extracted_data",
+  "version": "1",
+  "action": "get_extracted_data",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve the extracted data using the parser ID and bucket ID. The parser ID is returned when you upload a document.",
+  "tags": [
+    "content_and_files",
+    "parser_expert"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "parser_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the parser. This is returned when content is uploaded."
+      },
+      "bucket_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the bucket where the data is stored."
+      }
+    },
+    "required": [
+      "parser_id",
+      "bucket_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "parser_expert",
+    "action": "get_extracted_data",
+    "input_map": {
+      "parser_id": "parser_id",
+      "bucket_id": "bucket_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

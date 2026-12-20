@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_refund_processing",
+  "version": "1.1.0",
+  "name": "WhatsApp Refund Request Approval and Payout",
+  "inputs": [
+    {
+      "name": "order_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Order register spreadsheet",
+      "description": "Needs a customer_phone column holding the number the customer messages you from, plus whatever you record about the order: date, items, amount, payment reference."
+    },
+    {
+      "name": "order_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding your orders."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to watch",
+      "description": "The business number customers message you on."
+    },
+    {
+      "name": "refund_policy",
+      "type": "string",
+      "required": true,
+      "label": "Your refund policy, in your own words",
+      "description": "Edit this to match what you actually promise customers.",
+      "default": "Full refund if the request comes within 7 days of delivery and the item is unused and in its original packing. Between 8 and 15 days, refund the item value but not the delivery charge. Nothing after 15 days. Damaged or wrong items are refunded in full at any time within 30 days, with a photo. Sale items are exchange only, no refund."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "customer_message",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_asked",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is the customer asking for a refund?",
+      "purpose": "Every other message on your number is ignored, so nothing runs and nobody is asked to approve anything over a hello.",
+      "input": {
+        "left": "{{$.steps.customer_message.output.message}}",
+        "operator": "contains",
+        "right": "refund"
+      },
+      "then": "s_orders",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_orders",
+      "capabilityRef": "connector.google_sheets.find_rows",
+      "name": "Google Sheets · Find this customer's recent orders",
+      "purpose": "Pulls up what they actually bought and when, matched on the number they are messaging from.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.order_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.order_sheet_id}}",
+        "column_name": "customer_phone",
+        "search_value": "{{$.steps.customer_message.output.sender_phone}}",
+        "number_of_rows": 5,
+        "header_row": 1,
+        "use_header_names": true
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "agent.refund.verify",
+      "name": "Check the request against the order and your policy",
+      "purpose": "Says whether it qualifies, how much is actually owed, and why — the same answer every time, instead of it depending on who picks up the phone.",
+      "input": {
+        "request": {
+          "from": "{{$.steps.customer_message.output.sender_name}}",
+          "phone": "{{$.steps.customer_message.output.sender_phone}}",
+          "message": "{{$.steps.customer_message.output.message}}",
+          "received_at": "{{$.steps.customer_message.output.timestamp}}"
+        },
+        "order": {
+          "recent_orders": "{{$.steps.s_orders.output.rows}}"
+        },
+        "policy": {
+          "rules": "{{$.inputs.refund_policy}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the refund",
+      "purpose": "Money going back out is not reversible, so you see the customer's own words, the order behind it and the amount before anything moves.",
+      "input": {
+        "title": "Refund a customer",
+        "detail": "A customer has asked for their money back. Below is what they wrote, whether it qualifies under your policy, and the amount that would go back. Approve to send it, or reject and reply to them yourself.",
+        "context": {
+          "customer_said": "{{$.steps.customer_message.output.message}}",
+          "customer_phone": "{{$.steps.customer_message.output.sender_phone}}",
+          "qualifies_under_policy": "{{$.steps.s_check.output.eligible}}",
+          "amount_to_refund": "{{$.steps.s_check.output.refund_amount}}",
+          "why": "{{$.steps.s_check.output.reason}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved?",
+      "purpose": "A no means nothing is sent, and the conversation stays yours to handle.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_pay",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_pay",
+      "capabilityRef": "connector.phonepe.refund",
+      "name": "PhonePe · Send the money back to the customer",
+      "purpose": "The refund goes out the moment you approve it, and PhonePe's own confirmation reaches the customer.",
+      "input": {
+        "merchant_transaction_id": "refund-{{$.steps.customer_message.output.message_id}}",
+        "amount": "{{$.steps.s_check.output.refund_amount}}"
+      },
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "customer": "{{$.steps.customer_message.output.sender_phone}}",
+    "request": "{{$.steps.customer_message.output.message}}"
+  }
+}

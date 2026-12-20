@@ -1,0 +1,101 @@
+{
+  "provider": "confluence",
+  "display_name": "Confluence",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Account Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "API token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "confluence_domain",
+          "label": "Confluence Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Confluence is a Productivity platform. This connector enables you to integrate Confluence into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.confluence.get_page_content",
+  "version": "1",
+  "action": "get_page_content",
+  "type": "action",
+  "category": "connector",
+  "description": "Get page content and optionally all its descendants",
+  "tags": [
+    "content_and_files",
+    "confluence"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Get this from the page URL of your Confluence Cloud"
+      },
+      "include_descendants": {
+        "type": "boolean",
+        "description": "If checked, will fetch all child pages recursively."
+      },
+      "dynamic": {
+        "description": "Dynamic Properties"
+      }
+    },
+    "required": [
+      "page_id",
+      "dynamic"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "confluence",
+    "action": "getPageContent",
+    "input_map": {
+      "page_id": "pageId",
+      "include_descendants": "includeDescendants",
+      "dynamic": "dynamic"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_appraisal_cycle_chase",
+  "version": "1.2.0",
+  "name": "Overdue Appraisal Chaser",
+  "inputs": [
+    {
+      "name": "cycle_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Appraisal tracker",
+      "description": "The spreadsheet you already track the cycle in. Needs columns: employee, employee_phone, manager, manager_phone, stage, due_date."
+    },
+    {
+      "name": "cycle_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding this cycle."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "chase_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Nudge message",
+      "description": "Your approved WhatsApp message for the nudge. It is filled in with the stage, the employee's name and how many days late it is."
+    },
+    {
+      "name": "hr_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs the cycle",
+      "description": "WhatsApp number of the HR partner who owns the appraisal cycle."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1-5",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_cycle",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the appraisal tracker",
+      "purpose": "Pulls every person in the cycle with the stage they are at and the date that stage was due.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.cycle_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.cycle_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_stuck",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_stuck",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which appraisals are late and who is holding each one",
+      "purpose": "Decides exactly who gets nudged: a self-assessment sits with the employee, a review or normalisation sits with their manager, everything else sits with HR.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysLate := function($d) { $exists($d) and $string($d) != \"\" ? $floor(($today - $toMillis($string($d))) / 86400000) : -1 };\n  $append([], $map($type(rows) = 'array' ? rows : [], function($r) {(\n    $v := $r.values;\n    $stage := $lowercase($string($exists($v.stage) ? $v.stage : \"\"));\n    $late := $daysLate($v.due_date);\n    $whose := $stage = \"self_assessment\" ? \"employee\"\n              : ($stage = \"manager_review\" or $stage = \"normalisation\" ? \"manager\" : \"hr\");\n    $phone := $whose = \"employee\" ? $string($exists($v.employee_phone) ? $v.employee_phone : \"\")\n              : ($whose = \"manager\" ? $string($exists($v.manager_phone) ? $v.manager_phone : \"\") : hr_phone);\n    $stage != \"\" and $stage != \"closed\" and $late > 0 and $phone != \"\" ? {\n      \"to\": $phone,\n      \"fields\": {\n        \"stage\": $string($v.stage),\n        \"employee\": $string($exists($v.employee) ? $v.employee : \"\"),\n        \"days_over\": $string($late)\n      },\n      \"employee\": $string($exists($v.employee) ? $v.employee : \"\"),\n      \"manager\": $string($exists($v.manager) ? $v.manager : \"\"),\n      \"stage\": $stage,\n      \"waiting_on\": $whose,\n      \"days_over\": $late\n    } : undefined\n  )}))\n)",
+        "data": {
+          "rows": "{{$.steps.s_cycle.output.rows}}",
+          "hr_phone": "{{$.inputs.hr_whatsapp}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything late?",
+      "purpose": "Keeps the whole thing silent on the mornings the cycle is running to plan.",
+      "input": {
+        "left": "{{$.steps.s_stuck.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Nudge whoever is holding each appraisal",
+      "purpose": "The nudge goes to the one person blocking that stage, not to everybody in the cycle.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.chase_template_id}}",
+        "recipients": "{{$.steps.s_stuck.output.result}}"
+      },
+      "next": "s_status",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_status",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out where the cycle is jammed",
+      "purpose": "The few lines the person running the cycle needs on a phone: how many are past due, who is holding them, and which stage the cycle keeps jamming at. Counted from the late list itself, so the position matches the tracker.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $all := $type(everyone) = 'array' ? everyone : [];\n  $n := $count($rows);\n  $total := $count($all);\n  $pretty := function($s) { $join($split($string($s), \"_\"), \" \") };\n  $held := $join($append([], $map([\n    {'k': 'employee', 'one': 'an employee', 'many': 'employees'},\n    {'k': 'manager', 'one': 'a manager', 'many': 'managers'},\n    {'k': 'hr', 'one': 'HR', 'many': 'HR'}\n  ], function($g) {(\n    $c := $count($rows[waiting_on = $g.k]);\n    $c > 0 ? $string($c) & \" with \" & ($c = 1 ? $g.one : $g.many) : undefined\n  )})), \", \");\n  $worst := $sort($rows, function($a, $b) { $a.days_over < $b.days_over });\n  $lines := $join($map($worst[[0..2]], function($r) {(\n    $with := $r.waiting_on = 'employee' ? \"the employee\"\n             : ($r.waiting_on = 'manager' ? ($r.manager != '' ? $r.manager : \"their manager\") : \"HR\");\n    \"- \" & $r.employee & \" — \" & $string($r.days_over) & ($r.days_over = 1 ? \" day\" : \" days\") & \" past due at \" & $pretty($r.stage) & \", sitting with \" & $with\n  )}), \"\\n\");\n  $stages := $append([], $distinct($rows.stage));\n  $jams := $sort($append([], $map($stages, function($s) { { 'stage': $s, 'n': $count($rows[stage = $s]) } })), function($a, $b) { $a.n < $b.n });\n  {\n    \"summary\": $n = 0\n      ? \"Every appraisal in the cycle is on time this morning.\"\n      : ($n = 1 ? \"1 appraisal is\" : $string($n) & \" appraisals are\") & \" past due\"\n        & ($total > 0 ? \" out of \" & $string($total) & \" in the cycle\" : \"\") & \".\"\n        & \"\\nWhere they are sitting: \" & $held & \".\"\n        & \"\\n\\nWaiting longest:\\n\" & $lines\n        & \"\\n\\nThe cycle jams most often at \" & $pretty($jams[0].stage) & \".\",\n    \"flagged_count\": $n,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_stuck.output.result}}",
+          "everyone": "{{$.steps.s_cycle.output.rows}}"
+        }
+      },
+      "next": "s_hr",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hr",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the cycle owner the position",
+      "purpose": "A cycle that closes on time is worth more to morale than the increment inside it, so the owner sees the position every morning it is slipping.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.hr_whatsapp}}",
+        "text": "Appraisal cycle — where it stands this morning\n\n{{$.steps.s_status.output.summary}}\n\nEveryone holding one of these has just been nudged. Anything sitting with HR is on your desk."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "late_appraisals": "{{$.steps.s_stuck.output.result}}"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "provider": "pandadoc",
+  "display_name": "PandaDoc",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PandaDoc is a Storage & File Management platform. This connector enables you to integrate PandaDoc into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pandadoc.document_updated",
+  "version": "1",
+  "action": "document_updated",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a document is updated.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "pandadoc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_filter": {
+        "type": "array",
+        "items": {},
+        "description": "Only trigger for documents created from specific templates (leave empty for all)"
+      },
+      "folder_filter": {
+        "type": "array",
+        "items": {},
+        "description": "Only trigger for documents in specific folders (leave empty for all)"
+      },
+      "update_type_filter": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "content",
+            "recipients",
+            "settings",
+            "status",
+            "fields",
+            "name",
+            "metadata"
+          ]
+        },
+        "description": "Only trigger for specific types of updates (leave empty for all)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pandadoc",
+    "action": "documentUpdated",
+    "input_map": {
+      "template_filter": "template_filter",
+      "folder_filter": "folder_filter",
+      "update_type_filter": "update_type_filter"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

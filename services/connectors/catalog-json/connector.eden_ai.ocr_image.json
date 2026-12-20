@@ -1,0 +1,109 @@
+{
+  "provider": "eden_ai",
+  "display_name": "Eden AI",
+  "provider_description": "Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "eden_ai_api_key",
+          "label": "Eden AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "eden_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Eden AI is a AI / ML platform. Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more. This connector enables you to integrate Eden AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.eden_ai.ocr_image",
+  "version": "1",
+  "action": "ocr_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract text from images (OCR) using Eden AI. Supports multiple providers, languages, and bounding box coordinates.",
+  "tags": [
+    "artificial_intelligence",
+    "eden_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "description": "The AI provider to use for text extraction."
+      },
+      "file_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Public URL to the image or document file."
+      },
+      "language": {
+        "description": "The language of the text in the image. Choose \"Auto Detection\" if unsure."
+      },
+      "file_password": {
+        "type": "string",
+        "description": "Password for protected PDF files (if applicable)."
+      },
+      "attributes_as_list": {
+        "type": "boolean",
+        "description": "Return extracted data with each attribute as a list instead of list of objects."
+      },
+      "fallback_providers": {
+        "type": "array",
+        "items": {},
+        "description": "Alternative providers to try if the main provider fails (up to 5)."
+      },
+      "show_original_response": {
+        "type": "boolean",
+        "description": "Include the raw provider response in the output for debugging."
+      }
+    },
+    "required": [
+      "provider",
+      "file_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "eden_ai",
+    "action": "ocr_image",
+    "input_map": {
+      "provider": "provider",
+      "file_url": "file_url",
+      "language": "language",
+      "file_password": "file_password",
+      "attributes_as_list": "attributes_as_list",
+      "fallback_providers": "fallback_providers",
+      "show_original_response": "show_original_response"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_churn_prediction",
+  "version": "1.1.0",
+  "name": "Weekly At-Risk Customer Win-Back",
+  "inputs": [
+    {
+      "name": "customer_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Customer and order spreadsheet",
+      "description": "Needs columns: name, phone, last_order_date, orders, total_spend. The sales register you already keep."
+    },
+    {
+      "name": "customer_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding your customers."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business's own WhatsApp number."
+    },
+    {
+      "name": "winback_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Win-back message",
+      "description": "Your approved WhatsApp message with one blank for the customer's name. Suggested wording: 'Hi {name}, it has been a while since your last order and we have missed you. Here is 15% off your next one, valid for the next ten days. Just reply here and we will set it up.'"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_customers",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get your customer and order list",
+      "purpose": "Who has bought from you, how often, and how long ago — the only three facts needed to see somebody slipping away.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.customer_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.customer_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_risk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_risk",
+      "capabilityRef": "agent.customer.predict_churn",
+      "name": "Work out who is about to stop buying, and why",
+      "purpose": "Reads the buying pattern of every customer and picks out the ones who have gone quiet, with the reason against each name so the offer can be judged rather than guessed.",
+      "input": {
+        "customers": "{{$.steps.s_customers.output.rows}}"
+      },
+      "next": "s_winback",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_winback",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who gets a win-back offer",
+      "purpose": "Matches the at-risk names back to your list so each offer goes to a real number, addressed to the right person.",
+      "input": {
+        "expression": "(\n  $rows := $type(customers) = 'array' ? customers : customers.rows;\n  $risky := $type(at_risk) = 'array' ? at_risk : [];\n  $names := $map($risky, function($r) {(\n    $lowercase($string($exists($r.customer) ? $r.customer : ($exists($r.name) ? $r.name : \"\")))\n  )});\n  $append([], $map($rows, function($c) {(\n    $v := $exists($c.values) ? $c.values : $c;\n    $n := $lowercase($string($exists($v.name) ? $v.name : \"\"));\n    $phone := $string($exists($v.phone) ? $v.phone : ($exists($v.mobile) ? $v.mobile : \"\"));\n    ($n != \"\" and $phone != \"\" and $count($filter($names, function($x) { $x = $n })) > 0)\n      ? { \"to\": $phone, \"fields\": { \"name\": $string($v.name) } }\n      : undefined\n  )}))\n)",
+        "data": {
+          "customers": "{{$.steps.s_customers.output.rows}}",
+          "at_risk": "{{$.steps.s_risk.output.at_risk}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this week's win-back offers",
+      "purpose": "A discount is real money, and some of these customers you would rather let go — so you see the list and the reasons before anything is offered.",
+      "input": {
+        "title": "Send this week's win-back offers?",
+        "detail": "These customers have gone quiet and are likely to stop buying. Approve and each one gets your win-back message with the offer in it.",
+        "context": {
+          "what_we_found": "{{$.steps.s_risk.output.summary}}",
+          "at_risk": "{{$.steps.s_risk.output.at_risk}}",
+          "recipients": "{{$.steps.s_winback.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each one a win-back offer",
+      "purpose": "Reaching a customer who has gone quiet costs a fraction of finding a new one, and a message on the week they drift is worth ten a year later.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.winback_template_id}}",
+        "recipients": "{{$.steps.s_winback.output.result}}",
+        "stop_on_error": false
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "at_risk": "{{$.steps.s_risk.output.at_risk}}",
+    "what_we_found": "{{$.steps.s_risk.output.summary}}",
+    "offers_to_send": "{{$.steps.s_winback.output.result}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

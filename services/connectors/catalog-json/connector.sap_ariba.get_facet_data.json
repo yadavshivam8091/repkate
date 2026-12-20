@@ -1,0 +1,117 @@
+{
+  "provider": "sap_ariba",
+  "display_name": "SAP Ariba",
+  "provider_description": "Automate procurement, contracts, and invoices with SAP Ariba.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Application Key (APIKey)",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "OAuth Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "OAuth Client Secret",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "oauth_server_url",
+          "label": "OAuth Server URL Prefix",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "SAP Ariba is a Payments platform. Automate procurement, contracts, and invoices with SAP Ariba. This connector enables you to integrate SAP Ariba into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sap_ariba.get_facet_data",
+  "version": "1",
+  "action": "get_facet_data",
+  "type": "action",
+  "category": "connector",
+  "description": "Get list of Facet data against realm.",
+  "tags": [
+    "business_intelligence",
+    "commerce",
+    "sap_ariba"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "realm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Realm name."
+      },
+      "select": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Facet field to select (e.g., ClassificationCode)."
+      },
+      "rsqlfilter": {
+        "type": "string",
+        "minLength": 1,
+        "description": "RSQL Filter expression (e.g., CatalogName==JCNTechnologies)."
+      }
+    },
+    "required": [
+      "realm",
+      "rsqlfilter"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sap_ariba",
+    "action": "get_facet_data",
+    "input_map": {
+      "realm": "realm",
+      "select": "select",
+      "rsqlfilter": "rsqlfilter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

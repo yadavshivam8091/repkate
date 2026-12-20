@@ -1,0 +1,131 @@
+{
+  "provider": "influencers_club",
+  "display_name": "Influencers.club",
+  "provider_description": "Connect to Influencers.club to enrich and find influencers for your marketing campaigns.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "influencers_club_api_key",
+          "label": "Influencers Club API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "influencers_club_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Influencers.club is a Marketing platform. Connect to Influencers.club to enrich and find influencers for your marketing campaigns. This connector enables you to integrate Influencers.club into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.influencers_club.find_similar_creator",
+  "version": "1",
+  "action": "find_similar_creator",
+  "type": "action",
+  "category": "connector",
+  "description": "Find creators similar to a given creator handle or profile URL with optional filters",
+  "tags": [
+    "marketing",
+    "influencers_club"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "platform": {
+        "type": "string",
+        "enum": [
+          "instagram",
+          "tiktok",
+          "youtube",
+          "twitch",
+          "twitter",
+          "onlyfans"
+        ],
+        "description": "The social media platform"
+      },
+      "filter_key": {
+        "type": "string",
+        "enum": [
+          "url",
+          "username",
+          "id"
+        ],
+        "description": "The type of identifier for the creator"
+      },
+      "filter_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Platform URL, profile handle, or user ID"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of similar creators to return (min: 1, max: 50)"
+      },
+      "number_of_followers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Filter by follower count (min and max)"
+      },
+      "engagement_percent": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Filter by engagement rate (min and max)"
+      },
+      "is_verified": {
+        "type": "boolean",
+        "description": "Only return verified creators"
+      },
+      "exclude_private_profile": {
+        "type": "boolean",
+        "description": "Exclude creators with private profiles"
+      }
+    },
+    "required": [
+      "platform",
+      "filter_key",
+      "filter_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "influencers_club",
+    "action": "findSimilarCreator",
+    "input_map": {
+      "platform": "platform",
+      "filter_key": "filter_key",
+      "filter_value": "filter_value",
+      "limit": "limit",
+      "number_of_followers": "number_of_followers",
+      "engagement_percent": "engagement_percent",
+      "is_verified": "is_verified",
+      "exclude_private_profile": "exclude_private_profile"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,103 @@
+{
+  "provider": "kudosity",
+  "display_name": "Kudosity",
+  "provider_description": "Kudosity is a cloud-based SMS platform that enables businesses to send and receive text messages globally.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Kudosity is a Forms & Surveys platform. Kudosity is a cloud-based SMS platform that enables businesses to send and receive text messages globally. This connector enables you to integrate Kudosity into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.kudosity.send_sms",
+  "version": "1",
+  "action": "send_sms",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an SMS message via Kudosity",
+  "tags": [
+    "communication",
+    "kudosity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender number or alphanumeric sender that is assigned to your account"
+      },
+      "recipient": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Destination number (local or E.164 format)"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Body of the SMS message"
+      },
+      "message_ref": {
+        "type": "string",
+        "description": "Optional reference string to correlate messages with your system"
+      },
+      "track_links": {
+        "type": "boolean",
+        "description": "Enable link tracking for this message"
+      }
+    },
+    "required": [
+      "sender",
+      "recipient",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kudosity",
+    "action": "sendSms",
+    "input_map": {
+      "sender": "sender",
+      "recipient": "recipient",
+      "message": "message",
+      "message_ref": "messageRef",
+      "track_links": "trackLinks"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

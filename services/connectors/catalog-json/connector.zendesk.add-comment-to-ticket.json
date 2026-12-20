@@ -1,0 +1,120 @@
+{
+  "provider": "zendesk",
+  "display_name": "Zendesk",
+  "provider_description": "Customer service software and support ticket system",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Agent Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Token",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Organization (e.g activepieceshelp)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Zendesk is a Customer Support platform. Customer service software and support ticket system. This connector enables you to integrate Zendesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.zendesk.add-comment-to-ticket",
+  "version": "1",
+  "action": "add-comment-to-ticket",
+  "type": "action",
+  "category": "connector",
+  "description": "Append a public/private comment to a ticket.",
+  "tags": [
+    "customer_support",
+    "zendesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ticket_id": {
+        "description": "Select the ticket to work with"
+      },
+      "comment_body": {
+        "type": "string",
+        "description": "The comment text content"
+      },
+      "comment_html_body": {
+        "type": "string",
+        "description": "HTML formatted comment (takes precedence over text)"
+      },
+      "public": {
+        "type": "boolean",
+        "description": "Make comment visible to requester (default: true)"
+      },
+      "author_email": {
+        "type": "string",
+        "description": "Email of comment author (defaults to authenticated user)"
+      },
+      "uploads": {
+        "type": "array",
+        "items": {},
+        "description": "Upload tokens for file attachments"
+      },
+      "via_followup_source_id": {
+        "type": "number",
+        "description": "Original ticket ID if this is from a follow-up"
+      }
+    },
+    "required": [
+      "ticket_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk",
+    "action": "add-comment-to-ticket",
+    "input_map": {
+      "ticket_id": "ticket_id",
+      "comment_body": "comment_body",
+      "comment_html_body": "comment_html_body",
+      "public": "public",
+      "author_email": "author_email",
+      "uploads": "uploads",
+      "via_followup_source_id": "via_followup_source_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,203 @@
+{
+  "provider": "cloudinary",
+  "display_name": "Cloudinary",
+  "provider_description": "Cloudinary is a cloud-based image and video management platform that allows you to upload, store, manage, and deliver your media assets. It provides a range of features for image and video optimization, transformation, and delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "cloud_name",
+          "label": "Cloud Name",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Cloudinary is a Developer Tools platform. Cloudinary is a cloud-based image and video management platform that allows you to upload, store, manage, and deliver your media assets. It provides a range of features for image and video optimization, transformation, and delivery. This connector enables you to integrate Cloudinary into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cloudinary.transform_resource",
+  "version": "1",
+  "action": "transform_resource",
+  "type": "action",
+  "category": "connector",
+  "description": "Apply transformations (resize, crop, watermark, etc.) to an asset and generate a new URL.",
+  "tags": [
+    "content_and_files",
+    "cloudinary"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "resource_type": {
+        "description": "Select the type of resource to upload to Cloudinary."
+      },
+      "public_ids_dropdown": {
+        "type": "array",
+        "items": {},
+        "description": "Select assets to delete by their public IDs"
+      },
+      "public_id_manual": {
+        "type": "string",
+        "description": "Or enter public ID manually if not in dropdown"
+      },
+      "width": {
+        "type": "number",
+        "description": "Target width in pixels"
+      },
+      "height": {
+        "type": "number",
+        "description": "Target height in pixels"
+      },
+      "crop_mode": {
+        "type": "string",
+        "enum": [
+          "scale",
+          "fill",
+          "fit",
+          "crop",
+          "thumb",
+          "limit"
+        ],
+        "description": "How to handle resizing when aspect ratios differ"
+      },
+      "gravity": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "face",
+          "center",
+          "north",
+          "south",
+          "east",
+          "west",
+          "north_west",
+          "north_east",
+          "south_west",
+          "south_east"
+        ],
+        "description": "Which part to focus on when cropping"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "jpg",
+          "png",
+          "webp",
+          "avif",
+          "gif",
+          "svg"
+        ],
+        "description": "Convert to this format"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "90",
+          "80",
+          "70",
+          "50"
+        ],
+        "description": "Image quality/compression level"
+      },
+      "border": {
+        "type": "string",
+        "description": "Add border (e.g., \"5px_solid_blue\", \"10px_solid_#ff0000\")"
+      },
+      "radius": {
+        "type": "string",
+        "enum": [
+          "10",
+          "20",
+          "50",
+          "max"
+        ],
+        "description": "Round corners or make circular"
+      },
+      "opacity": {
+        "type": "number",
+        "description": "Transparency level (0-100, where 100 is opaque)"
+      },
+      "rotation": {
+        "type": "number",
+        "description": "Rotate image by degrees (0-360)"
+      },
+      "raw_transformation": {
+        "type": "string",
+        "description": "Advanced: Raw transformation string (e.g., \"c_fill,w_300,h_200/e_sepia/r_20\"). This will be applied after the above basic transformations."
+      },
+      "generate_url_only": {
+        "type": "boolean",
+        "description": "If true, only return the transformation URL. If false, also make a request to generate the transformed asset."
+      }
+    },
+    "required": [
+      "resource_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloudinary",
+    "action": "transformResource",
+    "input_map": {
+      "resource_type": "resource_type",
+      "public_ids_dropdown": "public_ids_dropdown",
+      "public_id_manual": "public_id_manual",
+      "width": "width",
+      "height": "height",
+      "crop_mode": "crop_mode",
+      "gravity": "gravity",
+      "format": "format",
+      "quality": "quality",
+      "border": "border",
+      "radius": "radius",
+      "opacity": "opacity",
+      "rotation": "rotation",
+      "raw_transformation": "raw_transformation",
+      "generate_url_only": "generate_url_only"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,83 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.approve_task",
+  "version": "1",
+  "action": "approve_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Approves an inbox task in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the inbox task to approve."
+      },
+      "comment": {
+        "type": "string",
+        "description": "Optional comment for the approval."
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "approve_task",
+    "input_map": {
+      "task_id": "taskId",
+      "comment": "comment"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,210 @@
+{
+  "provider": "couchbase",
+  "display_name": "Couchbase",
+  "provider_description": "NoSQL document database for modern applications",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "connection_string",
+          "label": "Connection String",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Couchbase is a Database platform. NoSQL document database for modern applications. This connector enables you to integrate Couchbase into your workflows for automation of database tasks.",
+  "capability_ref": "connector.couchbase.query",
+  "version": "1",
+  "action": "query",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a SQL++ (N1QL) query with optional vector search filters",
+  "tags": [
+    "couchbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "bucket": {
+        "description": "Select the bucket"
+      },
+      "scope": {
+        "description": "Select the scope (leave empty for default)"
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "SELECT statement with optional positional parameters ($1, $2, etc.). Do not include LIMIT or OFFSET."
+      },
+      "arguments": {
+        "type": "array",
+        "items": {},
+        "description": "Values for positional parameters ($1, $2, etc.) in the query"
+      },
+      "vector_filters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "vectorExpr": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Field path returning a vector (e.g., data.embedding)"
+            },
+            "targetVector": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Array of numbers to compare against (e.g., [0.1, 0.2, ...])"
+            },
+            "vectorSimilarity": {
+              "type": "string",
+              "enum": [
+                "COSINE",
+                "DOT",
+                "L2",
+                "L2_SQUARED"
+              ],
+              "description": "Similarity Metric"
+            },
+            "maxDistance": {
+              "type": "number",
+              "description": "Maximum distance threshold"
+            },
+            "preciseDistance": {
+              "type": "boolean",
+              "description": "Use VECTOR_DISTANCE instead of APPROX_VECTOR_DISTANCE (slower but more accurate)"
+            }
+          },
+          "required": [
+            "vectorExpr",
+            "targetVector",
+            "maxDistance"
+          ]
+        },
+        "description": "Filter results by vector similarity (requires vector index)"
+      },
+      "vector_order": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "vectorExpr": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Field path returning a vector (e.g., data.embedding)"
+            },
+            "targetVector": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Array of numbers to compare against (e.g., [0.1, 0.2, ...])"
+            },
+            "vectorSimilarity": {
+              "type": "string",
+              "enum": [
+                "COSINE",
+                "DOT",
+                "L2",
+                "L2_SQUARED"
+              ],
+              "description": "Similarity Metric"
+            },
+            "preciseDistance": {
+              "type": "boolean",
+              "description": "Use VECTOR_DISTANCE instead of APPROX_VECTOR_DISTANCE (slower but more accurate)"
+            }
+          },
+          "required": [
+            "vectorExpr",
+            "targetVector"
+          ]
+        },
+        "description": "Order results by vector similarity (requires vector index)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results to return"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of results to skip"
+      },
+      "scan_consistency": {
+        "type": "string",
+        "enum": [
+          "not_bounded",
+          "request_plus"
+        ],
+        "description": "Query consistency level"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Operation timeout in milliseconds"
+      }
+    },
+    "required": [
+      "bucket",
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "couchbase",
+    "action": "query",
+    "input_map": {
+      "bucket": "bucket",
+      "scope": "scope",
+      "query": "query",
+      "arguments": "arguments",
+      "vector_filters": "vectorFilters",
+      "vector_order": "vectorOrder",
+      "limit": "limit",
+      "offset": "offset",
+      "scan_consistency": "scanConsistency",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

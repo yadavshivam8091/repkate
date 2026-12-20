@@ -1,0 +1,126 @@
+{
+  "provider": "shopify",
+  "display_name": "Shopify",
+  "provider_description": "Ecommerce platform for online stores",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "shop_name",
+          "label": "Shop Name",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "admin_token",
+          "label": "Admin Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "admin_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "E-Commerce",
+  "long_description": "Shopify is a E-Commerce platform. Ecommerce platform for online stores. This connector enables you to integrate Shopify into your workflows for automation of e-commerce tasks.",
+  "capability_ref": "connector.shopify.update_product",
+  "version": "1",
+  "action": "update_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing product.",
+  "tags": [
+    "commerce",
+    "shopify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the product."
+      },
+      "title": {
+        "type": "string",
+        "description": "Title"
+      },
+      "body_html": {
+        "type": "string",
+        "description": "Product description (supports HTML)"
+      },
+      "product_type": {
+        "type": "string",
+        "description": "A categorization for the product used for filtering and searching products"
+      },
+      "product_image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The public URL or the base64 image to use"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "draft",
+          "archived"
+        ],
+        "description": "Status"
+      },
+      "vendor": {
+        "type": "string",
+        "description": "Vendor"
+      },
+      "tags": {
+        "type": "string",
+        "description": "A string of comma-separated tags for filtering and search"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "shopify",
+    "action": "update_product",
+    "input_map": {
+      "id": "id",
+      "title": "title",
+      "body_html": "bodyHtml",
+      "product_type": "productType",
+      "product_image": "productImage",
+      "status": "status",
+      "vendor": "vendor",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

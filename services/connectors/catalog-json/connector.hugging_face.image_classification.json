@@ -1,0 +1,155 @@
+{
+  "provider": "hugging_face",
+  "display_name": "Hugging Face",
+  "provider_description": "Run inference on 100,000+ open ML models for NLP, vision, and audio tasks",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hugging Face is a AI / ML platform. Run inference on 100,000+ open ML models for NLP, vision, and audio tasks. This connector enables you to integrate Hugging Face into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hugging_face.image_classification",
+  "version": "1",
+  "action": "image_classification",
+  "type": "action",
+  "category": "connector",
+  "description": "Classify images with pre-trained models or custom categories - perfect for content moderation, automated tagging, and smart asset management",
+  "tags": [
+    "artificial_intelligence",
+    "hugging_face"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "classification_mode": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "zero_shot"
+        ],
+        "description": "How do you want to classify your images?"
+      },
+      "use_case": {
+        "type": "string",
+        "enum": [
+          "moderation",
+          "general",
+          "people",
+          "creative",
+          "business",
+          "search"
+        ],
+        "description": "What type of image classification do you need?"
+      },
+      "model": {
+        "description": "Select the best model for your use case"
+      },
+      "image_source": {
+        "type": "string",
+        "enum": [
+          "upload",
+          "url"
+        ],
+        "description": "How do you want to provide the image?"
+      },
+      "image_file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Upload an image file for classification (JPG, PNG, WebP)"
+      },
+      "image_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "URL of the image to classify"
+      },
+      "custom_categories": {
+        "type": "array",
+        "items": {},
+        "description": "Enter the categories you want to classify the image into (e.g., \"dog\", \"cat\", \"bird\")"
+      },
+      "hypothesis_template": {
+        "type": "string",
+        "description": "Template for classification (advanced). Default: \"This image shows {}\""
+      },
+      "top_k": {
+        "type": "number",
+        "description": "Maximum number of classification results to return (1-20)"
+      },
+      "confidence_threshold": {
+        "type": "number",
+        "description": "Minimum confidence score for results (0.0-1.0)"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "business",
+          "technical",
+          "analytics",
+          "comprehensive"
+        ],
+        "description": "How to structure the classification results"
+      }
+    },
+    "required": [
+      "model",
+      "image_file",
+      "image_url",
+      "custom_categories"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hugging_face",
+    "action": "image_classification",
+    "input_map": {
+      "classification_mode": "classificationMode",
+      "use_case": "useCase",
+      "model": "model",
+      "image_source": "imageSource",
+      "image_file": "imageFile",
+      "image_url": "imageUrl",
+      "custom_categories": "customCategories",
+      "hypothesis_template": "hypothesisTemplate",
+      "top_k": "topK",
+      "confidence_threshold": "confidenceThreshold",
+      "output_format": "outputFormat"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

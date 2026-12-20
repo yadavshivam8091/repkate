@@ -1,0 +1,95 @@
+{
+  "provider": "linkupapi",
+  "display_name": "LinkupAPI",
+  "provider_description": "LinkupAPI lets agents send messages, manage conversations, and automate outreach across every channel, for sales and recruitment.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "LinkupAPI is a Marketing platform. LinkupAPI lets agents send messages, manage conversations, and automate outreach across every channel, for sales and recruitment. This connector enables you to integrate LinkupAPI into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.linkupapi.send_connection_request",
+  "version": "1",
+  "action": "send_connection_request",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a LinkedIn connection invitation to a profile, with an optional note.",
+  "tags": [
+    "sales_and_crm",
+    "marketing",
+    "linkupapi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The connected LinkedIn account to act as. Get it from the \"List Accounts\" action."
+      },
+      "profile_url": {
+        "type": "string",
+        "description": "LinkedIn profile URL (provide this OR Identifier)"
+      },
+      "identifier": {
+        "type": "string",
+        "description": "Public identifier (e.g. \"john-doe\")"
+      },
+      "message": {
+        "type": "string",
+        "description": "Optional note to include with the invitation"
+      }
+    },
+    "required": [
+      "account_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "linkupapi",
+    "action": "send_connection_request",
+    "input_map": {
+      "account_id": "accountId",
+      "profile_url": "profileUrl",
+      "identifier": "identifier",
+      "message": "message"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

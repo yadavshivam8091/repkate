@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_hospital_claim_shortpayment_recovery",
+  "version": "1.2.0",
+  "name": "Hospital Claim Short-Payment Appeal List",
+  "inputs": [
+    {
+      "name": "tolerance",
+      "type": "number",
+      "required": true,
+      "default": 1000,
+      "label": "Ignore deductions under (Rs)",
+      "description": "Below this amount it costs more in staff time to appeal than the deduction is worth."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The hospital's business number."
+    },
+    {
+      "name": "rcm_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who can raise an appeal",
+      "description": "WhatsApp number of the person who owns your revenue cycle."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "monthly",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 3 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_from",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which month's settlements to review",
+      "purpose": "Settlements arrive all through a month, so the review always covers the month that has finished.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $pm := $m = 1 ? 12 : $m - 1;\n  $py := $m = 1 ? $y - 1 : $y;\n  $string($py) & \"-\" & ($pm < 10 ? \"0\" & $string($pm) : $string($pm)) & \"-01\"\n)",
+        "data": {}
+      },
+      "next": "s_to",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_to",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out where that month ended",
+      "purpose": "Closes the window on the last day of that month, whatever its length, so no settlement is counted twice.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $firstThis := $toMillis($string($y) & \"-\" & ($m < 10 ? \"0\" & $string($m) : $string($m)) & \"-01\");\n  $fromMillis($firstThis - 86400000, '[Y0001]-[M01]-[D01]')\n)",
+        "data": {}
+      },
+      "next": "s_claims",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_claims",
+      "capabilityRef": "connector.insta.list_claims",
+      "name": "Insta HIS · Read last month's settled claims",
+      "purpose": "Brings back what each claim was raised for beside what the insurer actually paid, which is the only place the gap shows.",
+      "input": {
+        "from_date": "{{$.steps.s_from.output.result}}",
+        "to_date": "{{$.steps.s_to.output.result}}",
+        "status": "settled"
+      },
+      "next": "s_short",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_short",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which claims were paid short and by how much",
+      "purpose": "Settled-but-short gets written off as a deduction because nobody checks the advice against the claim at volume. This is the largest quiet revenue leak a hospital has.",
+      "input": {
+        "expression": "(\n  $t := tolerance;\n  $rows := $type(claims) = 'array' ? claims : [];\n  $append([], $map($rows, function($c) {(\n    $st := $lowercase($string($exists($c.status) ? $c.status : \"\"));\n    $claimed := $exists($c.claim_amount) ? $number($c.claim_amount) : 0;\n    $approved := $exists($c.approved_amount) ? $number($c.approved_amount) : 0;\n    $short := $round($claimed - $approved, 0);\n    $st = \"settled\" and $short > $t ? {\n      \"claim_id\": $string($c.claim_id),\n      \"patient\": $exists($c.patient_name) ? $c.patient_name : \"\",\n      \"insurer\": $exists($c.insurer) ? $c.insurer : \"insurer not named\",\n      \"claimed\": $claimed,\n      \"approved\": $approved,\n      \"short\": $short,\n      \"settled_on\": $exists($c.settled_on) ? $c.settled_on : \"\",\n      \"reason\": $exists($c.deduction_reason) ? $c.deduction_reason : \"no reason given\"\n    } : undefined\n  )}))\n)",
+        "data": {
+          "claims": "{{$.steps.s_claims.output.claims}}",
+          "tolerance": "{{$.inputs.tolerance}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the appeal list together, grouped by the reason given",
+      "purpose": "A deduction reason that keeps repeating is a billing habit that can be fixed at source, which is worth more than any single appeal. Every rupee figure here is added up from the settlement lines rather than written, because each one becomes a claim put back to the insurer.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $total := $sum($append([0], $rows.short));\n  $amounts := $n = 0 ? {} : $rows{ reason: $sum(short) };\n  $tallies := $n = 0 ? {} : $rows{ reason: $count(short) };\n  $reasons := $sort($append([], $map($keys($amounts), function($k) {\n    { \"reason\": $k, \"amount\": $lookup($amounts, $k), \"claims\": $lookup($tallies, $k) }\n  })), function($a, $b) { $a.amount < $b.amount });\n  $repeated := $sort($reasons, function($a, $b) { $a.claims < $b.claims })[0];\n  $biggest := $sort($rows, function($a, $b) { $a.short < $b.short });\n  $reasonLines := $join($map($reasons[[0..4]], function($r) {\n    \"- \" & $r.reason & \" — ₹\" & $inr($r.amount) & \" across \" & $string($r.claims) & ($r.claims = 1 ? \" claim\" : \" claims\")\n  }), \"\\n\");\n  $claimLines := $join($map($biggest[[0..4]], function($c) {\n    \"- \" & $c.claim_id & \" — \" & ($c.patient != \"\" ? $c.patient & \", \" : \"\") & $c.insurer & \" — ₹\" & $inr($c.short) & \" short\"\n  }), \"\\n\");\n  $habit := $n >= 3 and $exists($repeated) and $repeated.claims >= 3\n    ? \"\\n\\nThe same reason — \" & $repeated.reason & \" — came up on \" & ($repeated.claims = $n ? \"every one of the \" & $string($n) : $string($repeated.claims) & \" of the \" & $string($n))\n      & \". That one is a billing habit worth fixing at source rather than appealing a claim at a time.\"\n    : \"\";\n  {\n    \"summary\": $n = 0\n      ? \"Nothing was paid short last month. Every settled claim came in at what was raised.\"\n      : \"₹\" & $inr($total) & \" was deducted across \" & ($n = 1 ? \"1 settled claim\" : $string($n) & \" settled claims\") & \" last month.\"\n        & \"\\n\\nBy the reason the insurer gave:\\n\" & $reasonLines\n        & ($n = 1 ? \"\" : \"\\n\\nBiggest first:\\n\" & $claimLines)\n        & $habit,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_short.output.result}}"
+        }
+      },
+      "next": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send revenue cycle the appeal list",
+      "purpose": "Appeal windows close quietly. A list on the third of the month is still comfortably inside them.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.rcm_whatsapp}}",
+        "text": "Last month's settled claims have been checked against what was raised.\n\n{{$.steps.s_brief.output.summary}}\n\nStart the appeals this week while the window is still open."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "short_paid_claims": "{{$.steps.s_short.output.result}}",
+    "appeal_note": "{{$.steps.s_brief.output.summary}}",
+    "total_claimed": "{{$.steps.s_claims.output.total_claimed}}",
+    "total_approved": "{{$.steps.s_claims.output.total_approved}}"
+  }
+}

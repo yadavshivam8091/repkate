@@ -1,0 +1,135 @@
+{
+  "provider": "teable",
+  "display_name": "Teable",
+  "provider_description": "No-code database built on PostgreSQL",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.teable.ai/api/oauth/authorize",
+        "token_url": "https://app.teable.ai/api/oauth/access_token",
+        "scopes": [
+          "base|read",
+          "table|read",
+          "field|read",
+          "record|read",
+          "record|create",
+          "record|update",
+          "record|delete"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Teable is a Developer Tools platform. No-code database built on PostgreSQL. This connector enables you to integrate Teable into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.teable.teable_list_records",
+  "version": "1",
+  "action": "teable_list_records",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a list of records from a table with optional filtering, sorting, and pagination.",
+  "tags": [
+    "productivity",
+    "teable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "description": "Base"
+      },
+      "table_id": {
+        "description": "The table inside the selected base."
+      },
+      "filter": {
+        "type": "string",
+        "description": "A filter expression for the records. Use the visual query builder at https://app.teable.ai/developer/tool/query-builder to build one."
+      },
+      "cell_format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "text"
+        ],
+        "description": "The format of the cell values in the response."
+      },
+      "take": {
+        "type": "number",
+        "description": "The record count you want to take, maximum is 1000."
+      },
+      "skip": {
+        "type": "number",
+        "description": "The records count you want to skip."
+      },
+      "selected_record_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Filter selected records by record ids."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teable",
+    "action": "teable_list_records",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id": "table_id",
+      "filter": "filter",
+      "cell_format": "cellFormat",
+      "take": "take",
+      "skip": "skip",
+      "selected_record_ids": "selectedRecordIds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

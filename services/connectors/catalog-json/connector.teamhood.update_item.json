@@ -1,0 +1,160 @@
+{
+  "provider": "teamhood",
+  "display_name": "Teamhood",
+  "provider_description": "Visual project management for boards, tasks, and timelogs in Teamhood.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamhood is a Project Management platform. Visual project management for boards, tasks, and timelogs in Teamhood. This connector enables you to integrate Teamhood into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamhood.update_item",
+  "version": "1",
+  "action": "update_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing Teamhood item. Only fields you fill in will be updated.",
+  "tags": [
+    "productivity",
+    "teamhood"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "Select a Teamhood workspace."
+      },
+      "board_id": {
+        "description": "Select a board in the chosen workspace."
+      },
+      "item_id": {
+        "description": "The Teamhood item (task) to operate on. Select a workspace to load items."
+      },
+      "title": {
+        "type": "string",
+        "description": "New title for the item. Leave empty to keep current title."
+      },
+      "description": {
+        "type": "string",
+        "description": "New description for the item. Leave empty to keep current description."
+      },
+      "row_id": {
+        "description": "Select a swimlane row on the selected board. Rows group items horizontally on a Kanban board."
+      },
+      "status_id": {
+        "description": "The status column on the board (e.g. To Do, In Progress, Done)."
+      },
+      "assigned_user_id": {
+        "description": "New assignee for the item. Leave empty to keep current assignee."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start Date"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Due Date"
+      },
+      "estimation": {
+        "type": "number",
+        "description": "Estimation (hours)"
+      },
+      "budget": {
+        "type": "number",
+        "description": "Budget"
+      },
+      "progress": {
+        "type": "number",
+        "description": "Between 0 and 100."
+      },
+      "completed": {
+        "type": "boolean",
+        "description": "Mark the item as completed or not."
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "Archive or unarchive the item."
+      },
+      "milestone": {
+        "type": "boolean",
+        "description": "Is Milestone"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "List of tag names. This REPLACES the current tags on the item."
+      }
+    },
+    "required": [
+      "workspace_id",
+      "item_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamhood",
+    "action": "update_item",
+    "input_map": {
+      "workspace_id": "workspaceId",
+      "board_id": "boardId",
+      "item_id": "itemId",
+      "title": "title",
+      "description": "description",
+      "row_id": "rowId",
+      "status_id": "statusId",
+      "assigned_user_id": "assignedUserId",
+      "start_date": "startDate",
+      "due_date": "dueDate",
+      "estimation": "estimation",
+      "budget": "budget",
+      "progress": "progress",
+      "completed": "completed",
+      "archived": "archived",
+      "milestone": "milestone",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

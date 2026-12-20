@@ -1,0 +1,142 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.list_records",
+  "version": "1",
+  "action": "list_records",
+  "type": "action",
+  "category": "connector",
+  "description": "List or query records in an Airtable table.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "filter_by_formula": {
+        "type": "string",
+        "description": "Optional Airtable formula to filter rows, e.g. {Status}=\"Done\" or AND({Score}>5, FIND(\"ace\", LOWER({Name}))). Field names go in {curly braces}."
+      },
+      "view": {
+        "type": "string",
+        "description": "Optional view ID or name to restrict and order results to that view."
+      },
+      "max_records": {
+        "type": "number",
+        "description": "Optional maximum total number of records to return; the action paginates across pages up to this number. Omit to return just the first page (with an offset cursor to continue)."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Optional number of records per page (1-100, default 100)."
+      },
+      "sort": {
+        "description": "Optional JSON array of sort directives, e.g. [{\"field\": \"Name\", \"direction\": \"asc\"}]. Direction is \"asc\" or \"desc\"."
+      },
+      "fields": {
+        "type": "array",
+        "items": {},
+        "description": "Optional list of field names to return; omit to return all fields."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Record Count"
+      },
+      "offset": {
+        "description": "Next Page Offset"
+      },
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Record ID"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Fields"
+            }
+          }
+        },
+        "description": "Records"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "list_records",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "filter_by_formula": "filter_by_formula",
+      "view": "view",
+      "max_records": "max_records",
+      "page_size": "page_size",
+      "sort": "sort",
+      "fields": "fields"
+    },
+    "output_map": {
+      "count": "count",
+      "offset": "offset",
+      "records": "records"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

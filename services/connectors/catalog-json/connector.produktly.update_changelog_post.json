@@ -1,0 +1,111 @@
+{
+  "provider": "produktly",
+  "display_name": "Produktly",
+  "provider_description": "Onboarding, in-app announcements, feedback collection and NPS for SaaS products.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Produktly is a Marketing platform. Onboarding, in-app announcements, feedback collection and NPS for SaaS products. This connector enables you to integrate Produktly into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.produktly.update_changelog_post",
+  "version": "1",
+  "action": "update_changelog_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Edit an existing changelog post — change its title, body, tags or visibility.",
+  "tags": [
+    "productivity",
+    "marketing",
+    "produktly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "changelog": {
+        "description": "The changelog the post belongs to."
+      },
+      "post_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the post to update. Use \"List Changelog Posts\" to find it."
+      },
+      "title": {
+        "type": "string",
+        "description": "New title for the post. Leave empty to keep the current one."
+      },
+      "description": {
+        "type": "string",
+        "description": "New body for the post. Leave empty to keep the current one."
+      },
+      "date": {
+        "type": "string",
+        "description": "New release date in ISO 8601 format. Leave empty to keep the current one."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Toggle whether the post is visible to users."
+      },
+      "tag_names": {
+        "type": "array",
+        "items": {},
+        "description": "Replace the list of tags on the post. Must match existing tags (use \"List Tags\" to find them)."
+      }
+    },
+    "required": [
+      "changelog",
+      "post_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "produktly",
+    "action": "update_changelog_post",
+    "input_map": {
+      "changelog": "changelog",
+      "post_id": "post_id",
+      "title": "title",
+      "description": "description",
+      "date": "date",
+      "active": "active",
+      "tag_names": "tag_names"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

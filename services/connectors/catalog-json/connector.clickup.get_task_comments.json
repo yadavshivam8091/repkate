@@ -1,0 +1,116 @@
+{
+  "provider": "clickup",
+  "display_name": "ClickUp",
+  "provider_description": "All-in-one productivity platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.clickup.com/api",
+        "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ClickUp is a Forms & Surveys platform. All-in-one productivity platform. This connector enables you to integrate ClickUp into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.clickup.get_task_comments",
+  "version": "1",
+  "action": "get_task_comments",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets comments from a task in ClickUp",
+  "tags": [
+    "productivity",
+    "clickup"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the task to get"
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Comment ID"
+            },
+            "comment_text": {
+              "description": "Comment Text"
+            },
+            "resolved": {
+              "type": "boolean",
+              "description": "Resolved"
+            },
+            "date": {
+              "description": "Date"
+            },
+            "user": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "User ID"
+                },
+                "username": {
+                  "description": "Username"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                },
+                "color": {
+                  "description": "Color"
+                },
+                "initials": {
+                  "description": "Initials"
+                },
+                "profilePicture": {
+                  "description": "Profile Picture"
+                }
+              },
+              "description": "User"
+            }
+          }
+        },
+        "description": "Comments"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clickup",
+    "action": "get_task_comments",
+    "input_map": {
+      "task_id": "task_id"
+    },
+    "output_map": {
+      "comments": "comments"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

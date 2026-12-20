@@ -1,0 +1,207 @@
+{
+  "provider": "polydoc",
+  "display_name": "PolyDoc",
+  "provider_description": "Convert HTML or a URL to PDF, capture screenshots, and generate EU e-invoices (Factur-X / ZUGFeRD).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "sandbox",
+          "label": "Sandbox",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "PolyDoc is a Documents & E-Sign platform. Convert HTML or a URL to PDF, capture screenshots, and generate EU e-invoices (Factur-X / ZUGFeRD). This connector enables you to integrate PolyDoc into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.polydoc.convert_to_pdf",
+  "version": "1",
+  "action": "convert_to_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Convert HTML, a URL, or a saved template to a PDF.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "polydoc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_type": {
+        "type": "string",
+        "enum": [
+          "url",
+          "html",
+          "template"
+        ],
+        "description": "Where the content comes from"
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL, inline HTML, or saved template ID, matching the Source Type above."
+      },
+      "template_data": {
+        "description": "Data passed to the Liquid template renderer (used only when Source Type is Template)."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "A3",
+          "A4",
+          "A5",
+          "Ledger",
+          "Legal",
+          "Letter",
+          "Tabloid"
+        ],
+        "description": "Page Format"
+      },
+      "landscape": {
+        "type": "boolean",
+        "description": "Landscape"
+      },
+      "print_background": {
+        "type": "boolean",
+        "description": "Print background graphics and colors."
+      },
+      "scale": {
+        "type": "number",
+        "description": "Render scale (0.1 to 2)."
+      },
+      "page_ranges": {
+        "type": "string",
+        "description": "Pages to include, e.g. \"1-5, 8\". Empty means all pages."
+      },
+      "outline": {
+        "type": "boolean",
+        "description": "Generate PDF bookmarks from HTML headings."
+      },
+      "tagged": {
+        "type": "boolean",
+        "description": "Produce a tagged, accessible PDF."
+      },
+      "margin_top": {
+        "type": "string",
+        "description": "Top margin with optional unit, e.g. 10mm, 1cm, 0.5in."
+      },
+      "margin_right": {
+        "type": "string",
+        "description": "Margin Right"
+      },
+      "margin_bottom": {
+        "type": "string",
+        "description": "Margin Bottom"
+      },
+      "margin_left": {
+        "type": "string",
+        "description": "Margin Left"
+      },
+      "delivery_mode": {
+        "type": "string",
+        "enum": [
+          "download",
+          "cloudStorage",
+          "webhook"
+        ],
+        "description": "How the generated file is returned"
+      },
+      "presigned_url": {
+        "type": "string",
+        "description": "HTTP PUT presigned URL from your storage provider (required for Cloud Storage delivery)."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "URL the generated file is delivered to (required for Webhook delivery)."
+      },
+      "webhook_options": {
+        "description": "Extra webhook settings merged with the URL: async, method, headers, retries, retryDelay, timeout."
+      },
+      "filename": {
+        "type": "string",
+        "description": "Output filename (overrides the default)."
+      },
+      "tag": {
+        "type": "string",
+        "description": "Label for logging and analytics (max 30 characters)."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Conversion timeout in milliseconds."
+      },
+      "advanced": {
+        "description": "Raw fields deep-merged into the request body for any API option not exposed above (e.g. pdf.watermark, pdf.pdfa, render, request)."
+      }
+    },
+    "required": [
+      "source"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "polydoc",
+    "action": "convert_to_pdf",
+    "input_map": {
+      "source_type": "sourceType",
+      "source": "source",
+      "template_data": "templateData",
+      "format": "format",
+      "landscape": "landscape",
+      "print_background": "printBackground",
+      "scale": "scale",
+      "page_ranges": "pageRanges",
+      "outline": "outline",
+      "tagged": "tagged",
+      "margin_top": "marginTop",
+      "margin_right": "marginRight",
+      "margin_bottom": "marginBottom",
+      "margin_left": "marginLeft",
+      "delivery_mode": "deliveryMode",
+      "presigned_url": "presignedUrl",
+      "webhook_url": "webhookUrl",
+      "webhook_options": "webhookOptions",
+      "filename": "filename",
+      "tag": "tag",
+      "timeout": "timeout",
+      "advanced": "advanced"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

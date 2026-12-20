@@ -1,0 +1,123 @@
+{
+  "provider": "clickfunnels",
+  "display_name": "ClickFunnels",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "ClickFunnels is a Marketing platform. This connector enables you to integrate ClickFunnels into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.clickfunnels.update_or_create_contact",
+  "version": "1",
+  "action": "update_or_create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for a contact by email and updates it, or creates a new one if not found.",
+  "tags": [
+    "communication",
+    "marketing",
+    "clickfunnels"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "team_id": {
+        "description": "Select the team"
+      },
+      "workspace_id": {
+        "description": "Select the workspace"
+      },
+      "email_address": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The contact's email address. This is used to find and (update/create) the contact."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Phone Number"
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select tags to apply"
+      },
+      "custom_attributes": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "A key-value object for custom contact data. Keys that are default properties on the Contact resource or variations of it will result in an error. E.g., first_name, First Name, etc. are not valid inputs."
+      }
+    },
+    "required": [
+      "team_id",
+      "workspace_id",
+      "email_address"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clickfunnels",
+    "action": "updateOrCreateContact",
+    "input_map": {
+      "team_id": "teamId",
+      "workspace_id": "workspaceId",
+      "email_address": "emailAddress",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "phone_number": "phoneNumber",
+      "tag_ids": "tagIds",
+      "custom_attributes": "customAttributes"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

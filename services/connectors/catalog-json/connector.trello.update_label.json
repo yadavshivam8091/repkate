@@ -1,0 +1,112 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.update_label",
+  "version": "1",
+  "action": "update_label",
+  "type": "action",
+  "category": "connector",
+  "description": "Rename or recolor a Trello label.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "label_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the label. Obtain it from List Board Labels."
+      },
+      "name": {
+        "type": "string",
+        "description": "New Name"
+      },
+      "color": {
+        "type": "string",
+        "description": "New label color (e.g. green, yellow, orange, red, purple, blue, sky, lime, pink, black)."
+      }
+    },
+    "required": [
+      "label_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Label ID"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "color": {
+        "description": "Color"
+      },
+      "id_board": {
+        "description": "Board ID"
+      },
+      "uses": {
+        "type": "number",
+        "description": "Uses"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "update_label",
+    "input_map": {
+      "label_id": "label_id",
+      "name": "name",
+      "color": "color"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "color": "color",
+      "id_board": "idBoard",
+      "uses": "uses"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

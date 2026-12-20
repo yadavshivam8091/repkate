@@ -1,0 +1,124 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.search_companies",
+  "version": "1",
+  "action": "search_companies",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for companies using natural language (in the \"prompt\" field) and/or structured filters. Returns matching companies with relevance and connection-strength scores; supports cursor-based pagination.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Natural language search query, e.g. \"Find B2B SaaS companies with 50-200 employees in California\". Either prompt or filters must be provided."
+      },
+      "filters": {
+        "description": "Structured filters. Supported keys: name, domain, linkedinUrl, linkedinId, industry, companySize, companyType, country, city, foundedAfter, foundedBefore, keywords."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results per page (default 25, max 100)"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "lookup",
+          "simple",
+          "complex"
+        ],
+        "description": "Search mode: auto (let system decide), lookup (direct match), simple (LLM-powered), or complex (thinking + high-reasoning SQL generation)."
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "network",
+          "global"
+        ],
+        "description": "Search scope: network (connections first) or global (all companies)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pagination cursor (encoded string) from a previous response."
+      },
+      "network_filters": {
+        "description": "Network path and relationship filters."
+      },
+      "include_counts": {
+        "type": "string",
+        "enum": [
+          "global",
+          "network",
+          "all"
+        ],
+        "description": "Inline count scope to compute on the first page only. Ignored when cursor is provided and adds latency."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "search_companies",
+    "input_map": {
+      "prompt": "prompt",
+      "filters": "filters",
+      "limit": "limit",
+      "mode": "mode",
+      "scope": "scope",
+      "cursor": "cursor",
+      "network_filters": "network_filters",
+      "include_counts": "include_counts"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

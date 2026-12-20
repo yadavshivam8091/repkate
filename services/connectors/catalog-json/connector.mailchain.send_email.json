@@ -1,0 +1,92 @@
+{
+  "provider": "mailchain",
+  "display_name": "Mailchain",
+  "provider_description": "Mailchain is a simple, secure, and decentralized communications protocol that enables blockchain-based email.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_recovery_phrase",
+          "label": "Secret Recovery Phrase",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_recovery_phrase"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailchain is a Email platform. Mailchain is a simple, secure, and decentralized communications protocol that enables blockchain-based email. This connector enables you to integrate Mailchain into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailchain.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email to blockchain or mailchain addresses",
+  "tags": [
+    "mailchain"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "The blockchain or mailchain addresses to send the email to"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subject of the email"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the email"
+      }
+    },
+    "required": [
+      "to",
+      "subject",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailchain",
+    "action": "sendEmail",
+    "input_map": {
+      "to": "to",
+      "subject": "subject",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

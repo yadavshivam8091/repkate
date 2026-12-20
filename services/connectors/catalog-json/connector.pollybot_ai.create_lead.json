@@ -1,0 +1,119 @@
+{
+  "provider": "pollybot_ai",
+  "display_name": "PollyBot AI",
+  "provider_description": "Automate lead management with PollyBot AI chatbot integration.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "PollyBot API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "chatbot_id",
+          "label": "Chatbot ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "PollyBot AI is a AI / ML platform. Automate lead management with PollyBot AI chatbot integration. This connector enables you to integrate PollyBot AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.pollybot_ai.create_lead",
+  "version": "1",
+  "action": "create_lead",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new lead in your PollyBot chatbot.",
+  "tags": [
+    "artificial_intelligence",
+    "pollybot_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Lead's full name"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Valid email address"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Phone"
+      },
+      "source": {
+        "type": "string",
+        "description": "Lead source (e.g., website, referral)"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "new",
+          "contacted",
+          "qualified",
+          "converted",
+          "lost",
+          "follow_up"
+        ],
+        "description": "Status"
+      },
+      "metadata": {
+        "description": "Custom data as JSON object (e.g., {\"company\": \"Tech Corp\"})"
+      }
+    },
+    "required": [
+      "name",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pollybot_ai",
+    "action": "create_lead",
+    "input_map": {
+      "name": "name",
+      "email": "email",
+      "phone": "phone",
+      "source": "source",
+      "status": "status",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

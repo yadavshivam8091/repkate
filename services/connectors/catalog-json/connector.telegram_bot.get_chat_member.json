@@ -1,0 +1,121 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.get_chat_member",
+  "version": "1",
+  "action": "get_chat_member",
+  "type": "action",
+  "category": "connector",
+  "description": "Get member info (or null) for the provided chat id and user id",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the user"
+      }
+    },
+    "required": [
+      "chat_id",
+      "user_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Status"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "description": "First Name"
+              },
+              "last_name": {
+                "description": "Last Name"
+              },
+              "username": {
+                "description": "Username"
+              },
+              "id": {
+                "description": "User ID"
+              },
+              "is_bot": {
+                "type": "boolean",
+                "description": "Is Bot"
+              },
+              "language_code": {
+                "description": "Language Code"
+              }
+            },
+            "description": "User"
+          }
+        },
+        "description": "Member"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "get_chat_member",
+    "input_map": {
+      "chat_id": "chat_id",
+      "user_id": "user_id"
+    },
+    "output_map": {
+      "ok": "ok",
+      "result": "result"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

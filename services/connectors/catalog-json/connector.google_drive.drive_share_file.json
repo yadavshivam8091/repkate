@@ -1,0 +1,172 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_share_file",
+  "version": "1",
+  "action": "drive_share_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Grant a role on a Drive file or folder to a user by email.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the file or folder to share. Resolve it via drive_search_files or drive_get_file."
+      },
+      "user_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the user to grant access to."
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "organizer",
+          "fileOrganizer",
+          "writer",
+          "commenter",
+          "reader"
+        ],
+        "description": "The role to grant to the user. See https://developers.google.com/drive/api/guides/ref-roles"
+      },
+      "send_invitation_email": {
+        "type": "boolean",
+        "description": "Send an email to the user to notify them of the new permission."
+      }
+    },
+    "required": [
+      "file_id",
+      "user_email",
+      "role",
+      "send_invitation_email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Permission ID"
+      },
+      "type": {
+        "description": "Type"
+      },
+      "role": {
+        "description": "Role"
+      },
+      "email_address": {
+        "type": "string",
+        "description": "Email Address"
+      },
+      "display_name": {
+        "description": "Display Name"
+      },
+      "photo_link": {
+        "description": "Photo"
+      },
+      "pending_owner": {
+        "type": "boolean",
+        "description": "Pending Owner"
+      },
+      "deleted": {
+        "type": "boolean",
+        "description": "Deleted"
+      },
+      "permission_details": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "description": "Role"
+            },
+            "permissionType": {
+              "description": "Permission Type"
+            },
+            "inherited": {
+              "type": "boolean",
+              "description": "Inherited"
+            }
+          }
+        },
+        "description": "Permission Details"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_share_file",
+    "input_map": {
+      "file_id": "file_id",
+      "user_email": "user_email",
+      "role": "role",
+      "send_invitation_email": "send_invitation_email"
+    },
+    "output_map": {
+      "id": "id",
+      "type": "type",
+      "role": "role",
+      "email_address": "emailAddress",
+      "display_name": "displayName",
+      "photo_link": "photoLink",
+      "pending_owner": "pendingOwner",
+      "deleted": "deleted",
+      "permission_details": "permissionDetails"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

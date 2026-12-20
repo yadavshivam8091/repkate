@@ -1,0 +1,155 @@
+{
+  "provider": "copper",
+  "display_name": "Copper",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Copper is a CRM platform. This connector enables you to integrate Copper into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.copper.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a new task under a person, lead, or opportunity.",
+  "tags": [
+    "sales_and_crm",
+    "productivity",
+    "copper"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Task Name"
+      },
+      "details": {
+        "type": "string",
+        "description": "Details fo this task"
+      },
+      "custom_activity_type_id": {
+        "description": "Select activity Type"
+      },
+      "assignee_id": {
+        "description": "select a user to assign to"
+      },
+      "entity": {
+        "type": "string",
+        "enum": [
+          "person",
+          "company",
+          "lead",
+          "opportunity",
+          "project"
+        ],
+        "description": "Choose the type of Copper record this task should be linked to (e.g. Person, Company, Lead, Opportunity, or Project)."
+      },
+      "entity_item_id": {
+        "description": "Select the specific record (from the chosen type above) that this task should be attached to. For example, pick the Person or Opportunity the task relates to."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Enter date and time in 24-hour format, e.g. `2025-09-09 11:40` (11:40 AM) or `2025-09-09 13:00` (1:00 PM)."
+      },
+      "reminder_date": {
+        "type": "string",
+        "description": "Enter date and time in 24-hour format, e.g. `2025-09-09 11:40` (11:40 AM) or `2025-09-09 13:00` (1:00 PM)"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "None",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "description": "Priority"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tag"
+            }
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        "description": "Tags"
+      }
+    },
+    "required": [
+      "name",
+      "custom_activity_type_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "copper",
+    "action": "createTask",
+    "input_map": {
+      "name": "name",
+      "details": "details",
+      "custom_activity_type_id": "custom_activity_type_id",
+      "assignee_id": "assigneeId",
+      "entity": "entity",
+      "entity_item_id": "entityItemId",
+      "due_date": "due_date",
+      "reminder_date": "reminder_date",
+      "priority": "priority",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

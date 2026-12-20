@@ -1,0 +1,89 @@
+{
+  "provider": "frill",
+  "display_name": "Frill",
+  "provider_description": "Collect feedback, manage ideas, and publish announcements with Frill.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Frill is a Customer Support platform. Collect feedback, manage ideas, and publish announcements with Frill. This connector enables you to integrate Frill into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.frill.create_comment",
+  "version": "1",
+  "action": "create_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a public comment or internal note to an existing idea.",
+  "tags": [
+    "customer_support",
+    "frill"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "idea": {
+        "description": "Select the feedback or idea to work with"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The comment text in Markdown format."
+      },
+      "is_private": {
+        "type": "boolean",
+        "description": "Check to post this as a private internal note instead of a public comment."
+      }
+    },
+    "required": [
+      "idea",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "frill",
+    "action": "create_comment",
+    "input_map": {
+      "idea": "idea",
+      "message": "message",
+      "is_private": "is_private"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

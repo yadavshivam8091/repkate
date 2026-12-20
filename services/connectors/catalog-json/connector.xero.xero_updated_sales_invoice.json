@@ -1,0 +1,97 @@
+{
+  "provider": "xero",
+  "display_name": "Xero",
+  "provider_description": "Beautiful accounting software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.xero.com/identity/connect/authorize",
+        "token_url": "https://identity.xero.com/connect/token",
+        "scopes": [
+          "openid",
+          "profile",
+          "email",
+          "offline_access",
+          "accounting.contacts",
+          "accounting.transactions",
+          "accounting.reports.read",
+          "accounting.journals.read",
+          "accounting.budgets.read",
+          "accounting.attachments",
+          "accounting.settings",
+          "projects"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Xero is a Finance & Accounting platform. Beautiful accounting software. This connector enables you to integrate Xero into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.xero.xero_updated_sales_invoice",
+  "version": "1",
+  "action": "xero_updated_sales_invoice",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when an existing sales invoice (Accounts Receivable) is updated.",
+  "tags": [
+    "accounting",
+    "xero"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "description": "Organization"
+      },
+      "webhook_key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "From Xero Developer portal > Your App > Webhooks. Used to verify x-xero-signature."
+      },
+      "fetch_full_invoice": {
+        "type": "boolean",
+        "description": "Fetch the full invoice and ensure Type is ACCREC (recommended)."
+      }
+    },
+    "required": [
+      "tenant_id",
+      "webhook_key"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xero",
+    "action": "xero_updated_sales_invoice",
+    "input_map": {
+      "tenant_id": "tenant_id",
+      "webhook_key": "webhook_key",
+      "fetch_full_invoice": "fetch_full_invoice"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

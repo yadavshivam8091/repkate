@@ -1,0 +1,134 @@
+{
+  "provider": "oracle_database",
+  "display_name": "Oracle Database",
+  "provider_description": "Enterprise-grade relational database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "connection_type",
+          "label": "Connection Type",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "service_name",
+          "label": "Service Name",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "connection_string",
+          "label": "Connection String",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "user",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "thick_mode",
+          "label": "Thick Mode",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Oracle Database is a Developer Tools platform. Enterprise-grade relational database. This connector enables you to integrate Oracle Database into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.oracle_database.new_row",
+  "version": "1",
+  "action": "new_row",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new row is created",
+  "tags": [
+    "developer_tools",
+    "oracle_database"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table_name": {
+        "description": "Table Name"
+      },
+      "order_by": {
+        "description": "Column that increases over time (ID or timestamp)"
+      },
+      "order_direction": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "description": "Sort direction to fetch newest rows first"
+      }
+    },
+    "required": [
+      "table_name",
+      "order_by"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "oracle_database",
+    "action": "new_row",
+    "input_map": {
+      "table_name": "tableName",
+      "order_by": "orderBy",
+      "order_direction": "orderDirection"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

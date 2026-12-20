@@ -1,0 +1,145 @@
+{
+  "provider": "cloudconvert",
+  "display_name": "CloudConvert",
+  "provider_description": "File conversion and processing platform supporting 200+ formats",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://cloudconvert.com/oauth/authorize",
+        "token_url": "https://cloudconvert.com/oauth/token",
+        "scopes": [
+          "task.read",
+          "task.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "CloudConvert is a Developer Tools platform. File conversion and processing platform supporting 200+ formats. This connector enables you to integrate CloudConvert into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cloudconvert.merge_pdf",
+  "version": "1",
+  "action": "merge_pdf",
+  "type": "action",
+  "category": "connector",
+  "description": "Combine multiple documents/images into a single PDF",
+  "tags": [
+    "developer_tools",
+    "content_and_files",
+    "cloudconvert"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "import_method": {
+        "type": "string",
+        "enum": [
+          "upload",
+          "url",
+          "stored_file"
+        ],
+        "description": "How to import the files for merging"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "URL of the file to merge"
+            },
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File to upload and merge"
+            },
+            "stored_file_id": {
+              "type": "string",
+              "description": "ID of a previously stored file in Activepieces to merge"
+            },
+            "filename": {
+              "type": "string",
+              "description": "Optional filename for this file within the PDF"
+            }
+          }
+        },
+        "description": "List of files to merge into a single PDF"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Choose a filename (including extension) for the output file"
+      },
+      "engine": {
+        "type": "string",
+        "enum": [
+          "3heights",
+          "pdftron",
+          "mupdf",
+          "poppler",
+          "libreoffice"
+        ],
+        "description": "Use a specific engine for the conversion"
+      },
+      "engine_version": {
+        "type": "string",
+        "description": "Use a specific engine version for the conversion"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout in seconds after which the task will be cancelled"
+      },
+      "wait_for_completion": {
+        "type": "boolean",
+        "description": "Wait for the merge to complete before returning"
+      },
+      "store_file": {
+        "type": "boolean",
+        "description": "Download and store the merged PDF in Activepieces"
+      }
+    },
+    "required": [
+      "files"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloudconvert",
+    "action": "merge_pdf",
+    "input_map": {
+      "import_method": "import_method",
+      "files": "files",
+      "filename": "filename",
+      "engine": "engine",
+      "engine_version": "engine_version",
+      "timeout": "timeout",
+      "wait_for_completion": "wait_for_completion",
+      "store_file": "store_file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,168 @@
+{
+  "provider": "google_sheets",
+  "display_name": "Google Sheets",
+  "provider_description": "Create, edit, and collaborate on spreadsheets online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Sheets is a Productivity platform. Create, edit, and collaborate on spreadsheets online. This connector enables you to integrate Google Sheets into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_sheets.update-multiple-rows",
+  "version": "1",
+  "action": "update-multiple-rows",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates multiple rows in a specific spreadsheet.",
+  "tags": [
+    "productivity",
+    "google_sheets"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Turn this on to also see spreadsheets from Shared Drives."
+      },
+      "spreadsheet_id": {
+        "description": "The ID of the spreadsheet to use."
+      },
+      "sheet_id": {
+        "description": "The ID of the worksheet to use."
+      },
+      "values": {
+        "description": "The values to update."
+      },
+      "as_string": {
+        "type": "boolean",
+        "description": "Inserted values that are dates and formulas will be entered as strings and have no effect"
+      },
+      "header_row": {
+        "type": "number",
+        "description": "Which row contains the headers?"
+      }
+    },
+    "required": [
+      "spreadsheet_id",
+      "sheet_id",
+      "values"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "total_updated_rows": {
+        "type": "number",
+        "description": "Total Updated Rows"
+      },
+      "total_updated_columns": {
+        "type": "number",
+        "description": "Total Updated Columns"
+      },
+      "total_updated_cells": {
+        "type": "number",
+        "description": "Total Updated Cells"
+      },
+      "total_updated_sheets": {
+        "type": "number",
+        "description": "Total Updated Sheets"
+      },
+      "spreadsheet_id": {
+        "description": "Spreadsheet ID"
+      },
+      "responses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "updatedRange": {
+              "description": "Updated Range"
+            },
+            "updatedRows": {
+              "type": "number",
+              "description": "Updated Rows"
+            },
+            "updatedColumns": {
+              "type": "number",
+              "description": "Updated Columns"
+            },
+            "updatedCells": {
+              "type": "number",
+              "description": "Updated Cells"
+            },
+            "spreadsheetId": {
+              "description": "Spreadsheet ID"
+            }
+          }
+        },
+        "description": "Responses"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_sheets",
+    "action": "update-multiple-rows",
+    "input_map": {
+      "include_team_drives": "includeTeamDrives",
+      "spreadsheet_id": "spreadsheetId",
+      "sheet_id": "sheetId",
+      "values": "values",
+      "as_string": "as_string",
+      "header_row": "headerRow"
+    },
+    "output_map": {
+      "total_updated_rows": "totalUpdatedRows",
+      "total_updated_columns": "totalUpdatedColumns",
+      "total_updated_cells": "totalUpdatedCells",
+      "total_updated_sheets": "totalUpdatedSheets",
+      "spreadsheet_id": "spreadsheetId",
+      "responses": "responses"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

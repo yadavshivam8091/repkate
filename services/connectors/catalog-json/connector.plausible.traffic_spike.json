@@ -1,0 +1,83 @@
+{
+  "provider": "plausible",
+  "display_name": "Plausible Analytics",
+  "provider_description": "Privacy-friendly website analytics",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Plausible Analytics is a Analytics platform. Privacy-friendly website analytics. This connector enables you to integrate Plausible Analytics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.plausible.traffic_spike",
+  "version": "1",
+  "action": "traffic_spike",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers once when current visitors exceed a threshold, then resets when they drop below it",
+  "tags": [
+    "marketing",
+    "plausible"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Select a site"
+      },
+      "threshold": {
+        "type": "number",
+        "description": "Trigger when visitors exceed this number"
+      }
+    },
+    "required": [
+      "site_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "plausible",
+    "action": "traffic_spike",
+    "input_map": {
+      "site_id": "site_id",
+      "threshold": "threshold"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

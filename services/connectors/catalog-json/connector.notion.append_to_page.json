@@ -1,0 +1,136 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.append_to_page",
+  "version": "1",
+  "action": "append_to_page",
+  "type": "action",
+  "category": "connector",
+  "description": "Appends content to the end of a page.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page_id": {
+        "description": "Choose the Notion page you want to work with. This list shows your 100 most recently edited pages for easy selection."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content you want to append. You can use markdown formatting."
+      }
+    },
+    "required": [
+      "page_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "description": "Block Type"
+            },
+            "id": {
+              "description": "Block ID"
+            },
+            "has_children": {
+              "type": "boolean",
+              "description": "Has Children"
+            },
+            "created_time": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "last_edited_time": {
+              "type": "string",
+              "description": "Last Edited Time"
+            },
+            "page_id": {
+              "description": "Parent Page ID"
+            },
+            "archived": {
+              "type": "boolean",
+              "description": "Archived"
+            }
+          }
+        },
+        "description": "Appended Blocks"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "next_cursor": {
+        "description": "Next Cursor"
+      },
+      "request_id": {
+        "description": "Request ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "append_to_page",
+    "input_map": {
+      "page_id": "pageId",
+      "content": "content"
+    },
+    "output_map": {
+      "results": "results",
+      "has_more": "has_more",
+      "next_cursor": "next_cursor",
+      "request_id": "request_id"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

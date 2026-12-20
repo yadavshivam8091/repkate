@@ -1,0 +1,129 @@
+{
+  "provider": "podio",
+  "display_name": "Podio",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://podio.com/oauth/authorize",
+        "token_url": "https://podio.com/oauth/token",
+        "scopes": [
+          "global:read",
+          "global:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Podio is a Project Management platform. This connector enables you to integrate Podio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.podio.find_item",
+  "version": "1",
+  "action": "find_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a single item by ID or field value.",
+  "tags": [
+    "podio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_type": {
+        "description": "How to find the item"
+      },
+      "item_id": {
+        "type": "number",
+        "description": "The specific item ID to retrieve"
+      },
+      "selected_item": {
+        "description": "Select a Podio item"
+      },
+      "mark_as_viewed": {
+        "type": "boolean",
+        "description": "Mark any new notifications on this item as viewed"
+      },
+      "org_id": {
+        "description": "Select a Podio organization"
+      },
+      "space_id": {
+        "description": "Select a Podio workspace"
+      },
+      "app_id": {
+        "description": "Select a Podio app"
+      },
+      "filters": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Filter criteria as JSON object. Use field external_id as keys."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results to return (1-500, default: 20)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of results to skip for pagination (default: 0)"
+      },
+      "sort_by": {
+        "type": "string",
+        "description": "Field to sort results by (e.g., \"created_on\", \"last_edit_on\")"
+      },
+      "sort_desc": {
+        "type": "boolean",
+        "description": "Sort results in descending order"
+      }
+    },
+    "required": [
+      "search_type",
+      "selected_item",
+      "org_id",
+      "space_id",
+      "app_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "podio",
+    "action": "find_item",
+    "input_map": {
+      "search_type": "searchType",
+      "item_id": "itemId",
+      "selected_item": "selectedItem",
+      "mark_as_viewed": "markAsViewed",
+      "org_id": "orgId",
+      "space_id": "spaceId",
+      "app_id": "appId",
+      "filters": "filters",
+      "limit": "limit",
+      "offset": "offset",
+      "sort_by": "sortBy",
+      "sort_desc": "sortDesc"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

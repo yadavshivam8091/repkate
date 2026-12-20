@@ -1,0 +1,102 @@
+{
+  "provider": "attio",
+  "display_name": "Attio",
+  "provider_description": "Modern, collaborative CRM platform built to be fully customizable and real-time.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Attio is a CRM platform. Modern, collaborative CRM platform built to be fully customizable and real-time. This connector enables you to integrate Attio into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.attio.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new task in Attio, optionally linked to a record and assigned to a member.",
+  "tags": [
+    "sales_and_crm",
+    "attio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content of the task."
+      },
+      "deadline_at": {
+        "type": "string",
+        "description": "Deadline"
+      },
+      "is_completed": {
+        "type": "boolean",
+        "description": "Mark as Completed"
+      },
+      "linked_object": {
+        "description": "The object type of the record to link this task to."
+      },
+      "linked_record_id": {
+        "description": "The record to link this task to."
+      },
+      "assignee_email": {
+        "type": "string",
+        "description": "Email address of the workspace member to assign this task to."
+      }
+    },
+    "required": [
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "attio",
+    "action": "create_task",
+    "input_map": {
+      "content": "content",
+      "deadline_at": "deadline_at",
+      "is_completed": "is_completed",
+      "linked_object": "linked_object",
+      "linked_record_id": "linked_record_id",
+      "assignee_email": "assignee_email"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

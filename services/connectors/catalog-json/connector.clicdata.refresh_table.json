@@ -1,0 +1,136 @@
+{
+  "provider": "clicdata",
+  "display_name": "Clicdata",
+  "provider_description": "ClicData enables True Performance with an end-to-end data analytics platform: connect, transform, automate, visualize and share data from 300+ sources.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.clicdata.com/oauth20/authorize",
+        "token_url": "https://api.clicdata.com/oauth20/token",
+        "scopes": [
+          "account_read",
+          "data_read",
+          "data_write",
+          "table_read",
+          "table_write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_password",
+          "label": "User Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "user_password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Clicdata is a Analytics platform. ClicData enables True Performance with an end-to-end data analytics platform: connect, transform, automate, visualize and share data from 300+ sources. This connector enables you to integrate Clicdata into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.clicdata.refresh_table",
+  "version": "1",
+  "action": "refresh_table",
+  "type": "action",
+  "category": "connector",
+  "description": "Refresh the selected table depending on the refresh mode",
+  "tags": [
+    "business_intelligence",
+    "clicdata"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table_id": {
+        "description": "Select the table to insert data into"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "reload",
+          "rebuild",
+          "update",
+          "append",
+          "updateappend"
+        ],
+        "description": "Select the refresh mode for the table"
+      },
+      "api_version": {
+        "type": "string",
+        "description": "Defaults to 2022.01"
+      }
+    },
+    "required": [
+      "table_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clicdata",
+    "action": "refresh_table",
+    "input_map": {
+      "table_id": "table_id",
+      "mode": "mode",
+      "api_version": "apiVersion"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

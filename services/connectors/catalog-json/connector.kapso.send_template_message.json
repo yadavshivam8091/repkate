@@ -1,0 +1,227 @@
+{
+  "provider": "kapso",
+  "display_name": "Kapso",
+  "provider_description": "Send and receive WhatsApp messages, media, templates, and more using the Kapso WhatsApp API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Kapso is a Communication platform. Send and receive WhatsApp messages, media, templates, and more using the Kapso WhatsApp API. This connector enables you to integrate Kapso into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.kapso.send_template_message",
+  "version": "1",
+  "action": "send_template_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a pre-approved WhatsApp template message.",
+  "tags": [
+    "communication",
+    "kapso"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "business_account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your WhatsApp Business Account (WABA) ID. Find it in your [Kapso dashboard](https://app.kapso.ai)."
+      },
+      "phone_number_id": {
+        "description": "Select the WhatsApp phone number to send from."
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The recipient's phone number in international format (e.g. 15551234567)."
+      },
+      "template": {
+        "description": "Select a message template to send."
+      },
+      "header_type": {
+        "type": "string",
+        "enum": [
+          "none",
+          "text",
+          "image",
+          "video",
+          "document",
+          "location"
+        ],
+        "description": "The type of header your template uses. Leave as None if no header."
+      },
+      "header_text_parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "parameterName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name of the header parameter (e.g. sale_name)."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value to substitute for this parameter."
+            }
+          },
+          "required": [
+            "parameterName",
+            "text"
+          ]
+        },
+        "description": "Text header parameters (only if header type is Text)."
+      },
+      "header_media_url": {
+        "type": "string",
+        "description": "Public URL of the media file for image, video, or document headers."
+      },
+      "header_media_filename": {
+        "type": "string",
+        "description": "Filename for document headers (e.g. invoice.pdf)."
+      },
+      "header_location_latitude": {
+        "type": "number",
+        "description": "Latitude for location headers."
+      },
+      "header_location_longitude": {
+        "type": "number",
+        "description": "Longitude for location headers."
+      },
+      "header_location_name": {
+        "type": "string",
+        "description": "Name of the location (e.g. Delivery Location)."
+      },
+      "header_location_address": {
+        "type": "string",
+        "description": "Address of the location."
+      },
+      "body_parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "parameterName": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The name of the template parameter (e.g. customer_name)."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value to substitute for this parameter."
+            }
+          },
+          "required": [
+            "parameterName",
+            "text"
+          ]
+        },
+        "description": "Template body parameters. Each entry needs a parameter name and value."
+      },
+      "button_parameters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "subType": {
+              "type": "string",
+              "enum": [
+                "quick_reply",
+                "url",
+                "otp",
+                "flow"
+              ],
+              "description": "The type of button."
+            },
+            "index": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Zero-based index of the button (e.g. 0, 1, 2)."
+            },
+            "value": {
+              "type": "string",
+              "description": "For quick_reply: the payload string. For url: the dynamic URL suffix. For otp: the OTP code. Leave empty for flow buttons."
+            },
+            "flowToken": {
+              "type": "string",
+              "description": "Token for flow buttons (e.g. a session identifier)."
+            },
+            "flowActionData": {
+              "description": "JSON object with data to pass to the flow (e.g. {\"customer_id\": \"123\"})."
+            }
+          },
+          "required": [
+            "subType",
+            "index"
+          ]
+        },
+        "description": "Template button parameters. Each entry maps to a button by index."
+      }
+    },
+    "required": [
+      "business_account_id",
+      "phone_number_id",
+      "to",
+      "template"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kapso",
+    "action": "send_template_message",
+    "input_map": {
+      "business_account_id": "businessAccountId",
+      "phone_number_id": "phoneNumberId",
+      "to": "to",
+      "template": "template",
+      "header_type": "headerType",
+      "header_text_parameters": "headerTextParameters",
+      "header_media_url": "headerMediaUrl",
+      "header_media_filename": "headerMediaFilename",
+      "header_location_latitude": "headerLocationLatitude",
+      "header_location_longitude": "headerLocationLongitude",
+      "header_location_name": "headerLocationName",
+      "header_location_address": "headerLocationAddress",
+      "body_parameters": "bodyParameters",
+      "button_parameters": "buttonParameters"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "plausible",
+  "display_name": "Plausible Analytics",
+  "provider_description": "Privacy-friendly website analytics",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Plausible Analytics is a Analytics platform. Privacy-friendly website analytics. This connector enables you to integrate Plausible Analytics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.plausible.create_site",
+  "version": "1",
+  "action": "create_site",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new site in your Plausible account",
+  "tags": [
+    "marketing",
+    "plausible"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Domain of the site (must be globally unique)"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "Timezone name according to IANA database (e.g., Europe/London). Defaults to Etc/UTC"
+      },
+      "team_id": {
+        "description": "Select a team"
+      },
+      "track_404_pages": {
+        "type": "boolean",
+        "description": "Enable tracking of 404 error pages"
+      },
+      "hash_based_routing": {
+        "type": "boolean",
+        "description": "Enable hash-based routing for single-page applications"
+      },
+      "outbound_links": {
+        "type": "boolean",
+        "description": "Track clicks on outbound links"
+      },
+      "file_downloads": {
+        "type": "boolean",
+        "description": "Track file downloads"
+      },
+      "form_submissions": {
+        "type": "boolean",
+        "description": "Track form submissions"
+      }
+    },
+    "required": [
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "plausible",
+    "action": "create_site",
+    "input_map": {
+      "domain": "domain",
+      "timezone": "timezone",
+      "team_id": "team_id",
+      "track_404_pages": "track_404_pages",
+      "hash_based_routing": "hash_based_routing",
+      "outbound_links": "outbound_links",
+      "file_downloads": "file_downloads",
+      "form_submissions": "form_submissions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

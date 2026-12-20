@@ -1,0 +1,88 @@
+{
+  "provider": "phone_validator",
+  "display_name": "Phone Validator",
+  "provider_description": "Validate phone numbers and retrieve line type, carrier, and location information",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Phone Validator is a Communication platform. Validate phone numbers and retrieve line type, carrier, and location information. This connector enables you to integrate Phone Validator into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.phone_validator.validate_phone",
+  "version": "1",
+  "action": "validate_phone",
+  "type": "action",
+  "category": "connector",
+  "description": "Validate a phone number and retrieve line type, carrier, and location information",
+  "tags": [
+    "communication",
+    "phone_validator"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number to validate (e.g., 7029270000, 1-702-927-0000)"
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "fake"
+        ],
+        "description": "Type of phone lookup to perform"
+      }
+    },
+    "required": [
+      "phone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "phone_validator",
+    "action": "validatePhone",
+    "input_map": {
+      "phone_number": "phoneNumber",
+      "search_type": "searchType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

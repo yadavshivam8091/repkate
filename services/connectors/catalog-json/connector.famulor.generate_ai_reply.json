@@ -1,0 +1,96 @@
+{
+  "provider": "famulor",
+  "display_name": "Famulor AI - Voice Agent",
+  "provider_description": "AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Famulor AI - Voice Agent is a SMS & Telephony platform. AI-powered calling and SMS platform. Automate outbound campaigns, manage leads, and get real-time call analytics. This connector enables you to integrate Famulor AI - Voice Agent into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.famulor.generate_ai_reply",
+  "version": "1",
+  "action": "generate_ai_reply",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an AI reply from an assistant for a given customer.",
+  "tags": [
+    "sales_and_crm",
+    "famulor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "assistant_id": {
+        "description": "Select the assistant to generate a response with"
+      },
+      "customer_identifier": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique identifier for the customer (e.g., phone number, email, CRM contact ID). Maximum length: 255 characters."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The customer's message to respond to"
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional context variables to pass to the assistant"
+      }
+    },
+    "required": [
+      "assistant_id",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "famulor",
+    "action": "generateAiReply",
+    "input_map": {
+      "assistant_id": "assistant_id",
+      "customer_identifier": "customer_identifier",
+      "message": "message",
+      "variables": "variables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

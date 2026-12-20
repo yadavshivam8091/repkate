@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_order_intake_from_messages",
+  "version": "1.1.0",
+  "name": "WhatsApp Order Intake into Tally",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number that takes orders",
+      "description": "The business number your buyers send their orders to."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "by_whatsapp",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_items",
+      "capabilityRef": "connector.tally.list_stock_items",
+      "name": "Tally · Read your own item names",
+      "purpose": "The names your books actually use, so a line can be matched to a real item instead of a guess.",
+      "input": {},
+      "next": "s_read",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.document.parse_form",
+      "name": "Read the order lines out of the message",
+      "purpose": "Orders arrive as loose text or a photo of a handwritten indent, and somebody in your office retypes them today.",
+      "input": {
+        "submission": {
+          "body": "{{$.steps.by_whatsapp.output.message}}",
+          "from": "{{$.steps.by_whatsapp.output.sender_name}}",
+          "phone": "{{$.steps.by_whatsapp.output.sender_phone}}",
+          "attachment": "{{$.steps.by_whatsapp.output.media_url}}"
+        },
+        "target_schema": {
+          "type": "array",
+          "item": {
+            "sku_or_description": "string",
+            "quantity": "number",
+            "unit": "string",
+            "notes": "string"
+          }
+        }
+      },
+      "next": "s_draft",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_draft",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Match the lines to your items and draft the order",
+      "purpose": "Only lines that match an item you actually stock go on the order; anything unclear is named and deliberately left off rather than guessed onto it.",
+      "input": {
+        "expression": "(\n  $rowsOf := function($r) { $type($r) = 'array' ? $r : ($exists($r.items) ? $r.items : $r.data) };\n  $stock := $append([], $map($rowsOf(items), function($i) {\n    { \"name\": $string($exists($i.name) ? $i.name : $i.item_name) }\n  }));\n  $lines := $type(parsed) = 'array' ? parsed : [parsed];\n  $find := function($l) {(\n    $said := $lowercase($string($exists($l.sku_or_description) ? $l.sku_or_description : \"\"));\n    $said = \"\" ? undefined : $stock[$contains($lowercase(name), $said) or $contains($said, $lowercase(name))][0]\n  )};\n  $matched := $append([], $map($lines, function($l) {(\n    $hit := $find($l);\n    $exists($hit) ? { \"name\": $hit.name, \"qty\": $exists($l.quantity) ? $l.quantity : 1, \"rate\": 0 } : undefined\n  )}));\n  $unmatched := $append([], $map($lines, function($l) {(\n    $exists($find($l)) ? undefined : $string($l.sku_or_description)\n  )}));\n  $count($matched) = 0 ? $append([], []) : $append([], [{\n    \"party\": $string(buyer),\n    \"date\": $fromMillis($millis(), '[Y0001]-[M01]-[D01]'),\n    \"reference\": \"WhatsApp order\",\n    \"items\": $matched,\n    \"narration\": \"Raised from a WhatsApp message. Rates to be confirmed.\" & ($count($unmatched) = 0 ? \"\" : \" Left off, no matching item: \" & $join($unmatched, \", \") & \".\")\n  }])\n)",
+        "data": {
+          "items": "{{$.steps.s_items.output.result}}",
+          "parsed": "{{$.steps.s_read.output.parsed}}",
+          "buyer": "{{$.steps.by_whatsapp.output.sender_name}}"
+        }
+      },
+      "next": "s_confirm",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_confirm",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to confirm the order before it goes in the books",
+      "purpose": "Rates are almost never in the message, so a person sees exactly what was read off it before it becomes a commitment.",
+      "input": {
+        "title": "Raise this order in Tally?",
+        "detail": "This is what was read out of {{$.steps.by_whatsapp.output.sender_name}}'s message on WhatsApp:\n\n{{$.steps.by_whatsapp.output.message}}\n\nThe matched lines are below, with rates left at zero for you to fill in Tally. Any line that did not match an item you stock is named in the narration and is NOT on the order. Approve and the sales order is raised; reject and nothing is written.",
+        "context": {
+          "order": "{{$.steps.s_draft.output.result}}",
+          "buyer_number": "{{$.steps.by_whatsapp.output.sender_phone}}"
+        }
+      },
+      "next": "s_raise",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_raise",
+      "capabilityRef": "connector.tally.create_sales_vouchers",
+      "name": "Tally · Raise the confirmed sales order",
+      "purpose": "This is the difference between reading an order and having one — the books carry it the same minute the message arrived.",
+      "input": {
+        "invoices": "{{$.steps.s_draft.output.result}}",
+        "stop_on_error": true
+      },
+      "when": {
+        "ref": "steps.s_confirm.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "order": "{{$.steps.s_draft.output.result}}",
+    "lines_not_read": "{{$.steps.s_read.output.errors}}"
+  }
+}

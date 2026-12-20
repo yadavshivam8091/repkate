@@ -1,0 +1,83 @@
+{
+  "provider": "greenhouse",
+  "display_name": "Greenhouse",
+  "provider_description": "Recruiting and onboarding software",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.greenhouse.io/authorize",
+        "token_url": "https://auth.greenhouse.io/token",
+        "scopes": [
+          "harvest:candidates:list",
+          "harvest:candidates:create",
+          "harvest:candidates:update",
+          "harvest:applications:list",
+          "harvest:jobs:list",
+          "harvest:job_posts:list",
+          "harvest:interviews:list",
+          "harvest:scorecards:list",
+          "harvest:notes:create"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Greenhouse is a HR & Recruiting platform. Recruiting and onboarding software. This connector enables you to integrate Greenhouse into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.greenhouse.find_candidate",
+  "version": "1",
+  "action": "find_candidate",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for a candidate in Greenhouse by email address. Returns the first match.",
+  "tags": [
+    "human_resources",
+    "greenhouse"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address to search for. Returns the first candidate whose profile contains this address."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "greenhouse",
+    "action": "find_candidate",
+    "input_map": {
+      "email": "email"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

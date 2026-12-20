@@ -1,0 +1,103 @@
+{
+  "provider": "systeme_io",
+  "display_name": "Systeme.io",
+  "provider_description": "Systeme.io is a CRM platform that allows you to manage your contacts, sales, and marketing campaigns.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Systeme.io is a Marketing platform. Systeme.io is a CRM platform that allows you to manage your contacts, sales, and marketing campaigns. This connector enables you to integrate Systeme.io into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.systeme_io.update_contact",
+  "version": "1",
+  "action": "update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Update fields (name, phone, custom fields) of an existing contact using fields from your Systeme.io account",
+  "tags": [
+    "marketing",
+    "systeme_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_id": {
+        "description": "Select a contact by ID"
+      },
+      "dynamic_contact_fields": {
+        "description": "Select which contact fields to update"
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "fieldSlug": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The unique identifier for this field (e.g., custom_field_1, my_field)"
+            },
+            "fieldValue": {
+              "type": "string",
+              "description": "The value for this field (leave empty to clear the field)"
+            }
+          },
+          "required": [
+            "fieldSlug"
+          ]
+        },
+        "description": "Add or update custom fields with manual slug entry (use empty value to clear field)"
+      }
+    },
+    "required": [
+      "contact_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "systeme_io",
+    "action": "updateContact",
+    "input_map": {
+      "contact_id": "contactId",
+      "dynamic_contact_fields": "dynamicContactFields",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

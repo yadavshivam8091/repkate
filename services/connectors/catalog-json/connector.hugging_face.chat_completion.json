@@ -1,0 +1,175 @@
+{
+  "provider": "hugging_face",
+  "display_name": "Hugging Face",
+  "provider_description": "Run inference on 100,000+ open ML models for NLP, vision, and audio tasks",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hugging Face is a AI / ML platform. Run inference on 100,000+ open ML models for NLP, vision, and audio tasks. This connector enables you to integrate Hugging Face into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hugging_face.chat_completion",
+  "version": "1",
+  "action": "chat_completion",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate assistant replies using chat-style LLMs - perfect for FAQ bots, support agents, and content generation",
+  "tags": [
+    "artificial_intelligence",
+    "hugging_face"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "use_case": {
+        "type": "string",
+        "enum": [
+          "faq",
+          "content",
+          "chat",
+          "search"
+        ],
+        "description": "What type of chat assistant are you building?"
+      },
+      "model": {
+        "description": "Select the best model for your use case"
+      },
+      "conversation_mode": {
+        "type": "string",
+        "enum": [
+          "single",
+          "multi",
+          "template"
+        ],
+        "description": "How do you want to build the conversation?"
+      },
+      "user_message": {
+        "type": "string",
+        "description": "The user message or question to respond to"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "Instructions for how the assistant should behave"
+      },
+      "conversation_history": {
+        "type": "array",
+        "items": {},
+        "description": "Previous messages in the conversation (for multi-turn chat)"
+      },
+      "template": {
+        "type": "string",
+        "enum": [
+          "support",
+          "faq",
+          "writer",
+          "email",
+          "ecommerce"
+        ],
+        "description": "Pre-built templates for common business scenarios"
+      },
+      "response_length": {
+        "type": "string",
+        "enum": [
+          "brief",
+          "normal",
+          "detailed",
+          "custom"
+        ],
+        "description": "How long should the response be?"
+      },
+      "custom_max_tokens": {
+        "type": "number",
+        "description": "Maximum number of tokens to generate"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "How creative should responses be? (0.1 = focused, 1.0 = creative)"
+      },
+      "top_p": {
+        "type": "number",
+        "description": "Controls response diversity (0.1 = focused, 1.0 = varied)"
+      },
+      "stop_sequences": {
+        "type": "array",
+        "items": {},
+        "description": "Text sequences that will stop generation"
+      },
+      "frequency_penalty": {
+        "type": "number",
+        "description": "Reduce repetitive responses (-2.0 to 2.0)"
+      },
+      "presence_penalty": {
+        "type": "number",
+        "description": "Encourage diverse topics (-2.0 to 2.0)"
+      },
+      "use_cache": {
+        "type": "boolean",
+        "description": "Use cached responses for identical requests"
+      },
+      "wait_for_model": {
+        "type": "boolean",
+        "description": "Wait for model to load if not immediately available"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hugging_face",
+    "action": "chat_completion",
+    "input_map": {
+      "use_case": "useCase",
+      "model": "model",
+      "conversation_mode": "conversationMode",
+      "user_message": "userMessage",
+      "system_prompt": "systemPrompt",
+      "conversation_history": "conversationHistory",
+      "template": "template",
+      "response_length": "responseLength",
+      "custom_max_tokens": "customMaxTokens",
+      "temperature": "temperature",
+      "top_p": "topP",
+      "stop_sequences": "stopSequences",
+      "frequency_penalty": "frequencyPenalty",
+      "presence_penalty": "presencePenalty",
+      "use_cache": "useCache",
+      "wait_for_model": "waitForModel"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

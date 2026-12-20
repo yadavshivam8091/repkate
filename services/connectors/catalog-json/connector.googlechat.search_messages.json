@@ -1,0 +1,89 @@
+{
+  "provider": "googlechat",
+  "display_name": "Google Chat",
+  "provider_description": "Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.messages",
+          "https://www.googleapis.com/auth/chat.spaces",
+          "https://www.googleapis.com/auth/chat.memberships",
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/directory.readonly"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Google Chat is a Communication platform. Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more. This connector enables you to integrate Google Chat into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.googlechat.search_messages",
+  "version": "1",
+  "action": "search_messages",
+  "type": "action",
+  "category": "connector",
+  "description": "Search within Chat for messages matching keywords or filters.",
+  "tags": [
+    "communication",
+    "googlechat"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Select a Space"
+      },
+      "keyword": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search for messages containing this text"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of messages to return"
+      }
+    },
+    "required": [
+      "space_id",
+      "keyword"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "googlechat",
+    "action": "searchMessages",
+    "input_map": {
+      "space_id": "spaceId",
+      "keyword": "keyword",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

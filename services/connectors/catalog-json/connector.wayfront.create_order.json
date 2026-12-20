@@ -1,0 +1,147 @@
+{
+  "provider": "wayfront",
+  "display_name": "Wayfront",
+  "provider_description": "Unify your process, automate steps, and help clients find what they need.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "workspace_url",
+          "label": "Workspace URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Wayfront is a Developer Tools platform. Unify your process, automate steps, and help clients find what they need. This connector enables you to integrate Wayfront into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.wayfront.create_order",
+  "version": "1",
+  "action": "create_order",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new order for a client in Wayfront.",
+  "tags": [
+    "wayfront"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "description": "Select a client from your Wayfront workspace."
+      },
+      "service": {
+        "type": "string",
+        "description": "The name of the service or title for this order (e.g. \"Instagram Followers\"). Required if no Service ID is provided."
+      },
+      "service_id": {
+        "type": "number",
+        "description": "ID of an existing service in Wayfront to attach to this order. Required if no Service / Order Title is provided."
+      },
+      "note": {
+        "type": "string",
+        "description": "An internal note to attach to the order."
+      },
+      "status": {
+        "type": "number",
+        "description": "Numeric ID of the order status. Find status IDs in your Wayfront workspace settings."
+      },
+      "number": {
+        "type": "string",
+        "description": "Custom order reference number (e.g. B1C2D3E4F5). Leave empty to auto-generate."
+      },
+      "date_due": {
+        "type": "string",
+        "description": "Due date for the order. Format: 2021-09-01T00:00:00+00:00 (ISO 8601)."
+      },
+      "date_started": {
+        "type": "string",
+        "description": "Date the order was started. Format: 2021-09-01T00:00:00+00:00 (ISO 8601)."
+      },
+      "date_completed": {
+        "type": "string",
+        "description": "Date the order was completed. Format: 2021-09-01T00:00:00+00:00 (ISO 8601)."
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Override the creation date. Format: 2021-09-01T00:00:00+00:00. Leave empty to use now."
+      },
+      "employees": {
+        "type": "string",
+        "description": "Comma-separated IDs of employees to assign to this order (e.g. 1,2,3)."
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma-separated list of tags to apply to the order (e.g. vip,rush)."
+      },
+      "linked_orders": {
+        "type": "string",
+        "description": "Comma-separated order numbers to link to this order (e.g. B1C2D3,E4F5G6)."
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Comma-separated metadata values to attach to the order."
+      }
+    },
+    "required": [
+      "user_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wayfront",
+    "action": "create_order",
+    "input_map": {
+      "user_id": "user_id",
+      "service": "service",
+      "service_id": "service_id",
+      "note": "note",
+      "status": "status",
+      "number": "number",
+      "date_due": "date_due",
+      "date_started": "date_started",
+      "date_completed": "date_completed",
+      "created_at": "created_at",
+      "employees": "employees",
+      "tags": "tags",
+      "linked_orders": "linked_orders",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

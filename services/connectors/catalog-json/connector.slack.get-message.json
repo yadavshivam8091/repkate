@@ -1,0 +1,207 @@
+{
+  "provider": "slack",
+  "display_name": "Slack",
+  "provider_description": "Channel-based messaging platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://slack.com/oauth/v2/authorize?user_scope=search:read,users.profile:write,reactions:read,reactions:write,im:history,stars:read,channels:write,groups:write,im:write,mpim:write,channels:write.invites,groups:write.invites,channels:history,groups:history,chat:write,users:read,usergroups:write",
+        "token_url": "https://slack.com/api/oauth.v2.access",
+        "scopes": [
+          "channels:read",
+          "channels:manage",
+          "channels:history",
+          "chat:write",
+          "groups:read",
+          "groups:write",
+          "groups:history",
+          "reactions:read",
+          "mpim:read",
+          "mpim:write",
+          "mpim:history",
+          "im:write",
+          "im:read",
+          "im:history",
+          "users:read",
+          "files:write",
+          "files:read",
+          "users:read.email",
+          "reactions:write",
+          "usergroups:read",
+          "usergroups:write",
+          "chat:write.customize",
+          "links:read",
+          "links:write",
+          "emoji:read",
+          "users.profile:read",
+          "channels:write.invites",
+          "groups:write.invites",
+          "channels:join",
+          "conversations.connect:write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "user_token",
+          "label": "User Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Slack is a Communication platform. Channel-based messaging platform. This connector enables you to integrate Slack into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.slack.get-message",
+  "version": "1",
+  "action": "get-message",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a specific message from a channel history using the message's timestamp.",
+  "tags": [
+    "communication",
+    "slack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "description": "You can get the Channel ID by right-clicking on the channel and selecting 'View Channel Details.'"
+      },
+      "ts": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Please provide the timestamp of the message you wish to retrieve, such as `1710304378.475129`. Alternatively, you can easily obtain the message link by clicking on the three dots next to the message and selecting the `Copy link` option."
+      }
+    },
+    "required": [
+      "channel",
+      "ts"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "ts": {
+              "description": "Timestamp"
+            },
+            "user": {
+              "description": "User ID"
+            },
+            "text": {
+              "description": "Text"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "subtype": {
+              "description": "Subtype"
+            },
+            "bot_id": {
+              "description": "Bot ID"
+            },
+            "team": {
+              "description": "Team ID"
+            },
+            "thread_ts": {
+              "description": "Thread Timestamp"
+            },
+            "reply_count": {
+              "type": "number",
+              "description": "Reply Count"
+            },
+            "reply_users_count": {
+              "type": "number",
+              "description": "Reply Users Count"
+            },
+            "latest_reply": {
+              "description": "Latest Reply Timestamp"
+            },
+            "is_locked": {
+              "type": "boolean",
+              "description": "Is Locked"
+            },
+            "edited": {
+              "type": "object",
+              "properties": {
+                "user": {
+                  "description": "Edited By User ID"
+                },
+                "ts": {
+                  "description": "Edited At (Timestamp)"
+                }
+              },
+              "description": "Edited"
+            },
+            "reactions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "Emoji Name"
+                  },
+                  "count": {
+                    "type": "number",
+                    "description": "Count"
+                  }
+                }
+              },
+              "description": "Reactions"
+            }
+          }
+        },
+        "description": "Messages"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slack",
+    "action": "get-message",
+    "input_map": {
+      "channel": "channel",
+      "ts": "ts"
+    },
+    "output_map": {
+      "messages": "messages",
+      "has_more": "has_more"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

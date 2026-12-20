@@ -1,0 +1,169 @@
+{
+  "provider": "mollie",
+  "display_name": "Mollie",
+  "provider_description": "Automate Mollie payments, orders, refunds, customers, and invoices. Triggers on payment events and statuses.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Mollie is a Payments platform. Automate Mollie payments, orders, refunds, customers, and invoices. Triggers on payment events and statuses. This connector enables you to integrate Mollie into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.mollie.create_payment_refund",
+  "version": "1",
+  "action": "create_payment_refund",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates refund for payment",
+  "tags": [
+    "payment_processing",
+    "mollie"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payment_id": {
+        "description": "Select the payment to refund"
+      },
+      "description": {
+        "type": "string",
+        "description": "The description of the refund (max 255 characters)"
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A three-character ISO 4217 currency code (e.g. EUR, USD)"
+      },
+      "amount": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The amount to refund (e.g. \"10.00\")"
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Additional data to save alongside the refund (JSON string)"
+      },
+      "include_external_reference": {
+        "type": "boolean",
+        "description": "Whether to include external reference details"
+      },
+      "external_reference_type": {
+        "type": "string",
+        "enum": [
+          "acquirer-reference"
+        ],
+        "description": "Type of external reference"
+      },
+      "external_reference_id": {
+        "type": "string",
+        "description": "Unique reference from the payment provider"
+      },
+      "reverse_routing": {
+        "type": "boolean",
+        "description": "Pull back funds routed to connected merchants (full refund only)"
+      },
+      "include_routing_reversals": {
+        "type": "boolean",
+        "description": "Specify detailed routing reversals for partial refunds"
+      },
+      "routing_reversals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amountCurrency": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Currency for the reversal amount"
+            },
+            "amountValue": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The amount to pull back"
+            },
+            "sourceType": {
+              "type": "string",
+              "enum": [
+                "organization"
+              ],
+              "description": "Type of source to pull funds from"
+            },
+            "organizationId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ID of the connected organization to pull funds from"
+            }
+          },
+          "required": [
+            "amountValue",
+            "organizationId"
+          ]
+        },
+        "description": "Detailed routing reversals for connected merchants"
+      },
+      "testmode": {
+        "type": "boolean",
+        "description": "Whether to create the refund in test mode"
+      }
+    },
+    "required": [
+      "payment_id",
+      "amount"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mollie",
+    "action": "create_payment_refund",
+    "input_map": {
+      "payment_id": "paymentId",
+      "description": "description",
+      "currency": "currency",
+      "amount": "amount",
+      "metadata": "metadata",
+      "include_external_reference": "includeExternalReference",
+      "external_reference_type": "externalReferenceType",
+      "external_reference_id": "externalReferenceId",
+      "reverse_routing": "reverseRouting",
+      "include_routing_reversals": "includeRoutingReversals",
+      "routing_reversals": "routingReversals",
+      "testmode": "testmode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

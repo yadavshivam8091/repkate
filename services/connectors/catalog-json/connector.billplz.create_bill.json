@@ -1,0 +1,148 @@
+{
+  "provider": "billplz",
+  "display_name": "Billplz",
+  "provider_description": "Create and manage bills and collections with Billplz API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_secret_key",
+          "label": "API Secret Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Billplz is a Payments platform. Create and manage bills and collections with Billplz API. This connector enables you to integrate Billplz into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.billplz.create_bill",
+  "version": "1",
+  "action": "create_bill",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new bill within a collection",
+  "tags": [
+    "billplz"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "collection_id": {
+        "description": "Select the collection to create the bill in"
+      },
+      "email": {
+        "type": "string",
+        "description": "Recipient email address (required if mobile not provided)"
+      },
+      "mobile": {
+        "type": "string",
+        "description": "Recipient mobile number with country code (required if email not provided)"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the bill recipient"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Amount in Malaysian Ringgit (e.g., 2.00 for RM 2.00)"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bill description that will be displayed on the bill"
+      },
+      "callback_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Webhook URL to receive payment completion notifications"
+      },
+      "due_at": {
+        "type": "string",
+        "description": "Due date in YYYY-MM-DD format (optional, defaults to today)"
+      },
+      "redirect_url": {
+        "type": "string",
+        "description": "URL to redirect customer after payment completion"
+      },
+      "deliver": {
+        "type": "boolean",
+        "description": "Automatically send email and SMS notification to recipient"
+      },
+      "reference_1_label": {
+        "type": "string",
+        "description": "Label for first reference field"
+      },
+      "reference_1": {
+        "type": "string",
+        "description": "Value for first reference field"
+      },
+      "reference_2_label": {
+        "type": "string",
+        "description": "Label for second reference field"
+      },
+      "reference_2": {
+        "type": "string",
+        "description": "Value for second reference field"
+      }
+    },
+    "required": [
+      "collection_id",
+      "name",
+      "amount",
+      "description",
+      "callback_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "billplz",
+    "action": "create_bill",
+    "input_map": {
+      "collection_id": "collection_id",
+      "email": "email",
+      "mobile": "mobile",
+      "name": "name",
+      "amount": "amount",
+      "description": "description",
+      "callback_url": "callback_url",
+      "due_at": "due_at",
+      "redirect_url": "redirect_url",
+      "deliver": "deliver",
+      "reference_1_label": "reference_1_label",
+      "reference_1": "reference_1",
+      "reference_2_label": "reference_2_label",
+      "reference_2": "reference_2"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

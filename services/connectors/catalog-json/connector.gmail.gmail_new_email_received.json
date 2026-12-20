@@ -1,0 +1,216 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.gmail_new_email_received",
+  "version": "1",
+  "action": "gmail_new_email_received",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when new mail is found in your Gmail inbox",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "description": "The email subject"
+      },
+      "from": {
+        "type": "string",
+        "description": "Optional filteration, leave empty to filter based on the email sender"
+      },
+      "to": {
+        "type": "string",
+        "description": "Optional filteration, leave empty to filter based on the email recipient"
+      },
+      "label": {
+        "description": "Optional filteration, leave unselected to filter based on the email label"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "social",
+          "promotions",
+          "updates",
+          "forums",
+          "reservations",
+          "purchases"
+        ],
+        "description": "Optional filteration, leave unselected to filter based on the email category"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "description": "Subject"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "from_address": {
+        "description": "From"
+      },
+      "to_address": {
+        "description": "To"
+      },
+      "text": {
+        "description": "Body (Text)"
+      },
+      "html": {
+        "description": "Body (HTML)"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "from": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Email"
+            },
+            "name": {
+              "description": "Name"
+            }
+          }
+        },
+        "description": "From Addresses"
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Email"
+            },
+            "name": {
+              "description": "Name"
+            }
+          }
+        },
+        "description": "To Addresses"
+      },
+      "attachments": {
+        "description": "Attachments"
+      },
+      "thread_id": {
+        "description": "Thread ID"
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Message ID"
+            },
+            "threadId": {
+              "description": "Thread ID"
+            },
+            "snippet": {
+              "description": "Snippet"
+            },
+            "labelIds": {
+              "description": "Labels"
+            },
+            "sizeEstimate": {
+              "description": "Size Estimate"
+            }
+          }
+        },
+        "description": "Thread Messages"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "gmail_new_email_received",
+    "input_map": {
+      "subject": "subject",
+      "from": "from",
+      "to": "to",
+      "label": "label",
+      "category": "category"
+    },
+    "output_map": {
+      "subject": "subject",
+      "date": "date",
+      "from_address": "fromAddress",
+      "to_address": "toAddress",
+      "text": "text",
+      "html": "html",
+      "message_id": "messageId",
+      "from": "from",
+      "to": "to",
+      "attachments": "attachments",
+      "thread_id": "threadId",
+      "messages": "messages"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

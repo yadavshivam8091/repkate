@@ -1,0 +1,157 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_search_events_all_calendars",
+  "version": "1",
+  "action": "google_calendar_search_events_all_calendars",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches every calendar the account can access for events matching a keyword within a required time window.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Free-text query matched against event fields (summary, description, location, attendee names/emails) using Google's native search. Example: \"budget review\"."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Lower bound (inclusive) for an event's end time, as an ISO 8601 timestamp (e.g. \"2026-06-01T00:00:00Z\"). Required to bound the cross-calendar scan."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Upper bound (exclusive) for an event's start time, as an ISO 8601 timestamp (e.g. \"2026-06-30T23:59:59Z\"). Required to bound the cross-calendar scan."
+      },
+      "single_events": {
+        "type": "boolean",
+        "description": "When enabled, recurring events are expanded into their individual instances instead of returning the underlying recurring event."
+      }
+    },
+    "required": [
+      "query",
+      "start_date",
+      "end_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "calendarId": {
+              "description": "Calendar ID"
+            },
+            "summary": {
+              "description": "Title"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "id": {
+              "description": "Event ID"
+            },
+            "htmlLink": {
+              "type": "string",
+              "description": "Event Link"
+            },
+            "startDateTime": {
+              "type": "string",
+              "description": "Start"
+            },
+            "endDateTime": {
+              "type": "string",
+              "description": "End"
+            }
+          }
+        },
+        "description": "Events"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "calendars_searched": {
+        "type": "number",
+        "description": "Calendars Searched"
+      },
+      "warning": {
+        "description": "Warning"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_search_events_all_calendars",
+    "input_map": {
+      "query": "query",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "single_events": "single_events"
+    },
+    "output_map": {
+      "events": "events",
+      "count": "count",
+      "calendars_searched": "calendars_searched",
+      "warning": "warning"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

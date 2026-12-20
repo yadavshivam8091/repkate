@@ -1,0 +1,151 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.list_filaments",
+  "version": "1",
+  "action": "list_filaments",
+  "type": "action",
+  "category": "connector",
+  "description": "List filament spools in your SimplyPrint account, with optional filters and sort.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "material_type": {
+        "type": "string",
+        "description": "Substring match against material type, e.g. `PLA`, `PETG`. Leave empty for no filter."
+      },
+      "brand": {
+        "type": "string",
+        "description": "Substring match against brand name. Leave empty for no filter."
+      },
+      "color": {
+        "type": "string",
+        "description": "Substring match against color name, hex, or group. Leave empty for no filter."
+      },
+      "assigned": {
+        "type": "string",
+        "enum": [
+          "any",
+          "true",
+          "false"
+        ],
+        "description": "Whether to include only assigned spools, only unassigned, or both."
+      },
+      "empty": {
+        "type": "string",
+        "enum": [
+          "any",
+          "true",
+          "false"
+        ],
+        "description": "Filter by empty / non-empty status. \"Empty\" means filament left ≤ 0 or marked as emptied."
+      },
+      "printer_id": {
+        "type": "number",
+        "description": "Only return spools currently assigned to this printer (numeric ID)."
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "created",
+          "last_used",
+          "left",
+          "brand",
+          "color"
+        ],
+        "description": "Field to sort the result list by. Leave empty to use backend default ordering."
+      },
+      "sort_dir": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Only applied when \"Sort by\" is set."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Cap on returned spools (1–100). Leave empty for no cap. Backend has no offset-pagination on this endpoint, so this is the only cap available."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "list_filaments",
+    "input_map": {
+      "material_type": "materialType",
+      "brand": "brand",
+      "color": "color",
+      "assigned": "assigned",
+      "empty": "empty",
+      "printer_id": "printerId",
+      "sort_by": "sortBy",
+      "sort_dir": "sortDir",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

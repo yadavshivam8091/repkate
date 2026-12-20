@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_whatsapp_helpdesk",
+  "version": "1.1.0",
+  "name": "WhatsApp Customer Support Auto-Reply & Handover",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number",
+      "description": "The business number customers write to."
+    },
+    {
+      "name": "business_name",
+      "type": "string",
+      "required": true,
+      "label": "What your business is called",
+      "description": "Signed at the bottom of every reply."
+    },
+    {
+      "name": "standard_answers",
+      "type": "string",
+      "required": true,
+      "label": "Your standing answers",
+      "description": "Shop timings, delivery time, return and refund rules, payment options, anything you repeat all day. Written out in your own words. Answers are only given from this."
+    },
+    {
+      "name": "support_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who takes the hard ones",
+      "description": "WhatsApp number of the person who answers what this cannot."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "by_whatsapp",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_draft",
+      "capabilityRef": "agent.support_writer.reply",
+      "name": "Draft an answer to the customer's question",
+      "purpose": "Most of what customers ask is something you have already answered a hundred times, and answering it again is the job nobody has time for.",
+      "input": {
+        "message": "{{$.steps.by_whatsapp.output.message}}",
+        "tone": "Warm, short and plain. The way a shop owner replies, not the way a company writes.",
+        "context": {
+          "business": "{{$.inputs.business_name}}",
+          "standard_answers": "{{$.inputs.standard_answers}}",
+          "customer_name": "{{$.steps.by_whatsapp.output.sender_name}}",
+          "rules": "Answer only from the standing answers above. If the question needs a person — a complaint, a refund, an order that has gone wrong, anything money-related, or anything the standing answers do not cover — do not guess. Say it needs a person and hand it over."
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Can we answer this one ourselves?",
+      "purpose": "The line between a helpful reply and an embarrassing one is knowing which questions to leave alone.",
+      "input": {
+        "left": "{{$.steps.s_draft.output.escalate}}",
+        "operator": "is_false"
+      },
+      "then": "s_reply",
+      "else": "s_handover",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_reply",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the customer the answer",
+      "purpose": "A customer who asks about delivery at nine at night gets an answer at nine at night.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.by_whatsapp.output.sender_phone}}",
+        "text": "{{$.steps.s_draft.output.reply}}\n\nIf that is not what you meant, just write back and one of us will pick it up.\n\n{{$.inputs.business_name}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_handover",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Hand it to your support person",
+      "purpose": "Complaints, refunds and anything about money go to a human, with the question already read and a suggested reply attached.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.support_whatsapp}}",
+        "text": "A customer question needs you.\n\nFrom: {{$.steps.by_whatsapp.output.sender_name}} on {{$.steps.by_whatsapp.output.sender_phone}}\nThey wrote: {{$.steps.by_whatsapp.output.message}}\n\nSuggested reply, if it is any use:\n{{$.steps.s_draft.output.reply}}\n\nNothing has been sent to them. Please reply to them yourself."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "draft_reply": "{{$.steps.s_draft.output.reply}}",
+    "handed_to_a_person": "{{$.steps.s_draft.output.escalate}}",
+    "confidence": "{{$.steps.s_draft.output.confidence}}"
+  }
+}

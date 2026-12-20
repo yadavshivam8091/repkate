@@ -1,0 +1,123 @@
+{
+  "provider": "contextual_ai",
+  "display_name": "Contextual AI",
+  "provider_description": "Integrate with Contextual AI to automate document processing and AI workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Contextual AI is a AI / ML platform. Integrate with Contextual AI to automate document processing and AI workflows. This connector enables you to integrate Contextual AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.contextual_ai.parse_file",
+  "version": "1",
+  "action": "parse_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Parse a document file into structured Markdown and/or JSON format",
+  "tags": [
+    "artificial_intelligence",
+    "contextual_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The document file to parse (PDF, DOC, DOCX, PPT, PPTX)"
+      },
+      "parse_mode": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "standard"
+        ],
+        "description": "Parsing mode - basic for simple text, standard for complex documents"
+      },
+      "page_range": {
+        "type": "string",
+        "description": "Optional page range to parse (e.g., \"0,1,2\" or \"0-2,5,6\")"
+      },
+      "enable_document_hierarchy": {
+        "type": "boolean",
+        "description": "Add table of contents with document structure (beta feature)"
+      },
+      "enable_split_tables": {
+        "type": "boolean",
+        "description": "Split large tables into multiple tables with headers"
+      },
+      "max_split_table_cells": {
+        "type": "number",
+        "description": "Threshold for splitting large tables (only used when split tables is enabled)"
+      },
+      "figure_caption_mode": {
+        "type": "string",
+        "enum": [
+          "concise",
+          "detailed"
+        ],
+        "description": "How thorough figure captions should be"
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contextual_ai",
+    "action": "parse_file",
+    "input_map": {
+      "file": "file",
+      "parse_mode": "parseMode",
+      "page_range": "pageRange",
+      "enable_document_hierarchy": "enableDocumentHierarchy",
+      "enable_split_tables": "enableSplitTables",
+      "max_split_table_cells": "maxSplitTableCells",
+      "figure_caption_mode": "figureCaptionMode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

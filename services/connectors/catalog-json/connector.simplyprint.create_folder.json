@@ -1,0 +1,127 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.create_folder",
+  "version": "1",
+  "action": "create_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new folder in the user file system, or update an existing one (pass the folder ID to edit). Optionally an \"organization\" / shared folder with per-rank view/upload/modify permissions.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "folder_id": {
+        "type": "number",
+        "description": "Numeric ID of the folder to edit. Omit to create a new folder."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Display name (max 128 chars)."
+      },
+      "parent_folder": {
+        "type": "number",
+        "description": "Numeric ID of the parent folder. Use 0 for root."
+      },
+      "org": {
+        "type": "boolean",
+        "description": "When true, the folder is shared across the company per the rank-based permissions below. Requires the Shared Folders feature."
+      },
+      "view_ranks": {
+        "type": "array",
+        "items": {},
+        "description": "Only used when \"Shared folder\" is true. Numeric user rank IDs allowed to view the folder."
+      },
+      "upload_ranks": {
+        "type": "array",
+        "items": {},
+        "description": "Only used when \"Shared folder\" is true. Numeric user rank IDs allowed to upload to the folder."
+      },
+      "modify_ranks": {
+        "type": "array",
+        "items": {},
+        "description": "Only used when \"Shared folder\" is true. Numeric user rank IDs allowed to modify / delete contents."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "create_folder",
+    "input_map": {
+      "folder_id": "folderId",
+      "name": "name",
+      "parent_folder": "parentFolder",
+      "org": "org",
+      "view_ranks": "viewRanks",
+      "upload_ranks": "uploadRanks",
+      "modify_ranks": "modifyRanks"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

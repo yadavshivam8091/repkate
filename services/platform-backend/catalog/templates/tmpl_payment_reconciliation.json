@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_payment_reconciliation",
+  "version": "1.2.0",
+  "name": "UPI Payment Reconciliation with Tally",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_morning",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "30 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_payments",
+      "capabilityRef": "connector.bharatpe.list_transactions",
+      "name": "BharatPe · Read the payments customers have sent",
+      "purpose": "Every UPI credit the counter and the QR code took, straight from the payment account rather than from a screenshot someone forwarded.",
+      "input": {},
+      "next": "s_bills",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_bills",
+      "capabilityRef": "connector.tally.outstanding_by_party",
+      "name": "Tally · Read the customer bills still unpaid",
+      "purpose": "Bill by bill rather than one closing balance per customer, because a payment is paid against a bill and that is the level the receipt has to be posted at.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "direction": "receivable"
+      },
+      "next": "s_match",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_match",
+      "capabilityRef": "agent.reconciliation.match_payments",
+      "name": "Match each payment to the bill it pays",
+      "purpose": "A customer pays a round figure with no bill number on it. Matching on amount, name and date is the hour someone spends every morning squinting at two screens.",
+      "input": {
+        "payments": "{{$.steps.s_payments.output.result}}",
+        "invoices": "{{$.steps.s_bills.output.bills}}"
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put together what matched and what could not be placed",
+      "purpose": "Before you approve anything you should be able to read, in two lines, how much is about to be posted and which payments nobody can account for. Both figures are added up rather than written, because they are about to go into your books.",
+      "input": {
+        "expression": "(\n  $matched := $type(rows) = 'array' ? rows : [];\n  $unplaced := $type(unplaced) = 'array' ? unplaced : [];\n  $m := $count($matched);\n  $u := $count($unplaced);\n  $amount := function($p) { $exists($p.amount) ? $number($p.amount) : 0 };\n  $payer := function($p) {\n    $exists($p.payer_name) and $p.payer_name != \"\" ? $string($p.payer_name)\n      : ($exists($p.customer_name) and $p.customer_name != \"\" ? $string($p.customer_name)\n      : ($exists($p.party) and $p.party != \"\" ? $string($p.party) : \"\"))\n  };\n  $when := function($p) {\n    $exists($p.date) and $p.date != \"\" ? $string($p.date)\n      : ($exists($p.value_date) and $p.value_date != \"\" ? $string($p.value_date)\n      : ($exists($p.txn_date) and $p.txn_date != \"\" ? $string($p.txn_date) : \"\"))\n  };\n  $ordered := $sort($unplaced, function($a, $b) { $amount($a) < $amount($b) });\n  $lines := $join($map($ordered[[0..4]], function($p) {\n    \"- ₹\" & $inr($amount($p))\n      & ($payer($p) != \"\" ? \" from \" & $payer($p) : \" with no payer name on it\")\n      & ($when($p) != \"\" ? \", \" & $when($p) : \"\")\n  }), \"\\n\") & ($u > 5 ? \"\\n- and \" & $string($u - 5) & \" more.\" : \"\");\n  {\n    \"summary\": $m = 0 and $u = 0\n      ? \"No payments came in to match this morning.\"\n      : ($m = 0\n          ? \"Not one payment could be matched to a bill this morning.\"\n          : ($m = 1 ? \"1 payment matched a bill, ₹\" : $string($m) & \" payments matched a bill, ₹\")\n            & $inr($sum($append([0], $map($matched, function($p) { $amount($p) })))) & \" in all.\")\n        & \"\\n\" & ($u = 0\n            ? \"Every payment found its bill.\"\n            : ($u = 1\n                ? \"1 payment could not be placed, ₹\" & $inr($sum($append([0], $map($unplaced, function($p) { $amount($p) })))) & \" — this one needs a person:\\n\"\n                : $string($u) & \" payments could not be placed, ₹\" & $inr($sum($append([0], $map($unplaced, function($p) { $amount($p) })))) & \" — these need a person:\\n\")\n              & $lines),\n    \"flagged_count\": $u,\n    \"total_count\": $m + $u\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_match.output.matched}}",
+          "unplaced": "{{$.steps.s_match.output.unmatched_payments}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the receipts before they post",
+      "purpose": "Receipts go into your books and change what every customer owes. A wrong match is painful to unwind, so nothing is written until you say yes.",
+      "input": {
+        "title": "Post these receipts to Tally?",
+        "detail": "Each payment below has been matched to an unpaid bill. Approve and the receipt vouchers are posted against those bills. Reject and nothing is written — the payments stay where they are.",
+        "context": {
+          "summary": "{{$.steps.s_write.output.summary}}",
+          "matched": "{{$.steps.s_match.output.matched}}",
+          "could_not_be_placed": "{{$.steps.s_match.output.unmatched_payments}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_post",
+      "capabilityRef": "connector.tally.create_receipt_vouchers",
+      "name": "Tally · Post the approved receipts",
+      "purpose": "The receipt vouchers get entered against the right bills, so the outstanding list is correct before anyone rings a customer who has already paid.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "receipts": "{{$.steps.s_match.output.matched}}",
+        "stop_on_error": false
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_write.output.summary}}",
+    "matched": "{{$.steps.s_match.output.matched}}",
+    "could_not_be_placed": "{{$.steps.s_match.output.unmatched_payments}}"
+  }
+}

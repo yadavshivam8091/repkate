@@ -1,0 +1,150 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.create_paragraph_bullets",
+  "version": "1",
+  "action": "create_paragraph_bullets",
+  "type": "action",
+  "category": "connector",
+  "description": "Apply a bullet list preset to paragraphs in a character range in a Google Docs document",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document to apply bullets to (from the document URL or Search Documents)."
+      },
+      "start_index": {
+        "type": "number",
+        "description": "Inclusive start character index of the range of paragraphs to bullet. Obtain from Get Document End Index or Read Document — cannot be guessed."
+      },
+      "end_index": {
+        "type": "number",
+        "description": "Exclusive end character index of the range of paragraphs to bullet. Must be greater than Start Index. Obtain from Get Document End Index or Read Document — cannot be guessed."
+      },
+      "bullet_preset": {
+        "type": "string",
+        "enum": [
+          "BULLET_DISC_CIRCLE_SQUARE",
+          "BULLET_DIAMONDX_ARROW3D_SQUARE",
+          "BULLET_CHECKBOX",
+          "BULLET_ARROW_DIAMOND_DISC",
+          "BULLET_STAR_CIRCLE_SQUARE",
+          "BULLET_ARROW3D_CIRCLE_SQUARE",
+          "BULLET_LEFTTRIANGLE_DIAMOND_DISC",
+          "BULLET_DIAMONDX_HOLLOWDIAMOND_SQUARE",
+          "BULLET_DIAMOND_DISC_CIRCLE",
+          "NUMBERED_DECIMAL_ALPHA_ROMAN",
+          "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS",
+          "NUMBERED_DECIMAL_NESTED",
+          "NUMBERED_UPPERALPHA_ALPHA_ROMAN",
+          "NUMBERED_UPPERROMAN_UPPERALPHA_DECIMAL",
+          "NUMBERED_ZERODECIMAL_ALPHA_ROMAN"
+        ],
+        "description": "The bullet list glyph preset to apply to the paragraphs."
+      }
+    },
+    "required": [
+      "document_id",
+      "start_index",
+      "end_index"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "start_index": {
+        "type": "number",
+        "description": "Start Index"
+      },
+      "end_index": {
+        "type": "number",
+        "description": "End Index"
+      },
+      "bullet_preset": {
+        "description": "Bullet Preset"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "create_paragraph_bullets",
+    "input_map": {
+      "document_id": "documentId",
+      "start_index": "startIndex",
+      "end_index": "endIndex",
+      "bullet_preset": "bulletPreset"
+    },
+    "output_map": {
+      "success": "success",
+      "document_id": "documentId",
+      "start_index": "startIndex",
+      "end_index": "endIndex",
+      "bullet_preset": "bulletPreset"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

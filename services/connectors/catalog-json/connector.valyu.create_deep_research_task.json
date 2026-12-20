@@ -1,0 +1,185 @@
+{
+  "provider": "valyu",
+  "display_name": "Valyu",
+  "provider_description": "Search the web, research papers, and proprietary datasets with intelligent query processing.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Valyu is a AI / ML platform. Search the web, research papers, and proprietary datasets with intelligent query processing. This connector enables you to integrate Valyu into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.valyu.create_deep_research_task",
+  "version": "1",
+  "action": "create_deep_research_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create an asynchronous deep research task that searches multiple sources and generates detailed reports.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "valyu"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Research query or task description."
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "fast",
+          "standard",
+          "heavy"
+        ],
+        "description": "Research depth and duration."
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "markdown_pdf",
+          "structured"
+        ],
+        "description": "Format for the research output."
+      },
+      "structured_options": {
+        "description": "Structured Output Options"
+      },
+      "strategy": {
+        "type": "string",
+        "description": "Natural language strategy instructions (e.g., \"Focus on peer-reviewed sources\")."
+      },
+      "search_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "web",
+          "proprietary"
+        ],
+        "description": "Type of search to perform."
+      },
+      "included_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "web",
+            "academic",
+            "finance",
+            "patent",
+            "transportation",
+            "politics",
+            "legal"
+          ]
+        },
+        "description": "Restrict search to specific source types."
+      },
+      "excluded_sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "web",
+            "academic",
+            "finance",
+            "patent",
+            "transportation",
+            "politics",
+            "legal"
+          ]
+        },
+        "description": "Exclude specific source types from search."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Filter content published on or after this date (YYYY-MM-DD)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Filter content published on or before this date (YYYY-MM-DD)."
+      },
+      "urls": {
+        "type": "array",
+        "items": {},
+        "description": "URLs to extract content from (max 10)."
+      },
+      "code_execution": {
+        "type": "boolean",
+        "description": "Enable code execution during research."
+      },
+      "previous_reports": {
+        "type": "array",
+        "items": {},
+        "description": "Previous deep research IDs to use as context (max 3)."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "HTTPS URL for completion notifications."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "valyu",
+    "action": "create_deep_research_task",
+    "input_map": {
+      "query": "query",
+      "mode": "mode",
+      "output_format": "output_format",
+      "structured_options": "structuredOptions",
+      "strategy": "strategy",
+      "search_type": "search_type",
+      "included_sources": "included_sources",
+      "excluded_sources": "excluded_sources",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "urls": "urls",
+      "code_execution": "code_execution",
+      "previous_reports": "previous_reports",
+      "webhook_url": "webhook_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

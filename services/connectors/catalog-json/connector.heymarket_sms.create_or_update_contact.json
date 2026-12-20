@@ -1,0 +1,131 @@
+{
+  "provider": "heymarket_sms",
+  "display_name": "Heymarket SMS",
+  "provider_description": "Heymarket is a business texting platform that gives you the power to engage with people using shared inboxes. ",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "heymarket_api_key",
+          "label": "Heymarket API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "heymarket_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Heymarket SMS is a Forms & Surveys platform. Heymarket is a business texting platform that gives you the power to engage with people using shared inboxes. This connector enables you to integrate Heymarket SMS into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.heymarket_sms.create_or_update_contact",
+  "version": "1",
+  "action": "create_or_update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact or update an existing contact by phone number",
+  "tags": [
+    "commerce",
+    "heymarket_sms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number in E.164 format without the plus sign (e.g. 14155553434)"
+      },
+      "first": {
+        "type": "string",
+        "description": "First name of the contact"
+      },
+      "last": {
+        "type": "string",
+        "description": "Last name of the contact"
+      },
+      "display_name": {
+        "type": "string",
+        "description": "Display name of the contact"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address of the contact"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag_id": {
+              "type": "number",
+              "description": "Unique identifier for the tag"
+            }
+          },
+          "required": [
+            "tag_id"
+          ]
+        },
+        "description": "Array of tags"
+      },
+      "is_opted_out": {
+        "type": "boolean",
+        "description": "Whether the contact is opted out of messaging"
+      },
+      "contact_id": {
+        "type": "string",
+        "description": "Contact ID for updating an existing contact. If not provided, will attempt to create a new contact"
+      },
+      "overwrite": {
+        "type": "boolean",
+        "description": "When true, replaces all existing custom fields. When false, merges with existing ones. Note: contact name is always overwritten"
+      }
+    },
+    "required": [
+      "phone"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "heymarket_sms",
+    "action": "createOrUpdateContact",
+    "input_map": {
+      "phone": "phone",
+      "first": "first",
+      "last": "last",
+      "display_name": "display_name",
+      "email": "email",
+      "tags": "tags",
+      "is_opted_out": "is_opted_out",
+      "contact_id": "contact_id",
+      "overwrite": "overwrite"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

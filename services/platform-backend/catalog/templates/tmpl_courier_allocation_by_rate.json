@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_courier_allocation_by_rate",
+  "version": "1.2.0",
+  "name": "Delhivery vs Shiprocket Rate Check Before Dispatch",
+  "inputs": [
+    {
+      "name": "orders_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Ready-to-ship spreadsheet",
+      "description": "The sheet where an order lands once it is packed. It needs a delivery pincode column and a weight column."
+    },
+    {
+      "name": "orders_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab packed orders are written to."
+    },
+    {
+      "name": "pickup_pincode",
+      "type": "string",
+      "required": true,
+      "label": "Pincode you ship from",
+      "description": "Your warehouse or shop pincode. Freight is priced on the distance from here, so both quotes start at this pincode."
+    },
+    {
+      "name": "dispatch_email",
+      "type": "string",
+      "required": true,
+      "label": "Who books the courier",
+      "description": "Email address of the person who hands the parcel over. They get one mail per packed order saying which courier to book."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "ready",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.orders_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.orders_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_dest",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out where this order is going",
+      "purpose": "A quote is only worth having for the exact pincode the parcel is headed to. Courier rates change by zone, and half the cost difference between two couriers is which zone they put that pincode in.",
+      "input": {
+        "expression": "$string($exists(values.delivery_pincode) ? values.delivery_pincode : ($exists(values.pincode) ? values.pincode : \"\"))",
+        "data": {
+          "values": "{{$.steps.ready.output.values}}"
+        }
+      },
+      "next": "s_weight",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_weight",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what the parcel weighs",
+      "purpose": "Freight is billed in weight slabs, so a quote for the wrong weight is the wrong quote. Where the packer has not written a weight, half a kilo is assumed so the order still gets a rate rather than being skipped.",
+      "input": {
+        "expression": "($w := $exists(values.weight) ? $number(values.weight) : 0; $w > 0 ? $w : 0.5)",
+        "data": {
+          "values": "{{$.steps.ready.output.values}}"
+        }
+      },
+      "next": "s_delhivery",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_delhivery",
+      "capabilityRef": "connector.delhivery.get_rates",
+      "name": "Delhivery · Get the rate for this pincode and weight",
+      "purpose": "Your direct Delhivery rate for this exact parcel. A courier that does not serve the pincode simply does not quote, which is the answer you need before the parcel is handed over rather than after it comes back.",
+      "input": {
+        "pickup_pincode": "{{$.inputs.pickup_pincode}}",
+        "delivery_pincode": "{{$.steps.s_dest.output.result}}",
+        "weight": "{{$.steps.s_weight.output.result}}"
+      },
+      "next": "s_shiprocket",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_shiprocket",
+      "capabilityRef": "connector.shiprocket.get_rates",
+      "name": "Shiprocket · Get the rate for this pincode and weight",
+      "purpose": "The aggregator rate for the same parcel. Two live quotes is the least it takes to make the courier choice a decision rather than a habit.",
+      "input": {
+        "pickup_pincode": "{{$.inputs.pickup_pincode}}",
+        "delivery_pincode": "{{$.steps.s_dest.output.result}}",
+        "weight": "{{$.steps.s_weight.output.result}}"
+      },
+      "next": "s_pick",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_pick",
+      "capabilityRef": "transform.report.compose",
+      "name": "Pick the cheaper courier that actually serves the pincode",
+      "purpose": "Cheapest is only the right answer among the couriers that will actually deliver there. The two quotes are compared and the saving subtracted, so the freight figure the packer books against is the figure the courier quoted, not a restatement of it.",
+      "input": {
+        "expression": "(\n  $num := function($v) {(\n    $s := $trim($string($exists($v) ? $v : ''));\n    $s != '' and $contains($s, /^-?[0-9]+(\\.[0-9]+)?$/) ? $number($s) : 0\n  )};\n  $dlRows := $type(delhivery) = 'array' ? delhivery\n    : ($type(delhivery.data) = 'array' ? delhivery.data\n      : ($type(delhivery) = 'object' ? $append([], delhivery) : []));\n  $dlAll := $filter($append([], $map($dlRows, function($q) {\n    $num($exists($q.total_amount) ? $q.total_amount\n      : ($exists($q.gross_amount) ? $q.gross_amount\n        : ($exists($q.charge_DL) ? $q.charge_DL\n          : ($exists($q.rate) ? $q.rate : ''))))\n  })), function($v) { $v > 0 });\n  $srRows := $type(shiprocket.data.available_courier_companies) = 'array' ? shiprocket.data.available_courier_companies\n    : ($type(shiprocket.available_courier_companies) = 'array' ? shiprocket.available_courier_companies\n      : ($type(shiprocket) = 'array' ? shiprocket\n        : ($type(shiprocket.data) = 'array' ? shiprocket.data : [])));\n  $srAll := $sort($append([], $map($srRows, function($q) {(\n    $v := $num($exists($q.rate) ? $q.rate\n      : ($exists($q.freight_charge) ? $q.freight_charge\n        : ($exists($q.total_amount) ? $q.total_amount : '')));\n    $v > 0 ? { 'amount': $v, 'name': $trim($string($exists($q.courier_name) ? $q.courier_name : '')) } : undefined\n  )})), function($x, $y) { $x.amount > $y.amount });\n  $hasDl := $count($dlAll) > 0;\n  $hasSr := $count($srAll) > 0;\n  $dl := $hasDl ? $floor($min($dlAll) + 0.5) : 0;\n  $sr := $hasSr ? $floor($srAll[0].amount + 0.5) : 0;\n  $srVia := $hasSr and $srAll[0].name != '' ? ' (' & $srAll[0].name & ')' : '';\n  $quoted := ($hasDl ? 1 : 0) + ($hasSr ? 1 : 0);\n  {\n    \"summary\": $quoted = 0\n      ? 'Neither courier returned a rate for this pincode, so this parcel needs a booking made by hand.'\n      : ($hasDl and $hasSr\n          ? ($dl = $sr\n              ? 'Both quoted ₹' & $inr($dl) & ' for this parcel. Book whichever is easier to hand over today.'\n              : ($dl < $sr\n                  ? 'Book Delhivery direct — ₹' & $inr($dl) & ' freight. Shiprocket quoted ₹' & $inr($sr)\n                    & ', so going direct saves ₹' & $inr($sr - $dl) & ' on this parcel.'\n                  : 'Book through Shiprocket' & $srVia & ' — ₹' & $inr($sr) & ' freight. Delhivery direct quoted ₹'\n                    & $inr($dl) & ', so Shiprocket saves ₹' & $inr($dl - $sr) & ' on this parcel.'))\n          : ($hasDl\n              ? 'Only Delhivery quoted for this pincode, at ₹' & $inr($dl) & ' freight. Shiprocket came back with no rate, so book Delhivery.'\n              : 'Only Shiprocket quoted for this pincode, at ₹' & $inr($sr) & ' freight' & $srVia\n                & '. Delhivery came back with no rate, so book through Shiprocket.')),\n    \"flagged_count\": $quoted = 0 ? 1 : 0,\n    \"total_count\": $quoted\n  }\n)",
+        "data": {
+          "delhivery": "{{$.steps.s_delhivery.output.result}}",
+          "shiprocket": "{{$.steps.s_shiprocket.output.result}}"
+        }
+      },
+      "next": "s_dispatch",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_dispatch",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell the dispatch desk which courier to book",
+      "purpose": "The decision reaches the person holding the parcel while it is still on the packing table. Email rather than WhatsApp because this is your own team, and an internal note should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.dispatch_email}}"
+        ],
+        "subject": "Courier to book for this order",
+        "body_type": "plain_text",
+        "body": "This order is packed and ready to hand over.\n\nGoing to pincode: {{$.steps.s_dest.output.result}}\nPacked weight: {{$.steps.s_weight.output.result}} kg\n\n{{$.steps.s_pick.output.summary}}\n\nBook that courier unless you know something the rates do not — a fragile parcel, a customer who has asked for a particular courier, or a pincode one of them keeps failing on.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "delivery_pincode": "{{$.steps.s_dest.output.result}}",
+    "choice": "{{$.steps.s_pick.output.summary}}"
+  }
+}

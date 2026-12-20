@@ -1,0 +1,87 @@
+{
+  "provider": "microsoft_todo",
+  "display_name": "Microsoft To Do",
+  "provider_description": "Cloud based task management application.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Tasks.ReadWrite",
+          "User.Read",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Microsoft To Do is a Project Management platform. Cloud based task management application. This connector enables you to integrate Microsoft To Do into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.microsoft_todo.find_task_list_by_name",
+  "version": "1",
+  "action": "find_task_list_by_name",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a task list by its name.",
+  "tags": [
+    "productivity",
+    "microsoft_todo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name (or partial name) of the task list to find."
+      },
+      "match_type": {
+        "type": "string",
+        "enum": [
+          "contains",
+          "startsWith",
+          "exact"
+        ],
+        "description": "How to match the list name."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_todo",
+    "action": "find_task_list_by_name",
+    "input_map": {
+      "name": "name",
+      "match_type": "match_type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

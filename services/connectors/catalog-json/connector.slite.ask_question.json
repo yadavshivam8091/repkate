@@ -1,0 +1,83 @@
+{
+  "provider": "slite",
+  "display_name": "Slite",
+  "provider_description": "Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Slite is a Productivity platform. Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs. This connector enables you to integrate Slite into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.slite.ask_question",
+  "version": "1",
+  "action": "ask_question",
+  "type": "action",
+  "category": "connector",
+  "description": "Asks a question in natural language and returns an answer drawn from your Slite docs, with sources.",
+  "tags": [
+    "productivity",
+    "slite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The question to ask your Slite knowledge base."
+      },
+      "parent_note_id": {
+        "description": "Limit the answer to docs nested under this parent."
+      }
+    },
+    "required": [
+      "question"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slite",
+    "action": "ask_question",
+    "input_map": {
+      "question": "question",
+      "parent_note_id": "parent_note_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

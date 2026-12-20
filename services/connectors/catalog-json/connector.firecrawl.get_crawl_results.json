@@ -1,0 +1,177 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.get_crawl_results",
+  "version": "1",
+  "action": "get_crawl_results",
+  "type": "action",
+  "category": "connector",
+  "description": "Get the status and accumulated page results of a crawl job by its ID.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "crawl_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the crawl job to check. Obtain it from the Crawl Website action result or from List Active Crawls."
+      }
+    },
+    "required": [
+      "crawl_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "completed": {
+        "type": "number",
+        "description": "Completed"
+      },
+      "total": {
+        "type": "number",
+        "description": "Total"
+      },
+      "credits_used": {
+        "type": "number",
+        "description": "Credits Used"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "Expires At"
+      },
+      "next": {
+        "type": "string",
+        "description": "Next Page URL"
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "markdown": {
+              "description": "Markdown"
+            },
+            "html": {
+              "description": "HTML"
+            },
+            "rawHtml": {
+              "description": "Raw HTML"
+            },
+            "links": {
+              "description": "Links"
+            },
+            "summary": {
+              "description": "Summary"
+            },
+            "screenshot": {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "description": "File Name"
+                },
+                "fileUrl": {
+                  "type": "string",
+                  "description": "File URL"
+                }
+              },
+              "description": "Screenshot"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "description": "Title"
+                },
+                "language": {
+                  "description": "Language"
+                },
+                "sourceURL": {
+                  "type": "string",
+                  "description": "Source URL"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Final URL"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "description": "Status Code"
+                },
+                "favicon": {
+                  "description": "Favicon"
+                },
+                "creditsUsed": {
+                  "type": "number",
+                  "description": "Credits Used"
+                }
+              },
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Pages"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "get_crawl_results",
+    "input_map": {
+      "crawl_id": "crawlId"
+    },
+    "output_map": {
+      "success": "success",
+      "status": "status",
+      "completed": "completed",
+      "total": "total",
+      "credits_used": "creditsUsed",
+      "expires_at": "expiresAt",
+      "next": "next",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

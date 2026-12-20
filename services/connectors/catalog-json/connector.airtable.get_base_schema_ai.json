@@ -1,0 +1,122 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.get_base_schema_ai",
+  "version": "1",
+  "action": "get_base_schema_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Get every table and field in a base.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      }
+    },
+    "required": [
+      "base_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Table Count"
+      },
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Table ID"
+            },
+            "name": {
+              "description": "Table Name"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "primaryFieldId": {
+              "description": "Primary Field ID"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Field ID"
+                  },
+                  "name": {
+                    "description": "Field Name"
+                  },
+                  "type": {
+                    "description": "Field Type"
+                  },
+                  "description": {
+                    "description": "Description"
+                  }
+                }
+              },
+              "description": "Fields"
+            }
+          }
+        },
+        "description": "Tables"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "get_base_schema_ai",
+    "input_map": {
+      "base_id": "base_id"
+    },
+    "output_map": {
+      "count": "count",
+      "tables": "tables"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

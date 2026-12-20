@@ -1,0 +1,104 @@
+{
+  "provider": "rendex",
+  "display_name": "Rendex",
+  "provider_description": "Render raw HTML, a URL, or Markdown to a PNG, JPEG, or WebP image or a PDF via the Rendex API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Rendex is a Developer Tools platform. Render raw HTML, a URL, or Markdown to a PNG, JPEG, or WebP image or a PDF via the Rendex API. This connector enables you to integrate Rendex into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.rendex.render_to_image",
+  "version": "1",
+  "action": "render_to_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Render raw HTML, a URL, or Markdown to an image (PNG, JPEG, WebP) or a PDF.",
+  "tags": [
+    "content_and_files",
+    "developer_tools",
+    "rendex"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_type": {
+        "type": "string",
+        "enum": [
+          "html",
+          "url",
+          "markdown"
+        ],
+        "description": "Render from raw HTML, a live URL, or Markdown."
+      },
+      "content": {
+        "description": "The content to render, based on the Source you selected."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg",
+          "webp",
+          "pdf"
+        ],
+        "description": "Format"
+      },
+      "full_page": {
+        "type": "boolean",
+        "description": "Capture the full scrollable page instead of just the viewport."
+      }
+    },
+    "required": [
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "rendex",
+    "action": "render_to_image",
+    "input_map": {
+      "source_type": "source_type",
+      "content": "content",
+      "format": "format",
+      "full_page": "full_page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

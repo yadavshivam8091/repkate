@@ -1,0 +1,168 @@
+{
+  "provider": "zuora",
+  "display_name": "Zuora",
+  "provider_description": "Cloud-based subscription management platform that enables businesses to launch and monetize subscription services.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_secret",
+          "label": "Client Secret",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Zuora is a Payments platform. Cloud-based subscription management platform that enables businesses to launch and monetize subscription services. This connector enables you to integrate Zuora into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.zuora.create-invoice",
+  "version": "1",
+  "action": "create-invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a standalone invoice.",
+  "tags": [
+    "sales_and_crm",
+    "payment_processing",
+    "zuora"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The number of the customer account associated with the invoice."
+      },
+      "auto_pay": {
+        "type": "boolean",
+        "description": "Whether invoices are automatically picked up for processing in the corresponding payment run."
+      },
+      "comments": {
+        "type": "string",
+        "description": "Comments"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Provide YYYY-MM-DD format."
+      },
+      "invoice_date": {
+        "type": "string",
+        "description": "Provide YYYY-MM-DD format."
+      },
+      "invoice_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productRatePlanChargeId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The ID of the product rate plan charge that the invoice item is created from.You can use `Find Product Rate Plan` action to search associate rate plan charge."
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "description": {
+              "type": "string",
+              "description": "Description"
+            },
+            "purchaseOrderNumber": {
+              "type": "string",
+              "description": "Purchase Order Number"
+            },
+            "quantity": {
+              "type": "string",
+              "description": "Quantity"
+            },
+            "serviceStartDate": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Provide YYYY-MM-DD format."
+            },
+            "serviceEndDate": {
+              "type": "string",
+              "description": "Provide YYYY-MM-DD format."
+            }
+          },
+          "required": [
+            "productRatePlanChargeId",
+            "amount",
+            "serviceStartDate"
+          ]
+        },
+        "description": "Invoice Items"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Posted"
+        ],
+        "description": "Status"
+      }
+    },
+    "required": [
+      "account_number",
+      "due_date",
+      "invoice_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zuora",
+    "action": "create-invoice",
+    "input_map": {
+      "account_number": "accountNumber",
+      "auto_pay": "autoPay",
+      "comments": "comments",
+      "due_date": "dueDate",
+      "invoice_date": "invoiceDate",
+      "invoice_items": "invoiceItems",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

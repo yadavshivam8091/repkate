@@ -1,0 +1,156 @@
+{
+  "provider": "serp_api",
+  "display_name": "SerpApi",
+  "provider_description": "Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SerpApi is a Developer Tools platform. Search Google, YouTube, News, and Trends with powerful filtering and analysis capabilities. This connector enables you to integrate SerpApi into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.serp_api.search_google_shopping",
+  "version": "1",
+  "action": "search_google_shopping",
+  "type": "action",
+  "category": "connector",
+  "description": "Find products on Google Shopping for a query.",
+  "tags": [
+    "serp_api"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The product to search for, e.g. \"wireless headphones\"."
+      },
+      "start": {
+        "type": "number",
+        "description": "Zero-based offset for pagination (multiples of 60). Optional."
+      },
+      "hl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 639-1 language code, e.g. \"en\", \"es\". Optional."
+      },
+      "gl": {
+        "type": "string",
+        "description": "Two-character lowercase ISO 3166-1 country code, e.g. \"us\", \"gb\". Optional."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "shopping_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "product_id": {
+                  "description": "Product ID"
+                },
+                "source": {
+                  "description": "Source"
+                },
+                "price": {
+                  "description": "Price"
+                },
+                "extracted_price": {
+                  "type": "number",
+                  "description": "Extracted Price"
+                },
+                "old_price": {
+                  "description": "Old Price"
+                },
+                "extracted_old_price": {
+                  "type": "number",
+                  "description": "Extracted Old Price"
+                },
+                "rating": {
+                  "type": "number",
+                  "description": "Rating"
+                },
+                "reviews": {
+                  "type": "number",
+                  "description": "Review Count"
+                },
+                "snippet": {
+                  "description": "Snippet"
+                },
+                "thumbnail": {
+                  "description": "Thumbnail"
+                },
+                "tag": {
+                  "description": "Tag"
+                },
+                "delivery": {
+                  "description": "Delivery"
+                }
+              }
+            },
+            "description": "Products"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "serp_api",
+    "action": "search_google_shopping",
+    "input_map": {
+      "query": "query",
+      "start": "start",
+      "hl": "hl",
+      "gl": "gl"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

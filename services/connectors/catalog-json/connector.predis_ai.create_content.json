@@ -1,0 +1,210 @@
+{
+  "provider": "predis_ai",
+  "display_name": "Predis.ai",
+  "provider_description": "AI-powered social media content creation platform. Generate posts, videos, carousels, images, quotes, and memes with automated creation and webhook notifications.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Predis.ai is a Social Media platform. AI-powered social media content creation platform. Generate posts, videos, carousels, images, quotes, and memes with automated creation and webhook notifications. This connector enables you to integrate Predis.ai into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.predis_ai.create_content",
+  "version": "1",
+  "action": "create_content",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate posts including videos, carousels, images, quotes, and memes.",
+  "tags": [
+    "predis_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "brand_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier of your brand. Find it in Predis.ai under your brand settings."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The topic for your post. Must be at least 20 characters and 3 words."
+      },
+      "model_version": {
+        "type": "string",
+        "enum": [
+          "4",
+          "2"
+        ],
+        "description": "Version 4 offers higher quality but only supports single_image and carousel."
+      },
+      "media_type": {
+        "type": "string",
+        "enum": [
+          "single_image",
+          "carousel",
+          "video"
+        ],
+        "description": "Type of media to generate. Video is only supported by model version 2."
+      },
+      "post_type": {
+        "type": "string",
+        "enum": [
+          "generic",
+          "meme",
+          "quotes"
+        ],
+        "description": "Type of post to generate. Only supported by model version 2."
+      },
+      "n_posts": {
+        "type": "number",
+        "description": "Number of posts to generate (1-10)."
+      },
+      "input_language": {
+        "type": "string",
+        "enum": [
+          "english",
+          "malay",
+          "chinese (traditional)",
+          "croatian",
+          "dutch",
+          "indonesian",
+          "vietnamese",
+          "portuguese_br",
+          "finnish",
+          "french",
+          "german",
+          "italian",
+          "norwegian",
+          "polish",
+          "romanian",
+          "czech",
+          "spanish",
+          "swedish",
+          "turkish",
+          "danish",
+          "hungarian"
+        ],
+        "description": "Language of your input text."
+      },
+      "output_language": {
+        "type": "string",
+        "enum": [
+          "english",
+          "malay",
+          "chinese (traditional)",
+          "croatian",
+          "dutch",
+          "indonesian",
+          "vietnamese",
+          "portuguese_br",
+          "finnish",
+          "french",
+          "german",
+          "italian",
+          "norwegian",
+          "polish",
+          "romanian",
+          "czech",
+          "spanish",
+          "swedish",
+          "turkish",
+          "danish",
+          "hungarian"
+        ],
+        "description": "Language for the generated post."
+      },
+      "video_duration": {
+        "type": "string",
+        "enum": [
+          "short",
+          "long"
+        ],
+        "description": "Required when media type is video."
+      },
+      "color_palette_type": {
+        "type": "string",
+        "enum": [
+          "ai_suggested",
+          "brand"
+        ],
+        "description": "Color palette for generated content."
+      },
+      "author": {
+        "type": "string",
+        "description": "Author name. Required when post type is quotes."
+      },
+      "template_ids": {
+        "type": "array",
+        "items": {},
+        "description": "List of template IDs to use. Only supported by model version 2."
+      },
+      "media_urls": {
+        "type": "array",
+        "items": {},
+        "description": "List of image/video URLs to use in your post. Only supported by model version 2."
+      }
+    },
+    "required": [
+      "brand_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "predis_ai",
+    "action": "create_content",
+    "input_map": {
+      "brand_id": "brand_id",
+      "text": "text",
+      "model_version": "model_version",
+      "media_type": "media_type",
+      "post_type": "post_type",
+      "n_posts": "n_posts",
+      "input_language": "input_language",
+      "output_language": "output_language",
+      "video_duration": "video_duration",
+      "color_palette_type": "color_palette_type",
+      "author": "author",
+      "template_ids": "template_ids",
+      "media_urls": "media_urls"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,98 @@
+{
+  "provider": "confluence",
+  "display_name": "Confluence",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Account Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "API token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "confluence_domain",
+          "label": "Confluence Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Confluence is a Productivity platform. This connector enables you to integrate Confluence into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.confluence.search-pages",
+  "version": "1",
+  "action": "search-pages",
+  "type": "action",
+  "category": "connector",
+  "description": "Search Confluence content with CQL (Confluence Query Language). Example: `type = \"page\" AND space = \"DOCS\" AND title ~ \"release\"`.",
+  "tags": [
+    "content_and_files",
+    "confluence"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "cql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Confluence Query Language expression. See https://developer.atlassian.com/cloud/confluence/advanced-searching-using-cql/"
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Max Results"
+      },
+      "expand": {
+        "type": "string",
+        "description": "Comma-separated list of properties to expand (e.g. `body.storage,version,space,history`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "confluence",
+    "action": "search-pages",
+    "input_map": {
+      "cql": "cql",
+      "max_results": "maxResults",
+      "expand": "expand"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

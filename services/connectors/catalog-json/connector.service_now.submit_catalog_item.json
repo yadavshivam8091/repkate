@@ -1,0 +1,110 @@
+{
+  "provider": "service_now",
+  "display_name": "ServiceNow",
+  "provider_description": "Enterprise IT service management platform for incident, change, and service request management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instance_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ServiceNow is a Forms & Surveys platform. Enterprise IT service management platform for incident, change, and service request management. This connector enables you to integrate ServiceNow into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.service_now.submit_catalog_item",
+  "version": "1",
+  "action": "submit_catalog_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Order a catalog item. Submits a service catalog request and returns the resulting request number.",
+  "tags": [
+    "productivity",
+    "service_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "item_sys_id": {
+        "description": "Select a catalog item to order"
+      },
+      "manual_item_sys_id": {
+        "type": "string",
+        "description": "Provide the catalog item sys_id directly if it is not in the dropdown"
+      },
+      "quantity": {
+        "type": "number",
+        "description": "How many of this item to order"
+      },
+      "requested_for": {
+        "type": "string",
+        "description": "sys_id of the user the request is for. Defaults to the authenticated user."
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Catalog item variables as a JSON object (variable_name → value)"
+      }
+    },
+    "required": [
+      "item_sys_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "service_now",
+    "action": "submit_catalog_item",
+    "input_map": {
+      "item_sys_id": "item_sys_id",
+      "manual_item_sys_id": "manual_item_sys_id",
+      "quantity": "quantity",
+      "requested_for": "requested_for",
+      "variables": "variables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,115 @@
+{
+  "provider": "vtiger",
+  "display_name": "Vtiger",
+  "provider_description": "CRM software for sales, marketing, and support teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "VTiger Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Access Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Vtiger is a CRM platform. CRM software for sales, marketing, and support teams. This connector enables you to integrate Vtiger into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.vtiger.make_api_call",
+  "version": "1",
+  "action": "make_api_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Performs an arbitrary authorized API call. (Deprecated)",
+  "tags": [
+    "sales_and_crm",
+    "vtiger"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "description": "Select the HTTP method you want to use"
+      },
+      "url": {
+        "type": "string",
+        "description": "Absolute URL or path. If a relative path is provided (e.g., /me, /listtypes, /describe), it will be called against the REST base."
+      },
+      "url_path": {
+        "type": "string",
+        "description": "Deprecated. Use 'URL' instead. API endpoint's URL path (example: /me, /listtypes, /describe)"
+      },
+      "headers": {
+        "description": "Enter the desired request headers. Skip the authorization headers"
+      },
+      "data": {
+        "description": "Enter the data to pass. if its POST, it will be sent as body data, and if GET, as query string"
+      }
+    },
+    "required": [
+      "method"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vtiger",
+    "action": "make_api_call",
+    "input_map": {
+      "method": "method",
+      "url": "url",
+      "url_path": "urlPath",
+      "headers": "headers",
+      "data": "data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,109 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.new_event",
+  "version": "1",
+  "action": "new_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new event is created",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "Contact",
+          "Project",
+          "Opportunity"
+        ],
+        "description": "Only trigger for events linked to this type of resource (optional)"
+      },
+      "resource_record": {
+        "description": "Select the specific resource to filter events by"
+      },
+      "event_category": {
+        "description": "Only trigger for events of this category (optional)"
+      },
+      "start_date_min": {
+        "type": "string",
+        "description": "Only trigger for events starting on or after this date/time"
+      },
+      "start_date_max": {
+        "type": "string",
+        "description": "Only trigger for events starting on or before this date/time"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "recent",
+          "created",
+          "asc",
+          "desc"
+        ],
+        "description": "How to order the events"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "new_event",
+    "input_map": {
+      "resource_type": "resource_type",
+      "resource_record": "resource_record",
+      "event_category": "event_category",
+      "start_date_min": "start_date_min",
+      "start_date_max": "start_date_max",
+      "order": "order"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

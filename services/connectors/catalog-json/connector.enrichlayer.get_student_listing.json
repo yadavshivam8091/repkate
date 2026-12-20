@@ -1,0 +1,132 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_student_listing",
+  "version": "1",
+  "action": "get_student_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a list of students at a school (3 credits per student returned)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "school_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Professional network school URL (e.g., https://www.linkedin.com/school/stanford-university)"
+      },
+      "page_size": {
+        "type": "string",
+        "description": "Maximum results per call (1-9999, default: 10)"
+      },
+      "student_status": {
+        "type": "string",
+        "enum": [
+          "current",
+          "past",
+          "all"
+        ],
+        "description": "Filter by current, past, or all students"
+      },
+      "enrich_profiles": {
+        "type": "string",
+        "enum": [
+          "skip",
+          "enrich"
+        ],
+        "description": "Return full profiles instead of just URLs (+1 credit each)"
+      },
+      "boolean_search_keyword": {
+        "type": "string",
+        "description": "Filter students by major using boolean expression (e.g., \"computer OR cs\"). Base: 10 credits + 6 per student."
+      },
+      "country": {
+        "type": "string",
+        "description": "Filter by country (ISO 3166-1 alpha-2, e.g., us). +3 credits per result."
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "none",
+          "recently-matriculated",
+          "recently-graduated"
+        ],
+        "description": "Sort students (+50 credits base + 10 per student returned)"
+      },
+      "resolve_numeric_id": {
+        "type": "string",
+        "enum": [
+          "false",
+          "true"
+        ],
+        "description": "Enable support for school URLs with numerical IDs (+2 credits)"
+      }
+    },
+    "required": [
+      "school_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_student_listing",
+    "input_map": {
+      "school_url": "school_url",
+      "page_size": "page_size",
+      "student_status": "student_status",
+      "enrich_profiles": "enrich_profiles",
+      "boolean_search_keyword": "boolean_search_keyword",
+      "country": "country",
+      "sort_by": "sort_by",
+      "resolve_numeric_id": "resolve_numeric_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

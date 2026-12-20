@@ -1,0 +1,159 @@
+{
+  "provider": "snowflake",
+  "display_name": "Snowflake",
+  "provider_description": "Data warehouse built for the cloud",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{account}.snowflakecomputing.com/oauth/authorize",
+        "token_url": "https://{account}.snowflakecomputing.com/oauth/token-request",
+        "scopes": [
+          "refresh_token"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account",
+          "label": "Account Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key_passphrase",
+          "label": "Private Key Passphrase",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "database",
+          "label": "Default Database",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "role",
+          "label": "Default Role",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "warehouse",
+          "label": "Default Warehouse",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Snowflake is a Developer Tools platform. Data warehouse built for the cloud. This connector enables you to integrate Snowflake into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.snowflake.create_dynamic_table",
+  "version": "1",
+  "action": "create_dynamic_table",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or replace a Snowflake Dynamic Table that automatically refreshes based on a query. Dynamic Tables are a declarative way to define a table whose content is derived from a query, updated on a schedule.",
+  "tags": [
+    "developer_tools",
+    "snowflake"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "description": "Select the Snowflake database to use. Databases are listed under **Data → Databases** in the Snowflake console."
+      },
+      "schema": {
+        "description": "Select the schema within the chosen database. Schemas are listed under **Data → Databases → [your database]** in the Snowflake console."
+      },
+      "table_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name for the new dynamic table (e.g. `DAILY_SALES_SUMMARY`). Only letters, digits, underscores, and `$` are allowed."
+      },
+      "target_lag": {
+        "type": "string",
+        "minLength": 1,
+        "description": "How up-to-date the dynamic table data should be (called **Target Lag** in Snowflake). Examples: `1 minute`, `5 minutes`, `1 hour`. Use `DOWNSTREAM` to only refresh when a downstream object explicitly requests it."
+      },
+      "warehouse": {
+        "description": "Select the virtual warehouse to use for this operation. Warehouses are listed under **Admin → Warehouses** in the Snowflake console. Leave empty to use the warehouse set in your connection."
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The SELECT statement that defines the content of the dynamic table. Example: `SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id`"
+      }
+    },
+    "required": [
+      "database",
+      "schema",
+      "table_name",
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "snowflake",
+    "action": "create_dynamic_table",
+    "input_map": {
+      "database": "database",
+      "schema": "schema",
+      "table_name": "table_name",
+      "target_lag": "target_lag",
+      "warehouse": "warehouse",
+      "query": "query"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

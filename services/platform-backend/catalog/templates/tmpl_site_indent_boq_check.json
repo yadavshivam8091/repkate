@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_site_indent_boq_check",
+  "version": "1.2.0",
+  "name": "Construction Site Indent Check Against BOQ",
+  "inputs": [
+    {
+      "name": "project_id",
+      "type": "string",
+      "required": true,
+      "label": "Which project",
+      "description": "The Powerplay project this runs for. Add the workflow again for a second project."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your firm's own business number."
+    },
+    {
+      "name": "purchase_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who raises the purchase orders",
+      "description": "WhatsApp number of the purchase officer. They hear from this only when an indent would take the project over its BOQ."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9,15 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_indents",
+      "capabilityRef": "connector.powerplay.list_indents",
+      "name": "Powerplay · Read the pending site indents",
+      "purpose": "Brings back what each site is asking for alongside the BOQ allowance for that item and how much of it has already been consumed, which is the comparison nobody has time to do by hand.",
+      "input": {
+        "project_id": "{{$.inputs.project_id}}",
+        "status": "pending"
+      },
+      "next": "s_over",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_over",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which indents go over the BOQ allowance",
+      "purpose": "Only the requests that would take the project past what was costed for that item, with the excess worked out to the quantity, so a site engineer is challenged with a figure rather than a suspicion.",
+      "input": {
+        "expression": "(\n  $raw := $type(rows) = 'array' ? rows : [];\n  $num := function($v) {(\n    $s := $type($v) = 'number' ? $string($v) : ($exists($v) ? $trim($string($v)) : \"\");\n    $clean := $join($filter($split($s, \"\"), function($ch) { ($ch >= \"0\" and $ch <= \"9\") or $ch = \".\" }), \"\");\n    $exists($clean) and $clean != \"\" and $clean != \".\" ? $number($clean) : 0\n  )};\n  $qty := function($v) { $string($round($v, 2)) };\n  $n := $count($raw);\n  $flagged := $append([], $map($raw, function($r) {(\n    $asked := $num($r.requested_qty);\n    $left := $num($r.boq_allowance) - $num($r.consumed_qty);\n    $marked := $exists($r.over_allowance) ? $r.over_allowance = true : false;\n    $asked > $left or $marked ? {\n      \"site\": $trim($string($exists($r.site) ? $r.site : \"\")) != \"\" ? $trim($string($r.site)) : \"site not named\",\n      \"item\": $trim($string($exists($r.item) ? $r.item : \"\")) != \"\" ? $trim($string($r.item)) : \"material not named\",\n      \"asked\": $asked,\n      \"left\": $left,\n      \"excess\": $asked - $left,\n      \"who\": $trim($string($exists($r.raised_by) ? $r.raised_by : \"\"))\n    } : undefined\n  )}));\n  $f := $count($flagged);\n  $ordered := $sort($flagged, function($a, $b) { $a.excess < $b.excess });\n  $lines := $join($map($ordered[[0..4]], function($r) {\n    \"- \" & $r.site & \" — \" & $r.item & \": \" & $qty($r.asked) & \" asked for, \"\n      & ($r.excess > 0\n          ? ($r.left > 0 ? $qty($r.left) & \" left in the allowance\" : \"nothing left in the allowance\")\n            & \", over by \" & $qty($r.excess)\n          : \"already flagged over the allowance at the site\")\n      & ($r.who != \"\" ? \" (raised by \" & $r.who & \")\" : \"\")\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"There are no site indents waiting right now.\"\n      : ($f = 0\n          ? ($n = 1 ? \"The one indent waiting is inside its allowance.\" : \"All \" & $string($n) & \" indents waiting are inside their allowance.\")\n          : ($f = $n\n              ? ($n = 1 ? \"The one indent waiting goes over the BOQ allowance.\" : \"All \" & $string($n) & \" indents waiting go over the BOQ allowance.\")\n              : ($f = 1 ? \"1 of the \" & $string($n) & \" indents waiting goes over the BOQ allowance.\" : $string($f) & \" of the \" & $string($n) & \" indents waiting go over the BOQ allowance.\"))\n            & \"\\n\\nBiggest excess first:\\n\" & $lines\n            & ($f > 5 ? \"\\nand \" & $string($f - 5) & \" more over the allowance below these.\" : \"\")),\n    \"flagged_count\": $f,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_indents.output.indents}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything over the allowance?",
+      "purpose": "Most indents are perfectly normal, so purchase is only interrupted on the ones that would cost the project money.",
+      "input": {
+        "left": "{{$.steps.s_over.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_purchase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_purchase",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send purchase the over-BOQ indents",
+      "purpose": "Reaches the one person who can hold an order back, in the window between a site asking for material and the order going out to the supplier.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.purchase_whatsapp}}",
+        "text": "These site indents go over the BOQ allowance\n\n{{$.steps.s_over.output.summary}}\n\nPlease hold these until the project manager has signed off on the extra quantity. Once the purchase order is out, the over-consumption is already bought and paid for.\n\nChange this wording whenever you like — it is part of the template."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "over_boq_note": "{{$.steps.s_over.output.summary}}",
+    "indents_over_allowance": "{{$.steps.s_over.output.flagged_count}}",
+    "pending_indents": "{{$.steps.s_indents.output.indents}}"
+  }
+}

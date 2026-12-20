@@ -1,0 +1,243 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.create_google_calendar_event",
+  "version": "1",
+  "action": "create_google_calendar_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Add Event",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the event"
+      },
+      "start_date_time": {
+        "type": "string",
+        "description": "Start date time of the event"
+      },
+      "end_date_time": {
+        "type": "string",
+        "description": "By default it'll be 30 min post start time"
+      },
+      "location": {
+        "type": "string",
+        "description": "Location"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the event. You can use HTML tags here."
+      },
+      "color_id": {
+        "description": "Color"
+      },
+      "attendees": {
+        "type": "array",
+        "items": {},
+        "description": "Emails of the attendees (guests)"
+      },
+      "guests_can_modify": {
+        "type": "boolean",
+        "description": "Guests can modify"
+      },
+      "guests_can_invite_others": {
+        "type": "boolean",
+        "description": "Guests can invite others"
+      },
+      "guests_can_see_other_guests": {
+        "type": "boolean",
+        "description": "Guests can see other guests"
+      },
+      "send_notifications": {
+        "type": "string",
+        "enum": [
+          "all",
+          "externalOnly",
+          "none"
+        ],
+        "description": "Send Notifications"
+      },
+      "create_meet_link": {
+        "type": "boolean",
+        "description": "Automatically create a Google Meet video conference link for this event"
+      }
+    },
+    "required": [
+      "calendar_id",
+      "title",
+      "start_date_time"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "description": "Title"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "html_link": {
+        "type": "string",
+        "description": "Event Link"
+      },
+      "id": {
+        "description": "Event ID"
+      },
+      "event_type": {
+        "description": "Event Type"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "Start Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "Start"
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "End Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "End"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Creator"
+      },
+      "organizer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Organizer"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "updated": {
+        "type": "string",
+        "description": "Updated"
+      },
+      "i_cal_uid": {
+        "description": "iCal UID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "create_google_calendar_event",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "title": "title",
+      "start_date_time": "start_date_time",
+      "end_date_time": "end_date_time",
+      "location": "location",
+      "description": "description",
+      "color_id": "colorId",
+      "attendees": "attendees",
+      "guests_can_modify": "guests_can_modify",
+      "guests_can_invite_others": "guests_can_invite_others",
+      "guests_can_see_other_guests": "guests_can_see_other_guests",
+      "send_notifications": "send_notifications",
+      "create_meet_link": "create_meet_link"
+    },
+    "output_map": {
+      "summary": "summary",
+      "status": "status",
+      "html_link": "htmlLink",
+      "id": "id",
+      "event_type": "eventType",
+      "start": "start",
+      "end": "end",
+      "creator": "creator",
+      "organizer": "organizer",
+      "created": "created",
+      "updated": "updated",
+      "i_cal_uid": "iCalUID"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

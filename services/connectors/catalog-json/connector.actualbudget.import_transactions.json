@@ -1,0 +1,101 @@
+{
+  "provider": "actualbudget",
+  "display_name": "Actual Budget",
+  "provider_description": "Personal finance app",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "sync_id",
+          "label": "Sync ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "encryption_password",
+          "label": "End-to-end encryption password",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Actual Budget is a Finance & Accounting platform. Personal finance app. This connector enables you to integrate Actual Budget into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.actualbudget.import_transactions",
+  "version": "1",
+  "action": "import_transactions",
+  "type": "action",
+  "category": "connector",
+  "description": "Import Transactions",
+  "tags": [
+    "accounting",
+    "actualbudget"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the account you want to import a transaction to"
+      },
+      "transactions": {
+        "description": "A json array of the transaction object"
+      }
+    },
+    "required": [
+      "account_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "actualbudget",
+    "action": "import_transactions",
+    "input_map": {
+      "account_id": "account_id",
+      "transactions": "transactions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

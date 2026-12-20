@@ -1,0 +1,128 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_list_permissions",
+  "version": "1",
+  "action": "drive_list_permissions",
+  "type": "action",
+  "category": "connector",
+  "description": "List every permission on a Drive file or folder.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the file or folder whose permissions to list. Resolve it via drive_search_files or drive_get_file."
+      }
+    },
+    "required": [
+      "file_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "permissions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Permission ID"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "role": {
+              "description": "Role"
+            },
+            "emailAddress": {
+              "type": "string",
+              "description": "Email Address"
+            },
+            "displayName": {
+              "description": "Display Name"
+            },
+            "photoLink": {
+              "description": "Photo"
+            },
+            "deleted": {
+              "type": "boolean",
+              "description": "Deleted"
+            },
+            "pendingOwner": {
+              "type": "boolean",
+              "description": "Pending Owner"
+            }
+          }
+        },
+        "description": "Permissions"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_list_permissions",
+    "input_map": {
+      "file_id": "file_id"
+    },
+    "output_map": {
+      "permissions": "permissions"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

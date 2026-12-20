@@ -1,0 +1,117 @@
+{
+  "provider": "open_phone",
+  "display_name": "OpenPhone",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "OpenPhone is a SMS & Telephony platform. This connector enables you to integrate OpenPhone into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.open_phone.send_message",
+  "version": "1",
+  "action": "send_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send SMS/MMS from your OpenPhone number to a recipient",
+  "tags": [
+    "open_phone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content of the message to be sent (1-1600 characters)"
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "OpenPhone number to send from (E.164 format: +15555555555) or phone number ID (PN123abc)"
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "phoneNumber": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Phone number in E.164 format"
+            }
+          },
+          "required": [
+            "phoneNumber"
+          ]
+        },
+        "description": "Recipient phone numbers in E.164 format (e.g., +15555555555)"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "The unique identifier of the OpenPhone user sending the message. If not provided, defaults to the phone number owner."
+      },
+      "set_inbox_status": {
+        "type": "string",
+        "enum": [
+          "done"
+        ],
+        "description": "Set the status of the related OpenPhone inbox conversation"
+      }
+    },
+    "required": [
+      "content",
+      "from",
+      "to"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "open_phone",
+    "action": "send_message",
+    "input_map": {
+      "content": "content",
+      "from": "from",
+      "to": "to",
+      "user_id": "userId",
+      "set_inbox_status": "setInboxStatus"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

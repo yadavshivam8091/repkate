@@ -1,0 +1,101 @@
+{
+  "provider": "confluence",
+  "display_name": "Confluence",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Account Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "API token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "confluence_domain",
+          "label": "Confluence Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Confluence is a Productivity platform. This connector enables you to integrate Confluence into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.confluence.add-comment",
+  "version": "1",
+  "action": "add-comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a footer comment to a page.",
+  "tags": [
+    "content_and_files",
+    "confluence"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Space"
+      },
+      "page_id": {
+        "description": "Page"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Comment body in storage (XHTML) format. Plain text works too."
+      }
+    },
+    "required": [
+      "space_id",
+      "page_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "confluence",
+    "action": "add-comment",
+    "input_map": {
+      "space_id": "spaceId",
+      "page_id": "pageId",
+      "body": "body"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

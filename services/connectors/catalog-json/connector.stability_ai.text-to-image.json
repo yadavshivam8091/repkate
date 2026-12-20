@@ -1,0 +1,162 @@
+{
+  "provider": "stability_ai",
+  "display_name": "Stability AI",
+  "provider_description": "Generative AI video model based on the image model Stable Diffusion.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Stability AI is a AI / ML platform. Generative AI video model based on the image model Stable Diffusion. This connector enables you to integrate Stability AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.stability_ai.text-to-image",
+  "version": "1",
+  "action": "text-to-image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an image using a text prompt",
+  "tags": [
+    "artificial_intelligence",
+    "stability_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text to transform in image."
+      },
+      "cfg_scale": {
+        "type": "number",
+        "description": "How strictly the diffusion process adheres to the prompt text (higher values keep your image closer to your prompt) (MIN:0; MAX:35)"
+      },
+      "height": {
+        "type": "number",
+        "description": "Height of the image in pixels. Must be in increments of 64 and >= 128"
+      },
+      "width": {
+        "type": "number",
+        "description": "Width of the image in pixels. Must be in increments of 64 and >= 128"
+      },
+      "samples": {
+        "type": "string",
+        "description": "Number of images to generate (MAX:10)"
+      },
+      "steps": {
+        "type": "number",
+        "description": "Number of diffusion steps to run (MIN:10; MAX:150)"
+      },
+      "weight": {
+        "type": "number",
+        "description": "weight"
+      },
+      "clip_guidance_preset": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "FAST_BLUE",
+          "FAST_GREEN",
+          "SIMPLE",
+          "SLOW",
+          "SLOWER",
+          "SLOWEST"
+        ],
+        "description": "clip_guidance_preset"
+      },
+      "style_preset": {
+        "type": "string",
+        "enum": [
+          "enhance",
+          "anime",
+          "photographic",
+          "digital-art",
+          "comic-book",
+          "fantasy-art",
+          "line-art",
+          "analog-film",
+          "neon-punk",
+          "isometric",
+          "low-poly",
+          "origami",
+          "modeling-compound",
+          "cinematic",
+          "3d-model",
+          "pixel-art",
+          "tile-texture"
+        ],
+        "description": "Pass in a style preset to guide the image model towards a particular style."
+      },
+      "engine_id": {
+        "type": "string",
+        "enum": [
+          "stable-diffusion-xl-1024-v1-0",
+          "stable-diffusion-768-v2-1",
+          "stable-diffusion-512-v2-1",
+          "stable-diffusion-768-v2-0",
+          "stable-diffusion-512-v2-0",
+          "stable-diffusion-v1-5",
+          "stable-diffusion-v1"
+        ],
+        "description": "Engine ID"
+      }
+    },
+    "required": [
+      "prompt",
+      "engine_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stability_ai",
+    "action": "text-to-image",
+    "input_map": {
+      "prompt": "prompt",
+      "cfg_scale": "cfg_scale",
+      "height": "height",
+      "width": "width",
+      "samples": "samples",
+      "steps": "steps",
+      "weight": "weight",
+      "clip_guidance_preset": "clip_guidance_preset",
+      "style_preset": "style_preset",
+      "engine_id": "engine_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

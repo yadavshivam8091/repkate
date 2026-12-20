@@ -1,0 +1,96 @@
+{
+  "provider": "chat_aid",
+  "display_name": "Chat Aid",
+  "provider_description": "AI-powered assistant for your knowledge base.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "chat_aid_api_key",
+          "label": "Chat Aid API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "chat_aid_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Chat Aid is a AI / ML platform. AI-powered assistant for your knowledge base. This connector enables you to integrate Chat Aid into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.chat_aid.add_custom_sources",
+  "version": "1",
+  "action": "add_custom_sources",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload one or more files as custom sources for training",
+  "tags": [
+    "artificial_intelligence",
+    "chat_aid"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "File to upload"
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "description": "One or more files to upload (PDF, Word, Text, Markdown, HTML, Excel, CSV, PowerPoint, PNG, JPEG, GIF)"
+      },
+      "team_id": {
+        "type": "string",
+        "description": "Optional team ID (defaults to org-wide)"
+      }
+    },
+    "required": [
+      "files"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chat_aid",
+    "action": "addCustomSources",
+    "input_map": {
+      "files": "files",
+      "team_id": "teamId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

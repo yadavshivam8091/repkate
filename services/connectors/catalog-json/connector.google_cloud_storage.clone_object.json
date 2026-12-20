@@ -1,0 +1,104 @@
+{
+  "provider": "google_cloud_storage",
+  "display_name": "Google Cloud Storage",
+  "provider_description": "Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/devstorage.read_write",
+          "https://www.googleapis.com/auth/devstorage.full_control",
+          "https://www.googleapis.com/auth/cloud-platform.read-only",
+          "https://www.googleapis.com/auth/pubsub"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Cloud Storage is a Storage & File Management platform. Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers. This connector enables you to integrate Google Cloud Storage into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_cloud_storage.clone_object",
+  "version": "1",
+  "action": "clone_object",
+  "type": "action",
+  "category": "connector",
+  "description": "Copy / clone an object (file) to a new location (same or different bucket), optionally overriding metadata. Perfect for duplicating files as backup or version.",
+  "tags": [
+    "content_and_files",
+    "google_cloud_storage"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project"
+      },
+      "source_bucket": {
+        "description": "Bucket"
+      },
+      "source_object": {
+        "description": "Object"
+      },
+      "dest_bucket": {
+        "description": "Bucket"
+      },
+      "dest_object": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name for the copied object (must be valid object name)"
+      },
+      "metadata_overrides": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional metadata and properties to override in the copied object (contentType, cacheControl, contentDisposition, etc.)"
+      }
+    },
+    "required": [
+      "project_id",
+      "source_bucket",
+      "source_object",
+      "dest_bucket",
+      "dest_object"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_cloud_storage",
+    "action": "clone_object",
+    "input_map": {
+      "project_id": "projectId",
+      "source_bucket": "sourceBucket",
+      "source_object": "sourceObject",
+      "dest_bucket": "destBucket",
+      "dest_object": "destObject",
+      "metadata_overrides": "metadataOverrides"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

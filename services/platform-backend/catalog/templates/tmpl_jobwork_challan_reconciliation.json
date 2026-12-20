@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_jobwork_challan_reconciliation",
+  "version": "1.2.0",
+  "name": "Job Work Challan and Wastage Reconciler",
+  "inputs": [
+    {
+      "name": "norm_pct",
+      "type": "number",
+      "required": true,
+      "label": "Accepted wastage (%)",
+      "description": "Above this a job worker's loss is worth a conversation.",
+      "default": 3
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "production_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who controls job work",
+      "description": "WhatsApp number of the production manager."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_monday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_issued",
+      "capabilityRef": "connector.tally.delivery_notes",
+      "name": "Tally · Read the challans sent out to job workers this year",
+      "purpose": "Everything that left your premises on a challan, from the books rather than from a challan book in a drawer.",
+      "input": {
+        "direction": "outward"
+      },
+      "next": "s_returned",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_returned",
+      "capabilityRef": "connector.tally.delivery_notes",
+      "name": "Tally · Read what the job workers sent back",
+      "purpose": "The return side of the same challans. Until the two are netted, wastage is whatever the worker says it is.",
+      "input": {
+        "direction": "inward"
+      },
+      "next": "s_workers",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_workers",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out yield and wastage for each job worker",
+      "purpose": "Nets what each worker was given against what they returned, so loss is a number per worker instead of a feeling, and material still out is visible.",
+      "input": {
+        "expression": "(\n  $pick := function($a, $b) { $exists($a) ? $a : $b };\n  $daysSince := function($d) { $exists($d) and $d != \"\" ? $floor(($todayMs - $toMillis($d)) / 86400000) : -1 };\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n\n  $norm := norm_pct;\n  $out := $type(issued) = 'array' ? issued : issued.notes;\n  $back := $type(returned) = 'array' ? returned : returned.notes;\n  $parties := $distinct($out.$string($exists(party) ? party : \"\"));\n  $append([], $map($parties, function($p) {(\n    $sent := $sum($append([0], $out[$string($exists(party) ? party : \"\") = $p].$number($exists(received_qty) ? received_qty : 0)));\n    $ret := $sum($append([0], $back[$string($exists(party) ? party : \"\") = $p].$number($exists(received_qty) ? received_qty : 0)));\n    $loss := $sent > 0 ? $round(($sent - $ret) * 100 / $sent, 1) : 0;\n    $oldest := $max($append([0], $out[$string($exists(party) ? party : \"\") = $p].$daysSince($exists(date) ? date : \"\")));\n    $p != \"\" and $sent > 0 ? {\n      \"worker\": $p, \"issued\": $round($sent, 2), \"returned\": $round($ret, 2),\n      \"wastage_pct\": $loss, \"over_norm\": $loss > $norm,\n      \"oldest_days\": $oldest, \"outstanding\": $round($sent - $ret, 2)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "issued": "{{$.steps.s_issued.output.notes}}",
+          "returned": "{{$.steps.s_returned.output.notes}}",
+          "norm_pct": "{{$.inputs.norm_pct}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the week's job work position into words",
+      "purpose": "Names the workers losing more than your norm and the material that has been out too long, so Monday's conversation is with the right person about the right lot. The wastage figures are added off the challans rather than written, so they stand up in the conversation.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $norm := $type(norm_pct) = 'number' ? norm_pct : 3;\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $holding := $append([], $map($rows, function($w) { $num($w.outstanding) > 0 ? $w : undefined }));\n  $withThem := $sum($append([0], $map($holding, function($w) { $num($w.outstanding) })));\n  $flagged := $sort($append([], $map($rows, function($w) {\n    $w.over_norm = true or $num($w.oldest_days) > 180 ? $w : undefined\n  })), function($a, $b) { $num($a.wastage_pct) < $num($b.wastage_pct) });\n  $stale := $append([], $map($rows, function($w) { $num($w.oldest_days) > 180 ? $w : undefined }));\n  $f := $count($flagged);\n  $t := $count($holding);\n  $lines := $join($append([], $map($flagged[[0..4]], function($w) {\n    \"- \" & $string($w.worker) & \" — \" & $string($num($w.wastage_pct)) & \"% wastage, \"\n      & $string($num($w.outstanding)) & \" still with them, oldest challan \"\n      & $string($num($w.oldest_days)) & \" days out\"\n      & ($num($w.oldest_days) > 180 ? \" (beyond 180 days)\" : \"\")\n  })), \"\\n\") & ($f > 5 ? \"\\n(and \" & $string($f - 5) & \" more)\" : \"\");\n  $holdingLine := $t = 0\n    ? \"Every job worker has returned what they were given.\"\n    : ($t = 1 ? \"1 job worker is\" : $string($t) & \" job workers are\")\n      & \" still holding material, \" & $string($withThem) & \" in all.\";\n  {\n    \"summary\": $count($rows) = 0\n      ? \"No job work was issued this year, so there is nothing to net off.\"\n      : ($f = 0\n          ? \"Nobody is above the \" & $string($norm) & \"% wastage norm and nothing has been out beyond 180 days.\\n\" & $holdingLine\n          : ($f = 1 ? \"1 job worker needs taking up:\" : $string($f) & \" job workers need taking up, worst first:\") & \"\\n\"\n            & $lines & \"\\n\\n\" & $holdingLine)\n        & ($count($stale) = 0 ? \"\" : \"\\n\\nMaterial out beyond 180 days has to be shown as a supply in the quarterly job work return, so it is a tax problem as well as a stock one.\"),\n    \"flagged_count\": $f,\n    \"total_count\": $t\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_workers.output.result}}",
+          "norm_pct": "{{$.inputs.norm_pct}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the production manager",
+      "purpose": "Wastage becomes measurable per worker every Monday, and the quarterly job-work return stops being a reconstruction from memory.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.production_whatsapp}}",
+        "text": "Job work position this week\n\n{{$.steps.s_note.output.summary}}\n\nPlease take up the workers above the wastage norm, and get anything out beyond 180 days either returned or billed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "workers": "{{$.steps.s_workers.output.result}}",
+    "summary": "{{$.steps.s_note.output.summary}}",
+    "workers_needing_attention": "{{$.steps.s_note.output.flagged_count}}",
+    "workers_holding_material": "{{$.steps.s_note.output.total_count}}"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_manday_billing_and_coverage",
+  "version": "1.2.0",
+  "name": "Monthly Man-Day Billing and Coverage Check",
+  "inputs": [
+    {
+      "name": "deployment_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Deployment spreadsheet",
+      "description": "Your contract sheet. Needs columns: client, site, employee_id, posts_contracted, rate_per_manday."
+    },
+    {
+      "name": "deployment_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding this month's deployment."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "ops_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who raises the invoices",
+      "description": "WhatsApp number of the operations head."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_from",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which month is being billed",
+      "purpose": "Billing on the 1st is always for the month that just closed.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $pm := $m = 1 ? 12 : $m - 1;\n  $py := $m = 1 ? $y - 1 : $y;\n  $string($py) & \"-\" & ($pm < 10 ? \"0\" & $string($pm) : $string($pm)) & \"-01\"\n)",
+        "data": {}
+      },
+      "next": "s_to",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_to",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out where that month ended",
+      "purpose": "Taken from the 1st of this month less a day, so a 28, 30 or 31 day month is handled without anyone remembering to change a setting.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $first := $toMillis($string($y) & \"-\" & ($m < 10 ? \"0\" & $string($m) : $string($m)) & \"-01\");\n  $fromMillis($first - 86400000, '[Y0001]-[M01]-[D01]')\n)",
+        "data": {}
+      },
+      "next": "s_attendance",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_attendance",
+      "capabilityRef": "connector.greythr.list_attendance",
+      "name": "greytHR · Read last month's verified attendance",
+      "purpose": "Days actually served, taken from the HR record rather than a site register collected at month end and then argued over.",
+      "input": {
+        "from_date": "{{$.steps.s_from.output.result}}",
+        "to_date": "{{$.steps.s_to.output.result}}"
+      },
+      "next": "s_deployment",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_deployment",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the deployment contract",
+      "purpose": "How many posts each client contracted for and at what rate. That sits in the contract sheet and nowhere else.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.deployment_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.deployment_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_billing",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_billing",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out each client's billable man-days",
+      "purpose": "Days served against days contracted, priced at the agreed rate, client by client — the figure the invoice is raised on.",
+      "input": {
+        "expression": "(\n  $dim := $number($substring(month_end, 8, 2));\n  $deploy := $type(deployment) = 'array' ? deployment : [];\n  $att := $type(attendance) = 'array' ? attendance : [];\n  $rows := $append([], $map($deploy, function($d) {(\n    $r := $exists($d.values) ? $d.values : $d;\n    {\n      \"client\": $string($exists($r.client) ? $r.client : \"\"),\n      \"employee_id\": $string($exists($r.employee_id) ? $r.employee_id : \"\"),\n      \"posts\": $number($exists($r.posts_contracted) ? $r.posts_contracted : 0),\n      \"rate\": $number($exists($r.rate_per_manday) ? $r.rate_per_manday : 0)\n    }\n  )}));\n  $clients := $distinct($rows[client != \"\"].client);\n  $append([], $map($clients, function($c) {(\n    $posts := $rows[client = $c];\n    $contracted := $sum($append([0], $posts.posts)) * $dim;\n    $served := $sum($append([0], $map($posts, function($p) {(\n      $rec := $att[$string(employee_id) = $p.employee_id][0];\n      $exists($rec.present_days) ? $number($rec.present_days) : 0\n    )})));\n    $rate := $max($append([0], $posts.rate));\n    $contracted > 0 ? {\n      \"client\": $c,\n      \"contracted_mandays\": $contracted,\n      \"served_mandays\": $served,\n      \"shortfall_mandays\": $round($contracted - $served, 1),\n      \"billable_rupees\": $round($served * $rate, 0),\n      \"at_contract_rupees\": $round($contracted * $rate, 0),\n      \"coverage_pct\": $round($served * 100 / $contracted, 1)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "deployment": "{{$.steps.s_deployment.output.rows}}",
+          "attendance": "{{$.steps.s_attendance.output.attendance}}",
+          "month_end": "{{$.steps.s_to.output.result}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the month's billing position together",
+      "purpose": "The billable figure the invoices are raised on, added up from the attendance and the agreed rate rather than written by hand, so the amount operations reads is the amount the invoice will carry.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $billable := $sum($append([0], $rows.billable_rupees));\n  $contract := $sum($append([0], $rows.at_contract_rupees));\n  $short := $append([], $rows[coverage_pct < 95]);\n  $s := $count($short);\n  $lost := $sum($append([0], $short.(at_contract_rupees - billable_rupees)));\n  $ordered := $sort($short, function($a, $b) { $a.coverage_pct > $b.coverage_pct });\n  $lines := $join($map($ordered[[0..4]], function($c) {(\n    $gap := $c.at_contract_rupees - $c.billable_rupees;\n    \"- \" & $c.client & \" — \" & $string($c.coverage_pct) & \"% cover, short by \"\n      & $string($c.shortfall_mandays) & ($c.shortfall_mandays = 1 ? \" man-day\" : \" man-days\")\n      & \", ₹\" & $inr($gap) & \" not billable\"\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No client deployment was found for the month just closed.\"\n      : ($n = 1 ? \"1 client to invoice\" : $string($n) & \" clients to invoice\")\n        & \", ₹\" & $inr($billable) & \" billable against ₹\" & $inr($contract) & \" at full contract.\"\n        & \"\\n\" & ($s = 0\n            ? \"Every client was covered above 95%.\"\n            : ($s = 1 ? \"1 client came in below 95% cover\" : $string($s) & \" clients came in below 95% cover\")\n              & \", ₹\" & $inr($lost) & \" of contract value not billable.\"\n              & \"\\n\\nLowest cover first:\\n\" & $lines),\n    \"flagged_count\": $s,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_billing.output.result}}"
+        }
+      },
+      "next": "s_ops",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ops",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the billing position to operations",
+      "purpose": "Invoices go out on attendance the client cannot dispute, and uncovered posts stop quietly eating the margin.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.ops_whatsapp}}",
+        "text": "Man-day billing for last month\n\n{{$.steps.s_summary.output.summary}}\n\nRaise the invoices on the served man-days, not the contracted ones — that is the figure a client cannot argue with. Where cover fell short, decide now whether to credit it or fill the post."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "billing": "{{$.steps.s_billing.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}"
+  }
+}

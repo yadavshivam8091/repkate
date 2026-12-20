@@ -1,0 +1,155 @@
+{
+  "provider": "exa",
+  "display_name": "Exa",
+  "provider_description": "AI-powered search and content extraction from the web.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Exa is a AI / ML platform. AI-powered search and content extraction from the web. This connector enables you to integrate Exa into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.exa.perform_search",
+  "version": "1",
+  "action": "perform_search",
+  "type": "action",
+  "category": "connector",
+  "description": "Search the web using semantic or keyword-based search.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "exa"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search query to find related articles and data."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "keyword",
+          "neural"
+        ],
+        "description": "Type of search to perform."
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "company",
+          "research paper",
+          "news",
+          "pdf",
+          "github",
+          "tweet",
+          "personal site",
+          "linkedin profile",
+          "financial report"
+        ],
+        "description": "Category of data to focus the search on."
+      },
+      "num_results": {
+        "type": "number",
+        "description": "Number of results to return (max 100)."
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Limit results to only these domains."
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Exclude results from these domains."
+      },
+      "start_crawl_date": {
+        "type": "string",
+        "description": "Only include results crawled after this ISO date."
+      },
+      "end_crawl_date": {
+        "type": "string",
+        "description": "Only include results crawled before this ISO date."
+      },
+      "start_published_date": {
+        "type": "string",
+        "description": "Only include results published after this ISO date."
+      },
+      "end_published_date": {
+        "type": "string",
+        "description": "Only include results published before this ISO date."
+      },
+      "include_text": {
+        "type": "array",
+        "items": {},
+        "description": "Strings that must be present in the text of results."
+      },
+      "exclude_text": {
+        "type": "array",
+        "items": {},
+        "description": "Strings that must not be present in the text of results."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "exa",
+    "action": "perform_search",
+    "input_map": {
+      "query": "query",
+      "type": "type",
+      "category": "category",
+      "num_results": "numResults",
+      "include_domains": "includeDomains",
+      "exclude_domains": "excludeDomains",
+      "start_crawl_date": "startCrawlDate",
+      "end_crawl_date": "endCrawlDate",
+      "start_published_date": "startPublishedDate",
+      "end_published_date": "endPublishedDate",
+      "include_text": "includeText",
+      "exclude_text": "excludeText"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,102 @@
+{
+  "provider": "pendo",
+  "display_name": "Pendo",
+  "provider_description": "Product analytics and digital adoption platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "integration_key",
+          "label": "Integration Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "integration_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Pendo is a Analytics platform. Product analytics and digital adoption platform. This connector enables you to integrate Pendo into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.pendo.track_event",
+  "version": "1",
+  "action": "track_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a track event to Pendo.",
+  "tags": [
+    "business_intelligence",
+    "pendo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The type/name of the track event."
+      },
+      "visitor_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier for the visitor."
+      },
+      "account_id": {
+        "type": "string",
+        "description": "The account identifier the visitor belongs to."
+      },
+      "timestamp": {
+        "type": "number",
+        "description": "Unix timestamp in milliseconds. Defaults to the current time if not provided."
+      },
+      "properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional key-value properties for the event."
+      }
+    },
+    "required": [
+      "type",
+      "visitor_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pendo",
+    "action": "track_event",
+    "input_map": {
+      "type": "type",
+      "visitor_id": "visitorId",
+      "account_id": "accountId",
+      "timestamp": "timestamp",
+      "properties": "properties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

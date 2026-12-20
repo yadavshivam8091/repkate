@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_low_stock_alert",
+  "version": "1.1.0",
+  "name": "Tally Low Stock Reorder Alert",
+  "inputs": [
+    {
+      "name": "reorder_level",
+      "type": "number",
+      "required": false,
+      "default": 10,
+      "label": "Reorder level",
+      "description": "How few units of an item left in stock should start a reminder. Ten is a sensible start; raise it for anything that sells fast."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "notify_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who buys stock",
+      "description": "WhatsApp number of whoever places orders with your suppliers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_stock",
+      "capabilityRef": "connector.tally.stock_summary",
+      "name": "Tally · Read the closing stock of every item",
+      "purpose": "The quantities your books say are actually in the godown, rather than what anybody remembers counting.",
+      "input": {},
+      "next": "s_low",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_low",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which items have fallen to the reorder level",
+      "purpose": "Names the exact items and quantities to order, so nobody has to read a full stock statement to find the four things that matter.",
+      "input": {
+        "expression": "( $level := $number(level); $rows := $exists(stock.items) ? stock.items : ($exists(stock.stock_items) ? stock.stock_items : stock); $rows[$number($exists(closing_qty) ? closing_qty : ($exists(closing_balance) ? closing_balance : quantity)) <= $level].{ \"item\": $exists(name) ? name : item_name, \"in_stock\": $exists(closing_qty) ? closing_qty : ($exists(closing_balance) ? closing_balance : quantity) } )",
+        "data": {
+          "stock": "{{$.steps.s_stock.output.result}}",
+          "level": "{{$.inputs.reorder_level}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything running low?",
+      "purpose": "On the days every item is comfortably stocked, nobody gets a message.",
+      "input": {
+        "left": "{{$.steps.s_low.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the reorder list to whoever buys stock",
+      "purpose": "An order placed while a few units are still on the shelf keeps the item selling; the same order placed after it runs out costs a week of sales.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.notify_whatsapp}}",
+        "text": "Stock running low, from today's Tally stock position.\n\nAt or below {{$.inputs.reorder_level}} units:\n{{$.steps.s_low.output.result}}\n\nPlease place orders for these with your suppliers today."
+      },
+      "when": {
+        "ref": "steps.s_any.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "items_to_reorder": "{{$.steps.s_low.output.result}}"
+  }
+}

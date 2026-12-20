@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_pf_esic_filing_watch",
+  "version": "2.2.0",
+  "name": "PF & ESI Monthly Filing Check",
+  "inputs": [
+    {
+      "name": "epfo_establishment_id",
+      "type": "string",
+      "required": true,
+      "label": "EPFO establishment code",
+      "description": "The code on your EPFO login. Used to read the ECR filing status."
+    },
+    {
+      "name": "esic_employer_code",
+      "type": "string",
+      "required": true,
+      "label": "ESIC employer code",
+      "description": "The 17-digit employer code on your ESIC login."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who owns statutory filing",
+      "description": "Email address. They get one mail before the 15th, whether it is clean or not — a compliance check that only speaks up when wrong is a check you stop trusting."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "before_the_15th",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 12 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_payroll",
+      "capabilityRef": "connector.greythr.get_payroll_summary",
+      "name": "greytHR · Read what payroll worked out",
+      "purpose": "The PF and ESI figures the payroll run actually produced, which is what the challan should match.",
+      "input": {},
+      "next": "s_epfo",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_epfo",
+      "capabilityRef": "browser.repkate.download_epfo_ecr_status",
+      "name": "EPFO portal · Check last month's filing",
+      "purpose": "The only way to know a filing actually landed is to open the portal and look, so it does that for you.",
+      "input": {
+        "establishment_id": "{{$.inputs.epfo_establishment_id}}"
+      },
+      "next": "s_esic",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_esic",
+      "capabilityRef": "browser.repkate.download_esic_status",
+      "name": "ESIC portal · Check last month's filing",
+      "purpose": "The same question on the other portal, checked the same way.",
+      "input": {
+        "employer_code": "{{$.inputs.esic_employer_code}}"
+      },
+      "next": "s_compare",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_compare",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Check the filings match payroll",
+      "purpose": "A filing that exists but does not match what payroll computed is the case nobody catches, and it surfaces months later as interest and damages. The comparison has to be arithmetic, because these figures go on a challan.",
+      "input": {
+        "expression": "(\n  $pfDue := $round(($exists(statutory.pf_employee) ? $number(statutory.pf_employee) : 0)\n                 + ($exists(statutory.pf_employer) ? $number(statutory.pf_employer) : 0), 0);\n  $esiDue := $round(($exists(statutory.esi_employee) ? $number(statutory.esi_employee) : 0)\n                  + ($exists(statutory.esi_employer) ? $number(statutory.esi_employer) : 0), 0);\n  $pfGap := $round($pfDue - ($exists(epfo_amount) ? $number(epfo_amount) : 0), 0);\n  $esiGap := $round($esiDue - ($exists(esic_amount) ? $number(esic_amount) : 0), 0);\n  $append(\n    $append(\n      epfo_filed ? [] : [{\"what\": \"EPFO ECR not filed\", \"amount_due\": $pfDue}],\n      esic_filed ? [] : [{\"what\": \"ESIC not filed\", \"amount_due\": $esiDue}]),\n    $append(\n      epfo_filed and $abs($pfGap) > 1 ? [{\"what\": \"PF challan differs from payroll\", \"difference\": $pfGap, \"amount_due\": $pfDue}] : [],\n      esic_filed and $abs($esiGap) > 1 ? [{\"what\": \"ESI challan differs from payroll\", \"difference\": $esiGap, \"amount_due\": $esiDue}] : []))\n)",
+        "data": {
+          "statutory": "{{$.steps.s_payroll.output.statutory}}",
+          "epfo_filed": "{{$.steps.s_epfo.output.filed}}",
+          "epfo_amount": "{{$.steps.s_epfo.output.challan_amount}}",
+          "esic_filed": "{{$.steps.s_esic.output.filed}}",
+          "esic_amount": "{{$.steps.s_esic.output.challan_amount}}"
+        }
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the compliance note together",
+      "purpose": "Whoever files needs to know in one read whether they can stop thinking about last month. The amounts are added up rather than written, because the same figures go on a challan.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $lines := $join($map($rows, function($f) {(\n    $diff := $exists($f.difference) ? $number($f.difference) : 0;\n    \"- \" & $f.what & \" — ₹\" & $inr($exists($f.amount_due) ? $number($f.amount_due) : 0) & \" due\"\n      & ($diff = 0\n          ? \"\"\n          : ($diff > 0\n              ? \", the challan is ₹\" & $inr($diff) & \" short of payroll\"\n              : \", the challan is ₹\" & $inr($abs($diff)) & \" more than payroll\"))\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"PF and ESI for last wage month are both filed, and the challans tie to what payroll worked out. Nothing to do before the 15th.\"\n      : ($n = 1 ? \"1 thing needs attention\" : $string($n) & \" things need attention\")\n        & \" before the 15th.\\n\\n\" & $lines\n        & \"\\n\\nDepositing late carries interest and damages on top of the amount itself.\",\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_compare.output.result}}"
+        }
+      },
+      "next": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email whoever files, before the due date",
+      "purpose": "Before the 15th, while the filing can still be made on time. Email rather than WhatsApp because this is your own compliance team and should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "PF and ESI — last wage month",
+        "body_type": "plain_text",
+        "body": "{{$.steps.s_write.output.summary}}\n\nChecked directly on the EPFO and ESIC portals against what payroll computed in greytHR.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "findings": "{{$.steps.s_compare.output.result}}",
+    "note": "{{$.steps.s_write.output.summary}}"
+  }
+}

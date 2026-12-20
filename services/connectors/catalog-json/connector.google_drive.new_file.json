@@ -1,0 +1,119 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.new_file",
+  "version": "1",
+  "action": "new_file",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Trigger when a new file is uploaded.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "parent_folder": {
+        "description": "The Drive folder to target. Leave empty to use the root of My Drive. Type in the box to search your Drive by folder name. If the folder still isn't listed, switch this field to 'Dynamic value' (the toggle next to the field) and paste the folder ID — you can copy it from the folder's URL in Drive, after /folders/ (e.g. https://drive.google.com/drive/folders/<FOLDER_ID>)."
+      },
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Determines if folders from Team Drives should be included in the results."
+      },
+      "include_file_content": {
+        "type": "boolean",
+        "description": "Include the file content in the output. This will increase the time taken to fetch the files and might cause issues with large files."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "description": "File Name"
+      },
+      "web_view_link": {
+        "type": "string",
+        "description": "View Link"
+      },
+      "mime_type": {
+        "description": "MIME Type"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "id": {
+        "description": "File ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "new_file",
+    "input_map": {
+      "parent_folder": "parentFolder",
+      "include_team_drives": "include_team_drives",
+      "include_file_content": "include_file_content"
+    },
+    "output_map": {
+      "name": "name",
+      "web_view_link": "webViewLink",
+      "mime_type": "mimeType",
+      "created_time": "createdTime",
+      "id": "id"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

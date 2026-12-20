@@ -1,0 +1,351 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.update_custom_tariff_filter_tariff",
+  "version": "1",
+  "action": "update_custom_tariff_filter_tariff",
+  "type": "action",
+  "category": "connector",
+  "description": "Set the pricing data for a custom tariff filter. This action will update the underling roaming tariff and create a pricing based on it. The pricing can then be utilized by attaching a markup tariff to the tariff map of the custom tariff filter.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "roaming_operator": {
+        "type": "number"
+      },
+      "custom_tariff_filter": {
+        "type": "number"
+      },
+      "country_code": {
+        "type": "string",
+        "description": "ISO-3166 alpha-2 country code of the CPO that owns this Tariff."
+      },
+      "party_id": {
+        "type": "string",
+        "description": "ID of the CPO that owns this Tariff (following the ISO-15118 standard)."
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Uniquely identifies the tariff within the CPO's platform."
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ISO 4217 code of the currency of this tariff."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "AD_HOC_PAYMENT",
+          "PROFILE_CHEAP",
+          "PROFILE_FAST",
+          "PROFILE_GREEN",
+          "REGULAR"
+        ],
+        "description": "Type of this tariff."
+      },
+      "tariff_alt_text": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "language": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Language Code ISO 639-1."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Alternative tariff text in this language."
+            }
+          },
+          "required": [
+            "language",
+            "text"
+          ]
+        },
+        "description": "List of multi-language alternative texts for this tariff."
+      },
+      "tariff_alt_url": {
+        "type": "string",
+        "description": "URL to a web page that contains an explanation of the tariff information."
+      },
+      "min_price_excl_vat": {
+        "type": "number",
+        "description": "Price excluding VAT."
+      },
+      "min_price_incl_vat": {
+        "type": "number",
+        "description": "Price including VAT."
+      },
+      "max_price_excl_vat": {
+        "type": "number",
+        "description": "Price excluding VAT."
+      },
+      "max_price_incl_vat": {
+        "type": "number",
+        "description": "Price including VAT."
+      },
+      "elements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "price_components": {
+              "description": "List of price components that describe the pricing of this tariff element."
+            },
+            "restrictions__start_time": {
+              "type": "string",
+              "description": "Start time of day in local time, the time zone is defined in the location."
+            },
+            "restrictions__end_time": {
+              "type": "string",
+              "description": "End time of day in local time, the time zone is defined in the location."
+            },
+            "restrictions__start_date": {
+              "type": "string",
+              "description": "Start date in local time, the time zone is defined in the location."
+            },
+            "restrictions__end_date": {
+              "type": "string",
+              "description": "End date in local time, the time zone is defined in the location."
+            },
+            "restrictions__min_kwh": {
+              "type": "number",
+              "description": "Minimum consumed energy in kWh."
+            },
+            "restrictions__max_kwh": {
+              "type": "number",
+              "description": "Maximum consumed energy in kWh."
+            },
+            "restrictions__min_current": {
+              "type": "number",
+              "description": "Sum of the minimum current (in Amperes) over all phases."
+            },
+            "restrictions__max_current": {
+              "type": "number",
+              "description": "Sum of the maximum current (in Amperes) over all phases."
+            },
+            "restrictions__min_power": {
+              "type": "number",
+              "description": "Minimum power in kW."
+            },
+            "restrictions__max_power": {
+              "type": "number",
+              "description": "Maximum power in kW."
+            },
+            "restrictions__min_duration": {
+              "type": "number",
+              "description": "Minimum duration in seconds."
+            },
+            "restrictions__max_duration": {
+              "type": "number",
+              "description": "Maximum duration in seconds."
+            },
+            "restrictions__day_of_week": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "MONDAY",
+                  "TUESDAY",
+                  "WEDNESDAY",
+                  "THURSDAY",
+                  "FRIDAY",
+                  "SATURDAY",
+                  "SUNDAY"
+                ]
+              },
+              "description": "Which day(s) of the week this tariff element is active."
+            },
+            "restrictions__reservation": {
+              "type": "string",
+              "enum": [
+                "RESERVATION",
+                "RESERVATION_EXPIRES"
+              ],
+              "description": "When this restriction is present, the tariff element applies to a reservation."
+            }
+          }
+        },
+        "description": "List of Tariff Elements."
+      },
+      "start_date_time": {
+        "type": "string",
+        "description": "The time when this tariff becomes active. Format ISO 8601 UTC."
+      },
+      "end_date_time": {
+        "type": "string",
+        "description": "The time after which this tariff is no longer valid. Format ISO 8601 UTC."
+      },
+      "energy_mix_is_green_energy": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "True if 100% from regenerative sources."
+      },
+      "energy_mix_energy_sources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "NUCLEAR",
+                "GENERAL_FOSSIL",
+                "COAL",
+                "GAS",
+                "GENERAL_GREEN",
+                "SOLAR",
+                "WIND",
+                "WATER"
+              ],
+              "description": "Type of energy source."
+            },
+            "percentage": {
+              "type": "number",
+              "description": "Percentage of this source in the mix."
+            }
+          },
+          "required": [
+            "source",
+            "percentage"
+          ]
+        },
+        "description": "Energy sources of this energy mix."
+      },
+      "energy_mix_environ_impact": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "NUCLEAR_WASTE",
+                "CARBON_DIOXIDE"
+              ],
+              "description": "Environmental impact category."
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount of this impact in g/kWh."
+            }
+          },
+          "required": [
+            "category",
+            "amount"
+          ]
+        },
+        "description": "Environmental impact of this energy mix."
+      },
+      "energy_mix_supplier_name": {
+        "type": "string",
+        "description": "Name of the energy supplier."
+      },
+      "energy_mix_energy_product_name": {
+        "type": "string",
+        "description": "Name of the energy product."
+      },
+      "last_updated": {
+        "type": "string",
+        "description": "Timestamp when this Tariff was last updated. Format ISO 8601 UTC."
+      }
+    },
+    "required": [
+      "roaming_operator",
+      "custom_tariff_filter",
+      "id",
+      "currency",
+      "elements",
+      "last_updated"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "updateCustomTariffFilterTariff",
+    "input_map": {
+      "roaming_operator": "roamingOperator",
+      "custom_tariff_filter": "customTariffFilter",
+      "country_code": "country_code",
+      "party_id": "party_id",
+      "id": "id",
+      "currency": "currency",
+      "type": "type",
+      "tariff_alt_text": "tariff_alt_text",
+      "tariff_alt_url": "tariff_alt_url",
+      "min_price_excl_vat": "min_price__excl_vat",
+      "min_price_incl_vat": "min_price__incl_vat",
+      "max_price_excl_vat": "max_price__excl_vat",
+      "max_price_incl_vat": "max_price__incl_vat",
+      "elements": "elements",
+      "start_date_time": "start_date_time",
+      "end_date_time": "end_date_time",
+      "energy_mix_is_green_energy": "energy_mix__is_green_energy",
+      "energy_mix_energy_sources": "energy_mix__energy_sources",
+      "energy_mix_environ_impact": "energy_mix__environ_impact",
+      "energy_mix_supplier_name": "energy_mix__supplier_name",
+      "energy_mix_energy_product_name": "energy_mix__energy_product_name",
+      "last_updated": "last_updated"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,134 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.search_members",
+  "version": "1",
+  "action": "search_members",
+  "type": "action",
+  "category": "connector",
+  "description": "Find Trello members by name or username.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name or username to search for."
+      },
+      "board_id": {
+        "type": "string",
+        "description": "Restrict the search to members of this board (optional)."
+      },
+      "only_org_members": {
+        "type": "boolean",
+        "description": "Only Organization Members"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of members to return (1-20, default 8)."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "members": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Member ID"
+            },
+            "fullName": {
+              "description": "Full Name"
+            },
+            "username": {
+              "description": "Username"
+            },
+            "avatarUrl": {
+              "description": "Avatar URL"
+            },
+            "initials": {
+              "description": "Initials"
+            },
+            "email": {
+              "type": "string",
+              "description": "Email"
+            },
+            "active": {
+              "type": "boolean",
+              "description": "Active"
+            }
+          }
+        },
+        "description": "Members"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "search_members",
+    "input_map": {
+      "query": "query",
+      "board_id": "board_id",
+      "only_org_members": "only_org_members",
+      "limit": "limit"
+    },
+    "output_map": {
+      "count": "count",
+      "members": "members"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

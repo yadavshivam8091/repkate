@@ -1,0 +1,86 @@
+{
+  "provider": "reconciliation",
+  "display_name": "Reconciliation Agent",
+  "provider_description": "Matches payments, bills and purchase orders.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Matches payments, bills and purchase orders.",
+  "capability_ref": "agent.reconciliation.match_po_bill",
+  "version": "1",
+  "action": "match_po_bill",
+  "type": "action",
+  "category": "agent",
+  "description": "Three-way match a vendor bill against its purchase order and receipt.",
+  "tags": [
+    "agent",
+    "reconciliation",
+    "match",
+    "po",
+    "bill"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "bill": {
+        "type": "object",
+        "description": "Vendor bill"
+      },
+      "purchase_order": {
+        "type": "object",
+        "description": ""
+      },
+      "grn": {
+        "type": "object",
+        "description": "Goods receipt note"
+      }
+    },
+    "required": [
+      "bill",
+      "purchase_order"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "matched": {
+        "type": "boolean",
+        "description": ""
+      },
+      "discrepancies": {
+        "type": "array",
+        "description": ""
+      },
+      "approve_recommended": {
+        "type": "boolean",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "reconciliation",
+    "action": "match_po_bill",
+    "input_map": {
+      "bill": "bill",
+      "purchase_order": "purchase_order",
+      "grn": "grn"
+    },
+    "output_map": {
+      "matched": "matched",
+      "discrepancies": "discrepancies",
+      "approve_recommended": "approve_recommended"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

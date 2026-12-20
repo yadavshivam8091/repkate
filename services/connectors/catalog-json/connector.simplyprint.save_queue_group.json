@@ -1,0 +1,151 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.save_queue_group",
+  "version": "1",
+  "action": "save_queue_group",
+  "type": "action",
+  "category": "connector",
+  "description": "Create or update a queue group. Pass an existing group ID to edit it; omit it to create a new one. Requires the Queue Groups feature on the account.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "group_id": {
+        "type": "number",
+        "description": "Numeric ID of the group to edit. Omit to create a new group."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Display name for the group (max 64 chars)."
+      },
+      "accepted_extensions": {
+        "type": "array",
+        "items": {},
+        "description": "File extensions allowed in this group (without the dot, e.g. `gcode`, `bgcode`). Leave empty for \"any\"."
+      },
+      "virtual_only": {
+        "type": "boolean",
+        "description": "When true, no real queue items can be added — used for placeholder/grouping-only groups."
+      },
+      "for_printers": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. Restrict this group to specific printers."
+      },
+      "for_models": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. Restrict this group to specific printer models."
+      },
+      "for_groups": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. Restrict this group to specific printer groups."
+      },
+      "visibility_user_ranks": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. Limit who can see the group based on user rank IDs."
+      },
+      "approval_required_ranks": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. User ranks whose submissions need approval."
+      },
+      "approval_exempt_ranks": {
+        "type": "array",
+        "items": {},
+        "description": "Optional. User ranks whose submissions skip approval."
+      },
+      "requires_approval": {
+        "type": "boolean",
+        "description": "Master toggle for approval workflow on this group."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "save_queue_group",
+    "input_map": {
+      "group_id": "groupId",
+      "name": "name",
+      "accepted_extensions": "acceptedExtensions",
+      "virtual_only": "virtualOnly",
+      "for_printers": "forPrinters",
+      "for_models": "forModels",
+      "for_groups": "forGroups",
+      "visibility_user_ranks": "visibilityUserRanks",
+      "approval_required_ranks": "approvalRequiredRanks",
+      "approval_exempt_ranks": "approvalExemptRanks",
+      "requires_approval": "requiresApproval"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

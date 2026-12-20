@@ -1,0 +1,121 @@
+{
+  "provider": "quickbooks",
+  "display_name": "Quickbooks Online",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://appcenter.intuit.com/connect/oauth2",
+        "token_url": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        "scopes": [
+          "com.intuit.quickbooks.accounting"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Quickbooks Online is a Communication platform. This connector enables you to integrate Quickbooks Online into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.quickbooks.record_payment",
+  "version": "1",
+  "action": "record_payment",
+  "type": "action",
+  "category": "connector",
+  "description": "Records a customer payment in QuickBooks, optionally applying it to invoices.",
+  "tags": [
+    "quickbooks"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_ref": {
+        "description": "Customer"
+      },
+      "total_amount": {
+        "type": "number",
+        "description": "The total amount of the payment received."
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "invoiceId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The transaction Id of the invoice to apply the payment to."
+            },
+            "amount": {
+              "type": "number",
+              "description": "The amount of this payment to apply to the invoice."
+            }
+          },
+          "required": [
+            "invoiceId",
+            "amount"
+          ]
+        },
+        "description": "Optional. Apply this payment to specific invoices. Leave empty to keep the amount unapplied."
+      },
+      "deposit_to_account_id": {
+        "type": "string",
+        "description": "Optional. The account to deposit the payment into. Defaults to Undeposited Funds if empty."
+      },
+      "txn_date": {
+        "type": "string",
+        "description": "The date the payment was received. Defaults to today if empty."
+      },
+      "payment_ref_num": {
+        "type": "string",
+        "description": "Optional reference number for the payment (e.g. check number)."
+      },
+      "private_note": {
+        "type": "string",
+        "description": "Internal note about the payment."
+      }
+    },
+    "required": [
+      "customer_ref",
+      "total_amount"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickbooks",
+    "action": "record_payment",
+    "input_map": {
+      "customer_ref": "customerRef",
+      "total_amount": "totalAmount",
+      "line_items": "lineItems",
+      "deposit_to_account_id": "depositToAccountId",
+      "txn_date": "txnDate",
+      "payment_ref_num": "paymentRefNum",
+      "private_note": "privateNote"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

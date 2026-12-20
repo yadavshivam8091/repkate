@@ -1,0 +1,139 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates tasks tied to contacts with due dates and assignment types. Assign follow-up actions when opportunities are created.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the task (e.g., \"Return Bill's call\", \"Follow up on proposal\")"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "When the task is due"
+      },
+      "assigned_to": {
+        "description": "Select the user who the task is assigned to"
+      },
+      "description": {
+        "type": "string",
+        "description": "A detailed explanation of the task"
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "description": "The priority level of the task"
+      },
+      "complete": {
+        "type": "boolean",
+        "description": "Check if the task should be created as already completed"
+      },
+      "link_type": {
+        "type": "string",
+        "enum": [
+          "Contact",
+          "Project",
+          "Opportunity"
+        ],
+        "description": "What type of record to link this task to"
+      },
+      "linked_record": {
+        "description": "Select the record to link this task to"
+      },
+      "category": {
+        "description": "Select the category this task belongs to"
+      },
+      "visible_to": {
+        "description": "Select who can view this task"
+      },
+      "due_later": {
+        "type": "string",
+        "description": "Interval for when this task is due after start (e.g., \"2 days later at 5:00 PM\")"
+      },
+      "custom_fields": {
+        "description": "Add custom fields to this task"
+      }
+    },
+    "required": [
+      "name",
+      "due_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "create_task",
+    "input_map": {
+      "name": "name",
+      "due_date": "due_date",
+      "assigned_to": "assigned_to",
+      "description": "description",
+      "priority": "priority",
+      "complete": "complete",
+      "link_type": "link_type",
+      "linked_record": "linked_record",
+      "category": "category",
+      "visible_to": "visible_to",
+      "due_later": "due_later",
+      "custom_fields": "custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

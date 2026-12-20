@@ -1,0 +1,84 @@
+{
+  "provider": "runway",
+  "display_name": "Runway",
+  "provider_description": "AI-powered content generation platform for creating high-quality images and videos using text prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Runway is a Forms & Surveys platform. AI-powered content generation platform for creating high-quality images and videos using text prompts. This connector enables you to integrate Runway into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.runway.get_task_details",
+  "version": "1",
+  "action": "get_task_details",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve details of an existing Runway task by its ID",
+  "tags": [
+    "artificial_intelligence",
+    "runway"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique ID of the task to retrieve (UUID format)"
+      },
+      "download_output": {
+        "type": "boolean",
+        "description": "Download and return the generated files as attachments (if task succeeded)"
+      }
+    },
+    "required": [
+      "task_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "runway",
+    "action": "get_task_details",
+    "input_map": {
+      "task_id": "taskId",
+      "download_output": "downloadOutput"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

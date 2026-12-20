@@ -1,0 +1,143 @@
+{
+  "provider": "send_it",
+  "display_name": "SendIt",
+  "provider_description": "Multi-platform social media publishing. Schedule and publish content to LinkedIn, Instagram, Threads, TikTok, X, and 30+ more platforms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "SendIt is a Social Media platform. Multi-platform social media publishing. Schedule and publish content to LinkedIn, Instagram, Threads, TikTok, X, and 30+ more platforms. This connector enables you to integrate SendIt into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.send_it.validate_content",
+  "version": "1",
+  "action": "validate_content",
+  "type": "action",
+  "category": "connector",
+  "description": "Check if content meets platform requirements before publishing",
+  "tags": [
+    "marketing",
+    "send_it"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "platforms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "x",
+            "linkedin",
+            "linkedin-page",
+            "facebook",
+            "instagram",
+            "instagram-standalone",
+            "threads",
+            "bluesky",
+            "mastodon",
+            "warpcast",
+            "nostr",
+            "vk",
+            "youtube",
+            "tiktok",
+            "reddit",
+            "lemmy",
+            "discord",
+            "slack",
+            "telegram",
+            "pinterest",
+            "dribbble",
+            "medium",
+            "devto",
+            "hashnode",
+            "wordpress",
+            "gmb",
+            "listmonk",
+            "skool",
+            "whop",
+            "kick",
+            "twitch",
+            "producthunt"
+          ]
+        },
+        "description": "Select one or more social media platforms to publish to. Make sure your accounts are connected in the SendIt dashboard under **Settings > Connected Accounts**."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content of your post. Character limits vary by platform (e.g. X/Twitter: 280, LinkedIn: 3000, Instagram: 2200)."
+      },
+      "media_url": {
+        "type": "string",
+        "description": "A publicly accessible URL to an image (JPG, PNG, GIF) or video (MP4). **Required for Instagram and TikTok.** Images must be under 10 MB and videos under 100 MB."
+      },
+      "media_urls": {
+        "type": "array",
+        "items": {},
+        "description": "Add multiple publicly accessible image URLs to create a carousel post. Supported on Instagram and Threads. Add one URL per item."
+      },
+      "media_type": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "image",
+          "video"
+        ],
+        "description": "Leave as **Auto-detect** unless SendIt misidentifies your media. Choose **Image** or **Video** to force a specific type."
+      }
+    },
+    "required": [
+      "platforms",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "send_it",
+    "action": "validate_content",
+    "input_map": {
+      "platforms": "platforms",
+      "text": "text",
+      "media_url": "mediaUrl",
+      "media_urls": "mediaUrls",
+      "media_type": "mediaType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

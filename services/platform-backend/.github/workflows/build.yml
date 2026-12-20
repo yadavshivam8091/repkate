@@ -1,0 +1,108 @@
+name: build
+
+on:
+  push:
+    branches: [stg, prod]
+  pull_request:
+    branches: [stg, prod]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ${{ github.repository }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # A handful of tests build the real app (test_app_boot, the workers and
+    # wiring manifests), which opens a connection on import. They are the ones
+    # that catch a dropped worker or a vanished route, so they are worth a
+    # database rather than being skipped.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: repkate
+          POSTGRES_PASSWORD: repkate
+          POSTGRES_DB: repkate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      # --all-extras: pytest and ruff live in [project.optional-dependencies],
+      # which a plain sync skips. The composer extra is needed for its imports.
+      - run: uv sync --frozen --all-extras
+
+      # Architecture tests are not optional here: they hold the openapi golden,
+      # the wiring manifest and the workers manifest, which are the only things
+      # that notice a route or a worker silently disappearing in a merge.
+      - run: uv run pytest tests/unit tests/architecture -q
+        env:
+          # Settings validates the LLM blocks at import, and the manifests were
+          # generated with the composer wired — booting with it disabled would
+          # produce a different service set and fail for the wrong reason.
+          # No request is ever made; unit tests do not call a provider.
+          COMPOSER_LLM__PROVIDER: openai
+          COMPOSER_LLM__MODEL: gpt-4o-mini
+          COMPOSER_LLM__API_KEY: ci-placeholder-never-called
+          CONVERSATION_LLM__PROVIDER: openai
+          CONVERSATION_LLM__MODEL: gpt-4o-mini
+          CONVERSATION_LLM__API_KEY: ci-placeholder-never-called
+          AUTHORING_LLM__PROVIDER: openai
+          AUTHORING_LLM__MODEL: gpt-4o-mini
+          AUTHORING_LLM__API_KEY: ci-placeholder-never-called
+
+      # Reports but does not gate: src+tests currently has ~108 pre-existing
+      # violations (mostly E501), and alembic/versions is generated code that
+      # was never linted. Flip continue-on-error off once that backlog is clear.
+      - run: uv run ruff check src tests
+        continue-on-error: true
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix={{branch}}-,format=short
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/prod' }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

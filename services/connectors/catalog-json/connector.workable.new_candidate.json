@@ -1,0 +1,81 @@
+{
+  "provider": "workable",
+  "display_name": "Workable",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Workable is a HR & Recruiting platform. This connector enables you to integrate Workable into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.workable.new_candidate",
+  "version": "1",
+  "action": "new_candidate",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when new candidate submits application. Can be filtered by specific job and/or hiring pipeline stage.",
+  "tags": [
+    "human_resources",
+    "workable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "shortcode": {
+        "type": "string",
+        "description": "Shortcode of specific job. Leave empty to trigger for all jobs."
+      },
+      "stage_slug": {
+        "type": "string",
+        "description": "Stage slug to filter by specific hiring pipeline stage (e.g., 'applied', 'phone_screen', 'interview', 'offer'). Leave empty to trigger for all stages."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workable",
+    "action": "newCandidate",
+    "input_map": {
+      "shortcode": "shortcode",
+      "stage_slug": "stage_slug"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

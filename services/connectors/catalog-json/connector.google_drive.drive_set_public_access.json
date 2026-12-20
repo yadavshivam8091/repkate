@@ -1,0 +1,138 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_set_public_access",
+  "version": "1",
+  "action": "drive_set_public_access",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a Drive file or folder accessible to anyone with the link.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the file or folder to make public. Resolve it via drive_search_files or drive_get_file."
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "reader",
+          "commenter",
+          "writer"
+        ],
+        "description": "The role to assign for public access."
+      }
+    },
+    "required": [
+      "file_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Permission ID"
+      },
+      "type": {
+        "description": "Type"
+      },
+      "role": {
+        "description": "Role"
+      },
+      "allow_file_discovery": {
+        "type": "boolean",
+        "description": "Allow File Discovery"
+      },
+      "permission_details": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "description": "Role"
+            },
+            "permissionType": {
+              "description": "Permission Type"
+            },
+            "inherited": {
+              "type": "boolean",
+              "description": "Inherited"
+            }
+          }
+        },
+        "description": "Permission Details"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_set_public_access",
+    "input_map": {
+      "file_id": "file_id",
+      "role": "role"
+    },
+    "output_map": {
+      "id": "id",
+      "type": "type",
+      "role": "role",
+      "allow_file_discovery": "allowFileDiscovery",
+      "permission_details": "permissionDetails"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,173 @@
+{
+  "provider": "google_sheets",
+  "display_name": "Google Sheets",
+  "provider_description": "Create, edit, and collaborate on spreadsheets online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Sheets is a Productivity platform. Create, edit, and collaborate on spreadsheets online. This connector enables you to integrate Google Sheets into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_sheets.find-or-create-row",
+  "version": "1",
+  "action": "find-or-create-row",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up a row by column value; if no match is found, create a new row with the provided values.",
+  "tags": [
+    "productivity",
+    "google_sheets"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Turn this on to also see spreadsheets from Shared Drives."
+      },
+      "spreadsheet_id": {
+        "description": "The ID of the spreadsheet to use."
+      },
+      "sheet_id": {
+        "description": "The ID of the worksheet to use."
+      },
+      "column_name": {
+        "description": "The name of the column to search in"
+      },
+      "search_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The value to look for in the selected column."
+      },
+      "match_case": {
+        "type": "boolean",
+        "description": "Only treat exact matches as found."
+      },
+      "header_row": {
+        "type": "number",
+        "description": "The row that contains the column names."
+      },
+      "use_header_names": {
+        "type": "boolean",
+        "description": "Return found rows with header names as keys instead of A, B, C."
+      },
+      "first_row_headers": {
+        "type": "boolean",
+        "description": "First Row Contains Headers ?"
+      },
+      "as_string": {
+        "type": "boolean",
+        "description": "Inserted values that are dates and formulas will be entered as strings and have no effect."
+      },
+      "values": {
+        "description": "The values to add"
+      }
+    },
+    "required": [
+      "spreadsheet_id",
+      "sheet_id",
+      "column_name",
+      "search_value",
+      "values"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "found": {
+        "type": "boolean",
+        "description": "Found"
+      },
+      "created": {
+        "type": "boolean",
+        "description": "Created"
+      },
+      "row": {
+        "description": "Row Number"
+      },
+      "values": {
+        "type": "object",
+        "properties": {
+          "A": {
+            "description": "Column A"
+          },
+          "B": {
+            "description": "Column B"
+          },
+          "C": {
+            "description": "Column C"
+          }
+        },
+        "description": "Values"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_sheets",
+    "action": "find-or-create-row",
+    "input_map": {
+      "include_team_drives": "includeTeamDrives",
+      "spreadsheet_id": "spreadsheetId",
+      "sheet_id": "sheetId",
+      "column_name": "columnName",
+      "search_value": "searchValue",
+      "match_case": "matchCase",
+      "header_row": "headerRow",
+      "use_header_names": "useHeaderNames",
+      "first_row_headers": "first_row_headers",
+      "as_string": "as_string",
+      "values": "values"
+    },
+    "output_map": {
+      "found": "found",
+      "created": "created",
+      "row": "row",
+      "values": "values"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

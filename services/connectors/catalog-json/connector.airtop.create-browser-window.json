@@ -1,0 +1,114 @@
+{
+  "provider": "airtop",
+  "display_name": "Airtop",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Airtop is a AI / ML platform. This connector enables you to integrate Airtop into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.airtop.create-browser-window",
+  "version": "1",
+  "action": "create-browser-window",
+  "type": "action",
+  "category": "connector",
+  "description": "Opens a new window within a session, optionally navigating to a URL.",
+  "tags": [
+    "airtop"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "session_id": {
+        "description": "Select an active Airtop session to use for browser automation"
+      },
+      "url": {
+        "type": "string",
+        "description": "URL to open in the new window. Default: https://www.google.com"
+      },
+      "screen_resolution": {
+        "type": "string",
+        "enum": [
+          "1280x720",
+          "1920x1080",
+          "1366x768",
+          "1024x768",
+          "800x600"
+        ],
+        "description": "Fixed dimensions for the browser window. Affects live view size."
+      },
+      "custom_resolution": {
+        "type": "string",
+        "description": "Custom resolution in format \"widthxheight\" (e.g., \"1440x900\"). Leave blank to use selected resolution above."
+      },
+      "wait_until": {
+        "type": "string",
+        "enum": [
+          "load",
+          "domContentLoaded",
+          "complete",
+          "noWait"
+        ],
+        "description": "When to consider the page loaded. Default: load"
+      },
+      "wait_until_timeout_seconds": {
+        "type": "number",
+        "description": "Maximum time to wait for page loading. Default: 30 seconds"
+      }
+    },
+    "required": [
+      "session_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtop",
+    "action": "create-browser-window",
+    "input_map": {
+      "session_id": "sessionId",
+      "url": "url",
+      "screen_resolution": "screenResolution",
+      "custom_resolution": "customResolution",
+      "wait_until": "waitUntil",
+      "wait_until_timeout_seconds": "waitUntilTimeoutSeconds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

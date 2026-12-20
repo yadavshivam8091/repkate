@@ -1,0 +1,148 @@
+{
+  "provider": "grok_xai",
+  "display_name": "Grok by xAI",
+  "provider_description": "AI chatbot by xAI that answers questions, generates text, extracts data, and provides real-time insights.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Grok by xAI is a AI / ML platform. AI chatbot by xAI that answers questions, generates text, extracts data, and provides real-time insights. This connector enables you to integrate Grok by xAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.grok_xai.categorize_text",
+  "version": "1",
+  "action": "categorize_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Assign categories to input text based on custom or predefined labels.",
+  "tags": [
+    "artificial_intelligence",
+    "grok_xai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "Grok model to use for text categorization."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text content to categorize."
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Category name (e.g., \"Positive\", \"Urgent\", \"Customer Support\")"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What this category represents"
+            }
+          },
+          "required": [
+            "name",
+            "description"
+          ]
+        },
+        "description": "Define the categories for classification."
+      },
+      "allow_multiple": {
+        "type": "boolean",
+        "description": "Text can be assigned to multiple categories."
+      },
+      "include_confidence": {
+        "type": "boolean",
+        "description": "Include confidence scores for each category."
+      },
+      "custom_instructions": {
+        "type": "string",
+        "description": "Additional instructions for categorization."
+      },
+      "enable_context_search": {
+        "type": "boolean",
+        "description": "Search for additional context to improve categorization."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness (0-2): 0 = deterministic, 1 = balanced, 2 = creative."
+      },
+      "max_completion_tokens": {
+        "type": "number",
+        "description": "Maximum tokens for the response."
+      },
+      "reasoning_effort": {
+        "type": "string",
+        "enum": [
+          "",
+          "low",
+          "high"
+        ],
+        "description": "How thoroughly to analyze the text."
+      }
+    },
+    "required": [
+      "text",
+      "categories"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "grok_xai",
+    "action": "categorize_text",
+    "input_map": {
+      "model": "model",
+      "text": "text",
+      "categories": "categories",
+      "allow_multiple": "allowMultiple",
+      "include_confidence": "includeConfidence",
+      "custom_instructions": "customInstructions",
+      "enable_context_search": "enableContextSearch",
+      "temperature": "temperature",
+      "max_completion_tokens": "maxCompletionTokens",
+      "reasoning_effort": "reasoningEffort"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

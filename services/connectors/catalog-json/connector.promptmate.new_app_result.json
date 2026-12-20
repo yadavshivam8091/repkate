@@ -1,0 +1,91 @@
+{
+  "provider": "promptmate",
+  "display_name": "PromptMate",
+  "provider_description": "AI-powered automation platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "PromptMate is a Forms & Surveys platform. AI-powered automation platform. This connector enables you to integrate PromptMate into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.promptmate.new_app_result",
+  "version": "1",
+  "action": "new_app_result",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when there is a new app result from PromptMate",
+  "tags": [
+    "artificial_intelligence",
+    "promptmate"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "restricted_app_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Only trigger for results from these specific apps. Leave empty to trigger for all apps."
+      },
+      "webhook_type": {
+        "type": "string",
+        "enum": [
+          "row",
+          "job"
+        ],
+        "description": "Choose when to trigger the webhook"
+      },
+      "webhook_reference": {
+        "type": "string",
+        "description": "Optional reference for this webhook (used for identification)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "promptmate",
+    "action": "new_app_result",
+    "input_map": {
+      "restricted_app_ids": "restrictedAppIds",
+      "webhook_type": "webhookType",
+      "webhook_reference": "webhookReference"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,123 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.new_account_event",
+  "version": "1",
+  "action": "new_account_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers on account-scoped events (lifecycle, stage, billing, subscription, invoice).",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_sub_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "account_created",
+            "account_updated",
+            "account_add_person",
+            "account_remove_person",
+            "account_primary_person_updated",
+            "account_stage_updated",
+            "account_deleted",
+            "account_billing_information_removed",
+            "account_billing_information_requested",
+            "account_billing_information_updated",
+            "account_billing_invoice_email_sent",
+            "account_billing_invoice_created",
+            "account_billing_invoice_deleted",
+            "account_paid_subscription_created",
+            "account_subscription_add_ons_changed",
+            "account_subscription_cancellation_requested",
+            "account_subscription_plan_updated",
+            "account_subscription_payment_collected",
+            "account_subscription_payment_declined",
+            "account_subscription_renewal_extended",
+            "account_subscription_started",
+            "custom",
+            "note",
+            "email",
+            "phone_call",
+            "meeting",
+            "chat"
+          ]
+        },
+        "description": "Select one or more account-scoped events to listen for. Configure a matching Outseta notification for each, all pointing to this webhook URL."
+      }
+    },
+    "required": [
+      "event_sub_types"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "new_account_event",
+    "input_map": {
+      "event_sub_types": "eventSubTypes"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

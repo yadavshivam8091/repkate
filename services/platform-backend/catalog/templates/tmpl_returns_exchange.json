@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_returns_exchange",
+  "version": "1.1.0",
+  "name": "WhatsApp Return Request to Shiprocket Pickup",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number customers write to",
+      "description": "The business number your buyers already message. Every message that arrives on it is read here; only the ones asking for a return go any further."
+    },
+    {
+      "name": "pickup_booked_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Pickup booked message",
+      "description": "Your approved WhatsApp message telling the buyer the pickup is arranged. Wording that works: 'Your return for order {order} is approved. Our courier will collect it in 2-3 working days — please keep the item packed with the invoice inside.' It needs one placeholder for the order number."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "wa",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what the customer is actually asking for",
+      "purpose": "Most messages on a business number are not returns. This reads what the buyer wrote — in whatever mix of Hindi and English they wrote it — and decides whether it is a return, an exchange, a question about where their parcel is, or a complaint.",
+      "input": {
+        "message": "{{$.steps.wa.output.message}}",
+        "intents": [
+          "return_or_exchange",
+          "order_status",
+          "complaint",
+          "new_enquiry",
+          "other"
+        ]
+      },
+      "next": "s_is_return",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_is_return",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is the customer asking to send something back?",
+      "purpose": "Everything else stays a normal conversation for your team to answer. Only a genuine return goes on to book a courier and cost money.",
+      "input": {
+        "left": "{{$.steps.s_read.output.intent}}",
+        "operator": "equals",
+        "right": "return_or_exchange"
+      },
+      "then": "s_order",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_order",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which order they are sending back",
+      "purpose": "Picks the order number out of what the buyer typed, so the return is booked against the right order. It is shown to you at the next step before anything is booked, because buyers do get their own order number wrong.",
+      "input": {
+        "expression": "(\n  $m := $match($uppercase($string(text)), /[A-Z]{0,4}[-#]?[0-9]{4,}/);\n  $count($m) > 0 ? $replace($m[0].match, \"#\", \"\") : \"\"\n)",
+        "data": {
+          "text": "{{$.steps.wa.output.message}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the return pickup",
+      "purpose": "A reverse pickup costs freight both ways and usually ends in a refund, so it is a decision and not a reflex. You see what the buyer wrote and which order it was matched to, and can stop it if either looks wrong.",
+      "input": {
+        "title": "Book a return pickup for this customer?",
+        "detail": "A buyer has asked to send something back. Approve to book the courier for a reverse pickup and tell them it is arranged. Reject to leave it alone and answer them yourself in the chat.",
+        "context": {
+          "from": "{{$.steps.wa.output.sender_name}}",
+          "phone": "{{$.steps.wa.output.sender_phone}}",
+          "what_they_wrote": "{{$.steps.wa.output.message}}",
+          "order_matched": "{{$.steps.s_order.output.result}}",
+          "how_urgent": "{{$.steps.s_read.output.urgency}}"
+        }
+      },
+      "next": "s_book",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_book",
+      "capabilityRef": "connector.shiprocket.create_return",
+      "name": "Shiprocket · Book the reverse pickup",
+      "purpose": "The pickup is arranged the same day the buyer asks, which is the difference between a return and a bad review. The buyer's own words go across as the reason, so the courier and your warehouse both see why it is coming back.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "order_id": "{{$.steps.s_order.output.result}}",
+        "reason": "{{$.steps.wa.output.message}}"
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Tell the customer the pickup is arranged",
+      "purpose": "The buyer who asked gets an answer in the same chat, with the order number so there is no doubt which item is being collected. It only goes once the pickup is actually booked, so nobody is told a courier is coming when none is.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.wa.output.sender_phone}}",
+        "message_template_id": "{{$.inputs.pickup_booked_template_id}}",
+        "message_template_fields": {
+          "order": "{{$.steps.s_order.output.result}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "what_they_wanted": "{{$.steps.s_read.output.intent}}"
+  }
+}

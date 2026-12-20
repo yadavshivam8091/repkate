@@ -1,0 +1,106 @@
+{
+  "provider": "contextual_ai",
+  "display_name": "Contextual AI",
+  "provider_description": "Integrate with Contextual AI to automate document processing and AI workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Contextual AI is a AI / ML platform. Integrate with Contextual AI to automate document processing and AI workflows. This connector enables you to integrate Contextual AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.contextual_ai.create_agent",
+  "version": "1",
+  "action": "create_agent",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new Contextual AI agent with specified configuration",
+  "tags": [
+    "artificial_intelligence",
+    "contextual_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name for the new agent"
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description of the agent"
+      },
+      "datastore_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select datastores to associate with this agent (leave empty to create new datastore)"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "Optional system prompt for the agent"
+      },
+      "filter_prompt": {
+        "type": "string",
+        "description": "Optional prompt for filtering retrieved chunks"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contextual_ai",
+    "action": "create_agent",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "datastore_ids": "datastoreIds",
+      "system_prompt": "systemPrompt",
+      "filter_prompt": "filterPrompt"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,111 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.send_chat_action",
+  "version": "1",
+  "action": "send_chat_action",
+  "type": "action",
+  "category": "connector",
+  "description": "Show a status (typing, uploading photo, recording voice, etc.) on behalf of the bot in a chat. The status is shown for up to 5 seconds.",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "message_thread_id": {
+        "type": "string",
+        "description": "Unique identifier for the target message thread of the forum; supergroup forums only."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "typing",
+          "upload_photo",
+          "record_video",
+          "upload_video",
+          "record_voice",
+          "upload_voice",
+          "upload_document",
+          "choose_sticker",
+          "find_location",
+          "record_video_note",
+          "upload_video_note"
+        ],
+        "description": "Type of action to broadcast."
+      }
+    },
+    "required": [
+      "chat_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "result": {
+        "type": "boolean",
+        "description": "Result"
+      },
+      "status": {
+        "description": "Status Code"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "send_chat_action",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message_thread_id": "message_thread_id",
+      "action": "action"
+    },
+    "output_map": {
+      "ok": "ok",
+      "result": "result",
+      "status": "status"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_cac_and_roas_report",
+  "version": "1.3.0",
+  "name": "Daily Google Ads Cost Per Customer Report",
+  "inputs": [
+    {
+      "name": "won_stage",
+      "type": "string",
+      "required": false,
+      "default": "closedwon",
+      "label": "Stage that counts as a sale",
+      "description": "The HubSpot stage a deal reaches once the money is yours. Leave it as it is unless your pipeline renamed that stage."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "growth_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who can move the budget",
+      "description": "WhatsApp number of the person who can stop a campaign today."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_window",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Set the window to the last 30 days",
+      "purpose": "Thirty days is long enough for an enquiry to turn into a signed deal, and short enough that stopping a bad campaign still saves money.",
+      "input": {
+        "expression": "$fromMillis($millis() - 2592000000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_spend",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_spend",
+      "capabilityRef": "connector.google_ads.get_campaign_performance",
+      "name": "Google Ads · Read the last 30 days' spend by campaign",
+      "purpose": "What every campaign actually cost you, taken from the ad account rather than from memory.",
+      "input": {
+        "from_date": "{{$.steps.s_window.output.result}}",
+        "to_date": "2099-12-31"
+      },
+      "next": "s_won",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_won",
+      "capabilityRef": "connector.hubspot.list_deals",
+      "name": "HubSpot · Read the deals that closed in the same 30 days",
+      "purpose": "A conversion the ad platform counts and a deal that actually paid are different numbers, and only the second one pays salaries.",
+      "input": {
+        "from_date": "{{$.steps.s_window.output.result}}",
+        "to_date": "2099-12-31",
+        "stage": "{{$.inputs.won_stage}}"
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what a customer costs and which campaigns brought nothing back",
+      "purpose": "Budget decisions get made weekly while this comparison usually arrives monthly, which is how money keeps going to campaigns that stopped working. Spend, closed revenue and the cost per customer are added up from the two lists rather than written, so the figure you move budget on is the figure in your accounts.",
+      "input": {
+        "expression": "(\n  $camps := $type(campaigns) = 'array' ? campaigns : [];\n  $deals := $type(deals) = 'array' ? deals : [];\n  $n := $count($camps);\n  $spend := $round($sum($append([0], $map($camps, function($c) { $number($exists($c.cost) ? $c.cost : 0) }))), 0);\n  $revenue := $round($sum($append([0], $map($deals, function($d) { $number($exists($d.amount) ? $d.amount : 0) }))), 0);\n  $won := $count($deals);\n  $tags := $append([], $map($deals, function($d) {\n    $lowercase($trim($string($exists($d.campaign) ? $d.campaign : ($exists($d.utm_campaign) ? $d.utm_campaign : ($exists($d.source) ? $d.source : '')))))\n  }));\n  $wasted := $append([], $map($camps, function($c) {(\n    $name := $string($exists($c.name) ? $c.name : 'unnamed campaign');\n    $cost := $round($number($exists($c.cost) ? $c.cost : 0), 0);\n    $cost > 0 and $count($filter($tags, function($t) { $t = $lowercase($trim($name)) })) = 0\n      ? { 'name': $name, 'cost': $cost }\n      : undefined\n  )}));\n  $w := $count($wasted);\n  $wastedSpend := $round($sum($append([0], $wasted.cost)), 0);\n  $ordered := $sort($wasted, function($a, $b) { $a.cost < $b.cost });\n  $lines := $join($map($ordered[[0..4]], function($c) {\n    '- ' & $c.name & ' — ₹' & $inr($c.cost) & ' spent, no deal closed'\n  }), '\\n');\n  {\n    \"summary\": $n = 0\n      ? 'No campaign spend to report for the last 30 days.'\n      : 'Last 30 days: ₹' & $inr($spend) & ' spent across ' & ($n = 1 ? '1 campaign' : $string($n) & ' campaigns') & '.'\n        & '\\n' & ($won = 0\n            ? 'Nothing closed in the same period.'\n            : ($won = 1 ? '1 deal closed' : $string($won) & ' deals closed') & ', ₹' & $inr($revenue) & ' in all.')\n        & ($won = 0 or $spend = 0 ? ''\n            : '\\nThat is ₹' & $inr($round($spend / $won, 0)) & ' of ad money per closed deal, and ₹'\n              & $inr($round($revenue * 100 / $spend, 0)) & ' back for every ₹100 spent.')\n        & '\\n\\n' & ($w = 0\n            ? 'Every campaign that spent money closed at least one deal.'\n            : ($w = 1\n                ? '1 campaign spent money and closed nothing, ₹' & $inr($wastedSpend) & ':\\n'\n                : $string($w) & ' campaigns spent money and closed nothing, ₹' & $inr($wastedSpend) & ' between them, biggest first:\\n')\n              & $lines),\n    \"flagged_count\": $w,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "campaigns": "{{$.steps.s_spend.output.campaigns}}",
+          "deals": "{{$.steps.s_won.output.deals}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the spend and closed-revenue report",
+      "purpose": "The person who can pause a campaign gets the numbers on their phone before the day starts.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.growth_whatsapp}}",
+        "text": "Google Ads, last 30 days, against the deals that actually closed.\n\n{{$.steps.s_report.output.summary}}\n\nCampaigns worth a decision today: {{$.steps.s_report.output.flagged_count}}."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "report": "{{$.steps.s_report.output.summary}}",
+    "campaigns_wasting_money": "{{$.steps.s_report.output.flagged_count}}",
+    "spend": "{{$.steps.s_spend.output.total_cost}}",
+    "closed_revenue": "{{$.steps.s_won.output.total_amount}}"
+  }
+}

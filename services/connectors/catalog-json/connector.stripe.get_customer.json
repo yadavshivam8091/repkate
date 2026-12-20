@@ -1,0 +1,159 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.get_customer",
+  "version": "1",
+  "action": "get_customer",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a Stripe customer by its ID.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Stripe customer ID (e.g., cus_...). Obtain it from Search Customers or List Customers."
+      }
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Customer ID"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "phone": {
+        "description": "Phone"
+      },
+      "address": {
+        "type": "object",
+        "properties": {
+          "line1": {
+            "description": "Line 1"
+          },
+          "line2": {
+            "description": "Line 2"
+          },
+          "city": {
+            "description": "City"
+          },
+          "state": {
+            "description": "State"
+          },
+          "postal_code": {
+            "description": "Postal Code"
+          },
+          "country": {
+            "description": "Country"
+          }
+        },
+        "description": "Address"
+      },
+      "balance": {
+        "type": "number",
+        "description": "Balance"
+      },
+      "currency": {
+        "description": "Currency"
+      },
+      "delinquent": {
+        "type": "boolean",
+        "description": "Delinquent"
+      },
+      "invoice_prefix": {
+        "description": "Invoice Prefix"
+      },
+      "tax_exempt": {
+        "description": "Tax Exempt"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "get_customer",
+    "input_map": {
+      "id": "id"
+    },
+    "output_map": {
+      "id": "id",
+      "email": "email",
+      "name": "name",
+      "description": "description",
+      "phone": "phone",
+      "address": "address",
+      "balance": "balance",
+      "currency": "currency",
+      "delinquent": "delinquent",
+      "invoice_prefix": "invoice_prefix",
+      "tax_exempt": "tax_exempt",
+      "created": "created",
+      "livemode": "livemode",
+      "metadata": "metadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

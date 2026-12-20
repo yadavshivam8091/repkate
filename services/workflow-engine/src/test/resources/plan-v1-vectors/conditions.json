@@ -1,0 +1,55 @@
+{
+  "about": "(left, operator, right) -> passed, or an error under strict types. Ported from the backend's evaluate_condition.",
+  "cases": [
+    {"name": "equals, same type",        "left": "mql",  "operator": "equals",        "right": "mql",  "passed": true},
+    {"name": "equals, different value",  "left": "mql",  "operator": "equals",        "right": "sql",  "passed": false},
+    {"name": "equals across int/float",  "left": 70,     "operator": "equals",        "right": 70.0,   "passed": true},
+    {"name": "not_equals",               "left": 1,      "operator": "not_equals",    "right": 2,      "passed": true},
+
+    {"name": "greater_than",             "left": 84,     "operator": "greater_than",     "right": 70,   "passed": true},
+    {"name": "greater_than, equal is not greater", "left": 70, "operator": "greater_than", "right": 70, "passed": false},
+    {"name": "greater_or_equal at the boundary",   "left": 70, "operator": "greater_or_equal", "right": 70, "passed": true},
+    {"name": "less_than",                "left": 3,      "operator": "less_than",        "right": 10,   "passed": true},
+    {"name": "less_or_equal",            "left": 10,     "operator": "less_or_equal",    "right": 10,   "passed": true},
+    {"name": "comparison across int/float", "left": 70.5, "operator": "greater_than",    "right": 70,   "passed": true},
+
+    {"name": "text on a numeric operator is an error under strict types",
+     "left": "10", "operator": "greater_than", "right": 9, "error": true},
+    {"name": "a boolean is never a magnitude",
+     "left": true, "operator": "greater_than", "right": 0, "error": true},
+
+    {"name": "contains, substring",      "left": "Q3 invoice", "operator": "contains",     "right": "invoice", "passed": true},
+    {"name": "not_contains",             "left": "Q3 invoice", "operator": "not_contains", "right": "credit",  "passed": true},
+    {"name": "contains, list membership","left": ["a", "b"],   "operator": "contains",     "right": "b",       "passed": true},
+    {"name": "contains needs text or a list on the left",
+     "left": 42, "operator": "contains", "right": "4", "error": true},
+
+    {"name": "starts_with",              "left": "27AAACR", "operator": "starts_with", "right": "27",   "passed": true},
+    {"name": "ends_with",                "left": "a@b.com", "operator": "ends_with",   "right": ".com", "passed": true},
+    {"name": "matches, common subset regex",
+     "left": "27AAACR1234F1Z5", "operator": "matches", "right": "^[0-9]{2}[A-Z]{5}", "passed": true},
+
+    {"name": "exists, present",          "left": "x",  "operator": "exists",     "right": null, "passed": true},
+    {"name": "exists, absent",           "left": null, "operator": "exists",     "right": null, "passed": false},
+    {"name": "not_exists, absent",       "left": null, "operator": "not_exists", "right": null, "passed": true},
+
+    {"name": "is_empty, empty string",   "left": "",   "operator": "is_empty", "right": null, "passed": true},
+    {"name": "is_empty, empty list",     "left": [],   "operator": "is_empty", "right": null, "passed": true},
+    {"name": "is_empty, null",           "left": null, "operator": "is_empty", "right": null, "passed": true},
+    {"name": "is_empty, zero is NOT empty", "left": 0, "operator": "is_empty", "right": null, "passed": false},
+    {"name": "is_not_empty",             "left": ["a"], "operator": "is_not_empty", "right": null, "passed": true},
+
+    {"name": "is_true",                  "left": true,  "operator": "is_true",  "right": null, "passed": true},
+    {"name": "is_false",                 "left": false, "operator": "is_false", "right": null, "passed": true},
+    {"name": "is_true needs an actual boolean under strict types",
+     "left": "yes", "operator": "is_true", "right": null, "error": true},
+
+    {"name": "before, ISO dates order lexicographically",
+     "left": "2026-07-01", "operator": "before", "right": "2026-08-01", "passed": true},
+    {"name": "after",
+     "left": "2026-09-01", "operator": "after",  "right": "2026-08-01", "passed": true},
+
+    {"name": "an unknown operator is an error, never a silent false",
+     "left": 1, "operator": "approximately", "right": 1, "error": true}
+  ]
+}

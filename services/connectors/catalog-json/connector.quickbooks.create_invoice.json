@@ -1,0 +1,154 @@
+{
+  "provider": "quickbooks",
+  "display_name": "Quickbooks Online",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://appcenter.intuit.com/connect/oauth2",
+        "token_url": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        "scopes": [
+          "com.intuit.quickbooks.accounting"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Quickbooks Online is a Communication platform. This connector enables you to integrate Quickbooks Online into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.quickbooks.create_invoice",
+  "version": "1",
+  "action": "create_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates an invoice in QuickBooks.",
+  "tags": [
+    "quickbooks"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_ref": {
+        "description": "Customer"
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "description": "Description"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Total amount for this line (Exclusive of tax). Required."
+            },
+            "detailType": {
+              "type": "string",
+              "enum": [
+                "SalesItemLineDetail"
+              ],
+              "description": "Detail Type"
+            },
+            "itemId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Enter the ID of the Item (Product/Service). Required for SalesItemLineDetail."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Quantity"
+            },
+            "unitPrice": {
+              "type": "number",
+              "description": "If specified, Amount will be Qty * UnitPrice. If Amount is also specified, Amount overrides calculation."
+            }
+          },
+          "required": [
+            "amount",
+            "itemId"
+          ]
+        },
+        "description": "Line items for the invoice"
+      },
+      "email_status": {
+        "type": "string",
+        "enum": [
+          "NotSet",
+          "NeedToSend"
+        ],
+        "description": "Specify whether the invoice should be emailed after creation."
+      },
+      "bill_email": {
+        "type": "string",
+        "description": "Email address to send the invoice to. Required if Email Status is \"Needs To Be Sent\". Overrides customer default."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "The date when the payment for the invoice is due. If not provided, default term from customer or company is used."
+      },
+      "doc_number": {
+        "type": "string",
+        "description": "Optional reference number for the invoice. If not provided, QuickBooks assigns the next sequential number."
+      },
+      "txn_date": {
+        "type": "string",
+        "description": "The date entered on the transaction. Defaults to the current date if not specified."
+      },
+      "private_note": {
+        "type": "string",
+        "description": "Note to self. Does not appear on the invoice sent to the customer."
+      },
+      "customer_memo": {
+        "type": "string",
+        "description": "Memo to be displayed on the invoice sent to the customer (appears on statement)."
+      }
+    },
+    "required": [
+      "customer_ref",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickbooks",
+    "action": "create_invoice",
+    "input_map": {
+      "customer_ref": "customerRef",
+      "line_items": "lineItems",
+      "email_status": "emailStatus",
+      "bill_email": "billEmail",
+      "due_date": "dueDate",
+      "doc_number": "docNumber",
+      "txn_date": "txnDate",
+      "private_note": "privateNote",
+      "customer_memo": "customerMemo"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

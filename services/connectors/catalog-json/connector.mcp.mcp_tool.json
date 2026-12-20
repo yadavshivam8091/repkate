@@ -1,0 +1,115 @@
+{
+  "provider": "mcp",
+  "display_name": "MCP",
+  "provider_description": "Connect to your hosted MCP Server using any MCP client to communicate with tools",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "MCP is a Developer Tools platform. Connect to your hosted MCP Server using any MCP client to communicate with tools. This connector enables you to integrate MCP into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.mcp.mcp_tool",
+  "version": "1",
+  "action": "mcp_tool",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Creates a tool that MCP clients can call to execute this flow",
+  "tags": [
+    "artificial_intelligence",
+    "universal_ai",
+    "mcp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tool_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Used to call this tool from MCP clients like Claude Desktop, Cursor, or Windsurf"
+      },
+      "tool_description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Used to describe what this tool does and when to use it"
+      },
+      "input_schema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name"
+            },
+            "description": {
+              "type": "string",
+              "description": "Description"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "Text",
+                "Boolean",
+                "Date",
+                "Number",
+                "Array",
+                "Object"
+              ],
+              "description": "Type"
+            },
+            "required": {
+              "type": "boolean",
+              "description": "Required"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "Define the input parameters that this tool accepts. Parameters will be shown to users when calling the tool."
+      },
+      "returns_response": {
+        "type": "boolean",
+        "description": "Keep the MCP client waiting until it receives a response via the Reply to MCP Client action"
+      }
+    },
+    "required": [
+      "tool_name",
+      "tool_description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mcp",
+    "action": "mcp_tool",
+    "input_map": {
+      "tool_name": "toolName",
+      "tool_description": "toolDescription",
+      "input_schema": "inputSchema",
+      "returns_response": "returnsResponse"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

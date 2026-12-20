@@ -1,0 +1,185 @@
+{
+  "provider": "open_phone",
+  "display_name": "OpenPhone",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "OpenPhone is a SMS & Telephony platform. This connector enables you to integrate OpenPhone into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.open_phone.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact in your OpenPhone workspace",
+  "tags": [
+    "open_phone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The contact's first name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "The contact's last name"
+      },
+      "company": {
+        "type": "string",
+        "description": "The contact's company name"
+      },
+      "role": {
+        "type": "string",
+        "description": "The contact's role"
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label for this email address (e.g., \"work\", \"personal\")"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The email address"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        "description": "List of email addresses for the contact"
+      },
+      "phone_numbers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label for this phone number (e.g., \"mobile\", \"work\")"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The phone number (preferably in E.164 format)"
+            }
+          },
+          "required": [
+            "name",
+            "value"
+          ]
+        },
+        "description": "List of phone numbers for the contact"
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The identifying key for the custom field"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value for the custom field"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ]
+        },
+        "description": "Custom fields for the contact"
+      },
+      "created_by_user_id": {
+        "type": "string",
+        "description": "The unique identifier of the user who created the contact (US123abc format)"
+      },
+      "source": {
+        "type": "string",
+        "description": "The contact's source (defaults to \"public-api\")"
+      },
+      "source_url": {
+        "type": "string",
+        "description": "A link to the contact in the source system"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "A unique identifier from an external system"
+      }
+    },
+    "required": [
+      "first_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "open_phone",
+    "action": "create_contact",
+    "input_map": {
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "company": "company",
+      "role": "role",
+      "emails": "emails",
+      "phone_numbers": "phoneNumbers",
+      "custom_fields": "customFields",
+      "created_by_user_id": "createdByUserId",
+      "source": "source",
+      "source_url": "sourceUrl",
+      "external_id": "externalId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

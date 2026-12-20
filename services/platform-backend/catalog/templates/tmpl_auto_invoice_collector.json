@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_auto_invoice_collector",
+  "version": "1.2.0",
+  "name": "ProfitBooks Overdue Invoice Reminders on WhatsApp",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "reminder_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Payment reminder message",
+      "description": "Your approved WhatsApp message with five blanks in it: customer, invoice, amount, due, days."
+    },
+    {
+      "name": "grace_days",
+      "type": "number",
+      "required": false,
+      "label": "Days of grace after the due date",
+      "description": "Nobody is chased until they are this far past the due date. Three days keeps you off the back of customers who are simply slow that week.",
+      "default": 3
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_unpaid",
+      "capabilityRef": "connector.profitbooks.list_invoices",
+      "name": "ProfitBooks · Read every unpaid invoice",
+      "purpose": "Brings in the invoices your books still show as unpaid, so the chase is always against what is genuinely outstanding this morning.",
+      "input": {
+        "status": "unpaid"
+      },
+      "next": "s_overdue",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      },
+      "required_refs": [
+        "credential_ref:profitbooks"
+      ],
+      "credential_ref": "credential_ref:profitbooks"
+    },
+    {
+      "id": "s_overdue",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who is past their due date and by how long",
+      "purpose": "Sets aside the invoices still within terms and keeps only the ones genuinely late, worst first, with the reminder each of those customers should get.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $grace := $exists(grace) ? $number(grace) : 0;\n  $rows := $type(invoices) = 'array'\n    ? invoices\n    : ($exists(invoices.invoices) ? invoices.invoices : ($exists(invoices.data) ? invoices.data : []));\n  $late := $append([], $map($rows, function($i) {(\n    $due := $exists($i.due_date) ? $trim($string($i.due_date)) : '';\n    $days := $due = '' ? -1 : $floor(($today - $toMillis($due)) / 86400000);\n    $amount := $number($exists($i.balance_due) ? $i.balance_due : ($exists($i.amount_due) ? $i.amount_due : ($exists($i.total) ? $i.total : ($exists($i.amount) ? $i.amount : 0))));\n    $phone := $trim($string($exists($i.customer_phone) ? $i.customer_phone : ($exists($i.phone) ? $i.phone : ($exists($i.mobile) ? $i.mobile : ''))));\n    $invno := $string($exists($i.invoice_number) ? $i.invoice_number : ($exists($i.number) ? $i.number : ($exists($i.invoice_no) ? $i.invoice_no : '')));\n    $customer := $string($exists($i.customer_name) ? $i.customer_name : ($exists($i.customer) ? $i.customer : 'customer'));\n    $days > $grace and $amount > 0 and $phone != ''\n      ? {\n          'to': $phone,\n          'fields': {\n            'customer': $customer,\n            'invoice': $invno,\n            'amount': $string($amount),\n            'due': $due,\n            'days': $string($days)\n          },\n          'customer': $customer,\n          'invoice': $invno,\n          'amount': $amount,\n          'due_date': $due,\n          'days_overdue': $days\n        }\n      : undefined\n  )}));\n  $sort($late, function($a, $b) { $a.days_overdue < $b.days_overdue })\n)",
+        "data": {
+          "invoices": "{{$.steps.s_unpaid.output.result}}",
+          "grace": "{{$.inputs.grace_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything overdue?",
+      "purpose": "Stays quiet on the mornings every customer is inside their terms, so being asked to approve always means money is actually late.",
+      "input": {
+        "left": "{{$.steps.s_overdue.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out how much money is stuck and with whom",
+      "purpose": "Gives you the morning position in a few lines — how much is still to come in and which customers are holding it, longest wait first. The totals are added up from your own invoices rather than written out, so the figure you decide on is the figure in your books.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $total := $sum($append([0], $rows.amount));\n  $line := function($i) {\n    \"- \" & $i.customer & \" — ₹\" & $inr($i.amount) & \", \" & $string($i.days_overdue) & \" days late\"\n      & ($string($i.invoice) != \"\" ? \" (invoice \" & $i.invoice & \")\" : \"\")\n  };\n  $byDays := $sort($rows, function($a, $b) { $number($a.days_overdue) < $number($b.days_overdue) });\n  $byAmount := $sort($rows, function($a, $b) { $number($a.amount) < $number($b.amount) });\n  {\n    \"summary\": $n = 0\n      ? \"Nothing is past its due date this morning.\"\n      : ($n = 1 ? \"1 invoice is\" : $string($n) & \" invoices are\")\n        & \" past the due date, ₹\" & $inr($total) & \" still to come in.\"\n        & ($n = 1 ? \"\\n\\n\" : \"\\n\\nWaiting longest:\\n\")\n        & $join($map($byDays[[0..4]], $line), \"\\n\")\n        & ($n > 5\n            ? \"\\n\\nBiggest amounts:\\n\" & $join($map($byAmount[[0..2]], $line), \"\\n\")\n            : \"\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_overdue.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's payment chase",
+      "purpose": "You see who is about to be chased before it happens, so a customer you have already given time to does not get a reminder anyway.",
+      "input": {
+        "title": "Send today's overdue payment reminders?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each of these customers gets a WhatsApp reminder naming their own invoice, the amount and how many days it is overdue. Hold it and nothing is sent — they come up again tomorrow morning.",
+        "context": {
+          "overdue_invoices": "{{$.steps.s_overdue.output.result}}"
+        }
+      },
+      "next": "s_remind",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_remind",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each customer their payment reminder",
+      "purpose": "Every late customer gets a polite, specific reminder about their own invoice on the phone they actually read, which is what gets small invoices paid without a phone call.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.reminder_template_id}}",
+        "recipients": "{{$.steps.s_overdue.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "overdue_invoices": "{{$.steps.s_overdue.output.result}}"
+  },
+  "requirements": [
+    {
+      "ref": "credential_ref:profitbooks",
+      "kind": "credential",
+      "label": "ProfitBooks Account",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:profitbooks"
+    },
+    {
+      "ref": "credential_ref:whatsapp_cloud_api",
+      "kind": "credential",
+      "label": "Whatsapp Cloud Api",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:whatsapp_cloud_api"
+    }
+  ]
+}

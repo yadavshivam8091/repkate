@@ -1,0 +1,99 @@
+{
+  "provider": "qdrant",
+  "display_name": "Qdrant",
+  "provider_description": "Make any action on your qdrant vector database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_address",
+          "label": "Server Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "key",
+          "label": "API KEY",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Qdrant is a Database platform. Make any action on your qdrant vector database. This connector enables you to integrate Qdrant into your workflows for automation of database tasks.",
+  "capability_ref": "connector.qdrant.get_points",
+  "version": "1",
+  "action": "get_points",
+  "type": "action",
+  "category": "connector",
+  "description": "Get the points of a specific collection",
+  "tags": [
+    "developer_tools",
+    "qdrant"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "collection_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the collection needed for this action"
+      },
+      "get_points_by": {
+        "type": "string",
+        "enum": [
+          "Ids",
+          "Filtering"
+        ],
+        "description": "The method to use to get the points"
+      },
+      "infos_to_get_point": {
+        "description": "The infos to select points"
+      }
+    },
+    "required": [
+      "collection_name",
+      "infos_to_get_point"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qdrant",
+    "action": "get_points",
+    "input_map": {
+      "collection_name": "collectionName",
+      "get_points_by": "getPointsBy",
+      "infos_to_get_point": "infosToGetPoint"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

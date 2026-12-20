@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_bgv_case_tracking",
+  "version": "1.2.0",
+  "name": "Background Check Delay & Discrepancy Watch",
+  "inputs": [
+    {
+      "name": "stale_days",
+      "type": "number",
+      "required": true,
+      "label": "Treat a check as stuck after (days)",
+      "description": "How long a verification may sit without moving before you want to hear about it.",
+      "default": 7
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "hr_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who owns hiring decisions",
+      "description": "WhatsApp number of whoever decides what happens when a check comes back with a problem."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1-5",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_cases",
+      "capabilityRef": "connector.bgv.case_status",
+      "name": "Background Verification · Read every case and where it has got to",
+      "purpose": "Brings back each candidate's checks in the same shape whichever agency is behind them, so one routine covers all of them.",
+      "input": {
+        "status": "all"
+      },
+      "next": "s_stuck",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_stuck",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which checks have stopped moving and which came back with a problem",
+      "purpose": "A check waiting on the candidate and one waiting on the agency need completely different chasing, and a failed check is not a delay at all — it is a decision. The agency's own dashboard tells them apart for nobody.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $ageOf := function($d) { $exists($d) and $string($d) != \"\" ? $floor(($today - $toMillis($string($d))) / 86400000) : 0 };\n  $append([], $map($type(cases) = 'array' ? cases : [], function($c) {(\n    $st := $lowercase($string($exists($c.overall_status) ? $c.overall_status : \"open\"));\n    $age := $ageOf($c.opened_on);\n    $bad := $st = \"discrepant\";\n    $onCandidate := $exists($c.awaiting_from_candidate) and $c.awaiting_from_candidate = true;\n    $st != \"cleared\" and ($bad or $age >= stale_days) ? {\n      \"case_id\": $string($exists($c.case_id) ? $c.case_id : \"\"),\n      \"candidate\": $string($exists($c.candidate) ? $c.candidate : \"\"),\n      \"status\": $st,\n      \"days_open\": $age,\n      \"waiting_on\": $onCandidate ? \"candidate\" : \"vendor\",\n      \"discrepant\": $bad,\n      \"problem_checks\": $append([], $map($type($c.components) = 'array' ? $c.components : [], function($k) {\n        $exists($k.discrepancy) and $k.discrepancy != false and $string($k.discrepancy) != \"\" ? $string($k.name) : undefined\n      }))\n    } : undefined\n  )}))\n)",
+        "data": {
+          "cases": "{{$.steps.s_cases.output.cases}}",
+          "stale_days": "{{$.inputs.stale_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything stuck or failed?",
+      "purpose": "Stays quiet on the days every verification is moving along on its own.",
+      "input": {
+        "left": "{{$.steps.s_stuck.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what needs a decision and what only needs chasing",
+      "purpose": "Leads with the checks that came back with a problem, names which checks those were, then counts the ones merely stuck and splits them between the candidate and the agency. Counted from the cases themselves, so a problem is never buried inside a list of things that are only slow.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $bad := $rows[discrepant = true];\n  $stuck := $rows[discrepant != true];\n  $nb := $count($bad);\n  $ns := $count($stuck);\n  $onCand := $count($stuck[waiting_on = \"candidate\"]);\n  $onAgency := $ns - $onCand;\n  $who := function($c) {(\n    $name := $trim($string($c.candidate));\n    $id := $trim($string($c.case_id));\n    ($name != \"\" ? $name : \"candidate not named\") & ($id != \"\" ? \" (\" & $id & \")\" : \"\")\n  )};\n  $badLine := function($c) {(\n    $checks := $append([], $c.problem_checks);\n    \"- \" & $who($c) & \" — \" & ($count($checks) = 0 ? \"the agency has not named the check\" : $join($checks, \", \"))\n  )};\n  $stuckLine := function($c) {\n    \"- \" & $who($c) & \" — \" & $string($number($c.days_open)) & ($number($c.days_open) = 1 ? \" day\" : \" days\")\n      & \", waiting on \" & ($c.waiting_on = \"candidate\" ? \"the candidate\" : \"the agency\")\n  };\n  $oldest := $sort($stuck, function($a, $b) { $number($a.days_open) < $number($b.days_open) });\n  {\n    \"summary\": $n = 0\n      ? \"Every background check is moving along.\"\n      : ($nb = 0\n          ? \"\"\n          : ($nb = 1\n              ? \"1 check has come back with a problem. That is a hiring decision, not chasing:\\n\"\n              : $string($nb) & \" checks have come back with a problem. These are hiring decisions, not chasing:\\n\")\n            & $join($map($bad[[0..4]], $badLine), \"\\n\")\n            & ($nb > 5 ? \"\\n- and \" & $string($nb - 5) & \" more\" : \"\")\n            & ($ns > 0 ? \"\\n\\n\" : \"\"))\n        & ($ns = 0\n            ? \"\"\n            : ($nb = 0\n                ? ($ns = 1 ? \"1 check is simply stuck\" : $string($ns) & \" checks are simply stuck\")\n                : ($ns = 1 ? \"1 other is simply stuck\" : $string($ns) & \" others are simply stuck\"))\n              & ($ns > 1\n                  ? \" — \" & $string($onCand) & \" waiting on the candidate, \" & $string($onAgency) & \" on the agency.\"\n                  : \".\")\n              & \"\\n\" & $join($map($oldest[[0..4]], $stuckLine), \"\\n\")\n              & ($ns > 5 ? \"\\n- and \" & $string($ns - 5) & \" more\" : \"\")),\n    \"flagged_count\": $nb,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_stuck.output.result}}"
+        }
+      },
+      "next": "s_hr",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hr",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the hiring owner the position",
+      "purpose": "A joining date slips because a verification sat still and nobody was told; this is the telling.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.hr_whatsapp}}",
+        "text": "Background checks — where they stand\n\n{{$.steps.s_summary.output.summary}}\n\nThe failed checks need a call from you before the joining date is confirmed. The ones waiting on the candidate need a reminder from the recruiter; the rest need the agency pushed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "needs_attention": "{{$.steps.s_stuck.output.result}}",
+    "discrepant_cases": "{{$.steps.s_cases.output.discrepant}}"
+  }
+}

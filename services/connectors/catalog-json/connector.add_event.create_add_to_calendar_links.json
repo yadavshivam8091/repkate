@@ -1,0 +1,114 @@
+{
+  "provider": "add_event",
+  "display_name": "AddEvent",
+  "provider_description": "Create and manage calendars, events, and RSVPs with AddEvent — the add-to-calendar service.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "AddEvent is a Scheduling & Calendar platform. Create and manage calendars, events, and RSVPs with AddEvent — the add-to-calendar service. This connector enables you to integrate AddEvent into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.add_event.create_add_to_calendar_links",
+  "version": "1",
+  "action": "create_add_to_calendar_links",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates an AddEvent event and returns its shareable \"Add to Calendar\" links. Opening a link lets recipients add the event to Apple, Google, Outlook, and other calendars. Each run produces a unique link, so links can be personalized per recipient.",
+  "tags": [
+    "productivity",
+    "add_event"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "The calendar to use."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The event title shown in the calendar."
+      },
+      "datetime_start": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Format: 'YYYY-MM-DD HH:mm:ss' (24-hour), interpreted in the event's timezone. Example: 2025-06-15 14:30:00. A date alone (YYYY-MM-DD) is also accepted."
+      },
+      "datetime_end": {
+        "type": "string",
+        "description": "Same format as the start. Defaults to one hour after the start."
+      },
+      "all_day_event": {
+        "type": "boolean",
+        "description": "All-day Event"
+      },
+      "timezone": {
+        "description": "The event's timezone. Defaults to the calendar's timezone if left blank."
+      },
+      "description": {
+        "type": "string",
+        "description": "Plain text or HTML (around 500 characters recommended)."
+      },
+      "location": {
+        "type": "string",
+        "description": "A physical address or a URL."
+      }
+    },
+    "required": [
+      "title",
+      "datetime_start"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "add_event",
+    "action": "create_add_to_calendar_links",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "title": "title",
+      "datetime_start": "datetime_start",
+      "datetime_end": "datetime_end",
+      "all_day_event": "all_day_event",
+      "timezone": "timezone",
+      "description": "description",
+      "location": "location"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

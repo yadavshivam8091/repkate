@@ -1,0 +1,97 @@
+{
+  "provider": "jsonata",
+  "display_name": "Calculate",
+  "provider_description": "Work out dates, totals and lists between steps.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": false,
+  "featured": "f3",
+  "display_category": "Data",
+  "long_description": "Builds the message a person reads — the counts, the totals and the named rows — from what an earlier step returned. Same engine as Calculate, but its answer is declared as a message plus two counts, so a later step can send the message and a decision step can branch on the count.",
+  "capability_ref": "transform.report.compose",
+  "version": "1",
+  "action": "apply",
+  "type": "action",
+  "category": "transform",
+  "description": "Compose the message a person receives from an earlier step's rows: how many need attention, the totals in rupees, and the rows named in order. Use this instead of an AI step whenever the message is counting, adding, sorting and listing — the figures are then computed rather than written, so they cannot come out wrong.",
+  "tags": [
+    "message",
+    "report",
+    "digest",
+    "summary",
+    "total",
+    "count",
+    "list",
+    "format",
+    "alert",
+    "compose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "expression": {
+        "type": "string"
+      },
+      "data": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "array",
+          "object",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "expression",
+      "data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "type": "string",
+        "description": "The message to send, already laid out in lines. The expression builds it, so every figure in it is computed."
+      },
+      "flagged_count": {
+        "type": "number",
+        "description": "How many records need attention. Declared as `number`, not `integer`: logic.condition.evaluate's operands do not accept `integer`, so an integer here could never be branched on."
+      },
+      "total_count": {
+        "type": "number",
+        "description": "How many records were read."
+      }
+    },
+    "required": [
+      "summary",
+      "flagged_count",
+      "total_count"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "RepkateRunner",
+    "provider": "jsonata",
+    "action": "apply",
+    "input_map": {
+      "expression": "expression",
+      "data": "data"
+    },
+    "output_map": {
+      "summary": "result.summary",
+      "flagged_count": "result.flagged_count",
+      "total_count": "result.total_count"
+    }
+  },
+  "is_default": true,
+  "enabled": true,
+  "capability_class": "transform"
+}

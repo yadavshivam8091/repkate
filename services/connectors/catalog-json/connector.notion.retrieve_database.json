@@ -1,0 +1,191 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.retrieve_database",
+  "version": "1",
+  "action": "retrieve_database",
+  "type": "action",
+  "category": "connector",
+  "description": "Get detailed information about a Notion database including all its properties, field types, and configuration. Perfect for building dynamic forms, validation rules, or understanding database schemas.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "description": "Choose the Notion database you want to work with from your workspace"
+      }
+    },
+    "required": [
+      "database_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "message": {
+        "description": "Message"
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Title"
+          },
+          "totalProperties": {
+            "type": "number",
+            "description": "Total Properties"
+          }
+        },
+        "description": "Summary"
+      },
+      "form_structure": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Title"
+          },
+          "id": {
+            "description": "Database ID"
+          },
+          "propertyTypes": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Property Types"
+          },
+          "selectOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "description": "Name"
+                },
+                "color": {
+                  "description": "Color"
+                },
+                "id": {
+                  "description": "ID"
+                }
+              }
+            },
+            "description": "Select Options"
+          }
+        },
+        "description": "Form Structure"
+      },
+      "database": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Title"
+          },
+          "id": {
+            "description": "ID"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "created_time": {
+            "type": "string",
+            "description": "Created Time"
+          },
+          "last_edited_time": {
+            "type": "string",
+            "description": "Last Edited Time"
+          },
+          "is_inline": {
+            "type": "boolean",
+            "description": "Is Inline"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Archived"
+          },
+          "parent_type": {
+            "description": "Parent Type"
+          },
+          "properties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Name"
+              },
+              "type": {
+                "description": "Type"
+              },
+              "id": {
+                "description": "ID"
+              }
+            },
+            "description": "Properties"
+          }
+        },
+        "description": "Database"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "retrieve_database",
+    "input_map": {
+      "database_id": "database_id"
+    },
+    "output_map": {
+      "success": "success",
+      "message": "message",
+      "summary": "summary",
+      "form_structure": "formStructure",
+      "database": "database"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

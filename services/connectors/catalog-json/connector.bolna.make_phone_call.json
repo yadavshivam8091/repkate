@@ -1,0 +1,97 @@
+{
+  "provider": "bolna",
+  "display_name": "Bolna AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bolna_ai_api_key",
+          "label": "Bolna AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bolna_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Bolna AI is a AI / ML platform. This connector enables you to integrate Bolna AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.bolna.make_phone_call",
+  "version": "1",
+  "action": "make_phone_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Initiate an outbound phone call from a Bolna Voice AI agent to a recipient.",
+  "tags": [
+    "bolna"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "agent_id": {
+        "description": "Select the Bolna Voice AI agent"
+      },
+      "recipient_phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number of the recipient with country code (E.164 format, e.g., +10123456789)"
+      },
+      "from_phone_number": {
+        "type": "string",
+        "description": "Phone number of the sender with country code (E.164 format, e.g., +19876543007). Optional."
+      },
+      "scheduled_at": {
+        "type": "string",
+        "description": "The scheduled date and time in ISO 8601 format with time zone (e.g., 2025-08-21T10:35:00Z). Leave empty to call immediately."
+      },
+      "user_data": {
+        "description": "Additional user dynamic variables as defined in the agent prompt (JSON object)"
+      }
+    },
+    "required": [
+      "agent_id",
+      "recipient_phone_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bolna",
+    "action": "makePhoneCall",
+    "input_map": {
+      "agent_id": "agentId",
+      "recipient_phone_number": "recipientPhoneNumber",
+      "from_phone_number": "fromPhoneNumber",
+      "scheduled_at": "scheduledAt",
+      "user_data": "userData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,97 @@
+{
+  "provider": "letmepost",
+  "display_name": "Letmepost",
+  "provider_description": "Publish and schedule posts to Bluesky, X, LinkedIn, Instagram, Threads, Facebook, Pinterest, and TikTok through one API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Letmepost is a Social Media platform. Publish and schedule posts to Bluesky, X, LinkedIn, Instagram, Threads, Facebook, Pinterest, and TikTok through one API. This connector enables you to integrate Letmepost into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.letmepost.post_event",
+  "version": "1",
+  "action": "post_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers instantly when a post changes state (published, failed, rejected, and more)",
+  "tags": [
+    "marketing",
+    "letmepost"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "post.queued",
+            "post.validated",
+            "post.published",
+            "post.rejected",
+            "post.failed",
+            "post.canceled",
+            "post.rescheduled",
+            "token.expiring",
+            "token.revoked",
+            "version.deprecated"
+          ]
+        },
+        "description": "Which events to listen for. Leave empty to receive all events."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "letmepost",
+    "action": "post_event",
+    "input_map": {
+      "events": "events"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

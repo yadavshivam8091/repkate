@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_site_daily_progress_rollup",
+  "version": "2.2.0",
+  "name": "Daily Construction Site Progress Report",
+  "inputs": [
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who gets the evening report",
+      "description": "Email address of the project manager. They get one mail at 7:30pm with the day across every site."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "every_evening",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "30 19 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_reports",
+      "capabilityRef": "connector.powerplay.list_progress",
+      "name": "Powerplay · Read today's site reports",
+      "purpose": "Manpower, quantities and obstructions as the site engineers filed them on their phones — plus the sites that filed nothing, which is the part a spreadsheet cannot tell you.",
+      "input": {},
+      "next": "s_read",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_read",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what is behind and which sites went quiet",
+      "purpose": "Slippage and silence are the two things a project manager needs before tomorrow's deployment is decided. Both are counted straight off this evening's reports, so the figures in the mail are the ones the site engineers filed.",
+      "input": {
+        "expression": "(\n  $raw := $type(rows) = 'array' ? rows : [];\n  $quiet := $type(silent) = 'array' ? silent : [];\n  $num := function($v) {(\n    $s := $type($v) = 'number' ? $string($v) : ($exists($v) ? $trim($string($v)) : \"\");\n    $clean := $join($filter($split($s, \"\"), function($ch) { ($ch >= \"0\" and $ch <= \"9\") or $ch = \".\" }), \"\");\n    $exists($clean) and $clean != \"\" and $clean != \".\" ? $number($clean) : 0\n  )};\n  $n := $count($raw);\n  $behind := $append([], $map($raw, function($r) {(\n    $planned := $num($r.planned_qty);\n    $done := $num($r.actual_qty);\n    $pct := $planned > 0 ? $round($done * 100 / $planned, 0) : 0;\n    $planned > 0 and $pct < 80 ? {\n      \"site\": $trim($string($exists($r.site) ? $r.site : \"\")) != \"\" ? $trim($string($r.site)) : \"site not named\",\n      \"activity\": $trim($string($exists($r.activity) ? $r.activity : \"\")) != \"\" ? $trim($string($r.activity)) : \"work not named\",\n      \"planned\": $planned,\n      \"done\": $done,\n      \"pct\": $pct,\n      \"why\": $trim($string($exists($r.obstruction) ? $r.obstruction : \"\"))\n    } : undefined\n  )}));\n  $b := $count($behind);\n  $names := $append([], $filter($map($quiet, function($x) {\n    $type($x) = 'string' ? $trim($x) : $trim($string($exists($x.site) ? $x.site : ($exists($x.name) ? $x.name : \"\")))\n  }), function($v) { $v != \"\" }));\n  $s := $count($names);\n  $ordered := $sort($behind, function($a, $b) { $a.pct > $b.pct });\n  $lines := $join($map($ordered[[0..4]], function($r) {\n    \"- \" & $r.site & \" — \" & $r.activity & \", \" & $string($r.pct) & \"% of plan (\"\n      & $string($r.done) & \" of \" & $string($r.planned) & \")\"\n      & ($r.why != \"\" ? \" — \" & $r.why : \" — no reason written down\")\n  }), \"\\n\");\n  $slip := $b = 0\n    ? \"Every activity reported today is within 80% of plan.\"\n    : ($b = 1 ? \"1 activity is behind plan:\" : $string($b) & \" activities are behind plan:\") & \"\\n\" & $lines\n      & ($b > 5 ? \"\\nand \" & $string($b - 5) & \" more behind plan below these.\" : \"\");\n  $quiet_line := $s = 0\n    ? \"Every site filed something today.\"\n    : ($s = 1 ? \"1 site filed nothing at all today: \" : $string($s) & \" sites filed nothing at all today: \")\n      & $join($names[[0..9]], \", \")\n      & ($s > 10 ? \" and \" & $string($s - 10) & \" more.\" : \".\");\n  {\n    \"summary\": $n = 0\n      ? ($s = 0\n          ? \"No site filed a progress report today.\"\n          : \"No site filed a progress report today.\\n\\n\" & $quiet_line)\n      : ($n = 1 ? \"1 progress report came in today.\" : $string($n) & \" progress reports came in today.\")\n        & \"\\n\\n\"\n        & ($s > 0 and $s >= $b ? $quiet_line & \"\\n\\n\" & $slip : $slip & \"\\n\\n\" & $quiet_line),\n    \"flagged_count\": $b,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_reports.output.reports}}",
+          "silent": "{{$.steps.s_reports.output.sites_silent}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email the evening report",
+      "purpose": "Same evening, while tomorrow's deployment can still change. Email rather than WhatsApp because this goes to your own team, and an internal note should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Site progress — this evening",
+        "body_type": "plain_text",
+        "body": "Here is today across every site.\n\n{{$.steps.s_read.output.summary}}\n\nSites behind plan: {{$.steps.s_read.output.flagged_count}} of {{$.steps.s_read.output.total_count}} reports.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_read.output.summary}}",
+    "behind_plan": "{{$.steps.s_read.output.flagged_count}}",
+    "reports": "{{$.steps.s_reports.output.reports}}",
+    "silent_sites": "{{$.steps.s_reports.output.sites_silent}}"
+  }
+}

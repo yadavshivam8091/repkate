@@ -1,0 +1,135 @@
+{
+  "provider": "asknews",
+  "display_name": "AskNews",
+  "provider_description": "AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AskNews is a Developer Tools platform. AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API. This connector enables you to integrate AskNews into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.asknews.asknews_chat_completion",
+  "version": "1",
+  "action": "asknews_chat_completion",
+  "type": "action",
+  "category": "connector",
+  "description": "Get chat completions from a news-infused AI assistant powered by OpenAI API",
+  "tags": [
+    "commerce",
+    "asknews"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user message to send to the chat model"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "gpt-4o",
+          "gpt-4o-mini",
+          "gpt-4.1-2025-04-14",
+          "claude-3-5-sonnet-latest"
+        ],
+        "description": "The model to use for chat completion"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Sampling temperature (0-2, higher = more creative)"
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "Maximum number of tokens in response"
+      },
+      "journalist_mode": {
+        "type": "boolean",
+        "description": "Activate AP styling, citations, and fair reporting prompting"
+      },
+      "inline_citations": {
+        "type": "string",
+        "enum": [
+          "markdown_link",
+          "numbered",
+          "none"
+        ],
+        "description": "How to format citations in results"
+      },
+      "append_references": {
+        "type": "boolean",
+        "description": "Append full references at the end"
+      },
+      "asknews_watermark": {
+        "type": "boolean",
+        "description": "Include AskNews branding in response"
+      },
+      "conversational_awareness": {
+        "type": "boolean",
+        "description": "Enable context awareness for conversational flow"
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "Optional custom system prompt for the model"
+      }
+    },
+    "required": [
+      "user_message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "asknews",
+    "action": "asknewsChatCompletion",
+    "input_map": {
+      "user_message": "userMessage",
+      "model": "model",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens",
+      "journalist_mode": "journalistMode",
+      "inline_citations": "inlineCitations",
+      "append_references": "appendReferences",
+      "asknews_watermark": "asknewsWatermark",
+      "conversational_awareness": "conversationalAwareness",
+      "system_prompt": "systemPrompt"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

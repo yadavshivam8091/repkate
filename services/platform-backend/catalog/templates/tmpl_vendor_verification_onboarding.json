@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_vendor_verification_onboarding",
+  "version": "1.1.0",
+  "name": "New Vendor GSTIN, PAN and Udyam Check",
+  "inputs": [
+    {
+      "name": "vendor_name",
+      "type": "string",
+      "required": true,
+      "label": "Vendor name",
+      "description": "As it will appear in your books."
+    },
+    {
+      "name": "gstin",
+      "type": "string",
+      "required": true,
+      "label": "GSTIN",
+      "description": "15 characters."
+    },
+    {
+      "name": "pan",
+      "type": "string",
+      "required": true,
+      "label": "PAN",
+      "description": "Decides whether you can pay them without deducting tax at the higher rate."
+    },
+    {
+      "name": "udyam_no",
+      "type": "string",
+      "required": true,
+      "label": "Udyam number",
+      "description": "Their MSME registration. This is what puts the vendor under the 45-day payment rule."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "purchase_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who opens vendor accounts",
+      "description": "WhatsApp number of whoever creates the vendor record in your books."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_gstin",
+      "capabilityRef": "connector.gstn.verify_gstin",
+      "name": "GSTN · Check the GSTIN is live",
+      "purpose": "A cancelled or suspended registration means their invoices never show up against your credit, and that loss starts with the first bill.",
+      "input": {
+        "gstin": "{{$.inputs.gstin}}"
+      },
+      "next": "s_pan",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_pan",
+      "capabilityRef": "connector.traces.verify_pan",
+      "name": "TRACES · Check the PAN is operative",
+      "purpose": "An inoperative PAN means tax deducted at the higher rate on every payment, and that difference is your cost, not theirs.",
+      "input": {
+        "pan": "{{$.inputs.pan}}"
+      },
+      "next": "s_udyam",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_udyam",
+      "capabilityRef": "connector.udyam.verify_udyam",
+      "name": "Udyam · Check the MSME registration",
+      "purpose": "Confirms whether this vendor is genuinely MSME, which is what decides if the 45-day payment clock applies to their bills.",
+      "input": {
+        "udyam_no": "{{$.inputs.udyam_no}}"
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "agent.kyc.report",
+      "name": "Assemble one verdict with a risk band",
+      "purpose": "Three portal answers in three different shapes, turned into a single call you can act on in a few seconds.",
+      "input": {
+        "customer": {
+          "name": "{{$.inputs.vendor_name}}",
+          "gstin": "{{$.inputs.gstin}}",
+          "pan": "{{$.inputs.pan}}",
+          "udyam_no": "{{$.inputs.udyam_no}}"
+        },
+        "documents": [
+          "{{$.steps.s_gstin.output.result}}",
+          "{{$.steps.s_pan.output.result}}",
+          "{{$.steps.s_udyam.output.result}}"
+        ],
+        "checks": [
+          "gstin_active",
+          "pan_operative",
+          "udyam_valid",
+          "name_match"
+        ]
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the vendor",
+      "purpose": "The checks inform the decision; a person still makes it, because taking a vendor on is a commitment to pay them.",
+      "input": {
+        "title": "Take on {{$.inputs.vendor_name}} as a vendor?",
+        "detail": "GSTIN, PAN and Udyam have all been checked against the government records. Risk band: {{$.steps.s_report.output.risk_band}}. Approve to let the vendor account be opened.",
+        "context": {
+          "verdict": "{{$.steps.s_report.output.report}}",
+          "flags": "{{$.steps.s_report.output.flags}}",
+          "risk_band": "{{$.steps.s_report.output.risk_band}}"
+        }
+      },
+      "next": "s_notify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notify",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the decision to whoever opens the account",
+      "purpose": "The outcome and the flags land with the person who acts on them, instead of a link they have to go and read.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.purchase_whatsapp}}",
+        "text": "Vendor check: {{$.inputs.vendor_name}}. Risk band {{$.steps.s_report.output.risk_band}}. GSTIN {{$.inputs.gstin}}, PAN {{$.inputs.pan}} and Udyam {{$.inputs.udyam_no}} were all checked against the government records.\n\nOpen the vendor account only if this came back approved, and copy the GSTIN across exactly as written above — a single wrong character costs you the credit on every bill they send."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "risk_band": "{{$.steps.s_report.output.risk_band}}",
+    "flags": "{{$.steps.s_report.output.flags}}",
+    "verdict": "{{$.steps.s_report.output.report}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

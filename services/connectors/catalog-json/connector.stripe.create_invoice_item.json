@@ -1,0 +1,174 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.create_invoice_item",
+  "version": "1",
+  "action": "create_invoice_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a one-off pending line item to a customer.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Stripe customer ID (e.g., cus_...). Obtain it from Search/List Customers."
+      },
+      "amount": {
+        "type": "number",
+        "description": "The amount in the smallest currency unit (e.g., 1050 for $10.50). Raw integer, not a decimal."
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The three-letter ISO currency code (e.g., usd)."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "invoice": {
+        "type": "string",
+        "description": "Attach to this specific draft invoice (in_...) instead of the next upcoming one."
+      },
+      "price": {
+        "type": "string",
+        "description": "Use a price ID (price_...) instead of an ad-hoc amount. If set, leave Amount/Currency blank."
+      }
+    },
+    "required": [
+      "customer",
+      "amount",
+      "currency"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Invoice Item ID"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Amount"
+      },
+      "currency": {
+        "description": "Currency"
+      },
+      "customer": {
+        "description": "Customer"
+      },
+      "invoice": {
+        "description": "Invoice"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "quantity": {
+        "type": "number",
+        "description": "Quantity"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "discountable": {
+        "type": "boolean",
+        "description": "Discountable"
+      },
+      "proration": {
+        "type": "boolean",
+        "description": "Proration"
+      },
+      "period": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "Start"
+          },
+          "end": {
+            "type": "string",
+            "description": "End"
+          }
+        },
+        "description": "Period"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "create_invoice_item",
+    "input_map": {
+      "customer": "customer",
+      "amount": "amount",
+      "currency": "currency",
+      "description": "description",
+      "invoice": "invoice",
+      "price": "price"
+    },
+    "output_map": {
+      "id": "id",
+      "amount": "amount",
+      "currency": "currency",
+      "customer": "customer",
+      "invoice": "invoice",
+      "description": "description",
+      "quantity": "quantity",
+      "date": "date",
+      "discountable": "discountable",
+      "proration": "proration",
+      "period": "period",
+      "livemode": "livemode",
+      "metadata": "metadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,338 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.search_certification_folder",
+  "version": "1",
+  "action": "search_certification_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Liste les dossiers de certifications en fonction des critères sélectionnés",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Permet d'effectuer une recherche libre sur les champs nom du candidat, prénom du candidat, email du candidat, tags, commentaire, id du dossier de certification et phoneNumber"
+      },
+      "period": {
+        "type": "string",
+        "enum": [
+          "custom",
+          "tomorrow",
+          "today",
+          "yesterday",
+          "rollingWeek",
+          "rollingWeekFuture",
+          "nextWeek",
+          "previousWeek",
+          "currentWeek",
+          "rollingMonth",
+          "rollingMonthFuture",
+          "nextMonth",
+          "previousMonth",
+          "currentMonth",
+          "rollingYear",
+          "rollingYearFuture",
+          "nextYear",
+          "previousYear",
+          "currentYear",
+          "wedofInvoice"
+        ],
+        "description": "Période"
+      },
+      "period_form": {},
+      "state": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "all",
+            "toRegister",
+            "refused",
+            "registered",
+            "toTake",
+            "toControl",
+            "toRetake",
+            "failed",
+            "aborted",
+            "success"
+          ]
+        },
+        "description": "Permet de n'obtenir que les dossiers dans l'état d'obtention de la certification considéré. Plusieurs états peuvent être sélectionnés."
+      },
+      "registration_folder_state": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "notProcessed",
+            "validated",
+            "waitingAcceptation",
+            "rejectedWithoutTitulaireSuite",
+            "rejected",
+            "rejectedWithoutCdcSuite",
+            "accepted",
+            "inTraining",
+            "terminated",
+            "serviceDoneDeclared",
+            "serviceDoneValidated",
+            "canceledByAttendee",
+            "canceledByAttendeeNotRealized",
+            "canceledByOrganism",
+            "refusedByAttendee",
+            "refusedByOrganism"
+          ]
+        },
+        "description": "Permet de n'obtenir que les dossiers dans l'état considéré. Plusieurs états peuvent être sélectionnés."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "stateLastUpdate",
+          "id",
+          "successDate"
+        ],
+        "description": "Trie les résultats sur un critère"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Tri les résultats par ordre ascendant ou descendant"
+      },
+      "cdc_state": {
+        "type": "string",
+        "enum": [
+          "all",
+          "notExported",
+          "exported",
+          "processedOk",
+          "processedKo"
+        ],
+        "description": "Permet de n'obtenir que les dossiers dans l'état considéré lié à l'export des dossiers"
+      },
+      "cdc_excluded": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Permet de filtrer les dossiers de certification qui sont exclus de l'accrochage"
+      },
+      "cdc_compliant": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Permet de filtrer les dossiers de certification selon le fait qu'ils contiennent les données de l'apprenant obligatoires pour l'accrochage en cas d'obtention de la certification"
+      },
+      "cdc_to_export": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Permet de filtrer les dossiers de certification qui devront être inclus dans les prochains exports pour l'accrochage"
+      },
+      "certif_info": {
+        "type": "array",
+        "items": {},
+        "description": "Permet de n'obtenir que les dossiers liés à la certification considérée"
+      },
+      "data_provider": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "cpf",
+            "individual",
+            "poleEmploi",
+            "company",
+            "opco",
+            "opcoCfa",
+            "kairosAif",
+            "none"
+          ]
+        },
+        "description": "Permet de n'obtenir que les dossiers dans le type considéré. Plusieurs types peuvent être sélectionnés."
+      },
+      "siret": {
+        "type": "array",
+        "items": {},
+        "description": "Permet de n'obtenir que les dossiers issus de l'organisme de formation de siret considéré. Utilisez \"all\" pour récupérer tous les dossiers de tous les organismes."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Recherche libre sur les tags"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "csv"
+        ],
+        "description": "Permet d'obtenir une liste des dossiers de certification au format json ou csv"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Nombre de dossiers de certification"
+      },
+      "page": {
+        "type": "number",
+        "description": "Numéro de page de la requête"
+      },
+      "cdc_file": {
+        "type": "string",
+        "description": "Permet de filtrer les dossiers de certification exportés sur un fichier XML lié à l'accrochage"
+      },
+      "certificate_print_data": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Permet de n'obtenir que les dossiers pour lesquels un parchemin est en cours d'impression ou a été imprimé"
+      },
+      "column_id": {
+        "type": "string",
+        "description": "Identifiant pour affichage personnalisé"
+      },
+      "registration_folder_completion_rate": {
+        "type": "string",
+        "enum": [
+          ">80",
+          "<80"
+        ],
+        "description": "Permet de n'obtenir que les dossiers dont le taux d'avancement choisi"
+      },
+      "skill_sets": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers liés à une certification RNCP pour les blocs de compétences considérés"
+      },
+      "survey": {
+        "type": "string",
+        "enum": [
+          "initialExperienceStartDate",
+          "sixMonthExperienceStartDate",
+          "longTermExperienceStartDate",
+          "initialExperienceAnsweredDate",
+          "sixMonthExperienceAnsweredDate",
+          "longTermExperienceAnsweredDate"
+        ],
+        "description": "Permet de n'obtenir que les dossiers pour lesquels un questionnaire doit être répondu ou a été répondu"
+      },
+      "metadata": {
+        "type": "array",
+        "items": {},
+        "description": "tableau associatif clé - valeur, disponible uniquement pour le certificateur"
+      },
+      "message_state": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "notSent",
+          "notSentUnauthorized",
+          "notSentEnforcedConditions",
+          "failed",
+          "scheduled"
+        ],
+        "description": "Permet de n'obtenir que les dossiers liés à l'état d'envoi d'un message considéré"
+      },
+      "message_template": {
+        "type": "string",
+        "description": "Permet de n'obtenir que les dossiers pour lequels un message issue du modèle considéré a été créé - par défaut aucun filtre"
+      }
+    },
+    "required": [
+      "period_form"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "searchCertificationFolder",
+    "input_map": {
+      "query": "query",
+      "period": "period",
+      "period_form": "periodForm",
+      "state": "state",
+      "registration_folder_state": "registrationFolderState",
+      "sort": "sort",
+      "order": "order",
+      "cdc_state": "cdcState",
+      "cdc_excluded": "cdcExcluded",
+      "cdc_compliant": "cdcCompliant",
+      "cdc_to_export": "cdcToExport",
+      "certif_info": "certifInfo",
+      "data_provider": "dataProvider",
+      "siret": "siret",
+      "tags": "tags",
+      "format": "format",
+      "limit": "limit",
+      "page": "page",
+      "cdc_file": "cdcFile",
+      "certificate_print_data": "certificatePrintData",
+      "column_id": "columnId",
+      "registration_folder_completion_rate": "registrationFolderCompletionRate",
+      "skill_sets": "skillSets",
+      "survey": "survey",
+      "metadata": "metadata",
+      "message_state": "messageState",
+      "message_template": "messageTemplate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

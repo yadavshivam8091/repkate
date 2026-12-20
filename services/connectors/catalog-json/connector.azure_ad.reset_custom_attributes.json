@@ -1,0 +1,88 @@
+{
+  "provider": "azure_ad",
+  "display_name": "Azure Active Directory",
+  "provider_description": "Manage users, groups, and licenses in Microsoft Entra ID (Azure AD) via Microsoft Graph.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize",
+        "token_url": "https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token",
+        "scopes": [
+          "{permissions}"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "Azure Active Directory is a Security & Identity platform. Manage users, groups, and licenses in Microsoft Entra ID (Azure AD) via Microsoft Graph. This connector enables you to integrate Azure Active Directory into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.azure_ad.reset_custom_attributes",
+  "version": "1",
+  "action": "reset_custom_attributes",
+  "type": "action",
+  "category": "connector",
+  "description": "Clears extension/custom attributes on a user or group. Provide the resource type and ID, and the extension property names to clear.",
+  "tags": [
+    "sales_and_crm",
+    "azure_ad"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "users",
+          "groups"
+        ],
+        "description": "User or Group"
+      },
+      "resource_id": {
+        "description": "Select the user or group to clear extension attributes from."
+      },
+      "extension_names": {
+        "type": "string",
+        "description": "Comma-separated extension property names to clear (e.g. extension_xxx_AttributeName). Leave empty to clear known extension keys."
+      }
+    },
+    "required": [
+      "resource_type",
+      "resource_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "azure_ad",
+    "action": "reset_custom_attributes",
+    "input_map": {
+      "resource_type": "resourceType",
+      "resource_id": "resourceId",
+      "extension_names": "extensionNames"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

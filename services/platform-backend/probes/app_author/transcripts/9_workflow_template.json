@@ -1,0 +1,492 @@
+{
+  "scenario": "9_workflow_template",
+  "session_id": "conv_01M1HR79TGE3K0JZZB3GBGM0X9",
+  "model": "gpt-5.6-luna",
+  "tokens_in": 5203,
+  "tokens_out": 434,
+  "cost_usd": 0.00156,
+  "turns": [
+    {
+      "user": "Set up the \"WhatsApp Lead Capture and Sales Alert\" template",
+      "reply": "Here's what 'WhatsApp Lead Capture and Sales Alert' sets up \u2014 fill in the blanks and approve to create it.",
+      "say": [
+        "Here's what 'WhatsApp Lead Capture and Sales Alert' sets up \u2014 fill in the blanks and approve to create it."
+      ],
+      "intent_type": "",
+      "app_summary": {},
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "tpl_c65665be6858",
+        "operations": [
+          {
+            "op": "add_trigger",
+            "capability_ref": "connector.whatsapp.new_message",
+            "input": {
+              "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+            },
+            "replace_existing": true
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_existing",
+            "capability_ref": "connector.google_sheets.get-many-rows",
+            "name": "Google Sheets \u00b7 Read your lead register",
+            "input": {
+              "sheet_id": "{{$.inputs.lead_sheet_id}}",
+              "spreadsheet_id": "{{$.inputs.lead_spreadsheet_id}}",
+              "first_row_headers": true
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_dedupe",
+            "capability_ref": "agent.lead.dedupe",
+            "name": "Check whether this person is already on your list",
+            "input": {
+              "lead": {
+                "name": "{{$.steps.enquiry.output.sender_name}}",
+                "phone": "{{$.steps.enquiry.output.sender_phone}}",
+                "message": "{{$.steps.enquiry.output.message}}"
+              },
+              "existing_leads": "{{$.steps.s_existing.output.rows}}"
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_score",
+            "capability_ref": "agent.lead.score",
+            "name": "Score the enquiry against your ideal customer",
+            "input": {
+              "lead": {
+                "name": "{{$.steps.enquiry.output.sender_name}}",
+                "phone": "{{$.steps.enquiry.output.sender_phone}}",
+                "enquiry": "{{$.steps.enquiry.output.message}}",
+                "came_in_at": "{{$.steps.enquiry.output.timestamp}}"
+              },
+              "criteria": {
+                "icp": "{{$.inputs.icp}}"
+              }
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_log",
+            "capability_ref": "connector.google_sheets.insert_row",
+            "name": "Google Sheets \u00b7 Add the enquiry to your register",
+            "input": {
+              "values": {
+                "band": "{{$.steps.s_score.output.band}}",
+                "name": "{{$.steps.enquiry.output.sender_name}}",
+                "phone": "{{$.steps.enquiry.output.sender_phone}}",
+                "score": "{{$.steps.s_score.output.score}}",
+                "status": "new",
+                "enquiry": "{{$.steps.enquiry.output.message}}",
+                "same_as": "{{$.steps.s_dedupe.output.match_id}}",
+                "next_action": "{{$.steps.s_score.output.next_action}}",
+                "received_at": "{{$.steps.enquiry.output.timestamp}}",
+                "already_known": "{{$.steps.s_dedupe.output.is_duplicate}}"
+              },
+              "sheet_id": "{{$.inputs.lead_sheet_id}}",
+              "spreadsheet_id": "{{$.inputs.lead_spreadsheet_id}}"
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_new",
+            "capability_ref": "logic.condition.evaluate",
+            "name": "Someone you have not spoken to before?",
+            "input": {
+              "left": "{{$.steps.s_dedupe.output.is_duplicate}}",
+              "operator": "is_false"
+            }
+          },
+          {
+            "op": "replace_step",
+            "step_id": "s_alert",
+            "capability_ref": "connector.whatsapp.send_message",
+            "name": "WhatsApp \u00b7 Put the new lead on your salesperson's phone",
+            "input": {
+              "to": "{{$.inputs.sales_rep_whatsapp}}",
+              "text": "New enquiry on the business number, nobody has spoken to this person before.\n\nName: {{$.steps.enquiry.output.sender_name}}\nPhone: {{$.steps.enquiry.output.sender_phone}}\nThey wrote: {{$.steps.enquiry.output.message}}\n\nScore: {{$.steps.s_score.output.score}} out of 100 ({{$.steps.s_score.output.band}})\nWhy: {{$.steps.s_score.output.reason}}\nDo this next: {{$.steps.s_score.output.next_action}}\n\nThe row is already in the lead register \u2014 update the status there once you have called.",
+              "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+            }
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "whatsapp_phone_number_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "lead_spreadsheet_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "lead_sheet_id",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "icp",
+            "value": null
+          },
+          {
+            "op": "set_workflow_input",
+            "name": "sales_rep_whatsapp",
+            "value": null
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "add_trigger",
+            "label": "add_trigger: new_message"
+          },
+          {
+            "index": 1,
+            "op": "add_step",
+            "label": "add_step: Google Sheets \u00b7 Read your lead register"
+          },
+          {
+            "index": 2,
+            "op": "add_step",
+            "label": "add_step: Check whether this person is already on your list"
+          },
+          {
+            "index": 3,
+            "op": "add_step",
+            "label": "add_step: Score the enquiry against your ideal customer"
+          },
+          {
+            "index": 4,
+            "op": "add_step",
+            "label": "add_step: Google Sheets \u00b7 Add the enquiry to your register"
+          },
+          {
+            "index": 5,
+            "op": "add_step",
+            "label": "add_step: Someone you have not spoken to before?"
+          },
+          {
+            "index": 6,
+            "op": "add_step",
+            "label": "add_step: WhatsApp \u00b7 Put the new lead on your salesperson's phone"
+          }
+        ],
+        "missing": [
+          {
+            "key": "inputs.whatsapp_phone_number_id",
+            "question": "The business number. Alerts are sent from it too.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.lead_spreadsheet_id",
+            "question": "One row per enquiry. This is also what a returning caller is checked against, so keep it as the single list.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.lead_sheet_id",
+            "question": "The tab holding the register.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.icp",
+            "question": "The products, order sizes and areas worth chasing. This is what the score is measured against.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "inputs.sales_rep_whatsapp",
+            "question": "WhatsApp number of the salesperson on duty.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "setup"
+          },
+          {
+            "key": "s_dedupe.lead.name",
+            "question": "Provide lead name.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_dedupe"
+          },
+          {
+            "key": "s_dedupe.lead.phone",
+            "question": "Provide lead phone.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_dedupe"
+          },
+          {
+            "key": "s_dedupe.lead.message",
+            "question": "Provide lead message.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_dedupe"
+          },
+          {
+            "key": "s_score.lead.name",
+            "question": "Provide lead name.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_score"
+          },
+          {
+            "key": "s_score.lead.phone",
+            "question": "Provide lead phone.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_score"
+          },
+          {
+            "key": "s_score.lead.enquiry",
+            "question": "Provide lead enquiry.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_score"
+          },
+          {
+            "key": "s_score.lead.came_in_at",
+            "question": "Provide lead came in at.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_score"
+          },
+          {
+            "key": "s_log.values.name",
+            "question": "Provide values name.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_log"
+          },
+          {
+            "key": "s_log.values.phone",
+            "question": "Provide values phone.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_log"
+          },
+          {
+            "key": "s_log.values.enquiry",
+            "question": "Provide values enquiry.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_log"
+          },
+          {
+            "key": "s_log.values.received_at",
+            "question": "Provide values received at.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_log"
+          },
+          {
+            "key": "s_alert.text.vars.__ref0",
+            "question": "Provide text vars   ref0.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_alert"
+          },
+          {
+            "key": "s_alert.text.vars.__ref1",
+            "question": "Provide text vars   ref1.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_alert"
+          },
+          {
+            "key": "s_alert.text.vars.__ref2",
+            "question": "Provide text vars   ref2.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "s_alert"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "'WhatsApp Lead Capture and Sales Alert' is set up and saved as a draft.",
+      "say": [
+        "'WhatsApp Lead Capture and Sales Alert' is set up and saved as a draft."
+      ],
+      "intent_type": "",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1HR7DH29Y183BQQR1T4Z2ZW",
+        "version_id": "wfv_01M1HR7DHCP7F86XH44KN77YGA"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1HR7DH29Y183BQQR1T4Z2ZW",
+        "version_id": "wfv_01M1HR7DHCP7F86XH44KN77YGA"
+      },
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    {
+      "user": "what does this do?",
+      "reply": "You have one workflow titled **\"WhatsApp Lead Capture and Sales Alert\"**, and it is currently in draft status. This workflow is designed to manage lead inquiries via WhatsApp and integrate them with Google Sheets for keeping track of potential sales leads.\n\n### Workflow Overview\n\n1. **Step: Google Sheets \u00b7 Read your lead register**\n   - Purpose: Reads your existing leads from a Google Sheets document to identify new inquiries.\n   \n2. **Step: Check whether this person is already on your list**\n   - Purpose: Prevents duplicate entries for customers who have already contacted your business.\n\n3. **Step: Score the enquiry against your ideal customer**\n   - Purpose: Evaluates the lead based on predefined criteria to assist the salesperson in prioritizing inquiries.\n\n4. **Step: Google Sheets \u00b7 Add the enquiry to your register**\n   - Purpose: Records each new inquiry into the lead register, ensuring all inquiries are logged consistently.\n\n5. **Step: Someone you have not spoken to before?**\n   - Purpose: Checks if the lead is new before triggering alerts for the sales team.\n\n6. **Step: WhatsApp \u00b7 Put the new lead on your salesperson's phone**\n   - Purpose: Sends a notification to the designated salesperson's WhatsApp with the details of the new inquiry.\n\n### Inputs Required\n- WhatsApp number for inquiries\n- Lead register spreadsheet\n- Specific sheet within the register\n- Ideal customer profile (ICP)\n- WhatsApp number of the salesperson\n\n### Outputs\n- Scoring metrics for leads, such as the score and next action.\n\nIf you need any specific step explained further or have queries about how this workflow operates, feel free to ask!",
+      "say": [],
+      "intent_type": "information",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 5203,
+      "tokens_out": 434
+    }
+  ],
+  "db_after": {
+    "apps": [],
+    "sections": [],
+    "workflows": [
+      {
+        "id": "wf_01M1HR7DH29Y183BQQR1T4Z2ZW",
+        "name": "WhatsApp Lead Capture and Sales Alert",
+        "kind": "workflow",
+        "status": "draft"
+      }
+    ]
+  },
+  "notes": [
+    "card on turn 1: True; missing asked: 19",
+    "workflows in db: [('WhatsApp Lead Capture and Sales Alert', 'workflow', 'draft')]",
+    "execution offer: True"
+  ]
+}

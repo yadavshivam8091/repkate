@@ -1,0 +1,102 @@
+{
+  "provider": "front",
+  "display_name": "Front",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "front_api_token",
+          "label": "Front API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "front_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Front is a Customer Support platform. This connector enables you to integrate Front into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.front.update_conversation",
+  "version": "1",
+  "action": "update_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Modify conversation properties: status, assignee, inbox, tags, etc.",
+  "tags": [
+    "customer_support",
+    "front"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "description": "Select the conversation"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "archived",
+          "deleted"
+        ],
+        "description": "The new status for the conversation."
+      },
+      "assignee_id": {
+        "description": "Select the teammate"
+      },
+      "inbox_id": {
+        "description": "Select the inbox"
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more tags"
+      }
+    },
+    "required": [
+      "conversation_id",
+      "assignee_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "front",
+    "action": "updateConversation",
+    "input_map": {
+      "conversation_id": "conversation_id",
+      "status": "status",
+      "assignee_id": "assignee_id",
+      "inbox_id": "inbox_id",
+      "tag_ids": "tag_ids"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

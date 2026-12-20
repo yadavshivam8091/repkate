@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepKate — Plan Card v2 (side-by-side sections)</title>
+<style>
+  :root{
+    --background:#fcfdfd; --foreground:#181c1c;
+    --card:#ffffff; --border:#bdc9c6; --input:#bdc9c6;
+    --primary:#005c55; --primary-fg:#ffffff;
+    --muted:#ebefed; --muted-fg:#3e4947;
+    --destructive:#ba1a1a;
+    --surface-low:#f1f4f3; --surface:#ebefed; --surface-high:#e5e9e7;
+    --outline:#6e7977; --outline-variant:#bdc9c6;
+    --accent:#d4e9e3; --accent-fg:#00504a;
+    --amber:#8a5a00; --amber-border:#e5c26b;
+    --radius:12px;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--surface-low);color:var(--foreground);font-family:var(--font);
+       font-size:14px;line-height:1.45;padding:40px 24px 120px}
+  h1{font-size:22px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--muted-fg);margin-top:6px;max-width:660px}
+  .wrap{max-width:1000px;margin:0 auto}
+  .chat{background:var(--background);border:1px solid var(--outline-variant);
+        border-radius:16px;padding:22px;margin-top:28px}
+  .bubble{background:var(--surface);border-radius:12px;padding:10px 14px;max-width:70%;
+          font-size:13.5px;margin-bottom:14px}
+  .bubble.user{margin-left:auto;background:var(--primary);color:var(--primary-fg)}
+
+  /* ── summary: sentence + counts, never op labels ── */
+  .plan-head{border:1px solid var(--outline-variant);border-left:3px solid var(--primary);
+      background:var(--card);border-radius:var(--radius);padding:12px 16px;margin-bottom:10px}
+  .plan-head .t{font-weight:650;font-size:14.5px}
+  .plan-head .counts{margin-top:3px;font-size:12px;color:var(--muted-fg);
+      display:flex;gap:14px;flex-wrap:wrap}
+  .plan-head .counts .warn{color:var(--amber);font-weight:600}
+
+  /* ── side-by-side sections ── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+  .card{background:var(--card);border:1px solid var(--outline-variant);
+        border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .head{display:flex;align-items:center;gap:9px;padding:11px 14px;
+        border-bottom:1px solid var(--surface-high)}
+  .tile{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;
+        background:#fff;border:1px solid var(--outline-variant)}
+  .tile svg{width:15px;height:15px}
+  .head .nm{font-weight:600;font-size:13.5px}
+  .head .role{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.07em;
+        color:var(--outline);text-transform:uppercase;text-align:right}
+  .conn{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;
+        border-radius:99px;padding:2px 9px}
+  .conn.ok{background:var(--accent);color:var(--accent-fg)}
+  .conn.no{background:transparent;color:var(--amber);border:1px solid var(--amber-border)}
+  .conn .dot{width:6px;height:6px;border-radius:99px;background:currentColor}
+  .body{padding:12px 14px;display:flex;flex-direction:column;gap:11px;flex:1}
+  .ready{font-size:12.5px;color:var(--muted-fg)}
+
+  /* fields — quiet inputs, thin badges, helper text under */
+  .frow{display:flex;flex-direction:column;gap:4px}
+  .flabel{font-size:11.5px;font-weight:600;color:var(--muted-fg);
+          display:flex;align-items:center;gap:6px}
+  .req{font-size:9.5px;font-weight:700;color:var(--amber);
+       border:1px solid var(--amber-border);border-radius:99px;padding:0 7px}
+  .ai{font-size:9.5px;font-weight:700;color:var(--accent-fg);background:var(--accent);
+      border-radius:99px;padding:1px 7px}
+  .finput{border:1px solid var(--input);border-radius:8px;padding:7px 10px;font-size:13px;
+          background:var(--card);color:var(--foreground);display:flex;gap:6px;align-items:center}
+  .finput .ph{color:var(--outline)}
+  .finput.focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,92,85,.12)}
+  .hint{font-size:11px;color:var(--muted-fg)}
+  .ref{display:inline-block;background:var(--accent);color:var(--accent-fg);
+       border-radius:5px;padding:0 5px;font-size:11.5px;font-weight:600}
+  .sentence{font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .sentence .finput{padding:4px 9px}
+
+  /* connect body */
+  .connectrow{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted-fg)}
+  .btn{border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;
+       cursor:pointer;font-family:var(--font)}
+  .btn.primary{background:var(--primary);color:var(--primary-fg)}
+  .btn.small{padding:6px 12px;font-size:12px}
+  .btn.ghost{background:transparent;color:var(--muted-fg);border:1px solid var(--outline-variant)}
+
+  /* record editor for array values */
+  .rec{border:1px solid var(--outline-variant);border-radius:8px;overflow:hidden}
+  .rec .rhead{display:flex;justify-content:space-between;align-items:center;
+       background:var(--surface-low);padding:5px 10px;font-size:10.5px;font-weight:700;
+       letter-spacing:.05em;color:var(--muted-fg);text-transform:uppercase}
+  .rec .rhead .raw{cursor:pointer;font-weight:600;text-transform:none;letter-spacing:0;
+       color:var(--outline);font-size:11px}
+  .rec table{border-collapse:collapse;width:100%;font-size:12.5px}
+  .rec td{padding:6px 10px;border-top:1px solid var(--surface-high)}
+  .rec td:first-child{color:var(--muted-fg);width:38%}
+
+  .approve{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .needed{font-size:12px;color:var(--amber);font-weight:600;margin-left:auto}
+  .note{font-size:11.5px;color:var(--muted-fg);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Plan card v2 — sections side by side</h1>
+<p class="sub">Summary is a sentence + counts (never op labels). Sections are separate
+cards in a 2-up grid. Connection state lives in every header. Questions come from the
+schema (validator prose never shown). Array values get a row editor with ref chips.</p>
+
+<div class="chat">
+  <div class="bubble user">daily 9am, pull Flipkart + Meesho shipments into my Excel sheet</div>
+
+  <div class="plan-head">
+    <div class="t">Daily marketplace invoices to Excel</div>
+    <div class="counts">
+      <span>1 trigger &middot; 3 steps</span>
+      <span class="warn">2 values needed</span>
+      <span class="warn">2 connections needed</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="head">
+        <div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#005c55" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="#005c55" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="nm">Daily at 9:00 AM</div>
+        <div class="role">trigger &middot; schedule</div>
+      </div>
+      <div class="body">
+        <div class="sentence">Every day at
+          <span class="finput">9:00 AM <span style="color:var(--outline)">&#9662;</span></span>
+          in <span class="finput">Asia/Kolkata <span style="color:var(--outline)">&#9662;</span></span>
+        </div>
+        <div class="hint">Uses your current timezone — change it if the schedule belongs elsewhere.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="#f7cb46"/><path d="M9 8l6 4-6 4z" fill="#2874f0"/></svg></div>
+        <div class="nm">Get Flipkart shipments</div>
+        <div class="role">step &middot; flipkart<br><span class="conn ok"><span class="dot"></span>connected</span></div>
+      </div>
+      <div class="body"><div class="ready">Ready — nothing to fill in.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <div class="tile"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#f43397"/><path d="M9 16v-6l3 3 3-3v6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">Get Meesho shipments</div>
+        <div class="role">step &middot; meesho<br><span class="conn no"><span class="dot"></span>not connected</span></div>
+      </div>
+      <div class="body">
+        <div class="connectrow">
+          Meesho isn&rsquo;t connected yet. The plan builds now; this step stays paused until it is.
+        </div>
+        <button class="btn primary small">Connect Meesho</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="#107c41"/><path d="M8.5 9l3 3-3 3M12.5 15h3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="nm">Append marketplace data to Excel</div>
+        <div class="role">step &middot; excel<br><span class="conn no"><span class="dot"></span>not connected</span></div>
+      </div>
+      <div class="body">
+        <div class="frow">
+          <div class="flabel">Workbook <span class="req">Required</span></div>
+          <div class="finput focus"><span class="ph">Select or paste the workbook ID&hellip;</span></div>
+          <div class="hint">The Excel workbook the rows are appended to.</div>
+        </div>
+        <div class="frow">
+          <div class="flabel">Worksheet <span class="req">Required</span></div>
+          <div class="finput"><span class="ph">Worksheet name or ID&hellip;</span></div>
+        </div>
+        <div class="frow">
+          <div class="flabel">Row to append <span class="ai">&#9998; AI</span></div>
+          <div class="rec">
+            <div class="rhead">columns in the new row <span class="raw">{&hairsp;}&hairsp; raw</span></div>
+            <table>
+              <tr><td>Flipkart</td><td><span class="ref">search_shipments &rsaquo; result</span></td></tr>
+              <tr><td>Meesho</td><td><span class="ref">list_shipments &rsaquo; result</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="approve">
+    <button class="btn primary">Approve &amp; build</button>
+    <button class="btn ghost">Interrupt</button>
+    <button class="btn ghost" style="border:none">Cancel</button>
+    <span class="needed">2 values still needed</span>
+  </div>
+</div>
+
+<p class="note">Grid is <code>auto-fit minmax(300px, 1fr)</code>: two-up in the chat pane,
+single column when narrow. Connect buttons reuse the existing connect flow. The raw
+toggle on the row editor shows the underlying JSON for power users.</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "provider": "smartsheet",
+  "display_name": "Smartsheet",
+  "provider_description": "Dynamic work execution platform for teams to plan, capture, manage, automate, and report on work at scale.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Smartsheet is a Forms & Surveys platform. Dynamic work execution platform for teams to plan, capture, manage, automate, and report on work at scale. This connector enables you to integrate Smartsheet into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.smartsheet.attach_file_to_row",
+  "version": "1",
+  "action": "attach_file_to_row",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a file attachment to a row.",
+  "tags": [
+    "productivity",
+    "smartsheet"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sheet_id": {
+        "description": "Select a sheet"
+      },
+      "row_id": {
+        "description": "Row"
+      },
+      "attachment_type": {
+        "type": "string",
+        "enum": [
+          "FILE",
+          "LINK",
+          "BOX_COM",
+          "DROPBOX",
+          "EGNYTE",
+          "EVERNOTE",
+          "GOOGLE_DRIVE",
+          "ONEDRIVE"
+        ],
+        "description": "Type of attachment to add"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to attach (required for FILE type)"
+      },
+      "url": {
+        "type": "string",
+        "description": "The URL to attach (required for URL-based attachment types)"
+      },
+      "attachment_name": {
+        "type": "string",
+        "description": "Name for the attachment (optional, will use file name or URL if not provided)"
+      },
+      "attachment_sub_type": {
+        "type": "string",
+        "enum": [
+          "DOCUMENT",
+          "DRAWING",
+          "FOLDER",
+          "PDF",
+          "PRESENTATION",
+          "SPREADSHEET"
+        ],
+        "description": "Sub type for Google Drive and Egnyte attachments"
+      },
+      "mime_type": {
+        "type": "string",
+        "description": "MIME type of the attachment (optional, auto-detected for files)"
+      }
+    },
+    "required": [
+      "sheet_id",
+      "row_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smartsheet",
+    "action": "attach_file_to_row",
+    "input_map": {
+      "sheet_id": "sheet_id",
+      "row_id": "row_id",
+      "attachment_type": "attachment_type",
+      "file": "file",
+      "url": "url",
+      "attachment_name": "attachment_name",
+      "attachment_sub_type": "attachment_sub_type",
+      "mime_type": "mime_type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

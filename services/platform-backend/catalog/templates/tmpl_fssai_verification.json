@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_fssai_verification",
+  "version": "1.1.0",
+  "name": "FSSAI Licence Check for Food Suppliers",
+  "inputs": [
+    {
+      "name": "business_name",
+      "type": "string",
+      "required": true,
+      "label": "Supplier's business name",
+      "description": "As they have given it to you. This is what gets matched against the register."
+    },
+    {
+      "name": "license_no",
+      "type": "string",
+      "required": true,
+      "label": "FSSAI licence number",
+      "description": "14 digits, printed on their invoice and packaging."
+    },
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Compliance register spreadsheet",
+      "description": "Where every licence check is kept, so it can be shown to a food safety officer."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_licence",
+      "capabilityRef": "connector.fssai.verify_license",
+      "name": "FSSAI · Check the licence number",
+      "purpose": "Tells you whether that number is a real licence, who holds it, and whether it is still in date.",
+      "input": {
+        "license_no": "{{$.inputs.license_no}}"
+      },
+      "next": "s_search",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_search",
+      "capabilityRef": "connector.fssai.search_by_name",
+      "name": "FSSAI · Find what is registered under that name",
+      "purpose": "Catches the common trick of quoting a licence that belongs to somebody else, and shows you whether they hold any licence at all.",
+      "input": {
+        "name": "{{$.inputs.business_name}}"
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "agent.kyc.report",
+      "name": "Work out whether the licence is live and really theirs",
+      "purpose": "Turns the licence record and the name search into one answer: safe to buy from, or not yet.",
+      "input": {
+        "customer": {
+          "name": "{{$.inputs.business_name}}",
+          "license_no": "{{$.inputs.license_no}}"
+        },
+        "documents": [
+          "{{$.steps.s_licence.output.result}}",
+          "{{$.steps.s_search.output.result}}"
+        ],
+        "checks": [
+          "licence_exists",
+          "licence_not_expired",
+          "name_match"
+        ]
+      },
+      "next": "s_register",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · File the check in the compliance register",
+      "purpose": "An inspector asks when you last checked this supplier's licence; this is the row that answers, dated.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "checked_on": "=TODAY()",
+          "supplier": "{{$.inputs.business_name}}",
+          "licence_no": "{{$.inputs.license_no}}",
+          "risk_band": "{{$.steps.s_report.output.risk_band}}",
+          "flags": "{{$.steps.s_report.output.flags}}",
+          "safe_to_buy_from": "{{$.steps.s_report.output.approved}}"
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "risk_band": "{{$.steps.s_report.output.risk_band}}",
+    "flags": "{{$.steps.s_report.output.flags}}",
+    "verdict": "{{$.steps.s_report.output.report}}",
+    "safe_to_buy_from": "{{$.steps.s_report.output.approved}}"
+  }
+}

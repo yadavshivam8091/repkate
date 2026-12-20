@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_customer_onboarding_kyc",
+  "version": "1.1.0",
+  "name": "New Customer Onboarding with GSTIN and MCA Check",
+  "inputs": [
+    {
+      "name": "customer_name",
+      "type": "string",
+      "required": true,
+      "label": "Customer name",
+      "description": "The business name, exactly as it will appear on your invoices."
+    },
+    {
+      "name": "gstin",
+      "type": "string",
+      "required": true,
+      "label": "GSTIN",
+      "description": "15 characters. A cancelled one means their side of the invoice never lands."
+    },
+    {
+      "name": "cin",
+      "type": "string",
+      "required": true,
+      "label": "Company number (CIN)",
+      "description": "Printed on their letterhead. This is what tells you whether the company is still alive."
+    },
+    {
+      "name": "customer_phone",
+      "type": "string",
+      "required": true,
+      "label": "Their WhatsApp number",
+      "description": "Where the welcome message goes once you approve."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_gstin",
+      "capabilityRef": "connector.gstn.verify_gstin",
+      "name": "GSTN · Check the GSTIN is live",
+      "purpose": "Tells you whether the registration is active or cancelled before you raise a single invoice against it.",
+      "input": {
+        "gstin": "{{$.inputs.gstin}}"
+      },
+      "next": "s_mca",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_mca",
+      "capabilityRef": "connector.mca21.company_lookup",
+      "name": "MCA21 · Look up the company's status",
+      "purpose": "Confirms the company is registered, still active, and is the one whose name you were given.",
+      "input": {
+        "cin": "{{$.inputs.cin}}"
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "agent.kyc.report",
+      "name": "Weigh up whether to take this customer on",
+      "purpose": "Two portal answers in two different shapes, turned into one verdict and a risk band you can act on.",
+      "input": {
+        "customer": {
+          "name": "{{$.inputs.customer_name}}",
+          "gstin": "{{$.inputs.gstin}}",
+          "cin": "{{$.inputs.cin}}"
+        },
+        "documents": [
+          "{{$.steps.s_gstin.output.result}}",
+          "{{$.steps.s_mca.output.result}}"
+        ],
+        "checks": [
+          "gstin_active",
+          "company_active",
+          "name_match"
+        ]
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the new customer",
+      "purpose": "The checks inform the call; you still make it, because taking a customer on is a decision to invoice them and wait for the money.",
+      "input": {
+        "title": "Take on {{$.inputs.customer_name}} as a customer?",
+        "detail": "GSTIN {{$.inputs.gstin}} and company {{$.inputs.cin}} have been checked against the government records. Risk band: {{$.steps.s_report.output.risk_band}}. Approve to create them in ProfitBooks and send the welcome message.",
+        "context": {
+          "verdict": "{{$.steps.s_report.output.report}}",
+          "flags": "{{$.steps.s_report.output.flags}}",
+          "risk_band": "{{$.steps.s_report.output.risk_band}}"
+        }
+      },
+      "next": "s_create",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_create",
+      "capabilityRef": "connector.profitbooks.create_customer",
+      "name": "ProfitBooks · Create the customer",
+      "purpose": "Only an approved customer reaches your books, with the GSTIN already filled in so the first invoice is right.",
+      "input": {
+        "name": "{{$.inputs.customer_name}}",
+        "phone": "{{$.inputs.customer_phone}}",
+        "tax_id": "{{$.inputs.gstin}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_welcome",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_welcome",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Welcome the new customer",
+      "purpose": "They hear from you the moment the account opens, with the GSTIN you have on file so any mistake is caught before the first invoice.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.customer_phone}}",
+        "text": "Welcome aboard, {{$.inputs.customer_name}}. Your account is now open with us. We have recorded your GSTIN as {{$.inputs.gstin}} — please tell us straight away if that is not right, so your invoices carry the correct details from the first one. Do reply here if you need anything."
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "risk_band": "{{$.steps.s_report.output.risk_band}}",
+    "flags": "{{$.steps.s_report.output.flags}}",
+    "verdict": "{{$.steps.s_report.output.report}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

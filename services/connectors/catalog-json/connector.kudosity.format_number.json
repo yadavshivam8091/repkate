@@ -1,0 +1,86 @@
+{
+  "provider": "kudosity",
+  "display_name": "Kudosity",
+  "provider_description": "Kudosity is a cloud-based SMS platform that enables businesses to send and receive text messages globally.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Kudosity is a Forms & Surveys platform. Kudosity is a cloud-based SMS platform that enables businesses to send and receive text messages globally. This connector enables you to integrate Kudosity into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.kudosity.format_number",
+  "version": "1",
+  "action": "format_number",
+  "type": "action",
+  "category": "connector",
+  "description": "Format a phone number to international E.164 format",
+  "tags": [
+    "communication",
+    "kudosity"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Country code or name (e.g., US, AU, NZ) to determine the number format"
+      },
+      "number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number in local format (spaces, hyphens, and other characters will be removed)"
+      }
+    },
+    "required": [
+      "country",
+      "number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kudosity",
+    "action": "formatNumber",
+    "input_map": {
+      "country": "country",
+      "number": "number"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

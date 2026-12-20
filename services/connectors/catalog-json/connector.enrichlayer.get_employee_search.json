@@ -1,0 +1,119 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_employee_search",
+  "version": "1",
+  "action": "get_employee_search",
+  "type": "action",
+  "category": "connector",
+  "description": "Search employees of a company by job title using boolean or regex keywords (10 credits base + 3 per match)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company_profile_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Professional network company URL (e.g., https://www.linkedin.com/company/microsoft/)"
+      },
+      "keyword_boolean": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Job title keyword in boolean search syntax (e.g., \"ceo OR cto\"). Max 255 characters. Takes precedence over regex."
+      },
+      "keyword_regex": {
+        "type": "string",
+        "description": "Job title keyword in regex format (e.g., ceo|cto). Prefer Boolean keyword instead."
+      },
+      "page_size": {
+        "type": "string",
+        "description": "Maximum results per call (1-9999, default: 10)"
+      },
+      "country": {
+        "type": "string",
+        "description": "Filter by country (ISO 3166-1 alpha-2, e.g., us). +3 credits per result."
+      },
+      "enrich_profiles": {
+        "type": "string",
+        "enum": [
+          "skip",
+          "enrich"
+        ],
+        "description": "Return full profiles instead of just URLs (+1 credit each)"
+      },
+      "resolve_numeric_id": {
+        "type": "string",
+        "enum": [
+          "false",
+          "true"
+        ],
+        "description": "Enable support for company URLs with numerical IDs (+2 credits)"
+      }
+    },
+    "required": [
+      "company_profile_url",
+      "keyword_boolean"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_employee_search",
+    "input_map": {
+      "company_profile_url": "company_profile_url",
+      "keyword_boolean": "keyword_boolean",
+      "keyword_regex": "keyword_regex",
+      "page_size": "page_size",
+      "country": "country",
+      "enrich_profiles": "enrich_profiles",
+      "resolve_numeric_id": "resolve_numeric_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

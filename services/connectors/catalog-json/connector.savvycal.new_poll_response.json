@@ -1,0 +1,92 @@
+{
+  "provider": "savvycal",
+  "display_name": "SavvyCal",
+  "provider_description": "Scheduling tool that lets invitees overlay their calendar when picking a time.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://savvycal.com/oauth/authorize",
+        "token_url": "https://savvycal.com/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SavvyCal is a Scheduling & Calendar platform. Scheduling tool that lets invitees overlay their calendar when picking a time. This connector enables you to integrate SavvyCal into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.savvycal.new_poll_response",
+  "version": "1",
+  "action": "new_poll_response",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a poll response is created or updated in SavvyCal.",
+  "tags": [
+    "productivity",
+    "savvycal"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "poll.response.created",
+            "poll.response.updated"
+          ]
+        },
+        "description": "Select which poll response types to trigger on. Leave empty to trigger on all poll response types."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "savvycal",
+    "action": "new_poll_response",
+    "input_map": {
+      "event_types": "event_types"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

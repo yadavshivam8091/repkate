@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_membership_lapse_winback",
+  "version": "1.2.0",
+  "name": "Membership Win-Back from Attendance Drop",
+  "inputs": [
+    {
+      "name": "member_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Membership spreadsheet",
+      "description": "Needs columns: member, phone, plan, expiry_date, last_visit, status. The register your front desk already keeps."
+    },
+    {
+      "name": "member_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding members."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number members already know."
+    },
+    {
+      "name": "member_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Member nudge template",
+      "description": "Your approved WhatsApp message with four blanks, member, days, plan and expires. Wording that works: Hi {member}, we have missed you at the centre for {days} days. Your {plan} runs till {expires} — shall we book you a slot this week?"
+    },
+    {
+      "name": "quiet_days",
+      "type": "number",
+      "required": false,
+      "label": "Treat a member as lapsing after this many days without a visit",
+      "description": "The attendance gap that says someone is drifting away. Two weeks unless you change it.",
+      "default": 14
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 11 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_members",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your membership register",
+      "purpose": "Last visit and expiry date per member, which the front desk records anyway and nobody ever reads back.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.member_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.member_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_at_risk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_at_risk",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Find the members who have stopped coming or are about to expire",
+      "purpose": "Names exactly who is drifting and why, so each person can be written to about their own gap rather than getting a blanket offer.",
+      "input": {
+        "expression": "(\n  $quiet := $type(quiet_days) = 'number' and quiet_days > 0 ? quiet_days : 14;\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysTo := function($d) {\n    $exists($d) and $string($d) != \"\"\n      ? $floor(($toMillis($string($d)) - $todayMs) / 86400000) : 9999 };\n  $daysSince := function($d) {\n    $exists($d) and $string($d) != \"\"\n      ? $floor(($todayMs - $toMillis($string($d))) / 86400000) : -1 };\n  $raw := $type(members) = 'array' ? members : members.rows;\n  $rows := $map($raw, function($r) { $exists($r.values) ? $r.values : $r });\n  $append([], $map($rows, function($m) {(\n    $since := $daysSince($m.last_visit);\n    $exp := $daysTo($m.expiry_date);\n    $st := $lowercase($string($exists($m.status) ? $m.status : \"active\"));\n    $lapsing := $since >= $quiet;\n    $expiring := $exp >= 0 and $exp <= 30;\n    $st = \"active\" and ($lapsing or $expiring) and $exists($m.phone) ? {\n      \"to\": $string($m.phone),\n      \"fields\": {\n        \"member\": $string($exists($m.member) ? $m.member : \"there\"),\n        \"days\": $string($since),\n        \"plan\": $string($exists($m.plan) ? $m.plan : \"\"),\n        \"expires\": $string($exists($m.expiry_date) ? $m.expiry_date : \"\")\n      },\n      \"member\": $string($exists($m.member) ? $m.member : \"\"),\n      \"plan\": $string($exists($m.plan) ? $m.plan : \"\"),\n      \"days_away\": $since,\n      \"expires_in\": $exp,\n      \"reason\": $lapsing and $expiring ? \"not attending and expiring\"\n                : ($lapsing ? \"not attending\" : \"expiring\")\n    } : undefined\n  )}))\n)",
+        "data": {
+          "members": "{{$.steps.s_members.output.rows}}",
+          "quiet_days": "{{$.inputs.quiet_days}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write this week's at-risk list in plain words",
+      "purpose": "Splits the week into the members who have stopped coming in and the ones simply due to renew, counted from the register itself, so the list you approve is the list the register shows.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $away := $append([], $rows[$contains($string(reason), \"not attending\")]);\n  $a := $count($away);\n  $renew := $append([], $rows[$not($contains($string(reason), \"not attending\"))]);\n  $r := $count($renew);\n  $soonest := $min($append([9999], $renew.expires_in));\n  $ordered := $sort($away, function($x, $y) { $number($x.days_away) < $number($y.days_away) });\n  $lines := $join($map($ordered[[0..4]], function($m) {(\n    $who := $string($m.member) != \"\" ? $string($m.member) : \"name not recorded\";\n    $plan := $string($m.plan) != \"\" ? \", on \" & $string($m.plan) : \"\";\n    $d := $number($m.days_away);\n    \"- \" & $who & \" — \" & $string($d) & ($d = 1 ? \" day\" : \" days\") & \" since the last visit\" & $plan\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Attendance is healthy this week. Nobody has drifted and nothing needs sending.\"\n      : ($n = 1 ? \"1 member is at risk this week.\" : $string($n) & \" members are at risk this week.\")\n        & \"\\n\" & ($a = 0\n            ? \"Nobody has stopped coming in.\"\n            : ($a = 1 ? \"1 has stopped coming in and is worth a call rather than a message.\"\n                      : $string($a) & \" have stopped coming in and are worth a call rather than a message.\"))\n        & \"\\n\" & ($r = 0\n            ? \"Nobody is simply due to renew.\"\n            : ($r = 1 ? \"1 is only due to renew\" : $string($r) & \" are only due to renew\")\n              & ($soonest = 9999 ? \".\"\n                  : ($r = 1 ? \", in \" : \", the soonest in \") & $string($soonest) & ($soonest = 1 ? \" day.\" : \" days.\")))\n        & ($a = 0 ? \"\" : \"\\n\\nAway longest:\\n\" & $lines),\n    \"flagged_count\": $a,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_at_risk.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this week's member messages",
+      "purpose": "These messages go to real members who will read them, and the same person must not be nudged week after week, so nothing leaves until you have looked at the list.",
+      "input": {
+        "title": "Send this week's win-back messages?",
+        "detail": "{{$.steps.s_summary.output.summary}}\n\nAt risk this week: {{$.steps.s_summary.output.total_count}}. Needing a call rather than a message: {{$.steps.s_summary.output.flagged_count}}.\n\nApprove and each of these members gets one WhatsApp about their own gap and plan. Reject and nothing is sent — useful when you nudged the same people last week, or when you would rather ring them.",
+        "context": {
+          "at_risk": "{{$.steps.s_at_risk.output.result}}",
+          "summary": "{{$.steps.s_summary.output.summary}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved to send?",
+      "purpose": "No member hears from you unless you said yes this week.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_nudge",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_nudge",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each member their own nudge",
+      "purpose": "A member reached while they are only drifting usually comes back; the same message after the membership lapses rarely works.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.member_template_id}}",
+        "recipients": "{{$.steps.s_at_risk.output.result}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "at_risk": "{{$.steps.s_at_risk.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "needing_a_call": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

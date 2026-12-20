@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_resume_intake_shortlist",
+  "version": "1.1.0",
+  "name": "Incoming CV Screening and Shortlist",
+  "inputs": [
+    {
+      "name": "job_description",
+      "type": "string",
+      "required": true,
+      "label": "The role you are hiring for",
+      "description": "Paste it in full. Every CV that arrives is scored against this."
+    },
+    {
+      "name": "log_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Candidate log spreadsheet",
+      "description": "Every CV is written here with its score and where it came from — which also settles a vendor's claim later."
+    },
+    {
+      "name": "log_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the candidate log."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number. CVs sent to this number are picked up too."
+    },
+    {
+      "name": "recruiter_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who does the screening",
+      "description": "WhatsApp number of the recruiter who gets the verdict."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "by_email",
+      "capabilityRef": "connector.gmail.new_attachment",
+      "input": {
+        "filename_extension": "pdf"
+      }
+    },
+    {
+      "id": "by_whatsapp",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_wrap",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Pull the candidate's details out of what arrived",
+      "purpose": "Takes the sender, the attached CV and anything written alongside it, whether the CV came into the inbox or onto the business WhatsApp number.",
+      "input": {
+        "expression": "(\n  $append([], [{\n    \"arrived_from\": arrived_from,\n    \"candidate_hint\": candidate_hint,\n    \"cv_file\": cv_file,\n    \"cv_text\": cv_text\n  }])\n)",
+        "data": {
+          "arrived_from": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.from}}",
+              "{{$.steps.by_whatsapp.output.sender_phone}}"
+            ]
+          },
+          "candidate_hint": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.subject}}",
+              "{{$.steps.by_whatsapp.output.sender_name}}"
+            ]
+          },
+          "cv_file": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.attachment}}",
+              "{{$.steps.by_whatsapp.output.media_url}}"
+            ]
+          },
+          "cv_text": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.html}}",
+              "{{$.steps.by_whatsapp.output.message}}"
+            ]
+          }
+        }
+      },
+      "next": "s_screen",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_screen",
+      "capabilityRef": "agent.recruiting.screen",
+      "name": "Score the CV against the role",
+      "purpose": "Does the sift that eats a recruiter's morning, and gives a score with the reasoning attached rather than a bare yes or no.",
+      "input": {
+        "resumes": "{{$.steps.s_wrap.output.result}}",
+        "job_description": "{{$.inputs.job_description}}"
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Log the candidate and their score",
+      "purpose": "Nothing arrives and disappears, and the row records where the CV came from — which is what settles a consultant's fee claim six months later.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.log_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.log_sheet_id}}",
+        "values": {
+          "received_from": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.from}}",
+              "{{$.steps.by_whatsapp.output.sender_phone}}"
+            ]
+          },
+          "arrived_on": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.date}}",
+              "{{$.steps.by_whatsapp.output.timestamp}}"
+            ]
+          },
+          "scored": "{{$.steps.s_screen.output.ranked}}",
+          "shortlisted": "{{$.steps.s_screen.output.shortlist}}"
+        }
+      },
+      "next": "s_verdict",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_verdict",
+      "capabilityRef": "agent.report.summarise",
+      "name": "Work out whether this one is worth a call",
+      "purpose": "Turns the score into the two lines the recruiter reads on their phone before deciding to pick it up.",
+      "input": {
+        "rows": "{{$.steps.s_screen.output.ranked}}",
+        "focus": "One candidate who has just applied, already scored against the role. Say plainly whether they are worth calling, what in their background fits the role, and the one thing that is missing or unclear and should be asked on the first call.",
+        "audience": "the recruiter screening for this role",
+        "max_length": 350
+      },
+      "next": "s_recruiter",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_recruiter",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the recruiter the verdict",
+      "purpose": "The recruiter starts the day with candidates already ranked and a reason attached, instead of an inbox to open one CV at a time.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.recruiter_whatsapp}}",
+        "text": "New CV screened\n\n{{$.steps.s_verdict.output.summary}}\n\nThe full score, the reasoning and where this CV came from are in your candidate log."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "scored": "{{$.steps.s_screen.output.ranked}}",
+    "shortlist": "{{$.steps.s_screen.output.shortlist}}"
+  }
+}

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepKate — Plan Card v3 (wizard, v1 card bodies)</title>
+<style>
+  :root{
+    --background:#fcfdfd; --foreground:#181c1c;
+    --card:#ffffff; --border:#bdc9c6; --input:#bdc9c6;
+    --primary:#005c55; --primary-fg:#ffffff;
+    --muted:#ebefed; --muted-fg:#3e4947;
+    --surface-low:#f1f4f3; --surface:#ebefed; --surface-high:#e5e9e7;
+    --outline:#6e7977; --outline-variant:#bdc9c6;
+    --accent:#d4e9e3; --accent-fg:#00504a;
+    --amber:#8a5a00; --amber-bg:#fff3d6; --amber-border:#e5c26b;
+    --radius:12px;
+    --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--surface-low);color:var(--foreground);font-family:var(--font);
+       font-size:14px;line-height:1.45;padding:40px 24px 120px}
+  h1{font-size:22px;font-weight:650}
+  .sub{color:var(--muted-fg);margin-top:6px;max-width:640px}
+  .wrap{max-width:640px;margin:0 auto}
+  .chat{background:var(--background);border:1px solid var(--outline-variant);
+        border-radius:16px;padding:22px;margin-top:28px}
+  .bubble{background:var(--surface);border-radius:12px;padding:10px 14px;max-width:80%;
+          font-size:13.5px;margin-bottom:14px}
+  .bubble.user{margin-left:auto;background:var(--primary);color:var(--primary-fg)}
+
+  /* summary line */
+  .plan-head{border-left:3px solid var(--primary);background:var(--card);
+      border:1px solid var(--outline-variant);border-left-width:3px;
+      border-radius:var(--radius);padding:11px 15px;margin-bottom:10px}
+  .plan-head .t{font-weight:650;font-size:14px}
+  .plan-head .counts{margin-top:2px;font-size:11.5px;color:var(--muted-fg);display:flex;gap:12px}
+  .plan-head .counts .warn{color:var(--amber);font-weight:600}
+
+  /* chip rail — one chip per section, like the question header chips */
+  .rail{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .rail .count{font-size:11px;font-weight:700;color:var(--muted-fg);margin-right:2px;
+        font-variant-numeric:tabular-nums}
+  .chip{position:relative;display:flex;align-items:center;gap:6px;border-radius:99px;
+        font-size:12px;font-weight:600;border:1px solid var(--outline-variant);
+        background:var(--card);color:var(--muted-fg);cursor:pointer}
+  .chip .ic{width:16px;height:16px;display:grid;place-items:center}
+  .chip .ic svg{width:15px;height:15px}
+  /* collapsed: icon-only tile */
+  .chip.mini{padding:5px;border-radius:9px}
+  .chip.mini .nm{display:none}
+  /* current: expanded pill */
+  .chip.current{padding:5px 12px 5px 7px;border-color:var(--primary);color:var(--primary);
+        box-shadow:0 0 0 2px rgba(0,92,85,.10)}
+  .chip .st{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:99px;
+        border:2px solid var(--background)}
+  .chip .st.done{background:var(--primary)}
+  .chip .st.needs{background:var(--amber)}
+
+  /* ── THE CARD — v1 bodies verbatim ── */
+  .card{background:var(--card);border:1px solid var(--outline-variant);
+        border-radius:var(--radius);overflow:hidden}
+  .sect-head{display:flex;align-items:center;gap:10px;padding:11px 14px;
+        border-bottom:1px solid var(--surface-high)}
+  .tile{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;
+        background:#fff;border:1px solid var(--outline-variant)}
+  .tile svg{width:15px;height:15px}
+  .sect-name{font-weight:600;font-size:13.5px}
+  .kind{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.07em;
+        color:var(--outline);text-transform:uppercase;text-align:right}
+  .conn{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;
+        border-radius:99px;padding:1px 8px;margin-left:8px;text-transform:none;letter-spacing:0}
+  .conn.ok{background:var(--accent);color:var(--accent-fg)}
+  .conn.no{color:var(--amber);border:1px solid var(--amber-border)}
+  .sect-body{padding:13px 14px;display:flex;flex-direction:column;gap:11px}
+
+  .frow{display:flex;flex-direction:column;gap:4px}
+  .flabel{font-size:11.5px;font-weight:600;color:var(--muted-fg);
+          display:flex;align-items:center;gap:6px}
+  .finput{border:1px solid var(--input);border-radius:8px;padding:7px 10px;font-size:13px;
+          background:var(--card);display:flex;align-items:center;gap:6px}
+  .finput.empty{border-color:var(--amber-border);background:var(--amber-bg)}
+  .finput .ph{color:var(--amber)}
+  .finput input{border:none;outline:none;background:transparent;font:inherit;width:100%}
+  .req{font-size:10px;font-weight:700;color:var(--amber);background:var(--amber-bg);
+       border:1px solid var(--amber-border);border-radius:99px;padding:1px 7px}
+  .ai{font-size:10px;font-weight:700;color:var(--accent-fg);background:var(--accent);
+      border-radius:99px;padding:1px 7px}
+  .hint{font-size:11px;color:var(--muted-fg)}
+  .ref{display:inline-block;background:var(--accent);color:var(--accent-fg);
+       border-radius:5px;padding:0 5px;font-size:12px;font-weight:600}
+  .edit{margin-left:auto;color:var(--outline);font-size:12px}
+  .sentence{font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .sentence .finput{padding:4px 8px}
+
+  /* sheet widget — reads as a real spreadsheet */
+  .sheet{border:1px solid var(--outline-variant);border-radius:8px;overflow:hidden;background:#fff}
+  .sheet .bar{display:flex;align-items:center;gap:7px;background:#107c41;color:#fff;
+       padding:6px 10px;font-size:11.5px;font-weight:600}
+  .sheet .bar svg{width:13px;height:13px}
+  .sheet .bar .crumb{opacity:.85;font-weight:500}
+  .sheet table{border-collapse:collapse;width:100%;font-size:12px}
+  .sheet th{background:var(--surface-low);color:var(--outline);font-weight:600;width:33%;
+       border:1px solid var(--surface-high);padding:3px 8px;text-align:center;font-size:10.5px}
+  .sheet th.gut{width:28px}
+  .sheet td{border:1px solid var(--surface-high);padding:6px 8px;color:var(--muted-fg)}
+  .sheet td.gut{background:var(--surface-low);color:var(--outline);text-align:center;
+       font-size:10.5px;width:28px}
+  .sheet tr.new td{background:#f2faf6}
+  .sheet tr.new td.gut{background:var(--accent);color:var(--accent-fg);font-weight:800}
+  .sheet .faint td:not(.gut){color:var(--outline-variant);font-style:italic}
+
+  /* connect body */
+  .connectrow{font-size:12.5px;color:var(--muted-fg)}
+
+  /* wizard footer */
+  .nav{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .btn{border:none;border-radius:9px;padding:9px 18px;font-size:13.5px;font-weight:600;
+       cursor:pointer;font-family:var(--font)}
+  .btn.primary{background:var(--primary);color:var(--primary-fg)}
+  .btn.primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted-fg);border:1px solid var(--outline-variant)}
+  .btn.ghost:disabled{opacity:.4;cursor:not-allowed}
+  .needed{font-size:12px;color:var(--amber);font-weight:600;margin-left:auto}
+  .note{font-size:11.5px;color:var(--muted-fg);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Plan card v3 — the v1 cards, one at a time</h1>
+<p class="sub">Chip rail shows every section and its state (amber dot = needs values,
+✓ = complete). Back / Next walk the cards; the last card with everything filled turns
+the button into <b>Approve &amp; build</b>. A plan with nothing to fill skips the wizard —
+just summary + approve. <b>This mockup is clickable.</b></p>
+
+<div class="chat">
+  <div class="bubble user">daily 9am, pull Flipkart + Meesho shipments into my Excel sheet</div>
+
+  <div class="plan-head">
+    <div class="t">Daily marketplace invoices to Excel</div>
+    <div class="counts"><span>1 trigger &middot; 3 steps</span>
+      <span class="warn" id="count-line">2 values needed</span></div>
+  </div>
+
+  <div class="rail" id="rail"></div>
+  <div id="stage"></div>
+
+  <div class="nav">
+    <button class="btn ghost" id="back">Back</button>
+    <button class="btn primary" id="next">Next</button>
+    <button class="btn ghost" style="border:none" title="Declines the plan — ToolDenied, nothing saved">Cancel</button>
+    <span class="needed" id="needed"></span>
+  </div>
+
+  <div style="margin-top:14px;display:flex;flex-direction:column;gap:5px">
+    <div style="display:flex;gap:8px;align-items:center;border:1.5px dashed var(--outline-variant);
+         border-radius:12px;padding:10px 14px;background:var(--surface-low);
+         color:var(--outline);font-size:13.5px">
+      &#128274; Message RepKate&hellip;
+      <span style="margin-left:auto;color:var(--primary);font-weight:600;font-size:12px;
+            cursor:pointer;text-decoration:underline">Interrupt &mdash; keep chatting</span>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--muted-fg)">
+      Interrupt unlocks the chat; the plan stays pending. Cancel throws the plan away.</div>
+  </div>
+</div>
+
+<p class="note">Cards are the approved v1 bodies (sentence trigger, compose-window email
+look, record table with reference chips, amber-filled required fields). Connection state
+rides each header; a not-connected step's card is its Connect action.</p>
+</div>
+
+<script>
+const ICONS = {
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#005c55" stroke-width="2"/><path d="M12 7v5l3.5 2" fill="none" stroke="#005c55" stroke-width="2" stroke-linecap="round"/></svg>',
+  flipkart:'<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="#f7cb46"/><path d="M9 8l6 4-6 4z" fill="#2874f0"/></svg>',
+  meesho:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#f43397"/><path d="M9 16v-6l3 3 3-3v6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  excel:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="#107c41"/><path d="M8.5 9l3 3-3 3M12.5 15h3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+const sections = [
+  {id:'trigger', icon:'clock', name:'Daily at 9:00 AM', role:'trigger · schedule', conn:null,
+   required:[], body: () => `
+    <div class="sect-body">
+      <div class="sentence">Every day at
+        <span class="finput">9:00 AM <span style="color:var(--outline)">&#9662;</span></span>
+        in <span class="finput">Asia/Kolkata <span style="color:var(--outline)">&#9662;</span></span>
+      </div>
+      <div class="hint">Uses your current timezone.</div>
+    </div>`},
+  {id:'flipkart', icon:'flipkart', name:'Get Flipkart shipments', role:'step · flipkart',
+   conn:'ok', required:[], body: () => `
+    <div class="sect-body"><div class="hint" style="font-size:12.5px">Ready — nothing to fill in.</div></div>`},
+  {id:'meesho', icon:'meesho', name:'Get Meesho shipments', role:'step · meesho',
+   conn:'no', required:[], body: () => `
+    <div class="sect-body">
+      <div class="connectrow">Meesho isn't connected yet. The plan still builds now —
+      this step stays paused until it's connected.</div>
+      <div><button class="btn primary" style="padding:6px 14px;font-size:12.5px">Connect Meesho</button></div>
+    </div>`},
+  {id:'excel', icon:'excel', name:'Append marketplace data to Excel', role:'step · excel',
+   conn:'no', required:['workbook','worksheet'], body: (v) => `
+    <div class="sect-body">
+      <div class="frow">
+        <div class="flabel">Workbook <span class="req">Required</span></div>
+        <div class="finput ${v.workbook? '':'empty'}">
+          <input data-k="workbook" placeholder="Select or paste the workbook ID…" value="${v.workbook||''}"></div>
+        <div class="hint">The Excel workbook the rows are appended to.</div>
+      </div>
+      <div class="frow">
+        <div class="flabel">Worksheet <span class="req">Required</span></div>
+        <div class="finput ${v.worksheet? '':'empty'}">
+          <input data-k="worksheet" placeholder="Worksheet name or ID…" value="${v.worksheet||''}"></div>
+      </div>
+      <div class="frow">
+        <div class="flabel">Row to append <span class="ai">&#9998; AI</span><span class="edit">&#9998;</span></div>
+        <div class="sheet">
+          <div class="bar">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" opacity=".9"/><path d="M8.5 9l3 3-3 3M12.5 15h3.5" fill="none" stroke="#107c41" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            ${v.workbook || 'Workbook'} <span class="crumb">&rsaquo; ${v.worksheet || 'Sheet1'}</span>
+          </div>
+          <table>
+            <tr><th class="gut"></th><th>A</th><th>B</th></tr>
+            <tr class="faint"><td class="gut">…</td><td>existing rows</td><td></td></tr>
+            <tr class="new"><td class="gut">+</td>
+              <td>Flipkart &middot; <span class="ref">search_shipments &rsaquo; result</span></td>
+              <td>Meesho &middot; <span class="ref">list_shipments &rsaquo; result</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>`},
+];
+
+let current = 0;
+const values = {};
+
+function requiredLeft(){
+  return sections.flatMap(s => s.required).filter(k => !(values[k]||'').trim()).length;
+}
+function sectionDone(s){ return s.required.every(k => (values[k]||'').trim()); }
+
+function render(){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = `<span class="count">${current+1} / ${sections.length}</span>` +
+    sections.map((s,i)=>{
+      const st = !sectionDone(s) ? 'needs' : (s.required.length ? 'done' : '');
+      const cls = i===current ? 'current' : 'mini';
+      return `<div class="chip ${cls}" onclick="go(${i})" title="${s.name}">` +
+             `<span class="ic">${ICONS[s.icon]}</span><span class="nm">${s.name}</span>` +
+             (st?`<span class="st ${st}"></span>`:'') + `</div>`;
+    }).join('');
+
+  const s = sections[current];
+  const conn = s.conn===null ? '' : s.conn==='ok'
+    ? '<span class="conn ok">● connected</span>'
+    : '<span class="conn no">○ not connected</span>';
+  document.getElementById('stage').innerHTML = `
+    <div class="card">
+      <div class="sect-head"><div class="tile">${ICONS[s.icon]}</div>
+        <div class="sect-name">${s.name}</div>
+        <div class="kind">${s.role}${conn}</div></div>
+      ${s.body(values)}
+    </div>`;
+  document.querySelectorAll('#stage input').forEach(el=>{
+    el.addEventListener('input', e=>{ values[e.target.dataset.k]=e.target.value; softRender(); });
+  });
+
+  const left = requiredLeft();
+  const last = current === sections.length-1;
+  const next = document.getElementById('next');
+  next.textContent = last ? 'Approve & build' : 'Next';
+  next.disabled = last && left>0;
+  document.getElementById('back').disabled = current===0;
+  document.getElementById('needed').textContent = left? `${left} value${left>1?'s':''} still needed` : '';
+  document.getElementById('count-line').textContent = left? `${left} values needed` : 'ready to build';
+}
+function softRender(){ // update chips + footer without re-rendering inputs (keeps focus)
+  const left = requiredLeft();
+  const last = current === sections.length-1;
+  const next = document.getElementById('next');
+  next.disabled = last && left>0;
+  document.getElementById('needed').textContent = left? `${left} value${left>1?'s':''} still needed` : '';
+  document.getElementById('count-line').textContent = left? `${left} values needed` : 'ready to build';
+  document.querySelectorAll('#stage .finput').forEach(el=>{
+    const inp = el.querySelector('input'); if(!inp) return;
+    el.classList.toggle('empty', !(inp.value||'').trim());
+  });
+}
+function go(i){ current=i; render(); }
+document.getElementById('back').onclick = ()=>{ if(current>0){current--; render();} };
+document.getElementById('next').onclick = ()=>{
+  if(current < sections.length-1){ current++; render(); }
+  else alert('Approve & build → card_response with all answers folded in');
+};
+render();
+</script>
+</body>
+</html>

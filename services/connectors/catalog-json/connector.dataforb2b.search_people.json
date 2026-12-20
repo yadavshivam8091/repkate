@@ -1,0 +1,184 @@
+{
+  "provider": "dataforb2b",
+  "display_name": "DataForB2B",
+  "provider_description": "Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DataForB2B is a Developer Tools platform. Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more. This connector enables you to integrate DataForB2B into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.dataforb2b.search_people",
+  "version": "1",
+  "action": "search_people",
+  "type": "action",
+  "category": "connector",
+  "description": "Find professionals using 50+ filters (title, company, LinkedIn URL, skills, location, education, funding...).",
+  "tags": [
+    "sales_and_crm",
+    "dataforb2b"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "match": {
+        "type": "string",
+        "enum": [
+          "and",
+          "or"
+        ],
+        "description": "How to combine multiple filters"
+      },
+      "filters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "first_name",
+                "last_name",
+                "profile_location",
+                "profile_country",
+                "profile_industry",
+                "follower_count",
+                "keyword",
+                "current_company",
+                "current_title",
+                "current_job_location",
+                "current_company_industry",
+                "current_company_category",
+                "current_company_size",
+                "current_company_id",
+                "current_employment_type",
+                "years_in_current_position",
+                "years_at_current_company",
+                "current_company_has_funding",
+                "current_company_funding_stage",
+                "current_company_investor",
+                "past_company",
+                "past_title",
+                "past_job_location",
+                "past_company_industry",
+                "past_company_size",
+                "past_company_id",
+                "past_employment_type",
+                "years_at_past_company",
+                "skill",
+                "school",
+                "degree",
+                "degree_level",
+                "field_of_study",
+                "language",
+                "language_iso",
+                "language_proficiency",
+                "certification",
+                "certification_authority",
+                "years_of_experience",
+                "num_total_jobs",
+                "is_currently_employed"
+              ],
+              "description": "Field"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "like",
+                "not_like",
+                "in",
+                "not_in",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "between"
+              ],
+              "description": "Operator"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "For \"In List\" / \"Not In List\" use comma-separated values"
+            },
+            "value2": {
+              "type": "string",
+              "description": "Second value, only used with the \"Between\" operator"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "description": "Conditions used to filter the search"
+      },
+      "advanced_filters": {
+        "description": "Optional raw filter group, e.g. {\"op\":\"or\",\"conditions\":[{\"column\":\"skill\",\"type\":\"like\",\"value\":\"python\"}]}. Merged with the filters above."
+      },
+      "count": {
+        "type": "number",
+        "description": "Number of results to return (max 1000)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Pagination offset - number of results to skip"
+      },
+      "enrich_live": {
+        "type": "boolean",
+        "description": "Enrich results with fresh live data"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dataforb2b",
+    "action": "search_people",
+    "input_map": {
+      "match": "match",
+      "filters": "filters",
+      "advanced_filters": "advancedFilters",
+      "count": "count",
+      "offset": "offset",
+      "enrich_live": "enrichLive"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

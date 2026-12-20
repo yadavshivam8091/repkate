@@ -1,0 +1,202 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.send_document",
+  "version": "1",
+  "action": "send_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a generic file (document) to a Telegram chat",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "message_thread_id": {
+        "type": "string",
+        "description": "Unique identifier for the target message thread of the forum; supergroup forums only."
+      },
+      "document": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The document file to send. Telegram supports any file up to 50 MB."
+      },
+      "document_id": {
+        "type": "string",
+        "description": "Reuse a document previously uploaded to Telegram by passing its file_id. Either provide a document or a document id."
+      },
+      "caption": {
+        "type": "string",
+        "description": "Optional caption to display below the document (0–1024 chars)."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "MarkdownV2",
+          "HTML",
+          "None"
+        ],
+        "description": "How the message text should be parsed by Telegram."
+      },
+      "disable_notification": {
+        "type": "boolean",
+        "description": "Send the message silently. Users will receive a notification with no sound."
+      },
+      "protect_content": {
+        "type": "boolean",
+        "description": "Protects the contents of the sent message from forwarding and saving."
+      },
+      "reply_to_message_id": {
+        "type": "number",
+        "description": "If the message is a reply, ID of the original message."
+      },
+      "reply_markup": {
+        "description": "Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user."
+      }
+    },
+    "required": [
+      "chat_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date"
+      },
+      "chat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Chat ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "last_name": {
+            "description": "Last Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "type": {
+            "description": "Type"
+          }
+        },
+        "description": "Chat"
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Bot ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Is Bot"
+          }
+        },
+        "description": "From"
+      },
+      "document": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "description": "File Name"
+          },
+          "mime_type": {
+            "description": "MIME Type"
+          },
+          "file_size": {
+            "description": "File Size"
+          },
+          "file_id": {
+            "description": "File ID"
+          },
+          "file_unique_id": {
+            "description": "File Unique ID"
+          }
+        },
+        "description": "Document"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "send_document",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message_thread_id": "message_thread_id",
+      "document": "document",
+      "document_id": "document_id",
+      "caption": "caption",
+      "format": "format",
+      "disable_notification": "disable_notification",
+      "protect_content": "protect_content",
+      "reply_to_message_id": "reply_to_message_id",
+      "reply_markup": "reply_markup"
+    },
+    "output_map": {
+      "ok": "ok",
+      "message_id": "message_id",
+      "date": "date",
+      "chat": "chat",
+      "from": "from",
+      "document": "document"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

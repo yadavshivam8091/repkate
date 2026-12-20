@@ -1,0 +1,117 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_create_task_comment",
+  "version": "1",
+  "action": "todoist_create_task_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a comment to a Todoist task.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the task to comment on (e.g. \"6X4Vv2hfXjqWf3wj\"). Obtain it from Find Task or List Tasks."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The comment text, 1 to 15000 characters. May contain markdown-formatted text and hyperlinks."
+      },
+      "attachment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional pre-formed attachment object (e.g. { \"resource_type\": \"file\", \"file_url\": \"https://...\", \"file_name\": \"doc.pdf\", \"file_type\": \"application/pdf\" })."
+      }
+    },
+    "required": [
+      "task_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Comment ID"
+      },
+      "content": {
+        "description": "Content"
+      },
+      "item_id": {
+        "description": "Task ID"
+      },
+      "project_id": {
+        "description": "Project ID"
+      },
+      "posted_uid": {
+        "description": "Posted By User ID"
+      },
+      "posted_at": {
+        "type": "string",
+        "description": "Posted At"
+      },
+      "is_deleted": {
+        "type": "boolean",
+        "description": "Is Deleted"
+      },
+      "file_attachment": {
+        "description": "File Attachment"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_create_task_comment",
+    "input_map": {
+      "task_id": "task_id",
+      "content": "content",
+      "attachment": "attachment"
+    },
+    "output_map": {
+      "id": "id",
+      "content": "content",
+      "item_id": "item_id",
+      "project_id": "project_id",
+      "posted_uid": "posted_uid",
+      "posted_at": "posted_at",
+      "is_deleted": "is_deleted",
+      "file_attachment": "file_attachment"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,99 @@
+{
+  "provider": "heymarket_sms",
+  "display_name": "Heymarket SMS",
+  "provider_description": "Heymarket is a business texting platform that gives you the power to engage with people using shared inboxes. ",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "heymarket_api_key",
+          "label": "Heymarket API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "heymarket_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Heymarket SMS is a Forms & Surveys platform. Heymarket is a business texting platform that gives you the power to engage with people using shared inboxes. This connector enables you to integrate Heymarket SMS into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.heymarket_sms.update_list",
+  "version": "1",
+  "action": "update_list",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing list in your team by adding or removing members, or updating list properties",
+  "tags": [
+    "commerce",
+    "heymarket_sms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "list_id": {
+        "type": "number",
+        "description": "Unique identifier for the list to update"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Updated name for the list"
+      },
+      "add_phone": {
+        "type": "string",
+        "description": "Phone number in E.164 format without the plus sign to add to the list (e.g. 14155553434)"
+      },
+      "remove_phone": {
+        "type": "string",
+        "description": "Phone number in E.164 format without the plus sign to remove from the list (e.g. 14155553434)"
+      },
+      "members": {
+        "description": "Object of list targets. Keys are phone numbers, values are objects with optional first name (f) and last name (l)"
+      }
+    },
+    "required": [
+      "list_id",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "heymarket_sms",
+    "action": "updateList",
+    "input_map": {
+      "list_id": "list_id",
+      "title": "title",
+      "add_phone": "add_phone",
+      "remove_phone": "remove_phone",
+      "members": "members"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

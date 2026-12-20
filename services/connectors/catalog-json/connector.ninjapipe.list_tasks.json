@@ -1,0 +1,130 @@
+{
+  "provider": "ninjapipe",
+  "display_name": "NinjaPipe",
+  "provider_description": "NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "NinjaPipe is a CRM platform. NinjaPipe CRM integration with contacts, companies, deals, tasks (under projects), pipelines, products, budgets, projects, orders, lists, and Databin webhook delivery. This connector enables you to integrate NinjaPipe into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.ninjapipe.list_tasks",
+  "version": "1",
+  "action": "list_tasks",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the tasks of a project as a flat list. Use parent_id on each item to build a tree.",
+  "tags": [
+    "sales_and_crm",
+    "ninjapipe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select the project this task belongs to."
+      },
+      "status_filter": {
+        "type": "string",
+        "enum": [
+          "To Do",
+          "In Progress",
+          "Done",
+          "Cancelled"
+        ],
+        "description": "Status Filter"
+      },
+      "priority_filter": {
+        "type": "string",
+        "enum": [
+          "High",
+          "Medium",
+          "Low"
+        ],
+        "description": "Priority Filter"
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "Pass a parent task ID to fetch its subtasks. Empty string to fetch only root tasks."
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "order_index",
+          "created_at",
+          "updated_at",
+          "title",
+          "due_date"
+        ],
+        "description": "Sort By"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort Order"
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ninjapipe",
+    "action": "list_tasks",
+    "input_map": {
+      "project_id": "projectId",
+      "status_filter": "statusFilter",
+      "priority_filter": "priorityFilter",
+      "parent_id": "parentId",
+      "sort_by": "sortBy",
+      "sort_order": "sortOrder"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

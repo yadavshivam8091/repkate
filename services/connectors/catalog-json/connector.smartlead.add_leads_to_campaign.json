@@ -1,0 +1,104 @@
+{
+  "provider": "smartlead",
+  "display_name": "SmartLead",
+  "provider_description": "Powerful cold email outreach platform with multi-account rotation, email warmup, unified inbox, and advanced analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "SmartLead is a Marketing platform. Powerful cold email outreach platform with multi-account rotation, email warmup, unified inbox, and advanced analytics. This connector enables you to integrate SmartLead into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.smartlead.add_leads_to_campaign",
+  "version": "1",
+  "action": "add_leads_to_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Add one or more leads to a campaign with validation and deduplication. Maximum 400 leads per request.",
+  "tags": [
+    "marketing",
+    "sales_and_crm",
+    "smartlead"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "type": "number",
+        "description": "The ID of the campaign to add leads to"
+      },
+      "lead_list": {
+        "description": "Array of lead objects. Each lead must have an \"email\" field. Optional fields: first_name, last_name, phone_number, company_name, website, location, linkedin_profile, company_url, custom_fields (object).\n\nExample:\n```json\n[\n  {\n    \"email\": \"john@example.com\",\n    \"first_name\": \"John\",\n    \"last_name\": \"Doe\",\n    \"company_name\": \"Acme Corp\",\n    \"custom_fields\": { \"job_title\": \"CEO\" }\n  }\n]\n```"
+      },
+      "ignore_global_block_list": {
+        "type": "boolean",
+        "description": "Skip global block list validation"
+      },
+      "ignore_unsubscribe_list": {
+        "type": "boolean",
+        "description": "Include previously unsubscribed leads"
+      },
+      "ignore_duplicate_leads_in_other_campaign": {
+        "type": "boolean",
+        "description": "Allow the same lead in multiple campaigns"
+      },
+      "ignore_community_bounce_list": {
+        "type": "boolean",
+        "description": "Skip community bounce list check"
+      }
+    },
+    "required": [
+      "campaign_id",
+      "lead_list"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smartlead",
+    "action": "add_leads_to_campaign",
+    "input_map": {
+      "campaign_id": "campaign_id",
+      "lead_list": "lead_list",
+      "ignore_global_block_list": "ignore_global_block_list",
+      "ignore_unsubscribe_list": "ignore_unsubscribe_list",
+      "ignore_duplicate_leads_in_other_campaign": "ignore_duplicate_leads_in_other_campaign",
+      "ignore_community_bounce_list": "ignore_community_bounce_list"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

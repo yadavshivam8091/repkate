@@ -1,0 +1,860 @@
+"use client"
+
+import * as THREE from "three"
+import {
+  CalendarClock,
+  CheckCircle2,
+  GitBranch,
+  Link2,
+  Lock,
+  MousePointer2,
+  Plus,
+  PlugZap,
+  RefreshCw,
+  Save,
+  Sparkles,
+  Workflow as WorkflowIcon,
+  type LucideIcon,
+} from "lucide-react"
+import {
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+
+import { Button } from "@/components/ui/button"
+import { ConnectorIcon } from "@/components/ui/connector-icon"
+import { Input } from "@/components/ui/input"
+import type { ConnectionRequirementOut } from "@/lib/api/workflows"
+import type { WorkflowJson, WorkflowScheduler, WorkflowStep } from "@/lib/sdk/contract/workflow-json"
+import { cn } from "@/lib/utils"
+
+import { stepIcon } from "../StepCard"
+import { stepVisualStatus, type StepVisualStatus } from "./step-status"
+
+const MAX_NODE_WIDTH = 360
+const NODE_HEIGHT = 108
+const START_HEIGHT = 58
+const NODE_GAP = 72
+const SIDE_PADDING = 32
+
+type ScheduleLike = {
+  cron_expression: string
+  timezone: string
+  status?: string | null
+}
+
+function isUnavailable(requirement: ConnectionRequirementOut): boolean {
+  return requirement.available === false
+}
+
+type BranchChip = { label: string; targets: string[] }
+
+type FlowNode = {
+  id: string
+  kind: "start" | "schedule" | "step" | "ghost"
+  label: string
+  eyebrow: string
+  detail?: string | null
+  capability?: string | null
+  icon: LucideIcon
+  /** Connector slug for brand icon rendering (e.g. "gmail", "slack"). */
+  provider?: string | null
+  status?: StepVisualStatus
+  width: number
+  height: number
+  baseX: number
+  y: number
+  editable: boolean
+  onAdd?: () => void
+  branches?: BranchChip[]
+}
+
+/** A logic.condition step (if/else) — identified by capability, category, or routes. */
+function isConditionStep(step: WorkflowStep): boolean {
+  const ref = step.capabilityRef ?? ""
+  return ref.startsWith("logic.condition") || step.category === "logic" || step.routes != null
+}
+
+/** true/false branch chips, resolving target ids to their step names. */
+function branchChips(step: WorkflowStep, steps: WorkflowStep[]): BranchChip[] | undefined {
+  if (!isConditionStep(step)) return undefined
+  const routes = step.routes ?? {}
+  const nameOf = (id: string) => steps.find((s) => s.id === id)?.name ?? id
+  const chips: BranchChip[] = []
+  if (routes.true?.length) chips.push({ label: "then", targets: routes.true.map(nameOf) })
+  if (routes.false?.length) chips.push({ label: "else", targets: routes.false.map(nameOf) })
+  return chips.length ? chips : undefined
+}
+
+/** A compact, human summary of a condition step's `when` boolean tree. */
+function describeCondition(step: WorkflowStep): string {
+  const when = step.when
+  if (!when || typeof when !== "object") return "Runs the branch that matches"
+  const ref = typeof when.ref === "string" ? when.ref.replace(/^steps\./, "").replace(/\.output\./, " ") : null
+  const opKey = ["equals", "gt", "gte", "lt", "lte", "contains"].find((k) => k in when)
+  const opLabel: Record<string, string> = { equals: "=", gt: ">", gte: "≥", lt: "<", lte: "≤", contains: "contains" }
+  if (ref && opKey) return `If ${ref} ${opLabel[opKey]} ${String((when as Record<string, unknown>)[opKey])}`
+  if (ref) return `Branches on ${ref}`
+  return "Runs the branch that matches"
+}
+
+type DragState = {
+  id: string
+  startX: number
+  startY: number
+  baseX: number
+  baseY: number
+}
+
+export interface GraphCanvasProps {
+  workflow: WorkflowJson
+  setupRequirementRefs: Set<string>
+  onConnect: (ref: string) => void
+  onEditInstruction?: (instruction: string) => void
+  onRenameWorkflow?: (name: string) => void
+  missingRequirements: ConnectionRequirementOut[]
+  schedules?: ScheduleLike[]
+  /** A pending draft's declared schedule must not be masked by the live schedule. */
+  preferWorkflowSchedule?: boolean
+  /** Optional ghost suggestion (e.g. "Message Rajesh on WhatsApp"). */
+  suggestion?: { label: string; onAdd?: () => void } | null
+  /** Canvas badge, e.g. the current sub-flow / composing label. */
+  panelLabel?: string | null
+}
+
+export function GraphCanvas({
+  workflow,
+  setupRequirementRefs,
+  onConnect,
+  onEditInstruction,
+  onRenameWorkflow,
+  missingRequirements,
+  schedules = [],
+  preferWorkflowSchedule = false,
+  suggestion,
+  panelLabel,
+}: GraphCanvasProps) {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const size = useElementSize(viewportRef)
+  const [offsets, setOffsets] = useState<Record<string, { x: number; y: number }>>({})
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [scheduleDraft, setScheduleDraft] = useState("")
+  const dragRef = useRef<DragState | null>(null)
+
+  const scheduleSummary = useMemo(
+    () =>
+      summarizeSchedule(
+        preferWorkflowSchedule
+          ? (workflow.scheduler ?? schedules.find((s) => s.status !== "canceled") ?? null)
+          : (schedules.find((s) => s.status !== "canceled") ?? workflow.scheduler ?? null),
+      ),
+    [preferWorkflowSchedule, schedules, workflow.scheduler],
+  )
+
+  const workflowKey = useMemo(
+    () => `${workflow.workflowId}:${workflow.version}:${workflow.steps.map((step) => step.id).join("|")}:${scheduleSummary ?? ""}`,
+    [workflow, scheduleSummary],
+  )
+
+  useEffect(() => {
+    setOffsets({})
+    setSelectedId(null)
+  }, [workflowKey])
+
+  const missing = missingRequirements
+
+  const sidePadding = size.width < 360 ? 12 : SIDE_PADDING
+  const nodeWidth = clamp(size.width - sidePadding * 2, 180, MAX_NODE_WIDTH)
+  const contentWidth = Math.max(size.width, nodeWidth + sidePadding * 2)
+  const centerX = Math.max(sidePadding, (contentWidth - nodeWidth) / 2)
+  const startY = missing.length > 0 ? 314 : 244
+  const nodes = useMemo(
+    () => buildFlowNodes(workflow, setupRequirementRefs, suggestion, scheduleSummary, centerX, nodeWidth, startY),
+    [centerX, nodeWidth, scheduleSummary, setupRequirementRefs, startY, suggestion, workflow],
+  )
+
+  const positionedNodes = useMemo(
+    () =>
+      nodes.map((node) => {
+        const offset = offsets[node.id] ?? { x: 0, y: 0 }
+        return { ...node, x: node.baseX + offset.x, y: node.y + offset.y }
+      }),
+    [nodes, offsets],
+  )
+  const contentHeight = Math.max(size.height, (positionedNodes.at(-1)?.y ?? 0) + NODE_HEIGHT + 160)
+  const selectedNode = positionedNodes.find((node) => node.id === selectedId) ?? positionedNodes.find((node) => node.kind === "step")
+
+  useThreeFlowCanvas({
+    canvasRef,
+    contentRef,
+    nodes: positionedNodes,
+    height: contentHeight,
+    width: contentWidth,
+  })
+
+  const submitEdit = (instruction: string) => {
+    if (!onEditInstruction) return
+    onEditInstruction(instruction)
+  }
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>, node: FlowNode & { x: number }) => {
+    if (!node.editable || (event.target as HTMLElement).closest("button,input")) return
+    setSelectedId(node.id)
+    dragRef.current = {
+      id: node.id,
+      startX: event.clientX,
+      startY: event.clientY,
+      baseX: offsets[node.id]?.x ?? 0,
+      baseY: offsets[node.id]?.y ?? 0,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag) return
+    const nextX = clamp(drag.baseX + event.clientX - drag.startX, -220, 220)
+    const nextY = clamp(drag.baseY + event.clientY - drag.startY, -42, 42)
+    setOffsets((current) => ({ ...current, [drag.id]: { x: nextX, y: nextY } }))
+  }
+
+  const stopDragging = () => {
+    dragRef.current = null
+  }
+
+  return (
+    <div ref={viewportRef} className="relative h-full min-h-0 w-full overflow-auto bg-surface text-on-surface">
+      <div
+        ref={contentRef}
+        className="relative overflow-hidden"
+        style={{
+          height: contentHeight,
+          backgroundImage: "radial-gradient(circle, rgba(148, 163, 184, 0.45) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      >
+        <style>{`
+          @keyframes workflow-node-enter {
+            from {
+              opacity: 0;
+              transform: translate3d(var(--node-x), calc(var(--node-y) + 18px), 0) scale(0.96);
+            }
+            to {
+              opacity: 1;
+              transform: translate3d(var(--node-x), var(--node-y), 0) scale(1);
+            }
+          }
+        `}</style>
+        <canvas
+          ref={canvasRef}
+          data-testid="workflow-three-canvas"
+          className="absolute inset-0 z-0 size-full"
+        />
+
+        <div className="sticky top-3 z-30 mx-2 rounded-lg border border-outline-variant bg-surface-container-lowest/95 p-3 shadow-sm backdrop-blur sm:mx-4">
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-[240px] flex-1 items-center gap-2">
+                <WorkflowIcon className="size-4 shrink-0 text-primary" />
+                <EditableWorkflowName
+                  name={panelLabel ?? workflow.name ?? "New workflow"}
+                  onRename={onRenameWorkflow}
+                />
+                <span className="hidden items-center gap-1 rounded-md bg-surface-container px-2 py-1 text-[11px] text-on-surface-variant sm:inline-flex">
+                  <MousePointer2 className="size-3" />
+                  Drag nodes
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 gap-1.5"
+                  disabled={!onEditInstruction}
+                  onClick={() =>
+                    submitEdit(
+                      selectedNode?.kind === "step"
+                        ? `Add a new workflow step after "${selectedNode.label}".`
+                        : "Add a new workflow step to this workflow.",
+                    )
+                  }
+                >
+                  <Plus className="size-3.5" />
+                  Add node
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 gap-1.5"
+                  disabled={!onEditInstruction}
+                  onClick={() => submitEdit("Review the workflow connections and connect the steps in the correct execution order.")}
+                >
+                  <Link2 className="size-3.5" />
+                  Connect
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 rounded-md bg-surface-container px-2 py-2">
+              <CalendarClock className="size-4 shrink-0 text-primary" />
+              <Input
+                value={scheduleDraft}
+                onChange={(event) => setScheduleDraft(event.target.value)}
+                placeholder={scheduleSummary ?? "Describe a schedule, for example every weekday at 9 AM"}
+                className="h-8 min-w-0 flex-1 bg-surface-container-lowest text-xs"
+              />
+              <Button
+                type="button"
+                size="sm"
+                className="h-8 shrink-0"
+                disabled={!scheduleDraft.trim() || !onEditInstruction}
+                onClick={() => {
+                  submitEdit(`Set the workflow schedule to: ${scheduleDraft.trim()}.`)
+                  setScheduleDraft("")
+                }}
+              >
+                Set
+              </Button>
+            </div>
+
+            {missing.length > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-500/20 bg-amber-500/10 px-3 py-2">
+                <div className="flex min-w-0 items-center gap-2 text-sm text-on-surface">
+                  <PlugZap className="size-4 shrink-0 text-amber-500" />
+                  <span className="truncate">
+                    {missing.length} connection{missing.length > 1 ? "s" : ""} needed
+                  </span>
+                </div>
+                <div className="flex min-w-0 flex-wrap gap-2">
+                  {missing.slice(0, 3).map((req) => (
+                    <Button
+                      key={req.provider_ref}
+                      size="sm"
+                      variant="outline"
+                      disabled={isUnavailable(req)}
+                      onClick={() => onConnect(req.provider_ref)}
+                    >
+                      {isUnavailable(req) ? "Coming soon" : "Connect"}{" "}
+                      {req.label ?? req.provider_ref.split(":").pop()}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="absolute inset-x-0 top-0 z-10">
+          {positionedNodes.map((node, index) => (
+            <FlowNodeCard
+              key={node.id}
+              node={node}
+              index={index}
+              selected={selectedId === node.id}
+              onPointerDown={(event) => handlePointerDown(event, node)}
+              onPointerMove={handlePointerMove}
+              onPointerUp={stopDragging}
+              onPointerCancel={stopDragging}
+              onSelect={() => setSelectedId(node.id)}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function EditableWorkflowName({
+  name,
+  onRename,
+}: {
+  name: string
+  onRename?: (name: string) => void
+}) {
+  const [draft, setDraft] = useState(name)
+  const changed = draft.trim() !== name.trim()
+
+  useEffect(() => {
+    setDraft(name)
+  }, [name])
+
+  const save = () => {
+    if (!changed || !draft.trim()) return
+    onRename?.(draft.trim())
+  }
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <Input
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") save()
+        }}
+        aria-label="Workflow name"
+        className="h-8 min-w-0 border-transparent bg-transparent px-1.5 text-sm font-semibold shadow-none hover:border-outline-variant focus-visible:bg-surface-container-lowest"
+      />
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        aria-label="Save workflow name"
+        disabled={!changed || !draft.trim() || !onRename}
+        onClick={save}
+        className="h-8 w-8 shrink-0 p-0"
+      >
+        <Save className="size-3.5" />
+      </Button>
+    </div>
+  )
+}
+
+function FlowNodeCard({
+  node,
+  index,
+  selected,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onSelect,
+}: {
+  node: FlowNode & { x: number; y: number }
+  index: number
+  selected: boolean
+  onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void
+  onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void
+  onPointerUp: () => void
+  onPointerCancel: () => void
+  onSelect: () => void
+}) {
+  const Icon = node.icon
+  const status = node.status ? STATUS_CHIP[node.status] : null
+  const StatusIcon = status?.icon
+  const revealDelay = Math.min(index * 150, 900)
+
+  return (
+    <div
+      role={node.editable ? "button" : undefined}
+      tabIndex={node.editable ? 0 : undefined}
+      onClick={onSelect}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      className={cn(
+        "group absolute select-none outline-none transition-[transform,opacity] duration-500",
+        node.editable ? "cursor-grab active:cursor-grabbing" : "",
+      )}
+      style={{
+        width: node.width,
+        minHeight: node.height,
+        "--node-x": `${node.x}px`,
+        "--node-y": `${node.y}px`,
+        transform: `translate3d(${node.x}px, ${node.y}px, 0)`,
+        animation: `workflow-node-enter 520ms ease ${revealDelay}ms both`,
+      } as CSSProperties}
+    >
+      <div
+        className={cn(
+          "min-h-full rounded-xl border bg-surface-container-lowest p-3 shadow-sm transition-[border-color,box-shadow]",
+          node.kind === "schedule" ? "border-primary/35 bg-primary/6" : "border-outline-variant",
+          node.kind === "ghost" ? "border-dashed bg-surface-container-lowest/70" : "",
+          selected ? "border-primary shadow-[0_0_0_3px_rgb(var(--color-primary,13_148_136)/0.14)]" : "group-hover:border-primary/40",
+        )}
+        style={{
+          minHeight: node.height,
+        }}
+      >
+        <div className="flex items-start gap-3">
+          <div
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-lg",
+              node.kind === "schedule"
+                ? "bg-primary/12 text-primary"
+                : node.status === "gate"
+                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                  : node.provider
+                    ? "bg-surface-container"
+                    : "bg-primary/10 text-primary",
+            )}
+          >
+            {node.provider ? (
+              <ConnectorIcon connector={node.provider} size={20} />
+            ) : (
+              <Icon className="size-5" strokeWidth={1.75} />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold tracking-wider text-on-surface-variant uppercase">
+                  {node.eyebrow}
+                </div>
+                <div className="mt-0.5 truncate text-sm font-semibold text-on-surface">{node.label}</div>
+              </div>
+              {status && StatusIcon ? (
+                <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium", status.className)}>
+                  <StatusIcon className="size-3" />
+                  {status.label}
+                </span>
+              ) : null}
+            </div>
+            {node.detail ? <p className="mt-1 line-clamp-2 text-xs text-on-surface-variant">{node.detail}</p> : null}
+            {node.capability ? (
+              <span className="mt-2 inline-flex rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">
+                {node.capability}
+              </span>
+            ) : null}
+            {node.branches ? (
+              <div className="mt-2 flex flex-col gap-1">
+                {node.branches.map((branch) => (
+                  <div key={branch.label} className="flex items-center gap-1.5 text-[11px]">
+                    <span
+                      className={cn(
+                        "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-medium",
+                        branch.label === "then"
+                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "border-outline-variant bg-surface-container text-on-surface-variant",
+                      )}
+                    >
+                      {branch.label}
+                    </span>
+                    <span className="truncate text-on-surface-variant">
+                      → {branch.targets.join(", ")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+        {node.kind === "ghost" && node.onAdd ? (
+          <Button type="button" size="sm" variant="outline" className="mt-3 h-8 w-full gap-1.5" onClick={node.onAdd}>
+            <Plus className="size-3.5" />
+            Add capability
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function buildFlowNodes(
+  workflow: WorkflowJson,
+  setupRequirementRefs: Set<string>,
+  suggestion: GraphCanvasProps["suggestion"],
+  scheduleSummary: string | null,
+  centerX: number,
+  nodeWidth: number,
+  startY: number,
+): FlowNode[] {
+  const firstNode: FlowNode = scheduleSummary
+    ? {
+        id: "__schedule",
+        kind: "schedule",
+        label: scheduleSummary,
+        eyebrow: "Schedule",
+        detail: "This workflow starts from the configured schedule.",
+        icon: CalendarClock,
+        width: nodeWidth,
+        height: START_HEIGHT + 18,
+        baseX: centerX,
+        y: startY,
+        editable: true,
+      }
+    : {
+        id: "__start",
+        kind: "start",
+        label: "Start",
+        eyebrow: "Trigger",
+        detail: "No schedule configured yet.",
+        icon: Sparkles,
+        width: nodeWidth,
+        height: START_HEIGHT,
+        baseX: centerX,
+        y: startY,
+        editable: true,
+      }
+
+  let y = firstNode.y + firstNode.height + NODE_GAP
+  const nodes = [firstNode]
+
+  workflow.steps.forEach((step, index) => {
+    const branches = branchChips(step, workflow.steps)
+    const condition = isConditionStep(step)
+    const height = branches ? NODE_HEIGHT + 34 : NODE_HEIGHT
+    nodes.push({
+      id: step.id,
+      kind: "step",
+      label: step.name ?? step.id,
+      eyebrow: condition ? "Condition · if / else" : `Step ${index + 1}`,
+      detail: condition ? describeCondition(step) : describeStep(step),
+      capability: condition ? null : step.tool ? (step.tool.display_name ?? step.tool.name) : null,
+      icon: condition ? GitBranch : stepIcon(step),
+      provider: condition ? null : step.provider ?? null,
+      status: stepVisualStatus(step, setupRequirementRefs),
+      width: nodeWidth,
+      height,
+      baseX: centerX,
+      y,
+      editable: true,
+      branches,
+    })
+    y += height + NODE_GAP
+  })
+
+  if (suggestion) {
+    nodes.push({
+      id: "__ghost",
+      kind: "ghost",
+      label: suggestion.label,
+      eyebrow: "Suggested node",
+      detail: "The composer can add this capability to the workflow.",
+      icon: Plus,
+      width: nodeWidth,
+      height: 112,
+      baseX: centerX,
+      y,
+      editable: true,
+      onAdd: suggestion.onAdd,
+    })
+  }
+
+  return nodes
+}
+
+function describeStep(step: WorkflowStep) {
+  // Flat map.v1 steps are authoritative. A migrated workflow can still carry
+  // legacy substeps for compatibility, but those must not override the visible
+  // action selected by its capabilityRef.
+  if (step.capabilityRef || step.action) {
+    return step.purpose ?? step.action ?? step.provider ?? step.category ?? step.kind
+  }
+  const substeps = step.substeps ?? []
+  const substepCount = substeps.length
+  if (substepCount > 1) return `${substepCount} internal actions`
+  return (
+    substeps[0]?.name ??
+    substeps[0]?.action ??
+    step.action ??
+    step.provider ??
+    step.category ??
+    step.kind
+  )
+}
+
+const STATUS_CHIP: Record<StepVisualStatus, { label: string; className: string; icon: LucideIcon }> = {
+  ready: {
+    label: "Ready",
+    icon: CheckCircle2,
+    className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  },
+  setup: {
+    label: "Setup",
+    icon: RefreshCw,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+  gate: {
+    label: "Gate",
+    icon: Lock,
+    className: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+}
+
+function summarizeSchedule(schedule: ScheduleLike | WorkflowScheduler | null | undefined) {
+  if (!schedule) return null
+  const cron = schedule.cron_expression.trim()
+  const [minute, hour, dayOfMonth, month, dayOfWeek] = cron.split(/\s+/)
+  const time = formatCronTime(hour, minute)
+  const suffix = schedule.timezone ? ` (${schedule.timezone})` : ""
+
+  if (minute != null && hour != null && dayOfMonth === "*" && month === "*" && dayOfWeek === "*") {
+    return `Run daily at ${time}${suffix}`
+  }
+  if (minute != null && hour != null && dayOfMonth === "*" && month === "*" && dayOfWeek && dayOfWeek !== "*") {
+    return `Run weekly on ${formatDayOfWeek(dayOfWeek)} at ${time}${suffix}`
+  }
+  if (minute != null && hour != null && dayOfMonth && dayOfMonth !== "*" && month === "*" && dayOfWeek === "*") {
+    return `Run monthly on day ${dayOfMonth} at ${time}${suffix}`
+  }
+  return `Run on schedule ${cron}${suffix}`
+}
+
+function formatCronTime(hour = "0", minute = "0") {
+  if (hour.includes("/") || minute.includes("/") || hour.includes(",") || minute.includes(",")) return `${hour}:${minute}`
+  const parsedHour = Number(hour)
+  const parsedMinute = Number(minute)
+  if (!Number.isFinite(parsedHour) || !Number.isFinite(parsedMinute)) return `${hour}:${minute}`
+  const period = parsedHour >= 12 ? "PM" : "AM"
+  const displayHour = parsedHour % 12 || 12
+  return `${displayHour}:${String(parsedMinute).padStart(2, "0")} ${period}`
+}
+
+function formatDayOfWeek(day: string) {
+  const days: Record<string, string> = {
+    "0": "Sunday",
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday",
+  }
+  return days[day] ?? day
+}
+
+function useElementSize(ref: RefObject<HTMLElement | null>) {
+  const [size, setSize] = useState({ width: 720, height: 640 })
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const update = () => {
+      const rect = element.getBoundingClientRect()
+      setSize({ width: Math.max(1, rect.width), height: Math.max(1, rect.height) })
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [ref])
+
+  return size
+}
+
+function useThreeFlowCanvas({
+  canvasRef,
+  contentRef,
+  nodes,
+  width,
+  height,
+}: {
+  canvasRef: RefObject<HTMLCanvasElement | null>
+  contentRef: RefObject<HTMLDivElement | null>
+  nodes: Array<FlowNode & { x: number; y: number }>
+  width: number
+  height: number
+}) {
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const content = contentRef.current
+    if (!canvas || !content || nodes.length < 2) return
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      canvas,
+      preserveDrawingBuffer: true,
+    })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setSize(width, height, false)
+
+    const scene = new THREE.Scene()
+    const camera = new THREE.OrthographicCamera(0, width, 0, height, -100, 100)
+    camera.position.z = 10
+
+    const lineMaterial = new THREE.MeshBasicMaterial({
+      color: 0x0f766e,
+      transparent: true,
+      opacity: 0.32,
+    })
+    const arrowMaterial = new THREE.MeshBasicMaterial({
+      color: 0x0f766e,
+      transparent: true,
+      opacity: 0.78,
+      side: THREE.DoubleSide,
+    })
+    const arrowGeometry = new THREE.ShapeGeometry(makeArrowShape())
+
+    const paths = nodes.slice(0, -1).map((node, index) => {
+      const next = nodes[index + 1]
+      const start = new THREE.Vector3(node.x + node.width / 2, node.y + node.height, 0)
+      const end = new THREE.Vector3(next.x + next.width / 2, next.y, 0)
+      const midY = start.y + Math.max(48, (end.y - start.y) / 2)
+      const curve = new THREE.CubicBezierCurve3(
+        start,
+        new THREE.Vector3(start.x, midY, 0),
+        new THREE.Vector3(end.x, midY, 0),
+        end,
+      )
+      const geometry = new THREE.TubeGeometry(curve, 48, 1.35, 8, false)
+      const line = new THREE.Mesh(geometry, lineMaterial.clone())
+      scene.add(line)
+      const arrows = Array.from({ length: 2 }, (_, arrowIndex) => {
+        const arrow = new THREE.Mesh(arrowGeometry, arrowMaterial.clone())
+        arrow.userData.offset = arrowIndex / 2
+        scene.add(arrow)
+        return arrow
+      })
+      return { curve, line, arrows, delay: index * 0.18 }
+    })
+
+    let raf = 0
+    const started = performance.now()
+    const render = (time: number) => {
+      const elapsed = (time - started) / 1000
+      paths.forEach((path) => {
+        const reveal = clamp((elapsed - path.delay) / 0.55, 0, 1)
+        const lineMat = path.line.material as THREE.MeshBasicMaterial
+        lineMat.opacity = 0.08 + reveal * 0.3
+        path.line.visible = reveal > 0.02
+
+        path.arrows.forEach((arrow) => {
+          arrow.visible = reveal > 0.7
+          const t = (elapsed * 0.28 + Number(arrow.userData.offset)) % 1
+          const point = path.curve.getPoint(t)
+          const tangent = path.curve.getTangent(t).normalize()
+          arrow.position.set(point.x, point.y, 1)
+          arrow.rotation.z = Math.atan2(-tangent.x, tangent.y)
+          const material = arrow.material as THREE.MeshBasicMaterial
+          material.opacity = 0.18 + Math.sin(t * Math.PI) * 0.62
+          arrow.scale.setScalar(0.78 + Math.sin(t * Math.PI) * 0.12)
+        })
+      })
+      renderer.render(scene, camera)
+      raf = requestAnimationFrame(render)
+    }
+
+    raf = requestAnimationFrame(render)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      paths.forEach((path) => {
+        path.line.geometry.dispose()
+        ;(path.line.material as THREE.Material).dispose()
+        path.arrows.forEach((arrow) => {
+          ;(arrow.material as THREE.Material).dispose()
+          scene.remove(arrow)
+        })
+        scene.remove(path.line)
+      })
+      arrowGeometry.dispose()
+      lineMaterial.dispose()
+      arrowMaterial.dispose()
+      renderer.dispose()
+    }
+  }, [canvasRef, contentRef, height, nodes, width])
+}
+
+function makeArrowShape() {
+  const shape = new THREE.Shape()
+  shape.moveTo(0, 8)
+  shape.lineTo(-4.5, -4)
+  shape.lineTo(0, -1.5)
+  shape.lineTo(4.5, -4)
+  shape.lineTo(0, 8)
+  return shape
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}

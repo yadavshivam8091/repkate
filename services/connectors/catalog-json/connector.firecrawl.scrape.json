@@ -1,0 +1,175 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.scrape",
+  "version": "1",
+  "action": "scrape",
+  "type": "action",
+  "category": "connector",
+  "description": "Scrape a website by performing a series of actions like clicking, typing, taking screenshots, and extracting data.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The webpage URL to scrape."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum time to wait for the page to load (in milliseconds)."
+      },
+      "use_actions": {
+        "type": "boolean",
+        "description": "Enable to perform a sequence of actions on the page before scraping (like clicking buttons, filling forms, etc.). See [Firecrawl Actions Documentation](https://docs.firecrawl.dev/api-reference/endpoint/scrape#body-actions) for details on available actions and their parameters."
+      },
+      "action_properties": {
+        "description": "Properties for actions that will be performed on the page."
+      },
+      "formats": {
+        "description": "Choose what format you want your output in."
+      },
+      "extract_prompt": {
+        "description": "Prompt for extracting data."
+      },
+      "extract_mode": {
+        "description": "Data schema type."
+      },
+      "extract_schema": {
+        "description": "Data Definition"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "description": "Markdown"
+          },
+          "html": {
+            "description": "HTML"
+          },
+          "rawHtml": {
+            "description": "Raw HTML"
+          },
+          "links": {
+            "description": "Links"
+          },
+          "summary": {
+            "description": "Summary"
+          },
+          "screenshot": {
+            "type": "object",
+            "properties": {
+              "fileName": {
+                "description": "File Name"
+              },
+              "fileUrl": {
+                "type": "string",
+                "description": "File URL"
+              }
+            },
+            "description": "Screenshot"
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "description": "Title"
+              },
+              "language": {
+                "description": "Language"
+              },
+              "sourceURL": {
+                "type": "string",
+                "description": "Source URL"
+              },
+              "url": {
+                "type": "string",
+                "description": "Final URL"
+              },
+              "statusCode": {
+                "type": "number",
+                "description": "Status Code"
+              },
+              "favicon": {
+                "description": "Favicon"
+              },
+              "creditsUsed": {
+                "type": "number",
+                "description": "Credits Used"
+              }
+            },
+            "description": "Metadata"
+          }
+        },
+        "description": "Data"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "scrape",
+    "input_map": {
+      "url": "url",
+      "timeout": "timeout",
+      "use_actions": "useActions",
+      "action_properties": "actionProperties",
+      "formats": "formats",
+      "extract_prompt": "extractPrompt",
+      "extract_mode": "extractMode",
+      "extract_schema": "extractSchema"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

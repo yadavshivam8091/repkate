@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_lab_tat_breach_watch",
+  "version": "1.2.0",
+  "name": "Lab Report Turnaround Breach Watch",
+  "inputs": [
+    {
+      "name": "warn_minutes",
+      "type": "number",
+      "required": false,
+      "default": 60,
+      "label": "Warn this many minutes before the promise runs out",
+      "description": "Enough time for the bench to actually do something about it."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The lab's business number."
+    },
+    {
+      "name": "ops_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs the lab floor",
+      "description": "WhatsApp number of the lab manager."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "hourly",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 * * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_since",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how far back to look for open samples",
+      "purpose": "Two days covers every sample still inside its promised turnaround. Anything older is a different problem than turnaround.",
+      "input": {
+        "expression": "$fromMillis($millis() - 172800000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_samples",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_samples",
+      "capabilityRef": "connector.crelio.list_samples",
+      "name": "Crelio · Read the last two days' samples",
+      "purpose": "Each sample, the stage it has reached and the turnaround that was promised with it.",
+      "input": {
+        "from_date": "{{$.steps.s_since.output.result}}",
+        "to_date": "2099-12-31"
+      },
+      "next": "s_late",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_late",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which reports have missed the promised time",
+      "purpose": "A lab competes on turnaround, and a missed promise the patient discovers first has already cost the relationship.",
+      "input": {
+        "expression": "(\n  $warn := $number(warn_minutes);\n  $nowMs := $millis();\n  $rows := $type(samples) = 'array' ? samples : [];\n  $append([], $map($rows, function($s) {(\n    $stage := $lowercase($trim($string($exists($s.current_stage) ? $s.current_stage : \"\")));\n    $promised := $exists($s.promised_by) and $string($s.promised_by) != \"\" ? $toMillis($string($s.promised_by)) : undefined;\n    $left := $exists($promised) ? $floor(($promised - $nowMs) / 60000) : undefined;\n    ($stage != \"reported\" and $exists($left) and $left <= $warn) ? {\n      \"sample\": $string($exists($s.barcode) and $s.barcode != \"\" ? $s.barcode : $s.sample_id),\n      \"patient\": $string($exists($s.patient_name) ? $s.patient_name : \"\"),\n      \"stuck_at\": $stage = \"\" ? \"stage not recorded\" : $string($s.current_stage),\n      \"centre\": $string($exists($s.centre) ? $s.centre : \"\"),\n      \"standing\": $left < 0 ? \"late by \" & $string($abs($left)) & \" minutes\" : \"due in \" & $string($left) & \" minutes\",\n      \"already_late\": $left < 0,\n      \"minutes_left\": $left\n    } : undefined\n  )}))\n)",
+        "data": {
+          "samples": "{{$.steps.s_samples.output.samples}}",
+          "warn_minutes": "{{$.inputs.warn_minutes}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything late?",
+      "purpose": "This looks every hour, and on an hour when the lab is on time it says nothing at all.",
+      "input": {
+        "left": "{{$.steps.s_late.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the late samples and their stages into words",
+      "purpose": "Which stage the samples are sitting at is what tells the manager whether it is collection, the bench or verification holding the day up. Counted off the samples themselves, so the stage with the most work is the stage named.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $warn := $type(warn_minutes) = 'number' ? warn_minutes : 60;\n  $txt := function($v) { $exists($v) ? $trim($string($v)) : \"\" };\n  $mins := function($r) { $exists($r.minutes_left) ? $number($r.minutes_left) : 0 };\n  $stage := function($r) { $txt($r.stuck_at) = \"\" ? \"stage not recorded\" : $txt($r.stuck_at) };\n  $n := $count($rows);\n  $l := $count($append([], $map($rows, function($r) { $mins($r) < 0 ? $r : undefined })));\n  $close := $n - $l;\n  $ordered := $sort($rows, function($a, $b) { $mins($a) > $mins($b) });\n  $labels := $append([], $map($rows, $stage));\n  $stages := $sort($append([], $distinct($labels)), function($a, $b) {\n    $count($labels[$ = $a]) < $count($labels[$ = $b])\n  });\n  $stageLines := $join($append([], $map($stages, function($s) {\n    \"- \" & $s & \": \" & $string($count($labels[$ = $s]))\n  })), \"\\n\");\n  $sampleLines := $join($append([], $map($ordered[[0..4]], function($r) {\n    \"- \" & $txt($r.sample) & ($txt($r.patient) != \"\" ? \", \" & $txt($r.patient) : \"\")\n      & ($txt($r.centre) != \"\" ? \", \" & $txt($r.centre) : \"\")\n      & \" — \" & $txt($r.standing)\n      & ($txt($r.stuck_at) = \"\" ? \", with no stage recorded\" : \", at \" & $txt($r.stuck_at))\n  })), \"\\n\") & ($n > 5 ? \"\\n(and \" & $string($n - 5) & \" more)\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"Every report is inside the time promised to the patient this hour.\"\n      : ($l = 0\n          ? \"Nothing is late yet. \" & ($close = 1 ? \"1 report is\" : $string($close) & \" reports are\")\n            & \" within \" & $string($warn) & \" minutes of the promised time.\"\n          : ($l = 1 ? \"1 report has\" : $string($l) & \" reports have\") & \" gone past the time promised to the patient\"\n            & ($close = 0 ? \".\" : \" and \" & ($close = 1 ? \"1 more is\" : $string($close) & \" more are\")\n              & \" within \" & $string($warn) & \" minutes of it.\"))\n        & \"\\n\\n\" & ($n = 1 ? \"Where it is sitting:\" : \"Where they are sitting:\") & \"\\n\" & $stageLines\n        & \"\\n\\n\" & ($n = 1 ? \"The sample:\" : \"Worst first:\") & \"\\n\" & $sampleLines,\n    \"flagged_count\": $l,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_late.output.result}}",
+          "warn_minutes": "{{$.inputs.warn_minutes}}"
+        }
+      },
+      "next": "s_ops",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ops",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the lab manager",
+      "purpose": "The bottleneck can still be cleared while the shift is on the floor, instead of being explained the next morning.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.ops_whatsapp}}",
+        "text": "Turnaround check for this hour:\n\n{{$.steps.s_brief.output.summary}}\n\nPush the stage holding the most samples first, and call any patient whose report has already gone past the promised time."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "late_or_close": "{{$.steps.s_late.output.result}}"
+  }
+}

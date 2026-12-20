@@ -1,0 +1,88 @@
+{
+  "provider": "anyhook_graphql",
+  "display_name": "AnyHook GraphQL",
+  "provider_description": "AnyHook GraphQL enables real-time communication through AnyHook proxy server by allowing you to subscribe and listen to GraphQL subscription events",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "proxy_base_url",
+          "label": "AnyHook Server URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "proxy_base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AnyHook GraphQL is a Developer Tools platform. AnyHook GraphQL enables real-time communication through AnyHook proxy server by allowing you to subscribe and listen to GraphQL subscription events. This connector enables you to integrate AnyHook GraphQL into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.anyhook_graphql.graphql_subscription_trigger",
+  "version": "1",
+  "action": "graphql_subscription_trigger",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers on a new GraphQL subscription event",
+  "tags": [
+    "anyhook_graphql"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "websocket_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The GraphQL websocket to connect to."
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom headers for the GraphQL connection, such as authentication tokens."
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "GraphQL subscription query to listen to events"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "anyhook_graphql",
+    "action": "graphql_subscription_trigger",
+    "input_map": {
+      "websocket_url": "websocketUrl",
+      "headers": "headers",
+      "query": "query"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

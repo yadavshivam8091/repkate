@@ -1,0 +1,114 @@
+{
+  "provider": "assembled",
+  "display_name": "Assembled",
+  "provider_description": "Workforce management platform for scheduling and forecasting",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Assembled is a Forms & Surveys platform. Workforce management platform for scheduling and forecasting. This connector enables you to integrate Assembled into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.assembled.ooo",
+  "version": "1",
+  "action": "ooo",
+  "type": "action",
+  "category": "connector",
+  "description": "Create an Out of Office request in Assembled.",
+  "tags": [
+    "productivity",
+    "human_resources",
+    "assembled"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mock_mode": {
+        "type": "boolean",
+        "description": "Use mock data for testing"
+      },
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the user requesting time off"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start date of the OOO period"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End date of the OOO period"
+      },
+      "activity_type_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "UUID of the activity type for time off (can be retrieved from activity types endpoints)"
+      },
+      "all_day": {
+        "type": "boolean",
+        "description": "Whether this is an all-day OOO event"
+      },
+      "reason": {
+        "type": "string",
+        "description": "Reason for the OOO request"
+      }
+    },
+    "required": [
+      "user_id",
+      "start_date",
+      "end_date",
+      "activity_type_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "assembled",
+    "action": "OOO",
+    "input_map": {
+      "mock_mode": "mock_mode",
+      "user_id": "user_id",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "activity_type_id": "activity_type_id",
+      "all_day": "all_day",
+      "reason": "reason"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

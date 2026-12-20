@@ -1,0 +1,140 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.list_refunds",
+  "version": "1",
+  "action": "list_refunds",
+  "type": "action",
+  "category": "connector",
+  "description": "List Stripe refunds.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payment_intent": {
+        "type": "string",
+        "description": "Filter to refunds for this PaymentIntent (pi_...)."
+      },
+      "charge": {
+        "type": "string",
+        "description": "Filter to refunds for this charge (ch_...)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number to return (1-100, default 10)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Refund ID"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "currency": {
+              "description": "Currency"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "charge": {
+              "description": "Charge"
+            },
+            "payment_intent": {
+              "description": "Payment Intent"
+            },
+            "payment_method": {
+              "description": "Payment Method"
+            },
+            "balance_transaction": {
+              "description": "Balance Transaction"
+            },
+            "reason": {
+              "description": "Reason"
+            },
+            "receipt_number": {
+              "description": "Receipt Number"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Data"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "url": {
+        "description": "URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "list_refunds",
+    "input_map": {
+      "payment_intent": "payment_intent",
+      "charge": "charge",
+      "limit": "limit"
+    },
+    "output_map": {
+      "data": "data",
+      "has_more": "has_more",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

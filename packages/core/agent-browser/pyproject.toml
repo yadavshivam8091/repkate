@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repkate-agent-browser"
+version = "0.1.0"
+description = "Reusable browser contracts, deterministic execution kernel, authoring, and healing"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = { text = "Proprietary" }
+dependencies = [
+    "repkate-contracts",
+    "jsonschema>=4.21",
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+runtime = [
+    "playwright>=1.49",
+]
+stagehand = ["stagehand"]
+browser-use = ["browser-use"]
+models = []
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["repkate_agent_browser"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["repkate_agent_browser", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["repkate_agent_browser"]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.uv.sources]
+repkate-contracts = { workspace = true }

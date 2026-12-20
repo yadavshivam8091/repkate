@@ -1,0 +1,97 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.companies_refresh",
+  "version": "1",
+  "action": "companies_refresh",
+  "type": "action",
+  "category": "connector",
+  "description": "Refresh/import company data from LinkedIn URLs or domains. Realtime mode returns enriched data synchronously (or times out after 25s); async mode returns job IDs for later status checking. At least one of linkedin_urls or domains must be provided.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "job_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Job IDs to check status for (returned by async refresh calls)."
+      },
+      "linkedin_urls": {
+        "type": "array",
+        "items": {},
+        "description": "LinkedIn company page URLs to refresh."
+      },
+      "domains": {
+        "type": "array",
+        "items": {},
+        "description": "Company domains to refresh, e.g. \"example.com\"."
+      },
+      "realtime": {
+        "type": "boolean",
+        "description": "If true, wait for enrichment (up to ~25s) and return company data inline. If false, return job IDs immediately."
+      }
+    },
+    "required": [
+      "realtime"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "companies_refresh",
+    "input_map": {
+      "job_ids": "job_ids",
+      "linkedin_urls": "linkedin_urls",
+      "domains": "domains",
+      "realtime": "realtime"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

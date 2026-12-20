@@ -1,0 +1,127 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.call_operation",
+  "version": "1",
+  "action": "call_operation",
+  "type": "action",
+  "category": "connector",
+  "description": "Calls a Workday REST sub-resource or SOAP operation (e.g. approve, close, submit).",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "module": {
+        "type": "string",
+        "enum": [
+          "recruiting",
+          "onboarding",
+          "hr_services_time_tracking"
+        ],
+        "description": "Workday functional area: Recruiting, Onboarding, or HR Services & Time Tracking."
+      },
+      "business_object": {
+        "description": "Business Object"
+      },
+      "operation_type": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "soap"
+        ],
+        "description": "Operation Type"
+      },
+      "operation_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "REST sub-resource or SOAP operation path, e.g. `/jobRequisitions/{id}/close` or `Submit_Job_Requisition`."
+      },
+      "soap_service": {
+        "type": "string",
+        "description": "Required for SOAP operations, e.g. `Staffing` or `Human_Resources`."
+      },
+      "http_method": {
+        "type": "string",
+        "enum": [
+          "POST",
+          "PUT",
+          "PATCH"
+        ],
+        "description": "HTTP Method"
+      },
+      "body": {
+        "description": "JSON payload for REST operations."
+      },
+      "soap_body": {
+        "type": "string",
+        "description": "Raw SOAP operation XML, used only for SOAP operations. Leave empty to send an empty operation element."
+      }
+    },
+    "required": [
+      "module",
+      "business_object",
+      "operation_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "call_operation",
+    "input_map": {
+      "module": "module",
+      "business_object": "businessObject",
+      "operation_type": "operationType",
+      "operation_name": "operationName",
+      "soap_service": "soapService",
+      "http_method": "httpMethod",
+      "body": "body",
+      "soap_body": "soapBody"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

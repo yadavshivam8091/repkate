@@ -1,0 +1,90 @@
+{
+  "provider": "hr_policy",
+  "display_name": "HR Policy Agent",
+  "provider_description": "Checks requests against leave and HR policy.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Checks requests against leave and HR policy.",
+  "capability_ref": "agent.hr_policy.check_leave",
+  "version": "1",
+  "action": "check_leave",
+  "type": "action",
+  "category": "agent",
+  "description": "Check a leave request against balance and policy.",
+  "tags": [
+    "agent",
+    "hr_policy",
+    "check",
+    "leave"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "request": {
+        "type": "object",
+        "description": ""
+      },
+      "balance": {
+        "type": "object",
+        "description": ""
+      },
+      "policy": {
+        "type": "object",
+        "description": ""
+      }
+    },
+    "required": [
+      "request",
+      "balance"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean",
+        "description": ""
+      },
+      "remaining": {
+        "type": "number",
+        "description": ""
+      },
+      "conflicts": {
+        "type": "array",
+        "description": ""
+      },
+      "reason": {
+        "type": "string",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "hr_policy",
+    "action": "check_leave",
+    "input_map": {
+      "request": "request",
+      "balance": "balance",
+      "policy": "policy"
+    },
+    "output_map": {
+      "approved": "approved",
+      "remaining": "remaining",
+      "conflicts": "conflicts",
+      "reason": "reason"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

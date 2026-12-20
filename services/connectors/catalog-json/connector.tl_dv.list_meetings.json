@@ -1,0 +1,110 @@
+{
+  "provider": "tl_dv",
+  "display_name": "tl;dv",
+  "provider_description": "Record meetings, get transcripts, and access meeting notes automatically.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "tl;dv is a Security & Identity platform. Record meetings, get transcripts, and access meeting notes automatically. This connector enables you to integrate tl;dv into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.tl_dv.list_meetings",
+  "version": "1",
+  "action": "list_meetings",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and list meetings",
+  "tags": [
+    "productivity",
+    "tl_dv"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search for meetings by name or content"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number to return (default: 1)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of results per page (default: 50)"
+      },
+      "from": {
+        "type": "string",
+        "description": "Search meetings from this date"
+      },
+      "to": {
+        "type": "string",
+        "description": "Search meetings up to this date"
+      },
+      "only_participated": {
+        "type": "boolean",
+        "description": "Only return meetings you participated in"
+      },
+      "meeting_type": {
+        "type": "string",
+        "enum": [
+          "",
+          "internal",
+          "external"
+        ],
+        "description": "Filter by meeting type"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tl_dv",
+    "action": "list_meetings",
+    "input_map": {
+      "query": "query",
+      "page": "page",
+      "limit": "limit",
+      "from": "from",
+      "to": "to",
+      "only_participated": "onlyParticipated",
+      "meeting_type": "meetingType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,110 @@
+{
+  "provider": "microsoft_sharepoint",
+  "display_name": "Microsoft SharePoint",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "Sites.Read.All",
+          "Sites.ReadWrite.All",
+          "Sites.Manage.All",
+          "Files.ReadWrite.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft SharePoint is a Storage & File Management platform. This connector enables you to integrate Microsoft SharePoint into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_sharepoint.microsoft_sharepoint_get_folder_contents",
+  "version": "1",
+  "action": "microsoft_sharepoint_get_folder_contents",
+  "type": "action",
+  "category": "connector",
+  "description": "List all files and subfolders in a specified folder, optionally with detailed metadata.",
+  "tags": [
+    "content_and_files",
+    "microsoft_sharepoint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Site"
+      },
+      "drive_id": {
+        "description": "Drive"
+      },
+      "folder_id": {
+        "description": "The folder whose contents you want to list. Select \"Root Folder\" for the top-level folder."
+      },
+      "include_custom_fields": {
+        "type": "boolean",
+        "description": "Check this to include SharePoint-specific metadata (custom columns). This may slow down the request."
+      },
+      "top": {
+        "type": "number",
+        "description": "The maximum number of items to return. The API default is 200. If more items exist, the output will contain a field `@odata.nextLink` that you can use in a custom API call to get the next page."
+      },
+      "select": {
+        "type": "string",
+        "description": "A comma-separated list of properties to return. Example: `id,name,size,webUrl`"
+      },
+      "orderby": {
+        "type": "string",
+        "description": "Specifies how to sort the returned items. Example: `name asc` or `lastModifiedDateTime desc`"
+      }
+    },
+    "required": [
+      "site_id",
+      "drive_id",
+      "folder_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_sharepoint",
+    "action": "microsoft_sharepoint_get_folder_contents",
+    "input_map": {
+      "site_id": "siteId",
+      "drive_id": "driveId",
+      "folder_id": "folderId",
+      "include_custom_fields": "includeCustomFields",
+      "top": "top",
+      "select": "select",
+      "orderby": "orderby"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

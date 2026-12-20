@@ -1,0 +1,165 @@
+{
+  "provider": "buttondown",
+  "display_name": "Buttondown",
+  "provider_description": "Automate your Buttondown newsletter workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Buttondown is a Email platform. Automate your Buttondown newsletter workflows. This connector enables you to integrate Buttondown into your workflows for automation of email tasks.",
+  "capability_ref": "connector.buttondown.list_subscribers",
+  "version": "1",
+  "action": "list_subscribers",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve subscribers from Buttondown.",
+  "tags": [
+    "marketing",
+    "communication",
+    "buttondown"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of subscribers to return (1-1000)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Provide the cursor value from a previous response to fetch the next page."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "premium",
+          "unactivated",
+          "paused",
+          "trialed",
+          "upcoming",
+          "churning",
+          "churned",
+          "unsubscribed",
+          "undeliverable",
+          "blocked",
+          "complained",
+          "gifted",
+          "past_due",
+          "removed",
+          "unpaid"
+        ],
+        "description": "Subscriber Type"
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "api",
+          "carrd",
+          "comment",
+          "embedded_form",
+          "form",
+          "import",
+          "memberful",
+          "organic",
+          "patreon",
+          "stripe",
+          "user",
+          "zapier"
+        ],
+        "description": "Source"
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tag"
+            }
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        "description": "Filter by subscribers who have at least one of these tags."
+      },
+      "email_address": {
+        "type": "string",
+        "description": "Return subscribers whose email address contains this value."
+      },
+      "referrer_url": {
+        "type": "string",
+        "description": "Referrer URL Contains"
+      },
+      "ordering": {
+        "type": "string",
+        "enum": [
+          "-creation_date",
+          "creation_date",
+          "email_address",
+          "-email_address",
+          "-last_open_date",
+          "last_open_date"
+        ],
+        "description": "Ordering"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "buttondown",
+    "action": "listSubscribers",
+    "input_map": {
+      "limit": "limit",
+      "cursor": "cursor",
+      "type": "type",
+      "source": "source",
+      "tags": "tags",
+      "email_address": "emailAddress",
+      "referrer_url": "referrerUrl",
+      "ordering": "ordering"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

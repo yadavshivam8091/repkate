@@ -1,0 +1,103 @@
+{
+  "provider": "docusign",
+  "display_name": "Docusign",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Integration key / Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "RSA private key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "impersonated_user_id",
+          "label": "Impersonated user ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "scopes",
+          "label": "scopes",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Docusign is a Documents & E-Sign platform. This connector enables you to integrate Docusign into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.docusign.envelope_completed",
+  "version": "1",
+  "action": "envelope_completed",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when everyone has completed their signature and the document is fully signed.",
+  "tags": [
+    "docusign"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Account ID"
+      }
+    },
+    "required": [
+      "account_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "docusign",
+    "action": "envelopeCompleted",
+    "input_map": {
+      "account_id": "accountId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

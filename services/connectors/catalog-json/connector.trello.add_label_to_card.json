@@ -1,0 +1,92 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.add_label_to_card",
+  "version": "1",
+  "action": "add_label_to_card",
+  "type": "action",
+  "category": "connector",
+  "description": "Attach an existing label to a Trello card.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "card_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the card. Obtain it from Search Cards."
+      },
+      "label_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The label id to attach. Obtain it from List Board Labels or Create Board Label."
+      }
+    },
+    "required": [
+      "card_id",
+      "label_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "label_ids": {
+        "description": "Label IDs"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "add_label_to_card",
+    "input_map": {
+      "card_id": "card_id",
+      "label_id": "label_id"
+    },
+    "output_map": {
+      "label_ids": "labelIds"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

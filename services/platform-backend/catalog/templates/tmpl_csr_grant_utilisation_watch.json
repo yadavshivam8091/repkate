@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_csr_grant_utilisation_watch",
+  "version": "1.2.0",
+  "name": "CSR Grant Utilisation Certificate Chase",
+  "inputs": [
+    {
+      "name": "grant_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Grant register spreadsheet",
+      "description": "The register your CSR team keeps. Needs columns: partner, contact_phone, project, milestone, amount, due_date, disbursed, uc_received, fcra_valid_upto."
+    },
+    {
+      "name": "grant_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding this year's grants."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "partner_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the partner",
+      "description": "The approved WhatsApp message listing what is pending on their project. It is filled in with: project, pending, note."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_grants",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the grant register",
+      "purpose": "Brings up every milestone, what has already been paid out, whether the utilisation certificate came back and how long each partner's registration is valid for.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.grant_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.grant_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_issues",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_issues",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who owes evidence and whose registration is running out",
+      "purpose": "Releasing the next milestone before the last one has been evidenced is the failure an auditor writes up, so money already paid without a certificate behind it is flagged separately from everything else.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(grants) = 'array' ? grants : [];\n  $append([], $map($rows, function($x) {(\n    $g := $exists($x.values) ? $x.values : $x;\n    $dd := $exists($g.due_date) ? $trim($string($g.due_date)) : '';\n    $due := $dd = '' ? 9999 : $floor(($toMillis($dd) - $today) / 86400000);\n    $fd := $exists($g.fcra_valid_upto) ? $trim($string($g.fcra_valid_upto)) : '';\n    $fcra := $fd = '' ? 9999 : $floor(($toMillis($fd) - $today) / 86400000);\n    $paid := $lowercase($trim($string($exists($g.disbursed) ? $g.disbursed : 'no'))) = 'yes';\n    $uc := $lowercase($trim($string($exists($g.uc_received) ? $g.uc_received : 'no'))) = 'yes';\n    $problems := $append(\n      $append(\n        $paid and $uc = false ? ['money released with no utilisation certificate back'] : [],\n        $fcra < 0 ? ['FCRA registration has expired'] : []),\n      $append(\n        $fcra >= 0 and $fcra <= 60 ? ['FCRA registration expires in ' & $string($fcra) & ' days'] : [],\n        $paid = false and $due <= 14 and $due >= 0 ? ['milestone due in ' & $string($due) & ' days, not yet released'] : []));\n    $count($problems) > 0\n      ? {\n          'to': $string($exists($g.contact_phone) ? $g.contact_phone : ''),\n          'fields': {\n            'project': $string($exists($g.project) ? $g.project : ''),\n            'pending': $join($problems, '; '),\n            'note': $paid and $uc = false ? 'The next milestone cannot be released until the utilisation certificate is in.' : ''\n          },\n          'partner': $string($exists($g.partner) ? $g.partner : ''),\n          'project': $string($exists($g.project) ? $g.project : ''),\n          'amount': $exists($g.amount) ? $number($g.amount) : 0,\n          'issues': $problems,\n          'hold_further_money': ($paid and $uc = false) or $fcra < 0\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "grants": "{{$.steps.s_grants.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything to chase?",
+      "purpose": "Stays quiet in the weeks the register is clean, so a message always means something needs doing.",
+      "input": {
+        "left": "{{$.steps.s_issues.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out who should not receive another rupee yet",
+      "purpose": "The partners who cannot be paid again are separated from the ones who only need a reminder, and the rupees already released against missing evidence are added up rather than restated.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $tidy := $map($rows, function($r) { {\n    \"partner\": $exists($r.partner) and $string($r.partner) != \"\" ? $string($r.partner) : \"partner not named\",\n    \"project\": $exists($r.project) and $string($r.project) != \"\" ? $string($r.project) : \"project not named\",\n    \"amount\": $exists($r.amount) ? $number($r.amount) : 0,\n    \"reasons\": $count($r.issues) > 0 ? $join($r.issues, \"; \") : \"evidence outstanding\",\n    \"hold\": $r.hold_further_money = true\n  } });\n  $hold := $sort($tidy[hold = true], function($a, $b) { $a.amount < $b.amount });\n  $rest := $sort($tidy[hold != true], function($a, $b) { $a.amount < $b.amount });\n  $h := $count($hold);\n  $r := $count($rest);\n  $held := $sum($append([0], $hold.amount));\n  $all := $sum($append([0], $tidy.amount));\n  $line := function($x) {\n    \"- \" & $x.partner & \" — \" & $x.project & ($x.amount > 0 ? \", ₹\" & $inr($x.amount) : \"\") & \": \" & $x.reasons\n  };\n  $holdBlock := $h = 0\n    ? \"No partner is blocked from their next milestone this week.\"\n    : ($h = 1\n        ? \"1 partner must not receive any further money, ₹\" & $inr($held) & \" already released against them:\"\n        : $string($h) & \" partners must not receive any further money, ₹\" & $inr($held) & \" already released against them:\")\n      & \"\\n\" & $join($map($hold[[0..4]], $line), \"\\n\");\n  $restBlock := $r = 0\n    ? \"\"\n    : \"\\n\\n\" & ($h = 0\n        ? ($r = 1 ? \"One partner needs a reminder:\" : $string($r) & \" partners need a reminder:\")\n        : ($r = 1 ? \"One more needs a reminder:\" : $string($r) & \" more need a reminder:\"))\n      & \"\\n\" & $join($map($rest[[0..4]], $line), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No grant partner has anything outstanding this week.\"\n      : ($n = 1\n          ? \"1 grant partner has something outstanding, ₹\" & $inr($all) & \" of grant money.\"\n          : $string($n) & \" grant partners have something outstanding, ₹\" & $inr($all) & \" of grant money between them.\")\n        & \"\\n\\n\" & $holdBlock & $restBlock,\n    \"flagged_count\": $h,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_issues.output.result}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this week's partner chase",
+      "purpose": "You decide when an implementation partner is chased, so a partner already working on it is not messaged the same thing every Monday.",
+      "input": {
+        "title": "Chase these grant partners for their pending evidence?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each partner gets one WhatsApp about their own project only, saying what is pending and that the next milestone waits on it. Decline and nothing goes out this week.",
+        "context": {
+          "grant_issues": "{{$.steps.s_issues.output.result}}"
+        }
+      },
+      "next": "s_partners",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_partners",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Chase each partner on their own project",
+      "purpose": "Each partner sees only their own project and their own missing papers, with the consequence for the next milestone stated plainly.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.partner_template_id}}",
+        "recipients": "{{$.steps.s_issues.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "issues": "{{$.steps.s_issues.output.result}}"
+  }
+}

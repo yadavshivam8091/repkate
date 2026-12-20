@@ -1,0 +1,157 @@
+{
+  "provider": "customgpt",
+  "display_name": "CustomGPT",
+  "provider_description": "CustomGPT allows you to create and deploy custom AI chatbots tailored to your specific needs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "CustomGPT is a AI / ML platform. CustomGPT allows you to create and deploy custom AI chatbots tailored to your specific needs. This connector enables you to integrate CustomGPT into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.customgpt.send_message",
+  "version": "1",
+  "action": "send_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a message to a conversation within an agent",
+  "tags": [
+    "artificial_intelligence",
+    "customgpt"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select the agent to use"
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The session ID of the conversation"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message/question to send"
+      },
+      "stream": {
+        "type": "boolean",
+        "description": "Stream the response in real-time (default: false)"
+      },
+      "custom_persona": {
+        "type": "string",
+        "description": "Custom persona/instructions for the agent (optional)"
+      },
+      "chatbot_model": {
+        "type": "string",
+        "enum": [
+          "gpt-4o",
+          "gpt-4o-mini",
+          "gpt-4-turbo",
+          "gpt-4",
+          "gpt-3.5-turbo",
+          "claude-3-5-sonnet-20240620",
+          "claude-3-opus-20240229",
+          "claude-3-sonnet-20240229",
+          "claude-3-haiku-20240307",
+          "gemini-1.5-pro",
+          "gemini-1.5-flash",
+          "o1-preview"
+        ],
+        "description": "AI model to use for the conversation (optional)"
+      },
+      "response_source": {
+        "type": "string",
+        "enum": [
+          "default",
+          "own_content",
+          "openai_content"
+        ],
+        "description": "Source for generating responses (default: use only your content)"
+      },
+      "agent_capability": {
+        "type": "string",
+        "enum": [
+          "fastest-responses",
+          "optimal-choice",
+          "advanced-reasoning",
+          "complex-tasks"
+        ],
+        "description": "Capability mode for the agent (default: fastest-responses)"
+      },
+      "lang": {
+        "type": "string",
+        "description": "Language code for the prompt (default: en)"
+      },
+      "custom_context": {
+        "type": "string",
+        "description": "Additional context for the conversation (optional)"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "File to upload with the message (Max 5MB: pdf, docx, doc, odt, txt, jpg, jpeg, png, webp)"
+      }
+    },
+    "required": [
+      "project_id",
+      "session_id",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "customgpt",
+    "action": "sendMessage",
+    "input_map": {
+      "project_id": "project_id",
+      "session_id": "session_id",
+      "prompt": "prompt",
+      "stream": "stream",
+      "custom_persona": "custom_persona",
+      "chatbot_model": "chatbot_model",
+      "response_source": "response_source",
+      "agent_capability": "agent_capability",
+      "lang": "lang",
+      "custom_context": "custom_context",
+      "file": "file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

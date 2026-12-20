@@ -1,0 +1,151 @@
+{
+  "provider": "google_sheets",
+  "display_name": "Google Sheets",
+  "provider_description": "Create, edit, and collaborate on spreadsheets online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/spreadsheets",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Google Sheets is a Productivity platform. Create, edit, and collaborate on spreadsheets online. This connector enables you to integrate Google Sheets into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.google_sheets.insert-row-at-top",
+  "version": "1",
+  "action": "insert-row-at-top",
+  "type": "action",
+  "category": "connector",
+  "description": "Inserts a new row at the top of a worksheet, just below the header row.",
+  "tags": [
+    "productivity",
+    "google_sheets"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Turn this on to also see spreadsheets from Shared Drives."
+      },
+      "spreadsheet_id": {
+        "description": "The ID of the spreadsheet to use."
+      },
+      "sheet_id": {
+        "description": "The ID of the worksheet to use."
+      },
+      "first_row_headers": {
+        "type": "boolean",
+        "description": "First Row Contains Headers ?"
+      },
+      "as_string": {
+        "type": "boolean",
+        "description": "Inserted values that are dates and formulas will be entered as strings and have no effect."
+      },
+      "insert_after_row": {
+        "type": "number",
+        "description": "The row above which the new row will be inserted. Defaults to 1 (insert right under row 1, which is the header in most sheets)."
+      },
+      "values": {
+        "description": "The values to add"
+      }
+    },
+    "required": [
+      "spreadsheet_id",
+      "sheet_id",
+      "values"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "row": {
+        "type": "number",
+        "description": "Row Number"
+      },
+      "updates": {
+        "type": "object",
+        "properties": {
+          "spreadsheetId": {
+            "description": "Spreadsheet ID"
+          },
+          "updatedRange": {
+            "description": "Updated Range"
+          },
+          "updatedRows": {
+            "type": "number",
+            "description": "Updated Rows"
+          },
+          "updatedColumns": {
+            "type": "number",
+            "description": "Updated Columns"
+          },
+          "updatedCells": {
+            "type": "number",
+            "description": "Updated Cells"
+          }
+        },
+        "description": "Updates"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_sheets",
+    "action": "insert-row-at-top",
+    "input_map": {
+      "include_team_drives": "includeTeamDrives",
+      "spreadsheet_id": "spreadsheetId",
+      "sheet_id": "sheetId",
+      "first_row_headers": "first_row_headers",
+      "as_string": "as_string",
+      "insert_after_row": "insertAfterRow",
+      "values": "values"
+    },
+    "output_map": {
+      "row": "row",
+      "updates": "updates"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

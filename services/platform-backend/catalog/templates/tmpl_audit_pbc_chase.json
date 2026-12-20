@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_audit_pbc_chase",
+  "version": "1.2.0",
+  "name": "Audit Document Request Chaser",
+  "inputs": [
+    {
+      "name": "pbc_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Audit request tracker",
+      "description": "The sheet your audit team keeps. Needs columns: client, contact_phone, request, requested_on, received, area."
+    },
+    {
+      "name": "pbc_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding this season's requests."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your firm's business number."
+    },
+    {
+      "name": "client_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the client",
+      "description": "The approved WhatsApp message listing what is still pending. It is filled in with: pending, oldest, area."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1-5",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_pbc",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the audit request tracker",
+      "purpose": "Picks up what was asked of each client, when it was asked, and whether it has come in.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.pbc_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.pbc_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which clients still owe papers",
+      "purpose": "Collects everything a client has been sitting on for three days or more into one list per client, so nobody gets twenty separate reminders.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $chaseAfter := 3;\n  $rows := $type(pbc) = 'array' ? pbc : [];\n  $open := $append([], $map($rows, function($x) {(\n    $r := $exists($x.values) ? $x.values : $x;\n    $got := $lowercase($trim($string($exists($r.received) ? $r.received : 'no')));\n    $on := $exists($r.requested_on) ? $trim($string($r.requested_on)) : '';\n    $age := $on = '' ? -1 : $floor(($today - $toMillis($on)) / 86400000);\n    $got != 'yes' and $age >= $chaseAfter\n      ? {\n          'client': $string($exists($r.client) ? $r.client : ''),\n          'phone': $exists($r.contact_phone) ? $string($r.contact_phone) : '',\n          'request': $string($exists($r.request) ? $r.request : ''),\n          'area': $string($exists($r.area) ? $r.area : ''),\n          'age': $age\n        }\n      : undefined\n  )}));\n  $append([], $map($distinct($open.client), function($c) {(\n    $mine := $open[client = $c];\n    $mine[0].phone != ''\n      ? {\n          'to': $mine[0].phone,\n          'fields': {\n            'pending': $join($mine.request, '; '),\n            'oldest': $string($max($mine.age)),\n            'area': $join($distinct($mine.area), ', ')\n          },\n          'client': $c,\n          'count': $count($mine),\n          'oldest_days': $max($mine.age)\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "pbc": "{{$.steps.s_pbc.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything outstanding?",
+      "purpose": "Stays quiet on the days every client has kept up, so the chase means something when it does go out.",
+      "input": {
+        "left": "{{$.steps.s_open.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_status",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_status",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out who is holding the audit up",
+      "purpose": "The two lines the engagement manager needs before deciding to chase: how much is outstanding, across how many clients, and who has been sitting on it longest. Counted from the tracker itself, so the position is the position.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $asked := $type(requests) = 'array' ? requests : [];\n  $clients := $count($rows);\n  $docs := $sum($append([0], $rows.count));\n  $total := $count($asked);\n  $worst := $sort($rows, function($a, $b) { $a.oldest_days < $b.oldest_days });\n  $lines := $join($map($worst[[0..2]], function($c) {\n    \"- \" & $c.client & \" — \" & $string($c.count) & ($c.count = 1 ? \" item\" : \" items\") & \" pending, longest \"\n      & $string($c.oldest_days) & ($c.oldest_days = 1 ? \" day\" : \" days\")\n  }), \"\\n\");\n  {\n    \"summary\": $clients = 0\n      ? \"Every client has sent in everything that was asked for.\"\n      : ($docs = 1 ? \"1 document is\" : $string($docs) & \" documents are\") & \" still outstanding\"\n        & ($total > $docs ? \" out of \" & $string($total) & \" asked for\" : \"\")\n        & \", across \" & ($clients = 1 ? \"1 client\" : $string($clients) & \" clients\") & \".\"\n        & \"\\n\\nHolding the engagement up longest:\\n\" & $lines,\n    \"flagged_count\": $clients,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_open.output.result}}",
+          "requests": "{{$.steps.s_pbc.output.rows}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's chase",
+      "purpose": "You decide whether today is the day to nudge these clients, so nobody is chased every single morning.",
+      "input": {
+        "title": "Chase clients for the audit papers they still owe?",
+        "detail": "{{$.steps.s_status.output.summary}}\n\nApprove and each of these clients gets one WhatsApp listing everything of theirs that is still pending, with how long it has been waiting. Decline and nothing goes out today."
+      },
+      "next": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each client their own pending list",
+      "purpose": "One message per client covering everything they owe, with the ageing attached, instead of a separate email per document that nobody answers.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.client_template_id}}",
+        "recipients": "{{$.steps.s_open.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "outstanding": "{{$.steps.s_open.output.result}}"
+  }
+}

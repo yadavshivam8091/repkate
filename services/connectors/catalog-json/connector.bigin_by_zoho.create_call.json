@@ -1,0 +1,147 @@
+{
+  "provider": "bigin_by_zoho",
+  "display_name": "Bigin by Zoho CRM",
+  "provider_description": "Bigin by Zoho CRM is a lightweight CRM designed for small businesses to manage contacts, companies, deals (pipeline records), tasks, calls, and events.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "{domain}/oauth/v2/auth",
+        "token_url": "{domain}/oauth/v2/token",
+        "scopes": [
+          "ZohoBigin.modules.ALL",
+          "ZohoBigin.settings.ALL",
+          "ZohoBigin.users.ALL",
+          "ZohoBigin.notifications.ALL",
+          "ZohoSearch.securesearch.READ"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Bigin by Zoho CRM is a CRM platform. Bigin by Zoho CRM is a lightweight CRM designed for small businesses to manage contacts, companies, deals (pipeline records), tasks, calls, and events. This connector enables you to integrate Bigin by Zoho CRM into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.bigin_by_zoho.create_call",
+  "version": "1",
+  "action": "create_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a Call Log Entry Record",
+  "tags": [
+    "sales_and_crm",
+    "bigin_by_zoho"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "call_start_time": {
+        "type": "string",
+        "description": "Provide the start time of the call in ISO8601 format."
+      },
+      "call_duration": {
+        "type": "number",
+        "description": "Provide the duration of the call in minutes (numeric). For example, 30 for a 30-minute call."
+      },
+      "call_type": {
+        "type": "string",
+        "enum": [
+          "Outbound",
+          "Inbound",
+          "Missed"
+        ],
+        "description": "Type of call"
+      },
+      "owner": {
+        "description": "Select the owner to which the record will be assigned."
+      },
+      "contact_name": {
+        "description": "The ID of the contact to which the record will be associated. If not provided, the record will not be associated with any contact."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Subject of the call"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description or notes about the call"
+      },
+      "call_agenda": {
+        "type": "string",
+        "description": "Agenda or purpose of the call"
+      },
+      "reminder": {
+        "type": "string",
+        "description": "Reminder date and time for the call"
+      },
+      "dialled_number": {
+        "type": "string",
+        "description": "Provide the number dialed for the call."
+      },
+      "related_module": {
+        "type": "string",
+        "enum": [
+          "Pipelines",
+          "Companies"
+        ],
+        "description": "Select the type of entity the call is related to."
+      },
+      "related_to": {
+        "description": "Select the specific record the call is related to."
+      },
+      "tag": {
+        "type": "array",
+        "items": {},
+        "description": "Select tags to associate with this module, \"Calls\"."
+      }
+    },
+    "required": [
+      "call_start_time",
+      "call_duration",
+      "call_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bigin_by_zoho",
+    "action": "createCall",
+    "input_map": {
+      "call_start_time": "callStartTime",
+      "call_duration": "callDuration",
+      "call_type": "callType",
+      "owner": "owner",
+      "contact_name": "contactName",
+      "subject": "subject",
+      "description": "description",
+      "call_agenda": "callAgenda",
+      "reminder": "reminder",
+      "dialled_number": "dialledNumber",
+      "related_module": "relatedModule",
+      "related_to": "relatedTo",
+      "tag": "tag"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

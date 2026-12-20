@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_inventory_sync_insights",
+  "version": "1.1.0",
+  "name": "Meesho Reorder and Dead Stock Alert",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "seller_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who does the buying",
+      "description": "WhatsApp number of whoever decides what to order from suppliers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_stock",
+      "capabilityRef": "connector.meesho.list_products",
+      "name": "Meesho · Read every live product and the stock against it",
+      "purpose": "What you are still offering to buyers today, and how many units the catalogue says are left.",
+      "input": {
+        "status": "active",
+        "limit": 500
+      },
+      "next": "s_orders",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_orders",
+      "capabilityRef": "connector.meesho.list_orders",
+      "name": "Meesho · Read the recent orders",
+      "purpose": "Stock on its own says nothing — the same 20 units are two days of one product and two years of another, and only the orders tell you which.",
+      "input": {
+        "limit": 500
+      },
+      "next": "s_advice",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_advice",
+      "capabilityRef": "agent.inventory.analyze",
+      "name": "Work out what to reorder and what is dead money on the shelf",
+      "purpose": "Puts a buying list in front of you every morning, instead of the two things you notice only when a buyer orders them and you cannot ship.",
+      "input": {
+        "inventory": "{{$.steps.s_stock.output.result}}",
+        "sales_velocity": "{{$.steps.s_orders.output.result}}"
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything to reorder?",
+      "purpose": "On the mornings nothing is running out, nobody needs a message.",
+      "input": {
+        "left": "{{$.steps.s_advice.output.reorder_suggestions}}",
+        "operator": "is_not_empty"
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the buying list to whoever orders stock",
+      "purpose": "Ordering a week before a fast seller runs out is the difference between a full month of sales and a dead listing.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.seller_whatsapp}}",
+        "text": "Your Meesho stock, read this morning.\n\n{{$.steps.s_advice.output.summary}}\n\nOrder these before they run out:\n{{$.steps.s_advice.output.reorder_suggestions}}\n\nSitting unsold and worth clearing:\n{{$.steps.s_advice.output.dead_stock}}"
+      },
+      "when": {
+        "ref": "steps.s_any.output.passed",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "advice": "{{$.steps.s_advice.output.summary}}",
+    "to_reorder": "{{$.steps.s_advice.output.reorder_suggestions}}",
+    "running_low": "{{$.steps.s_advice.output.low_stock}}",
+    "dead_stock": "{{$.steps.s_advice.output.dead_stock}}"
+  }
+}

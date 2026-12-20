@@ -1,0 +1,108 @@
+{
+  "provider": "tarvent",
+  "display_name": "Tarvent",
+  "provider_description": "Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "account_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Tarvent is a Forms & Surveys platform. Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more. This connector enables you to integrate Tarvent into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.tarvent.tarvent_contact_tag_updated",
+  "version": "1",
+  "action": "tarvent_contact_tag_updated",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a tag is added or removed from a contact.",
+  "tags": [
+    "marketing",
+    "forms_and_surveys",
+    "tarvent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "include": {
+        "type": "string",
+        "enum": [
+          "EXTENDED",
+          "BASIC"
+        ],
+        "description": "If not included, only the contact ID, email and unique identifier will be passed back."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "Add",
+          "Remove"
+        ],
+        "description": "Select if the trigger should fire when a tag is added or removed."
+      },
+      "audience_id": {
+        "description": "If specified, the trigger will only fire if contact is in the selected audience."
+      },
+      "group_id": {
+        "description": "If specified, the trigger will only fire if contact is in the selected group."
+      },
+      "tag_id": {
+        "description": "If specified, the trigger will only fire if contact has the selected tag."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tarvent",
+    "action": "tarvent_contact_tag_updated",
+    "input_map": {
+      "include": "include",
+      "action": "action",
+      "audience_id": "audienceId",
+      "group_id": "groupId",
+      "tag_id": "tagId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

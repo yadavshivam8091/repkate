@@ -1,0 +1,105 @@
+{
+  "about": "(state, conditional tree) -> satisfied. Mirrors what the backend's lower_pointers emits.",
+  "cases": [
+    {
+      "name": "null tree is unconditional",
+      "state": {},
+      "conditional": null,
+      "satisfied": true
+    },
+    {
+      "name": "then-arm leaf: the condition passed, so the then branch runs",
+      "state": {"steps": {"check": {"output": {"passed": true}}}},
+      "conditional": {"ref": "steps.check.output.passed", "equals": true},
+      "satisfied": true
+    },
+    {
+      "name": "else-arm leaf: the condition passed, so the else branch is skipped",
+      "state": {"steps": {"check": {"output": {"passed": true}}}},
+      "conditional": {"ref": "steps.check.output.passed", "equals": false},
+      "satisfied": false
+    },
+    {
+      "name": "an op that never ran has no output, so its leaf is false rather than an error",
+      "state": {},
+      "conditional": {"ref": "steps.never_ran.output.passed", "equals": true},
+      "satisfied": false
+    },
+    {
+      "name": "all: every part must hold",
+      "state": {"steps": {"a": {"output": {"passed": true}}, "b": {"output": {"passed": false}}}},
+      "conditional": {"all": [
+        {"ref": "steps.a.output.passed", "equals": true},
+        {"ref": "steps.b.output.passed", "equals": true}
+      ]},
+      "satisfied": false
+    },
+    {
+      "name": "any: a rejoin step runs when either arm reached it",
+      "state": {"steps": {"a": {"output": {"passed": false}}, "b": {"output": {"passed": true}}}},
+      "conditional": {"any": [
+        {"ref": "steps.a.output.passed", "equals": true},
+        {"ref": "steps.b.output.passed", "equals": true}
+      ]},
+      "satisfied": true
+    },
+    {
+      "name": "not inverts",
+      "state": {"steps": {"a": {"output": {"passed": false}}}},
+      "conditional": {"not": {"ref": "steps.a.output.passed", "equals": true}},
+      "satisfied": true
+    },
+    {
+      "name": "all nested inside any, as a two-level branch lowers to",
+      "state": {"steps": {
+        "a": {"output": {"passed": true}},
+        "b": {"output": {"passed": true}},
+        "c": {"output": {"passed": false}}
+      }},
+      "conditional": {"any": [
+        {"all": [
+          {"ref": "steps.a.output.passed", "equals": true},
+          {"ref": "steps.b.output.passed", "equals": true}
+        ]},
+        {"ref": "steps.c.output.passed", "equals": true}
+      ]},
+      "satisfied": true
+    },
+    {
+      "name": "leaf against a run input",
+      "state": {"inputs": {"mode": "live"}},
+      "conditional": {"ref": "inputs.mode", "equals": "live"},
+      "satisfied": true
+    },
+    {
+      "name": "integer and float compare by value, not by Java type",
+      "state": {"inputs": {"threshold": 70}},
+      "conditional": {"ref": "inputs.threshold", "equals": 70.0},
+      "satisfied": true
+    },
+    {
+      "name": "a $. prefix on a ref is accepted and ignored",
+      "state": {"steps": {"check": {"output": {"passed": true}}}},
+      "conditional": {"ref": "$.steps.check.output.passed", "equals": true},
+      "satisfied": true
+    },
+    {
+      "name": "nested output path",
+      "state": {"steps": {"enrich": {"output": {"contact": {"stage": "mql"}}}}},
+      "conditional": {"ref": "steps.enrich.output.contact.stage", "equals": "mql"},
+      "satisfied": true
+    },
+    {
+      "name": "null expected matches a missing reference",
+      "state": {},
+      "conditional": {"ref": "steps.absent.output.value", "equals": null},
+      "satisfied": true
+    },
+    {
+      "name": "a path through a non-object resolves to nothing rather than throwing",
+      "state": {"steps": {"a": {"output": {"count": 3}}}},
+      "conditional": {"ref": "steps.a.output.count.nested", "equals": 3},
+      "satisfied": false
+    }
+  ]
+}

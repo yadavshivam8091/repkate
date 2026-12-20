@@ -1,0 +1,122 @@
+{
+  "provider": "slite",
+  "display_name": "Slite",
+  "provider_description": "Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Slite is a Productivity platform. Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs. This connector enables you to integrate Slite into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.slite.index_askx_object",
+  "version": "1",
+  "action": "index_askx_object",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends an object to be indexed by AskX for your custom source. Note: Slite has deprecated this endpoint.",
+  "tags": [
+    "productivity",
+    "slite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "root_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The root ID of your custom data source (created in Slite)."
+      },
+      "object_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique identifier for this object within the source."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the object."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the object."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html"
+        ],
+        "description": "How the content above is written."
+      },
+      "updated_at": {
+        "type": "string",
+        "description": "When the object was last modified."
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The redirect URL for the object."
+      }
+    },
+    "required": [
+      "root_id",
+      "object_id",
+      "title",
+      "content",
+      "updated_at",
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slite",
+    "action": "index_askx_object",
+    "input_map": {
+      "root_id": "root_id",
+      "object_id": "object_id",
+      "title": "title",
+      "content": "content",
+      "type": "type",
+      "updated_at": "updated_at",
+      "url": "url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

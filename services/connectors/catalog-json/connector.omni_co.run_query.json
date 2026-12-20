@@ -1,0 +1,117 @@
+{
+  "provider": "omni_co",
+  "display_name": "Omni",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "omni_api_key",
+          "label": "Omni API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "omni_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Omni is a HR & Recruiting platform. This connector enables you to integrate Omni into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.omni_co.run_query",
+  "version": "1",
+  "action": "run_query",
+  "type": "action",
+  "category": "connector",
+  "description": "Runs a query and returns the results as base64 encoded Apache Arrow table or in specified format",
+  "tags": [
+    "business_intelligence",
+    "omni_co"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "description": "A JSON object representing the query to be run. You can retrieve a query's JSON object from an Omni workbook by opening the Inspector panel (Option + 9 on Mac, Alt + 9 on Windows) and copying the Query structure"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of rows to be returned (defaults to 1000). Set to null for unlimited results"
+      },
+      "cache": {
+        "type": "string",
+        "enum": [
+          "Standard",
+          "SkipRequery",
+          "SkipCache"
+        ],
+        "description": "Optional cache policy to control how query caching behaves"
+      },
+      "format_results": {
+        "type": "boolean",
+        "description": "Apply formatting to numeric and currency values (currency symbols and thousand separators)"
+      },
+      "result_type": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "json",
+          "xlsx"
+        ],
+        "description": "Specifies the format of query results. If omitted, returns base64 encoded Apache Arrow format"
+      },
+      "plan_only": {
+        "type": "boolean",
+        "description": "If enabled, returns the query execution plan without running the query"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "Optional UUID to run the query as a specific user"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omni_co",
+    "action": "runQuery",
+    "input_map": {
+      "query": "query",
+      "limit": "limit",
+      "cache": "cache",
+      "format_results": "formatResults",
+      "result_type": "resultType",
+      "plan_only": "planOnly",
+      "user_id": "userId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

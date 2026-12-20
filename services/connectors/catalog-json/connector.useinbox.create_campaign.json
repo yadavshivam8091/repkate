@@ -1,0 +1,114 @@
+{
+  "provider": "useinbox",
+  "display_name": "Inbox",
+  "provider_description": "Email marketing and transactional email automation with INBOX (useinbox.com). Manage contacts, lists, campaigns, and react to delivery events.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Inbox is a Email platform. Email marketing and transactional email automation with INBOX (useinbox.com). Manage contacts, lists, campaigns, and react to delivery events. This connector enables you to integrate Inbox into your workflows for automation of email tasks.",
+  "capability_ref": "connector.useinbox.create_campaign",
+  "version": "1",
+  "action": "create_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Schedules an INBOX campaign that sends a saved newsletter to one or more contact lists.",
+  "tags": [
+    "marketing",
+    "communication",
+    "useinbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sender_account_id": {
+        "description": "The verified sender the campaign emails are sent from. Add senders under Settings > Senders in INBOX."
+      },
+      "newsletter_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the saved newsletter to send in the campaign. You can find newsletter IDs by using the \"List Newsletters\" action or by looking at the URL when editing a newsletter in INBOX (e.g. https://app.inboxroad.com/newsletters/12345/edit, where 12345 is the newsletter ID)."
+      },
+      "lists": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more INBOX contact lists. Lists are managed under Contacts > Lists in your dashboard."
+      },
+      "planned_time": {
+        "type": "string",
+        "description": "Optional. When to send the campaign. Leave empty to use INBOX defaults. Use a future date/time."
+      },
+      "notify_when_start": {
+        "type": "boolean",
+        "description": "If enabled, INBOX emails you when the campaign starts sending."
+      },
+      "notify_when_end": {
+        "type": "boolean",
+        "description": "If enabled, INBOX emails you when the campaign finishes sending."
+      }
+    },
+    "required": [
+      "sender_account_id",
+      "newsletter_id",
+      "lists"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "useinbox",
+    "action": "create_campaign",
+    "input_map": {
+      "sender_account_id": "senderAccountId",
+      "newsletter_id": "newsletterId",
+      "lists": "lists",
+      "planned_time": "plannedTime",
+      "notify_when_start": "notifyWhenStart",
+      "notify_when_end": "notifyWhenEnd"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

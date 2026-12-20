@@ -1,0 +1,98 @@
+{
+  "provider": "signrequest",
+  "display_name": "Signrequest",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "Signrequest is a Documents & E-Sign platform. This connector enables you to integrate Signrequest into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.signrequest.send_signrequest",
+  "version": "1",
+  "action": "send_signrequest",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a SignRequest via the Signrequest API",
+  "tags": [
+    "sales_and_crm",
+    "signrequest"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title"
+      },
+      "subject": {
+        "type": "string",
+        "description": "Subject"
+      },
+      "message": {
+        "type": "string",
+        "description": "Message"
+      },
+      "signers": {
+        "description": "JSON array of signer objects. Example: [{\"email\":\"john@example.com\",\"name\":\"John Doe\",\"role\":\"signer\"}]"
+      },
+      "files": {
+        "description": "Optional JSON array describing files to attach. Use the shape expected by the Signrequest API (e.g. [{\"url\":\"https://...\"}])"
+      }
+    },
+    "required": [
+      "title",
+      "signers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "signrequest",
+    "action": "send_signrequest",
+    "input_map": {
+      "title": "title",
+      "subject": "subject",
+      "message": "message",
+      "signers": "signers",
+      "files": "files"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

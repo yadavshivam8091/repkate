@@ -1,0 +1,108 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.user_activate_subscription",
+  "version": "1",
+  "action": "user_activate_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Activate a subscription to a user.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "number",
+        "description": "User"
+      },
+      "plan_id": {
+        "type": "number",
+        "description": "Plan Id"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "The subscription will be valid until this end date"
+      },
+      "auto_renewal": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Enable the auto-renewal of the subscription after the end date"
+      },
+      "reason": {
+        "type": "string",
+        "description": "In case reason is empty, following text \"Activated via API\" will be added automatically"
+      }
+    },
+    "required": [
+      "user",
+      "plan_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "userActivateSubscription",
+    "input_map": {
+      "user": "user",
+      "plan_id": "planId",
+      "end_date": "endDate",
+      "auto_renewal": "autoRenewal",
+      "reason": "reason"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

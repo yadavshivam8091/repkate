@@ -1,0 +1,134 @@
+{
+  "provider": "hugging_face",
+  "display_name": "Hugging Face",
+  "provider_description": "Run inference on 100,000+ open ML models for NLP, vision, and audio tasks",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hugging Face is a AI / ML platform. Run inference on 100,000+ open ML models for NLP, vision, and audio tasks. This connector enables you to integrate Hugging Face into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hugging_face.document_question_answering",
+  "version": "1",
+  "action": "document_question_answering",
+  "type": "action",
+  "category": "connector",
+  "description": "Answer questions from document images using Hugging Face models",
+  "tags": [
+    "artificial_intelligence",
+    "hugging_face"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "impira/layoutlm-document-qa",
+          "microsoft/layoutlmv3-base",
+          "nielsr/layoutlmv2-finetuned-docvqa"
+        ],
+        "description": "Hugging Face document question answering model"
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Image of the document to analyze (invoice, contract, etc.)"
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Question to ask about the document (e.g., 'What is the invoice total?')"
+      },
+      "top_k": {
+        "type": "number",
+        "description": "Number of top answers to return"
+      },
+      "max_answer_len": {
+        "type": "number",
+        "description": "Maximum length of predicted answers"
+      },
+      "handle_impossible_answer": {
+        "type": "boolean",
+        "description": "Whether to accept 'impossible' as an answer when no answer is found"
+      },
+      "lang": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es",
+          "fr",
+          "de",
+          "it",
+          "pt"
+        ],
+        "description": "Language to use for OCR text extraction"
+      },
+      "use_cache": {
+        "type": "boolean",
+        "description": "Use cached results if available"
+      },
+      "wait_for_model": {
+        "type": "boolean",
+        "description": "Wait for model to load if not ready"
+      }
+    },
+    "required": [
+      "image",
+      "question"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hugging_face",
+    "action": "document_question_answering",
+    "input_map": {
+      "model": "model",
+      "image": "image",
+      "question": "question",
+      "top_k": "top_k",
+      "max_answer_len": "max_answer_len",
+      "handle_impossible_answer": "handle_impossible_answer",
+      "lang": "lang",
+      "use_cache": "use_cache",
+      "wait_for_model": "wait_for_model"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

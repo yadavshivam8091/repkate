@@ -1,0 +1,127 @@
+{
+  "provider": "runway",
+  "display_name": "Runway",
+  "provider_description": "AI-powered content generation platform for creating high-quality images and videos using text prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Runway is a Forms & Surveys platform. AI-powered content generation platform for creating high-quality images and videos using text prompts. This connector enables you to integrate Runway into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.runway.generate_video_from_image",
+  "version": "1",
+  "action": "generate_video_from_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates a video based on image(s) and text prompt using Runway's AI models",
+  "tags": [
+    "artificial_intelligence",
+    "runway"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "gen4_turbo",
+          "gen3a_turbo",
+          "veo3"
+        ],
+        "description": "AI model to use for video generation"
+      },
+      "prompt_image_file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Upload an image file to use as the video's starting frame"
+      },
+      "prompt_image_url": {
+        "type": "string",
+        "description": "HTTPS URL of an image to use as the video's starting frame"
+      },
+      "image_position": {
+        "type": "string",
+        "enum": [
+          "first",
+          "last"
+        ],
+        "description": "Position of the image in the video (last frame only supported by gen3a_turbo)"
+      },
+      "prompt_text": {
+        "type": "string",
+        "description": "Describe what should happen in the video (max 1000 characters)"
+      },
+      "ratio": {
+        "description": "Available resolutions depend on the selected model"
+      },
+      "duration": {
+        "description": "Available durations depend on the selected model"
+      },
+      "seed": {
+        "type": "number",
+        "description": "Random seed for reproducible results (0-4294967295)"
+      },
+      "content_moderation": {
+        "description": "Content moderation settings (not available for veo3)"
+      }
+    },
+    "required": [
+      "model",
+      "ratio",
+      "duration"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "runway",
+    "action": "generate_video_from_image",
+    "input_map": {
+      "model": "model",
+      "prompt_image_file": "promptImageFile",
+      "prompt_image_url": "promptImageUrl",
+      "image_position": "imagePosition",
+      "prompt_text": "promptText",
+      "ratio": "ratio",
+      "duration": "duration",
+      "seed": "seed",
+      "content_moderation": "contentModeration"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

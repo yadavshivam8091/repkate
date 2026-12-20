@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_admission_enquiry_to_verified",
+  "version": "1.1.0",
+  "name": "Admission Enquiry Follow-up with Document Check",
+  "inputs": [
+    {
+      "name": "form_id",
+      "type": "string",
+      "required": true,
+      "label": "Enquiry form",
+      "description": "The Google Form your admission enquiries come through."
+    },
+    {
+      "name": "funnel_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Enquiry log spreadsheet",
+      "description": "Every enquiry lands here as one row with the source it came from, so you can finally see which channel actually converts."
+    },
+    {
+      "name": "funnel_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab the enquiries are written to."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The institution's own WhatsApp number."
+    },
+    {
+      "name": "parent_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the family",
+      "description": "Your approved WhatsApp message with one blank for the missing documents. Suggested wording: 'Thank you for your enquiry. To complete the admission we still need: {missing}. Please bring the originals or reply here with photos, and we will hold your place.'"
+    },
+    {
+      "name": "counsellor_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Counsellor's WhatsApp number",
+      "description": "Whoever follows up admission enquiries."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "enquiry",
+      "capabilityRef": "connector.google_forms.new_response",
+      "input": {
+        "form_id": "{{$.inputs.form_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_docs",
+      "capabilityRef": "agent.kyc.verify_documents",
+      "name": "Check the documents against your admission checklist",
+      "purpose": "Says which of the admission papers the family has already uploaded and which are still missing, so the checking happens now instead of at the counter in peak season.",
+      "input": {
+        "documents": [
+          "{{$.steps.enquiry.output.result}}"
+        ],
+        "required": [
+          "birth_certificate",
+          "previous_marksheet",
+          "transfer_certificate",
+          "aadhaar",
+          "address_proof",
+          "photograph"
+        ]
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Log the enquiry with its source",
+      "purpose": "One row per enquiry with where it came from and how complete it is, so at the end of the season you know which channel is worth spending on again.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.funnel_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.funnel_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "enquiry": "{{$.steps.enquiry.output.result}}",
+          "documents_complete": "{{$.steps.s_docs.output.verified}}",
+          "still_missing": "{{$.steps.s_docs.output.missing}}",
+          "issues": "{{$.steps.s_docs.output.issues}}"
+        }
+      },
+      "next": "s_reply_to",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reply_to",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which number to reply on",
+      "purpose": "Families fill the form with either the parent's number or the student's; this picks the one to send the reply to.",
+      "input": {
+        "expression": "(\n  $r := response;\n  $string($exists($r.parent_phone) ? $r.parent_phone\n    : ($exists($r.phone) ? $r.phone\n    : ($exists($r.mobile) ? $r.mobile\n    : ($exists($r.contact_number) ? $r.contact_number : \"\"))))\n)",
+        "data": {
+          "response": "{{$.steps.enquiry.output.result}}"
+        }
+      },
+      "next": "s_parent",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_parent",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Tell the family what is still missing",
+      "purpose": "A family told once, in writing, exactly what to bring does not make three trips to the office and does not queue at the counter.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.s_reply_to.output.result}}",
+        "message_template_id": "{{$.inputs.parent_template_id}}",
+        "message_template_fields": {
+          "missing": "{{$.steps.s_docs.output.missing}}"
+        }
+      },
+      "next": "s_counsellor",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_counsellor",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Hand the enquiry to your counsellor",
+      "purpose": "Admission season is a short window with real competition, and enquiries go cold when follow-up depends on who happens to remember.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.counsellor_whatsapp}}",
+        "text": "New admission enquiry just came in.\n\nStill missing: {{$.steps.s_docs.output.missing}}\n\nThe family has already been sent the list of what to bring. Call them today while the enquiry is still warm."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "documents_complete": "{{$.steps.s_docs.output.verified}}",
+    "still_missing": "{{$.steps.s_docs.output.missing}}",
+    "issues": "{{$.steps.s_docs.output.issues}}"
+  }
+}

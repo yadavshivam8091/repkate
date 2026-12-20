@@ -1,0 +1,95 @@
+{
+  "provider": "google_search",
+  "display_name": "Google Search",
+  "provider_description": "Search using Vertex AI Search (Discovery Engine)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "project_id",
+          "label": "Project ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "app_id",
+          "label": "App ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Google Search is a AI / ML platform. Search using Vertex AI Search (Discovery Engine). This connector enables you to integrate Google Search into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.google_search.search",
+  "version": "1",
+  "action": "search",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for content using Vertex AI Search (searchLite).",
+  "tags": [
+    "google_search"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The query text to search."
+      },
+      "user_pseudo_id": {
+        "type": "string",
+        "description": "A pseudonymized identifier for the user (max 128 chars). Improves personalization."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_search",
+    "action": "search",
+    "input_map": {
+      "query": "query",
+      "user_pseudo_id": "userPseudoId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

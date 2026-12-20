@@ -1,0 +1,149 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_list_activity_log",
+  "version": "1",
+  "action": "todoist_list_activity_log",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the Todoist activity (event) history.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "object_type": {
+        "type": "string",
+        "enum": [
+          "project",
+          "item",
+          "note"
+        ],
+        "description": "Restrict to one object type. One of: \"project\", \"item\" (task), \"note\" (comment)."
+      },
+      "event_type": {
+        "type": "string",
+        "description": "Restrict to a single event type across all object types, e.g. \"added\", \"updated\", \"completed\", \"deleted\"."
+      },
+      "object_id": {
+        "type": "string",
+        "description": "Restrict to one specific object. Must be paired with Object Type (e.g. a task ID with object_type \"item\")."
+      },
+      "parent_project_id": {
+        "type": "string",
+        "description": "Restrict to one project and all of its tasks and comments. Resolve the ID via List Projects."
+      },
+      "parent_item_id": {
+        "type": "string",
+        "description": "Restrict to one task and all of its comments. Resolve the ID via Find Task."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Only events on or after this instant, ISO 8601 (e.g. \"2026-01-01T00:00:00Z\")."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Only events before this instant (exclusive), ISO 8601 (e.g. \"2026-02-01T00:00:00Z\")."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of events to return per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Event ID"
+            },
+            "event_type": {
+              "description": "Event Type"
+            },
+            "event_date": {
+              "type": "string",
+              "description": "Event Date"
+            },
+            "object_type": {
+              "description": "Object Type"
+            },
+            "object_id": {
+              "description": "Object ID"
+            },
+            "parent_project_id": {
+              "description": "Parent Project ID"
+            },
+            "parent_item_id": {
+              "description": "Parent Task ID"
+            },
+            "initiator_id": {
+              "description": "Initiator User ID"
+            },
+            "extra_data": {
+              "description": "Extra Data"
+            }
+          }
+        },
+        "description": "Events"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_list_activity_log",
+    "input_map": {
+      "object_type": "object_type",
+      "event_type": "event_type",
+      "object_id": "object_id",
+      "parent_project_id": "parent_project_id",
+      "parent_item_id": "parent_item_id",
+      "date_from": "date_from",
+      "date_to": "date_to",
+      "limit": "limit"
+    },
+    "output_map": {
+      "events": "events",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

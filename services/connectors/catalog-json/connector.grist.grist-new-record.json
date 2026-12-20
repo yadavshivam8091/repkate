@@ -1,0 +1,98 @@
+{
+  "provider": "grist",
+  "display_name": "Grist",
+  "provider_description": "open source spreadsheet",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "domain",
+          "label": "Domain URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Grist is a Productivity platform. open source spreadsheet. This connector enables you to integrate Grist into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.grist.grist-new-record",
+  "version": "1",
+  "action": "grist-new-record",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new record is added to the table.",
+  "tags": [
+    "productivity",
+    "grist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "Workspace"
+      },
+      "document_id": {
+        "description": "Document"
+      },
+      "table_id": {
+        "description": "Table"
+      },
+      "readiness_column": {
+        "description": "A toggle (boolean) column which is True when the record is ready. The trigger will only be activated when that record becomes ready.Please follow [guideline](https://support.getgrist.com/integrators/#readiness-column) to create readiness column in table."
+      }
+    },
+    "required": [
+      "workspace_id",
+      "document_id",
+      "table_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "grist",
+    "action": "grist-new-record",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "document_id": "document_id",
+      "table_id": "table_id",
+      "readiness_column": "readiness_column"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

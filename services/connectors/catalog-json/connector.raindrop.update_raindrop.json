@@ -1,0 +1,104 @@
+{
+  "provider": "raindrop",
+  "display_name": "Raindrop",
+  "provider_description": "Bookmark manager to save, search, and organize content from the web",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://raindrop.io/oauth/authorize",
+        "token_url": "https://raindrop.io/oauth/access_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Raindrop is a Productivity platform. Bookmark manager to save, search, and organize content from the web. This connector enables you to integrate Raindrop into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.raindrop.update_raindrop",
+  "version": "1",
+  "action": "update_raindrop",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates the details of an existing bookmark",
+  "tags": [
+    "productivity",
+    "content_and_files",
+    "raindrop"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "raindrop_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The numeric ID of the bookmark to update. You can find it in the URL when viewing the bookmark in Raindrop.io (e.g. raindrop.io/app/raindrop/123456789)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Updated title for the bookmark"
+      },
+      "excerpt": {
+        "type": "string",
+        "description": "Updated short description or summary of the page"
+      },
+      "note": {
+        "type": "string",
+        "description": "Updated personal note attached to the bookmark"
+      },
+      "collection_id": {
+        "description": "Select the collection to use. Leave empty to use \"Unsorted\" (default inbox)."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "New list of tags (replaces existing tags). Leave empty to keep existing tags unchanged."
+      },
+      "important": {
+        "type": "boolean",
+        "description": "Mark or unmark this bookmark as important / favourite"
+      }
+    },
+    "required": [
+      "raindrop_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "raindrop",
+    "action": "update_raindrop",
+    "input_map": {
+      "raindrop_id": "raindrop_id",
+      "title": "title",
+      "excerpt": "excerpt",
+      "note": "note",
+      "collection_id": "collection_id",
+      "tags": "tags",
+      "important": "important"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

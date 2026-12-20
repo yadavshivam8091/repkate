@@ -1,0 +1,81 @@
+{
+  "provider": "gate",
+  "display_name": "Workflow Gate",
+  "provider_description": "Pause a run until a person responds.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": false,
+  "featured": "f3",
+  "display_category": "Human",
+  "long_description": "Creates a pending interaction and parks the run until someone answers.",
+  "capability_ref": "human.gate.approve",
+  "version": "1",
+  "action": "approve",
+  "type": "action",
+  "category": "human",
+  "description": "Pause the run and wait for a human decision.",
+  "tags": [
+    "human",
+    "approval",
+    "hitl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "context": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean"
+      },
+      "answered_by": {
+        "type": "string"
+      },
+      "note": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "approved"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "WorkflowExecutionRunner",
+    "provider": "gate",
+    "action": "approve",
+    "input_map": {
+      "title": "title",
+      "detail": "detail",
+      "context": "context"
+    },
+    "output_map": {
+      "approved": "approved",
+      "answered_by": "answered_by",
+      "note": "note"
+    }
+  },
+  "is_default": true,
+  "enabled": true,
+  "capability_class": "approval"
+}

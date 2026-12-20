@@ -1,0 +1,92 @@
+{
+  "provider": "crisp",
+  "display_name": "Crisp",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "identifier",
+          "label": "Identifier",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "identifier"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Crisp is a Customer Support platform. This connector enables you to integrate Crisp into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.crisp.find_conversation",
+  "version": "1",
+  "action": "find_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for conversations matching the specified criteria.",
+  "tags": [
+    "customer_support",
+    "crisp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "website_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You can obtain website ID by navigating to Settings -> Workspace Settings -> Setup & Integrations."
+      },
+      "search_query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search Query"
+      }
+    },
+    "required": [
+      "website_id",
+      "search_query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "crisp",
+    "action": "find_conversation",
+    "input_map": {
+      "website_id": "websiteId",
+      "search_query": "searchQuery"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,174 @@
+{
+  "provider": "apify",
+  "display_name": "Apify",
+  "provider_description": "Access Apify tools for web scraping, data extraction, and automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "apikey",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "apikey"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Apify is a Developer Tools platform. Access Apify tools for web scraping, data extraction, and automation. This connector enables you to integrate Apify into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.apify.watch_actor_runs_trigger",
+  "version": "1",
+  "action": "watch_actor_runs_trigger",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers a Flow on Apify Actor run events",
+  "tags": [
+    "business_intelligence",
+    "apify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "actor_source": {
+        "type": "string",
+        "enum": [
+          "recent",
+          "store"
+        ],
+        "description": "Actor Source"
+      },
+      "actorid": {
+        "description": "Select an Actor from the list."
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "ACTOR.RUN.ABORTED",
+            "ACTOR.RUN.FAILED",
+            "ACTOR.RUN.SUCCEEDED",
+            "ACTOR.RUN.TIMED_OUT"
+          ]
+        },
+        "description": "Run statuses to watch."
+      }
+    },
+    "required": [
+      "actorid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "description": "User ID"
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Created At"
+      },
+      "event_type": {
+        "description": "Event Type"
+      },
+      "event_data": {
+        "type": "object",
+        "properties": {
+          "actorId": {
+            "description": "Actor ID"
+          },
+          "actorTaskId": {
+            "description": "Task ID"
+          },
+          "actorRunId": {
+            "description": "Run ID"
+          }
+        },
+        "description": "Event Data"
+      },
+      "resource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Run ID"
+          },
+          "actId": {
+            "description": "Actor ID"
+          },
+          "actorTaskId": {
+            "description": "Task ID"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "Started At"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "Finished At"
+          },
+          "buildNumber": {
+            "description": "Build Number"
+          },
+          "exitCode": {
+            "description": "Exit Code"
+          },
+          "defaultDatasetId": {
+            "description": "Dataset ID"
+          },
+          "defaultKeyValueStoreId": {
+            "description": "Key-Value Store ID"
+          },
+          "defaultRequestQueueId": {
+            "description": "Request Queue ID"
+          },
+          "usageTotalUsd": {
+            "description": "Usage (USD)"
+          },
+          "consoleUrl": {
+            "type": "string",
+            "description": "Console URL"
+          }
+        },
+        "description": "Run"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apify",
+    "action": "watchActorRunsTrigger",
+    "input_map": {
+      "actor_source": "actorSource",
+      "actorid": "actorid",
+      "statuses": "statuses"
+    },
+    "output_map": {
+      "user_id": "userId",
+      "created_at": "createdAt",
+      "event_type": "eventType",
+      "event_data": "eventData",
+      "resource": "resource"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

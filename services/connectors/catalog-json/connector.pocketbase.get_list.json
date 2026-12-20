@@ -1,0 +1,126 @@
+{
+  "provider": "pocketbase",
+  "display_name": "Pocketbase",
+  "provider_description": "Interact with your PocketBase instance using superuser credentials.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Superuser Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Superuser Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Pocketbase is a Developer Tools platform. Interact with your PocketBase instance using superuser credentials. This connector enables you to integrate Pocketbase into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.pocketbase.get_list",
+  "version": "1",
+  "action": "get_list",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets a paginated list of records from a collection",
+  "tags": [
+    "developer_tools",
+    "pocketbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "collection": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the PocketBase collection"
+      },
+      "page": {
+        "type": "number",
+        "description": "The page (offset) of the paginated list (default: 1)"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Max returned records per page (default: 30)"
+      },
+      "sort": {
+        "type": "string",
+        "description": "Order attribute(s). Use - for DESC, + for ASC. E.g.: -created,id"
+      },
+      "filter": {
+        "type": "string",
+        "description": "Filter expression. E.g.: (id='abc' && created>'2022-01-01')"
+      },
+      "expand": {
+        "type": "string",
+        "description": "Auto expand relations. E.g.: relField1,relField2.subRelField"
+      },
+      "fields": {
+        "type": "string",
+        "description": "Comma separated fields to return. E.g.: *,expand.relField.name"
+      },
+      "skip_total": {
+        "type": "boolean",
+        "description": "Skip total counts query for faster results (totalItems and totalPages will be -1)"
+      }
+    },
+    "required": [
+      "collection"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pocketbase",
+    "action": "getList",
+    "input_map": {
+      "collection": "collection",
+      "page": "page",
+      "per_page": "perPage",
+      "sort": "sort",
+      "filter": "filter",
+      "expand": "expand",
+      "fields": "fields",
+      "skip_total": "skipTotal"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

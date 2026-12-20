@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_freight_invoice_audit",
+  "version": "1.2.0",
+  "name": "Shiprocket Freight Bill Audit Against Your Rate Card",
+  "inputs": [
+    {
+      "name": "rate_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Rate card spreadsheet",
+      "description": "Your contracted freight rates, which live in the contract and nowhere else. Needs a zone column, a base rate column and a per kg column."
+    },
+    {
+      "name": "rate_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the rates."
+    },
+    {
+      "name": "audit_days",
+      "type": "number",
+      "required": true,
+      "default": 30,
+      "label": "Audit shipments from the last (days)",
+      "description": "Thirty days catches a full billing cycle and still leaves time to raise a dispute before the credit window closes."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who raises the dispute",
+      "description": "Email address. They get the week's overcharge list with the AWBs and the rupee figure to claim back."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 11 * * 3",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_window",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how far back to audit",
+      "purpose": "Turns the number of days you chose at setup into the start of the audit period, so freight is only rechecked once its billing has settled.",
+      "input": {
+        "expression": "$fromMillis($millis() - ($number(days) * 86400000), '[Y0001]-[M01]-[D01]')",
+        "data": {
+          "days": "{{$.inputs.audit_days}}"
+        }
+      },
+      "next": "s_ship",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ship",
+      "capabilityRef": "connector.shiprocket.list_shipments",
+      "name": "Shiprocket · Read the shipments in that period",
+      "purpose": "The courier's own record already carries both numbers that matter — the weight you packed and the weight it billed you for — so there is no parallel shipment sheet to keep. The period runs from the date worked out above right up to today.",
+      "input": {
+        "from_date": "{{$.steps.s_window.output.result}}",
+        "to_date": "2099-12-31"
+      },
+      "next": "s_card",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_card",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your contracted rate card",
+      "purpose": "What you actually agreed to pay, by zone. Without it there is nothing to check the bill against, which is the reason freight overcharges survive for years.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.rate_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.rate_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_over",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_over",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what the courier overcharged",
+      "purpose": "Recomputes every line from the weight you packed and the zone you shipped to, and keeps only the shipments billed more than five rupees above that. This has to be arithmetic rather than a judgement, because each line becomes a claim you put in writing to the courier.",
+      "input": {
+        "expression": "(\n  $card := $append([], $map($type(rate_card) = 'array' ? rate_card : [], function($r) { $exists($r.values) ? $r.values : $r }));\n  $append([], $map($type(shipments) = 'array' ? shipments : [], function($s) {(\n    $zone := $string($exists($s.zone) ? $s.zone : \"\");\n    $packed := $exists($s.packed_weight) ? $number($s.packed_weight) : 0;\n    $billedWt := $exists($s.charged_weight) ? $number($s.charged_weight) : 0;\n    $r := $card[$string(zone) = $zone][0];\n    $base := $exists($r.base_rate) ? $number($r.base_rate) : 0;\n    $step := $exists($r.per_kg) ? $number($r.per_kg) : 0;\n    $expected := $base + ($packed > 0.5 ? ($packed - 0.5) * $step : 0);\n    $charged := $exists($s.freight_charged) ? $number($s.freight_charged) : 0;\n    $gap := $round($charged - $expected, 2);\n    $base > 0 and $gap > 5 ? {\n      \"awb\": $string($exists($s.awb) ? $s.awb : \"\"),\n      \"order_id\": $string($exists($s.order_id) ? $s.order_id : \"\"),\n      \"zone\": $zone,\n      \"packed_weight\": $packed,\n      \"billed_weight\": $billedWt,\n      \"expected\": $round($expected, 2),\n      \"charged\": $charged,\n      \"overcharge\": $gap\n    } : undefined\n  )}))\n)",
+        "data": {
+          "shipments": "{{$.steps.s_ship.output.shipments}}",
+          "rate_card": "{{$.steps.s_card.output.rows}}"
+        }
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the dispute note together",
+      "purpose": "A courier answers a claim that names the AWB, the weight it billed against the weight you packed, and the rupees. Every figure here is added up from the recomputed lines rather than written, so the amount you claim is the amount the arithmetic supports.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $total := $sum($append([0], $rows.overcharge));\n  $ordered := $sort($rows, function($a, $b) { $a.overcharge < $b.overcharge });\n  $lines := $join($map($ordered[[0..4]], function($s) {\n    \"- \" & ($s.awb != \"\" ? $s.awb : ($s.order_id != \"\" ? \"order \" & $s.order_id : \"line with no reference on it\"))\n      & ($s.zone != \"\" ? \" (\" & $s.zone & \" zone)\" : \"\")\n      & \" — billed on \" & $string($s.billed_weight) & \" kg against \" & $string($s.packed_weight) & \" kg packed; your rate ₹\"\n      & $inr($s.expected) & \", charged ₹\" & $inr($s.charged) & \" — ₹\" & $inr($s.overcharge) & \" over\"\n  }), \"\\n\");\n  $rest := $n - 5;\n  {\n    \"summary\": $n = 0\n      ? \"Nothing was billed above your rate card in this period.\"\n      : ($n = 1 ? \"1 shipment was\" : $string($n) & \" shipments were\")\n        & \" billed above your rate card, ₹\" & $inr($total) & ($n = 1 ? \" overcharged.\" : \" overcharged in total.\")\n        & \"\\n\\nBiggest first:\\n\" & $lines\n        & ($rest > 0 ? \"\\n\\nAnd \" & $string($rest) & ($rest = 1 ? \" more line\" : \" more lines\") & \" on the same footing.\" : \"\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_over.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Send the overcharge list to whoever raises the dispute",
+      "purpose": "Freight overcharges are small per shipment and large per month, which is exactly why they survive. Putting the week's figure in front of one person is what turns them into a credit note.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Freight billed above your rate card this week",
+        "body_type": "plain_text",
+        "body": "Here is this week's freight check against your contracted rate card.\n\n{{$.steps.s_write.output.summary}}\n\nTotal freight billed in the period: Rs {{$.steps.s_ship.output.total_freight}}\nShipments read: {{$.steps.s_ship.output.count}}\n\nRaise these with the courier as a weight-discrepancy claim, quoting the AWB and the packed weight. Most couriers close the credit window a few weeks after billing, so the older lines are the urgent ones.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "overcharges": "{{$.steps.s_over.output.result}}",
+    "summary": "{{$.steps.s_write.output.summary}}",
+    "total_freight": "{{$.steps.s_ship.output.total_freight}}"
+  }
+}

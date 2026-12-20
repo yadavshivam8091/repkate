@@ -1,0 +1,131 @@
+{
+  "provider": "pagerduty",
+  "display_name": "PagerDuty",
+  "provider_description": "Incident management workflows for PagerDuty REST API v2.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "pager_duty_api_key",
+          "label": "PagerDuty API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "pager_duty_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "PagerDuty is a Project Management platform. Incident management workflows for PagerDuty REST API v2. This connector enables you to integrate PagerDuty into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.pagerduty.create_incident",
+  "version": "1",
+  "action": "create_incident",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new PagerDuty incident using the REST API.",
+  "tags": [
+    "developer_tools",
+    "pagerduty"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "PagerDuty REST write operations require the email address of a valid PagerDuty user on the account."
+      },
+      "service_id": {
+        "description": "The PagerDuty service to associate with the incident."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Incident title / summary."
+      },
+      "urgency": {
+        "type": "string",
+        "enum": [
+          "high",
+          "low"
+        ],
+        "description": "The urgency for the incident."
+      },
+      "details": {
+        "type": "string",
+        "description": "Additional incident body text."
+      },
+      "incident_key": {
+        "type": "string",
+        "description": "A string that identifies the incident. Duplicate requests with the same key and open incident on the same service will be rejected (de-duplication)."
+      },
+      "assignee_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Comma-separated list of PagerDuty user IDs to assign the incident to. Cannot be used together with Escalation Policy ID."
+      },
+      "priority_id": {
+        "type": "string",
+        "description": "The ID of the priority to assign to this incident."
+      },
+      "conference_number": {
+        "type": "string",
+        "description": "Phone number of the conference bridge."
+      },
+      "conference_url": {
+        "type": "string",
+        "description": "URL for the conference bridge."
+      }
+    },
+    "required": [
+      "from_email",
+      "service_id",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pagerduty",
+    "action": "create_incident",
+    "input_map": {
+      "from_email": "fromEmail",
+      "service_id": "serviceId",
+      "title": "title",
+      "urgency": "urgency",
+      "details": "details",
+      "incident_key": "incidentKey",
+      "assignee_ids": "assigneeIds",
+      "priority_id": "priorityId",
+      "conference_number": "conferenceNumber",
+      "conference_url": "conferenceUrl"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

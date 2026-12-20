@@ -1,0 +1,91 @@
+{
+  "provider": "mailchimp",
+  "display_name": "Mailchimp",
+  "provider_description": "All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.mailchimp.com/oauth2/authorize",
+        "token_url": "https://login.mailchimp.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailchimp is a Email platform. All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications. This connector enables you to integrate Mailchimp into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailchimp.create_custom_event",
+  "version": "1",
+  "action": "create_custom_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Log a custom event for an existing subscriber, for use in automations and segmentation",
+  "tags": [
+    "marketing",
+    "mailchimp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "list_id": {
+        "description": "Audience you want to add the contact to"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the subscriber to log the event for"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the event (lowercase letters, numbers, and underscores only, e.g. \"purchased_item\")"
+      },
+      "properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional key/value data to attach to the event"
+      }
+    },
+    "required": [
+      "list_id",
+      "email",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailchimp",
+    "action": "create_custom_event",
+    "input_map": {
+      "list_id": "list_id",
+      "email": "email",
+      "name": "name",
+      "properties": "properties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

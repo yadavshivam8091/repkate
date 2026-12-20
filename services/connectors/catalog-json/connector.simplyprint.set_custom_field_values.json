@@ -1,0 +1,124 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.set_custom_field_values",
+  "version": "1",
+  "action": "set_custom_field_values",
+  "type": "action",
+  "category": "connector",
+  "description": "Set custom field values on one or more entities (queue items, files, printers, etc.).",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "type": "string",
+        "enum": [
+          "print",
+          "printer",
+          "filament",
+          "user_file",
+          "user"
+        ],
+        "description": "Entity category the fields belong to."
+      },
+      "sub_category": {
+        "type": "string",
+        "enum": [
+          "print_queue",
+          "print_job",
+          "user_file"
+        ],
+        "description": "Only applicable for the \"print\" category. Pick the specific entity type the fields belong to."
+      },
+      "entity_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Numeric IDs of the target entities."
+      },
+      "values": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Object keyed by custom-field UUID (fieldId) → value. Converted to the backend submission array automatically."
+      }
+    },
+    "required": [
+      "category",
+      "entity_ids",
+      "values"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "set_custom_field_values",
+    "input_map": {
+      "category": "category",
+      "sub_category": "subCategory",
+      "entity_ids": "entityIds",
+      "values": "values"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

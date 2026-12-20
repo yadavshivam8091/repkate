@@ -1,0 +1,116 @@
+{
+  "provider": "provenexpert",
+  "display_name": "ProvenExpert",
+  "provider_description": "Collect customer reviews, send survey invitations, and pull rating data from ProvenExpert.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_id",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ProvenExpert is a Forms & Surveys platform. Collect customer reviews, send survey invitations, and pull rating data from ProvenExpert. This connector enables you to integrate ProvenExpert into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.provenexpert.send_survey_invitation_email",
+  "version": "1",
+  "action": "send_survey_invitation_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a survey invitation email through ProvenExpert to a single recipient. A 7-day reminder is sent automatically unless disabled.",
+  "tags": [
+    "marketing",
+    "forms_and_surveys",
+    "provenexpert"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "survey_code": {
+        "description": "Pick the survey to use. Surveys are created in your ProvenExpert account under the Surveys section."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address that should receive the invitation."
+      },
+      "name": {
+        "type": "string",
+        "description": "Optional full name of the recipient — used to address them in the email."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Optional custom subject line for the invitation. Leave empty to use the survey default."
+      },
+      "salutation": {
+        "type": "string",
+        "description": "Optional custom greeting line (e.g. \"Hi Jane,\"). Leave empty to use the survey default."
+      },
+      "text": {
+        "type": "string",
+        "description": "Optional custom message body. Leave empty to use the survey default body."
+      },
+      "send_reminder": {
+        "type": "boolean",
+        "description": "When enabled, ProvenExpert sends a reminder email after 7 days if the recipient has not responded."
+      }
+    },
+    "required": [
+      "survey_code",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "provenexpert",
+    "action": "send_survey_invitation_email",
+    "input_map": {
+      "survey_code": "survey_code",
+      "email": "email",
+      "name": "name",
+      "subject": "subject",
+      "salutation": "salutation",
+      "text": "text",
+      "send_reminder": "send_reminder"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_fleet_document_challan_watch",
+  "version": "1.2.0",
+  "name": "Vehicle Papers & E-Challan Expiry Watch",
+  "inputs": [
+    {
+      "name": "vehicle_numbers",
+      "type": "string",
+      "required": true,
+      "label": "Your vehicle numbers",
+      "description": "Every registration number in the fleet, separated by commas. For example: MH12AB1234, MH14CD5678."
+    },
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who runs the fleet",
+      "description": "Email address of the person who gets renewals done. They hear from this only on the Mondays something actually needs attention."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_monday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_plates",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which vehicles to check",
+      "purpose": "Takes the vehicle numbers you listed at setup and tidies them into a clean list, so a stray space or a blank between two commas does not cost you a lookup.",
+      "input": {
+        "expression": "$append([], $map($split($replace($uppercase($string(list)), /[\\n;]+/, \",\"), \",\"), function($p) { $trim($p) != \"\" ? $trim($p) : undefined }))",
+        "data": {
+          "list": "{{$.inputs.vehicle_numbers}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "browser.repkate.check_fleet_compliance",
+      "name": "Vahan portal · Read every vehicle's papers and unpaid challans",
+      "purpose": "Insurance, fitness, PUC, permit and road tax dates straight from the government record, plus the challans standing against each vehicle. The portals answer one vehicle at a time, so the whole fleet is walked here in one go.",
+      "input": {
+        "registration_numbers": "{{$.steps.s_plates.output.result}}",
+        "include_challans": true
+      },
+      "next": "s_judge",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_judge",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the week's vehicle paperwork alert together",
+      "purpose": "Sorts the fleet into what has already expired, what runs out inside a month, and what is carrying unpaid fines. The dates and the rupee figure are counted from the portal's own record rather than written, so the number that gets a renewal approved is the number the portal holds.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysTo := function($d) { $exists($d) and $string($d) != \"\" ? $floor(($toMillis($string($d)) - $today) / 86400000) : undefined };\n  $seen := $append([], $map($rows, function($v) {(\n    $plate := $string($exists($v.registration_number) ? $v.registration_number : \"\");\n    $papers := $append([], $map([\n      { \"what\": \"insurance\", \"on\": $v.insurance_upto },\n      { \"what\": \"fitness\", \"on\": $v.fitness_upto },\n      { \"what\": \"pollution certificate\", \"on\": $v.puc_upto },\n      { \"what\": \"permit\", \"on\": $v.permit_upto },\n      { \"what\": \"road tax\", \"on\": $v.tax_upto }\n    ], function($p) {(\n      $n := $daysTo($p.on);\n      $exists($n) and $n <= 30 ? { \"plate\": $plate, \"what\": $p.what, \"on\": $string($p.on), \"days\": $n } : undefined\n    )}));\n    $plate = \"\" ? undefined : {\n      \"plate\": $plate,\n      \"papers\": $papers,\n      \"fines\": $exists($v.challan_outstanding) ? $number($v.challan_outstanding) : 0,\n      \"challans\": $exists($v.challan_count) ? $number($v.challan_count) : 0\n    }\n  )}));\n  $papers := $append([], $seen.papers);\n  $gone := $sort($append([], $filter($papers, function($p) { $p.days < 0 })), function($a, $b) { $a.days > $b.days });\n  $soon := $sort($append([], $filter($papers, function($p) { $p.days >= 0 })), function($a, $b) { $a.days > $b.days });\n  $fined := $sort($append([], $filter($seen, function($v) { $v.fines > 0 })), function($a, $b) { $a.fines < $b.fines });\n  $flagged := $append([], $filter($seen, function($v) { $count($v.papers) > 0 or $v.fines > 0 }));\n  $n := $count($flagged);\n  $t := $count($seen);\n  $line := function($p) { \"- \" & $p.plate & \" · \" & $p.what & \" — \" & ($p.days < 0 ? \"expired \" & $string($abs($p.days)) & ($p.days = -1 ? \" day ago\" : \" days ago\") : ($p.days = 0 ? \"expires today\" : \"expires in \" & $string($p.days) & ($p.days = 1 ? \" day\" : \" days\"))) & \" (\" & $p.on & \")\" };\n  $secs := $append([], $filter([\n    $count($gone) = 0 ? \"\" : \"Already expired — keep these off the road:\\n\" & $join($map($gone[[0..4]], $line), \"\\n\"),\n    $count($soon) = 0 ? \"\" : \"Runs out within a month:\\n\" & $join($map($soon[[0..4]], $line), \"\\n\"),\n    $count($fined) = 0 ? \"\" : \"Fines still unpaid:\\n\" & $join($map($fined[[0..4]], function($v) {\n      \"- \" & $v.plate & \" — ₹\" & $inr($v.fines) & ($v.challans > 0 ? \" across \" & $string($v.challans) & ($v.challans = 1 ? \" challan\" : \" challans\") : \"\")\n    }), \"\\n\") & \"\\nUnpaid across the fleet: ₹\" & $inr($sum($append([0], $fined.fines))) & \".\"\n  ], function($s) { $s != \"\" }));\n  $head := $t = 0\n    ? \"No vehicle came back from the portal this week.\"\n    : ($n = 0\n        ? ($t = 1 ? \"The one vehicle is clear\" : \"All \" & $string($t) & \" vehicles are clear\") & \" — nothing expired, nothing due within a month, no unpaid fines.\"\n        : ($n = 1 ? \"1 vehicle of \" & $string($t) & \" needs attention.\" : $string($n) & \" vehicles of \" & $string($t) & \" need attention.\"));\n  {\n    \"summary\": $count($secs) = 0\n      ? $head\n      : $head & \"\\n\\n\" & $join($secs, \"\\n\\n\") & \"\\n\\nAn expired paper means the vehicle is held at the checkpoint and the load stops with it.\",\n    \"flagged_count\": $n,\n    \"total_count\": $t\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_check.output.vehicles}}"
+        }
+      },
+      "next": "s_anything",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_anything",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything expiring or unpaid?",
+      "purpose": "A weekly mail that arrives with nothing in it teaches people to stop opening it. On a clean fleet, Monday stays quiet.",
+      "input": {
+        "left": "{{$.steps.s_judge.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_alert",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Tell whoever runs the fleet",
+      "purpose": "A renewal takes days to arrange; a checkpoint is the wrong place to discover it was due. Email rather than WhatsApp because this is your own team and an internal alert should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Vehicle papers and challans needing attention this week",
+        "body_type": "plain_text",
+        "body": "Good morning.\n\n{{$.steps.s_judge.output.summary}}\n\nUnpaid challans across the fleet: Rs {{$.steps.s_check.output.total_challan_outstanding}}\nVehicles read from the portal: {{$.steps.s_check.output.checked}} · vehicles the portal would not answer for: {{$.steps.s_check.output.failed}}\n\nStart the renewals that are inside a month now — insurance and fitness both need the vehicle free for a day, and an unpaid challan blocks the renewal itself.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_judge.output.summary}}",
+    "fleet": "{{$.steps.s_check.output.vehicles}}",
+    "challans_outstanding": "{{$.steps.s_check.output.total_challan_outstanding}}"
+  }
+}

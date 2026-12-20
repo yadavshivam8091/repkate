@@ -1,0 +1,90 @@
+{
+  "provider": "aidbase",
+  "display_name": "Aidbase",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Aidbase is a Communication platform. This connector enables you to integrate Aidbase into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.aidbase.create_chatbot_reply",
+  "version": "1",
+  "action": "create_chatbot_reply",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates an AI chatbot reply given a message and optional session context.",
+  "tags": [
+    "customer_support",
+    "communication",
+    "aidbase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chatbot_id": {
+        "description": "Select the chatbot that will generate the reply."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message or question to send to the chatbot."
+      },
+      "session_id": {
+        "type": "string",
+        "description": "An optional session ID to maintain conversation context. If omitted, a new conversation will start."
+      }
+    },
+    "required": [
+      "chatbot_id",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "aidbase",
+    "action": "create_chatbot_reply",
+    "input_map": {
+      "chatbot_id": "chatbot_id",
+      "message": "message",
+      "session_id": "session_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

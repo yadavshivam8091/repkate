@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_gstr2b_purchase_reconciliation",
+  "version": "1.1.0",
+  "name": "GSTR-2B Input Credit Reconciliation with Supplier Chase",
+  "inputs": [
+    {
+      "name": "gstin",
+      "type": "string",
+      "required": true,
+      "label": "Your GSTIN",
+      "description": "The GSTIN whose input credit you are reconciling."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number your suppliers will see."
+    },
+    {
+      "name": "supplier_chase_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Supplier chase message",
+      "description": "The approved WhatsApp message, with room for the supplier's name, how many invoices, the amount and the invoice numbers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "monthly_after_2b",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 16 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_gstr2b",
+      "capabilityRef": "browser.repkate.download_gstr2b",
+      "name": "GST portal · Download last month's GSTR-2B",
+      "purpose": "What your suppliers actually uploaded against your GSTIN, from the portal itself, together with the month it covers.",
+      "input": {
+        "gstin": "{{$.inputs.gstin}}"
+      },
+      "next": "s_purchases",
+      "on_failure": {
+        "strategy": "human_takeover",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_purchases",
+      "capabilityRef": "connector.tally.purchase_register",
+      "name": "Tally · Read the same month's purchase register",
+      "purpose": "Your own side of the same month, invoice by invoice, so the two can be held against each other without anyone retyping a register.",
+      "input": {
+        "from_date": "{{$.steps.s_gstr2b.output.from_date}}",
+        "to_date": "{{$.steps.s_gstr2b.output.to_date}}"
+      },
+      "next": "s_suppliers",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_suppliers",
+      "capabilityRef": "connector.tally.list_ledgers",
+      "name": "Tally · Get your suppliers' phone numbers",
+      "purpose": "The portal statement carries a GSTIN but no phone number; your own supplier ledgers have the number to chase on.",
+      "input": {},
+      "next": "s_reconcile",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reconcile",
+      "capabilityRef": "agent.gst.reconcile",
+      "name": "Match every purchase invoice against the portal",
+      "purpose": "Separates the invoices that agree, the ones your supplier never uploaded, the ones you never booked, and the ones where the amounts differ — which is the difference between claiming your credit and losing it.",
+      "input": {
+        "gstr2b": "{{$.steps.s_gstr2b.output.invoices}}",
+        "purchase_register": "{{$.steps.s_purchases.output.vouchers}}"
+      },
+      "next": "s_chase_list",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase_list",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which supplier to chase, and for which invoices",
+      "purpose": "One message per supplier listing all of their own missing invoices and the amount — not one message per invoice, which nobody acts on.",
+      "input": {
+        "expression": "(\n  $ledgers := $type(ledgers) = 'array' ? ledgers : ledgers.ledgers;\n  $gaps := $type(gaps) = 'array' ? gaps : [];\n  $append([], $map($distinct($gaps.supplier_gstin), function($gstin) {(\n    $led := $ledgers[gstin = $gstin][0];\n    $mine := $gaps[supplier_gstin = $gstin];\n    $exists($led.phone) ? {\n      \"to\": $led.phone,\n      \"fields\": {\n        \"supplier\": $led.name,\n        \"count\": $string($count($mine)),\n        \"amount\": $string($sum($mine.taxable_value)),\n        \"invoices\": $join($mine.invoice_number, \", \")\n      }\n    } : undefined\n  )}))\n)",
+        "data": {
+          "gaps": "{{$.steps.s_reconcile.output.missing_in_2b}}",
+          "ledgers": "{{$.steps.s_suppliers.output.result}}"
+        }
+      },
+      "next": "s_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_review",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the supplier chase",
+      "purpose": "These messages go to your suppliers under your own number, so you see the list, the invoices and the credit at stake before anything is sent.",
+      "input": {
+        "title": "Chase these suppliers for the invoices they have not uploaded?",
+        "detail": "These purchases are in your books but your suppliers have not uploaded them, so the credit is not available to you yet. Approve to send each supplier one WhatsApp listing their own invoice numbers and amount. Reject and nothing is sent.",
+        "context": {
+          "period": "{{$.steps.s_gstr2b.output.period}}",
+          "not_uploaded_by_suppliers": "{{$.steps.s_reconcile.output.missing_in_2b}}",
+          "not_in_your_books": "{{$.steps.s_reconcile.output.missing_in_books}}",
+          "amounts_that_disagree": "{{$.steps.s_reconcile.output.value_mismatch}}",
+          "totals": "{{$.steps.s_reconcile.output.summary}}"
+        }
+      },
+      "next": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Chase each supplier for their own invoices",
+      "purpose": "A supplier who is shown their own invoice numbers and the amount uploads them; a general reminder gets ignored, and the credit waits another month.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.supplier_chase_template_id}}",
+        "recipients": "{{$.steps.s_chase_list.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_review.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "period": "{{$.steps.s_gstr2b.output.period}}",
+    "matched": "{{$.steps.s_reconcile.output.matched}}",
+    "not_uploaded_by_suppliers": "{{$.steps.s_reconcile.output.missing_in_2b}}",
+    "not_in_your_books": "{{$.steps.s_reconcile.output.missing_in_books}}",
+    "amounts_that_disagree": "{{$.steps.s_reconcile.output.value_mismatch}}",
+    "totals": "{{$.steps.s_reconcile.output.summary}}",
+    "statement_evidence": "{{$.steps.s_gstr2b.output.file_url}}",
+    "chase_approved": "{{$.steps.s_review.output.approved}}"
+  }
+}

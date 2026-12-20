@@ -1,0 +1,101 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.list_database_pages",
+  "version": "1",
+  "action": "list_database_pages",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists pages in a Notion database with optional field filters and pagination.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "description": "Choose the Notion database you want to work with from your workspace"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of pages to return (1-100)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pagination cursor from a previous run."
+      },
+      "filter_database_fields": {
+        "description": "Fields"
+      }
+    },
+    "required": [
+      "database_id",
+      "filter_database_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "list_database_pages",
+    "input_map": {
+      "database_id": "database_id",
+      "limit": "limit",
+      "cursor": "cursor",
+      "filter_database_fields": "filterDatabaseFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

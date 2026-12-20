@@ -1,0 +1,192 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_get_event_by_id",
+  "version": "1",
+  "action": "google_calendar_get_event_by_id",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetch event details by its unique ID from Google Calendar.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "event_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique ID of the event (e.g., \"abc123def456\"). You can find this in the event URL or from other calendar actions."
+      },
+      "max_attendees": {
+        "type": "number",
+        "description": "Maximum number of attendees to include in the response. If there are more attendees, only the participant is returned."
+      },
+      "time_zone": {
+        "type": "string",
+        "description": "Time zone for the response (e.g., \"America/New_York\", \"Europe/London\"). Defaults to the calendar's time zone if not specified."
+      }
+    },
+    "required": [
+      "calendar_id",
+      "event_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "description": "Title"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "html_link": {
+        "type": "string",
+        "description": "Event Link"
+      },
+      "id": {
+        "description": "Event ID"
+      },
+      "event_type": {
+        "description": "Event Type"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "Start Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "Start"
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "End Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "End"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Creator"
+      },
+      "organizer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Organizer"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "updated": {
+        "type": "string",
+        "description": "Updated"
+      },
+      "i_cal_uid": {
+        "description": "iCal UID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_get_event_by_id",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "event_id": "event_id",
+      "max_attendees": "max_attendees",
+      "time_zone": "time_zone"
+    },
+    "output_map": {
+      "summary": "summary",
+      "status": "status",
+      "html_link": "htmlLink",
+      "id": "id",
+      "event_type": "eventType",
+      "start": "start",
+      "end": "end",
+      "creator": "creator",
+      "organizer": "organizer",
+      "created": "created",
+      "updated": "updated",
+      "i_cal_uid": "iCalUID"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

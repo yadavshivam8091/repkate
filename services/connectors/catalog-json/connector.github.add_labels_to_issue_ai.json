@@ -1,0 +1,143 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.add_labels_to_issue_ai",
+  "version": "1",
+  "action": "add_labels_to_issue_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds labels to an issue without removing existing ones.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories or Search Repositories."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "issue_number": {
+        "type": "number",
+        "description": "The issue or pull request number. Resolve via List Repository Issues."
+      },
+      "labels": {
+        "type": "array",
+        "items": {},
+        "description": "Label names to add. Resolve via List Repository Labels."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "issue_number",
+      "labels"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Name"
+            },
+            "color": {
+              "description": "Color"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "default": {
+              "type": "boolean",
+              "description": "Default"
+            }
+          }
+        },
+        "description": "Labels"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "add_labels_to_issue_ai",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "issue_number": "issue_number",
+      "labels": "labels"
+    },
+    "output_map": {
+      "labels": "labels"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,102 @@
+{
+  "provider": "dust",
+  "display_name": "Dust",
+  "provider_description": "Secure messaging and collaboration",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "workspace_id",
+          "label": "Dust workspace ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Dust is a Communication platform. Secure messaging and collaboration. This connector enables you to integrate Dust into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.dust.add_fragment_to_conversation",
+  "version": "1",
+  "action": "add_fragment_to_conversation",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new content fragment in a conversation. Content fragments are pieces of information that can be inserted in conversations and are passed as context to assistants to when they generate an answer.",
+  "tags": [
+    "dust"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Conversation ID"
+      },
+      "fragment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Fragment"
+      },
+      "fragment_name": {
+        "type": "string",
+        "description": "Fragment name"
+      }
+    },
+    "required": [
+      "conversation_id",
+      "fragment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dust",
+    "action": "addFragmentToConversation",
+    "input_map": {
+      "conversation_id": "conversationId",
+      "fragment": "fragment",
+      "fragment_name": "fragmentName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,102 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.list_conversations",
+  "version": "1",
+  "action": "list_conversations",
+  "type": "action",
+  "category": "connector",
+  "description": "List or search conversations in the Cody workspace.",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "bot_id": {
+        "type": "string",
+        "description": "Optional bot ID to list conversations for. Resolve via List Bots. Omit to list across all bots."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Optional name keyword to filter conversations by (partial match). Omit to list all."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "conversations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Conversation ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "bot_id": {
+              "description": "Bot ID"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            }
+          }
+        },
+        "description": "Conversations"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "list_conversations",
+    "input_map": {
+      "bot_id": "bot_id",
+      "keyword": "keyword"
+    },
+    "output_map": {
+      "conversations": "conversations",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

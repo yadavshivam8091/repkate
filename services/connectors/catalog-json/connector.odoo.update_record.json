@@ -1,0 +1,105 @@
+{
+  "provider": "odoo",
+  "display_name": "Odoo",
+  "provider_description": "Open source all-in-one management software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Odoo URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Odoo Database",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Odoo Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "Odoo API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Odoo is a Other platform. Open source all-in-one management software. This connector enables you to integrate Odoo into your workflows for automation of other tasks.",
+  "capability_ref": "connector.odoo.update_record",
+  "version": "1",
+  "action": "update_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing record in the specified model",
+  "tags": [
+    "odoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Model name. e.g.: res.partner"
+      },
+      "record_id": {
+        "type": "number",
+        "description": "ID of the record to update"
+      },
+      "fields": {
+        "description": "JSON object of field names and their corresponding values"
+      }
+    },
+    "required": [
+      "record_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "odoo",
+    "action": "update_record",
+    "input_map": {
+      "model": "model",
+      "record_id": "recordId",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

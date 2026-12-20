@@ -1,0 +1,102 @@
+{
+  "provider": "bannerbear",
+  "display_name": "Bannerbear",
+  "provider_description": "Automate image generation",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Bannerbear is a Marketing platform. Automate image generation. This connector enables you to integrate Bannerbear into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.bannerbear.bannerbear_create_image",
+  "version": "1",
+  "action": "bannerbear_create_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Create image from Bannerbear template",
+  "tags": [
+    "marketing",
+    "bannerbear"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "description": "The template to use in image creation."
+      },
+      "template_version": {
+        "type": "number",
+        "description": "Create image based on a specific version of the template."
+      },
+      "modifications": {
+        "description": "A list of modifications you want to make on the template."
+      },
+      "transparent": {
+        "type": "boolean",
+        "description": "Render a PNG with a transparent background. Default is false."
+      },
+      "render_pdf": {
+        "type": "boolean",
+        "description": "Render a PDF instead of a PNG. Default is false."
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Any metadata that you need to store e.g. ID of a record in your DB."
+      }
+    },
+    "required": [
+      "template",
+      "modifications"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bannerbear",
+    "action": "bannerbear_create_image",
+    "input_map": {
+      "template": "template",
+      "template_version": "template_version",
+      "modifications": "modifications",
+      "transparent": "transparent",
+      "render_pdf": "render_pdf",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

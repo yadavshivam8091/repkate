@@ -1,0 +1,119 @@
+{
+  "provider": "microsoft_excel_365",
+  "display_name": "Microsoft Excel 365",
+  "provider_description": "Spreadsheet software by Microsoft",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Files.ReadWrite",
+          "Sites.ReadWrite.All",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Microsoft Excel 365 is a Productivity platform. Spreadsheet software by Microsoft. This connector enables you to integrate Microsoft Excel 365 into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.microsoft_excel_365.copy_worksheet",
+  "version": "1",
+  "action": "copy_worksheet",
+  "type": "action",
+  "category": "connector",
+  "description": "Duplicate a worksheet into a new worksheet, in the same workbook or a different one. Copies values, formulas, and number formats.",
+  "tags": [
+    "productivity",
+    "microsoft_excel_365"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "storage_source": {
+        "type": "string",
+        "enum": [
+          "onedrive",
+          "sharepoint"
+        ],
+        "description": "Excel File Source"
+      },
+      "site_id": {
+        "description": "Sharepoint Site"
+      },
+      "document_id": {
+        "description": "Sharepoint Document Library"
+      },
+      "folder_id": {
+        "description": "The folder containing the workbook. Leave empty to search the entire drive (up to 1000 folders are listed)."
+      },
+      "workbook_id": {
+        "description": "Workbook"
+      },
+      "worksheet_id": {
+        "description": "Worksheet"
+      },
+      "destination_workbook_id": {
+        "description": "The workbook to copy the worksheet into. Leave empty to copy within the source workbook."
+      },
+      "new_worksheet_name": {
+        "type": "string",
+        "description": "\nThe name for the copied worksheet. If left empty, Excel assigns a default name. The name must:\n- Not be blank or exceed 31 characters.\n- Not contain any of: `/`, `\\`, `?`, `*`, `:`, `[`, `]`.\n- Be unique within the destination workbook, and not be the reserved name \"History\".\n"
+      },
+      "copy_mode": {
+        "type": "string",
+        "enum": [
+          "formulas",
+          "values"
+        ],
+        "description": "Whether to copy the formulas (recalculated in the new sheet) or just the resulting values."
+      }
+    },
+    "required": [
+      "workbook_id",
+      "worksheet_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_excel_365",
+    "action": "copy_worksheet",
+    "input_map": {
+      "storage_source": "storageSource",
+      "site_id": "siteId",
+      "document_id": "documentId",
+      "folder_id": "folderId",
+      "workbook_id": "workbookId",
+      "worksheet_id": "worksheetId",
+      "destination_workbook_id": "destinationWorkbookId",
+      "new_worksheet_name": "newWorksheetName",
+      "copy_mode": "copyMode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

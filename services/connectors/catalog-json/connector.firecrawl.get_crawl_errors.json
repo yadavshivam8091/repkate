@@ -1,0 +1,105 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.get_crawl_errors",
+  "version": "1",
+  "action": "get_crawl_errors",
+  "type": "action",
+  "category": "connector",
+  "description": "List the URLs that failed or were blocked in a crawl job.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "crawl_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the crawl job whose errors to list. Obtain it from the Crawl Website action result or List Active Crawls."
+      }
+    },
+    "required": [
+      "crawl_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "errors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "ID"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "code": {
+              "description": "Error Code"
+            },
+            "error": {
+              "description": "Error Message"
+            },
+            "timestamp": {
+              "type": "string",
+              "description": "Timestamp"
+            }
+          }
+        },
+        "description": "Errors"
+      },
+      "robots_blocked": {
+        "description": "Robots-Blocked URLs"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "get_crawl_errors",
+    "input_map": {
+      "crawl_id": "crawlId"
+    },
+    "output_map": {
+      "errors": "errors",
+      "robots_blocked": "robotsBlocked"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

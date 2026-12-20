@@ -1,0 +1,164 @@
+{
+  "provider": "jogg_ai",
+  "display_name": "JoggAI",
+  "provider_description": "AI-powered content creation platform for generating avatar photos, videos, and product content using advanced AI technology.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "JoggAI is a AI / ML platform. AI-powered content creation platform for generating avatar photos, videos, and product content using advanced AI technology. This connector enables you to integrate JoggAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jogg_ai.create_video_from_template",
+  "version": "1",
+  "action": "create_video_from_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new video from templates",
+  "tags": [
+    "artificial_intelligence",
+    "marketing",
+    "jogg_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_type": {
+        "type": "string",
+        "enum": [
+          "common",
+          "user"
+        ],
+        "description": "Template source type"
+      },
+      "template_id": {
+        "description": "Select a template to use"
+      },
+      "lang": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Language for text-to-speech conversion"
+      },
+      "variables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "text",
+                "image",
+                "video",
+                "script"
+              ],
+              "description": "Type of variable content"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the variable to replace (as defined in template)"
+            },
+            "content": {
+              "type": "string",
+              "description": "Content for text/script variables"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL for image/video variables"
+            }
+          },
+          "required": [
+            "type",
+            "name"
+          ]
+        },
+        "description": "Variables to replace in the template"
+      },
+      "avatar_type": {
+        "type": "number",
+        "enum": [
+          0,
+          1
+        ],
+        "description": "Source type of the avatar"
+      },
+      "avatar_id": {
+        "description": "Select an avatar to use"
+      },
+      "voice_id": {
+        "type": "string",
+        "description": "Voice ID for text-to-speech (optional)"
+      },
+      "caption": {
+        "type": "boolean",
+        "description": "Whether to enable captions"
+      },
+      "music_id": {
+        "type": "number",
+        "description": "Background music ID (optional)"
+      },
+      "video_name": {
+        "type": "string",
+        "description": "Name of the generated video (optional)"
+      }
+    },
+    "required": [
+      "template_type",
+      "template_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jogg_ai",
+    "action": "createVideoFromTemplate",
+    "input_map": {
+      "template_type": "template_type",
+      "template_id": "template_id",
+      "lang": "lang",
+      "variables": "variables",
+      "avatar_type": "avatar_type",
+      "avatar_id": "avatar_id",
+      "voice_id": "voice_id",
+      "caption": "caption",
+      "music_id": "music_id",
+      "video_name": "video_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

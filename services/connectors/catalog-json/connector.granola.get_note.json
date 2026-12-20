@@ -1,0 +1,84 @@
+{
+  "provider": "granola",
+  "display_name": "Granola",
+  "provider_description": "AI-powered meeting notes — automatically captures and summarizes your meetings.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Granola is a AI / ML platform. AI-powered meeting notes — automatically captures and summarizes your meetings. This connector enables you to integrate Granola into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.granola.get_note",
+  "version": "1",
+  "action": "get_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a single meeting note by its ID, with optional transcript.",
+  "tags": [
+    "productivity",
+    "granola"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "note_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the note to retrieve. Starts with `not_` followed by 14 characters (e.g. `not_1d3tmYTlCICgjy`). You can get this from the **List Notes** action."
+      },
+      "include_transcript": {
+        "type": "boolean",
+        "description": "Include the full meeting transcript in the response. The transcript shows who said what and when."
+      }
+    },
+    "required": [
+      "note_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "granola",
+    "action": "get_note",
+    "input_map": {
+      "note_id": "note_id",
+      "include_transcript": "include_transcript"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

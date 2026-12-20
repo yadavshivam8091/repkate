@@ -1,0 +1,161 @@
+{
+  "provider": "elastic_email",
+  "display_name": "Elastic Email",
+  "provider_description": "Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Elastic Email is a Email platform. Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments. This connector enables you to integrate Elastic Email into your workflows for automation of email tasks.",
+  "capability_ref": "connector.elastic_email.send_email",
+  "version": "1",
+  "action": "send_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email to one or more recipients via Elastic Email.",
+  "tags": [
+    "marketing",
+    "elastic_email"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "recipients": {
+        "type": "array",
+        "items": {},
+        "description": "List of recipient email addresses."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender email with optional name (e.g. `email@domain.com` or `John Doe <email@domain.com>`)."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Email subject line."
+      },
+      "body_content_type": {
+        "type": "string",
+        "enum": [
+          "HTML",
+          "PlainText",
+          "AMP",
+          "CSS"
+        ],
+        "description": "Type of body content."
+      },
+      "body_content": {
+        "type": "string",
+        "description": "The actual body content of the email."
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Reply-to email address."
+      },
+      "template_name": {
+        "description": "Select an email template."
+      },
+      "merge": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value merge fields shared between recipients. Use in email body like {firstname}, {lastname}."
+      },
+      "time_offset": {
+        "type": "number",
+        "description": "Delay sending by this many minutes. Maximum is 35 days (50400 minutes)."
+      },
+      "pool_name": {
+        "type": "string",
+        "description": "Name of custom IP pool for sending."
+      },
+      "channel_name": {
+        "type": "string",
+        "description": "Name of the sending channel."
+      },
+      "encoding": {
+        "type": "string",
+        "enum": [
+          "UserProvided",
+          "None",
+          "Raw7bit",
+          "Raw8bit",
+          "QuotedPrintable",
+          "Base64",
+          "Uue"
+        ],
+        "description": "Encoding type for email headers."
+      },
+      "track_opens": {
+        "type": "boolean",
+        "description": "Track email opens. If not set, uses account default."
+      },
+      "track_clicks": {
+        "type": "boolean",
+        "description": "Track link clicks. If not set, uses account default."
+      }
+    },
+    "required": [
+      "recipients",
+      "from"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "elastic_email",
+    "action": "send_email",
+    "input_map": {
+      "recipients": "recipients",
+      "from": "from",
+      "subject": "subject",
+      "body_content_type": "bodyContentType",
+      "body_content": "bodyContent",
+      "reply_to": "replyTo",
+      "template_name": "templateName",
+      "merge": "merge",
+      "time_offset": "timeOffset",
+      "pool_name": "poolName",
+      "channel_name": "channelName",
+      "encoding": "encoding",
+      "track_opens": "trackOpens",
+      "track_clicks": "trackClicks"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

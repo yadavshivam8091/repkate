@@ -1,0 +1,114 @@
+{
+  "provider": "fountain",
+  "display_name": "Fountain",
+  "provider_description": "Automate your complete HR hiring and onboarding workflow. Manage applicants, job openings, interview scheduling, and track progress through hiring stages with real-time webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Fountain is a HR & Recruiting platform. Automate your complete HR hiring and onboarding workflow. Manage applicants, job openings, interview scheduling, and track progress through hiring stages with real-time webhooks. This connector enables you to integrate Fountain into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.fountain.update_applicant",
+  "version": "1",
+  "action": "update_applicant",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an applicant's information",
+  "tags": [
+    "fountain"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "The applicant to update (shows 50 most recent applicants)"
+      },
+      "name": {
+        "type": "string",
+        "description": "Applicant's full name"
+      },
+      "email": {
+        "type": "string",
+        "description": "Applicant's email address"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Applicant's complete phone number"
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom data fields to update (key-value pairs)"
+      },
+      "secure_data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Secure data fields to update (key-value pairs like SSN, etc.)"
+      },
+      "rejection_reason": {
+        "type": "string",
+        "description": "Manually set reason for rejection"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fountain",
+    "action": "update_applicant",
+    "input_map": {
+      "id": "id",
+      "name": "name",
+      "email": "email",
+      "phone_number": "phone_number",
+      "data": "data",
+      "secure_data": "secure_data",
+      "rejection_reason": "rejection_reason"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

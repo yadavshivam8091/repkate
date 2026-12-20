@@ -1,0 +1,130 @@
+{
+  "provider": "octopush_sms",
+  "display_name": "Octopush SMS",
+  "provider_description": "Send bulk messaging for your promotions, order tracking, appointment reminders, voice messages, one-time passwords (OTP), 2-way chat sms and much more!",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_login",
+          "label": "API Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Octopush SMS is a Communication platform. Send bulk messaging for your promotions, order tracking, appointment reminders, voice messages, one-time passwords (OTP), 2-way chat sms and much more!. This connector enables you to integrate Octopush SMS into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.octopush_sms.send_anew_sms",
+  "version": "1",
+  "action": "send_anew_sms",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an SMS message to one or more recipients",
+  "tags": [
+    "communication",
+    "octopush_sms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Recipient phone number in international format (e.g., +33612345678)"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "Recipient first name (optional)"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Recipient last name (optional)"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The SMS message content (1-1224 characters)"
+      },
+      "sender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender name/ID (3-11 alphanumeric characters)"
+      },
+      "purpose": {
+        "type": "string",
+        "enum": [
+          "alert",
+          "transactional",
+          "marketing",
+          "wholesale"
+        ],
+        "description": "Type of SMS campaign"
+      },
+      "send_at": {
+        "type": "string",
+        "description": "Schedule sending time in ISO8601 format (e.g., 2024-12-25T10:30:00+01:00) - optional"
+      },
+      "with_replies": {
+        "type": "boolean",
+        "description": "Enable to receive recipient replies"
+      }
+    },
+    "required": [
+      "phone_number",
+      "message",
+      "sender"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "octopush_sms",
+    "action": "sendANewSms",
+    "input_map": {
+      "phone_number": "phone_number",
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "message": "message",
+      "sender": "sender",
+      "purpose": "purpose",
+      "send_at": "send_at",
+      "with_replies": "with_replies"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

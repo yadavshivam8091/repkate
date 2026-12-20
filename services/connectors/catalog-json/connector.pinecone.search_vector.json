@@ -1,0 +1,140 @@
+{
+  "provider": "pinecone",
+  "display_name": "Pinecone",
+  "provider_description": "Manage vector databases, store embeddings, and perform similarity searches",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Pinecone is a Forms & Surveys platform. Manage vector databases, store embeddings, and perform similarity searches. This connector enables you to integrate Pinecone into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.pinecone.search_vector",
+  "version": "1",
+  "action": "search_vector",
+  "type": "action",
+  "category": "connector",
+  "description": "Search a namespace using a query vector to find similar records.",
+  "tags": [
+    "artificial_intelligence",
+    "pinecone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "index_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the index to search in"
+      },
+      "index_host": {
+        "type": "string",
+        "description": "The unique host for the index (optional, see Pinecone docs for targeting an index)"
+      },
+      "top_k": {
+        "type": "number",
+        "description": "The number of results to return for each query (range: 1-10000)"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "The namespace to query (e.g., \"example-namespace\")"
+      },
+      "query_method": {
+        "type": "string",
+        "enum": [
+          "vector",
+          "id"
+        ],
+        "description": "Choose how to provide the query"
+      },
+      "vector": {
+        "type": "array",
+        "items": {},
+        "description": "The query vector. This should be the same length as the dimension of the index (e.g., [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8])"
+      },
+      "id": {
+        "type": "string",
+        "description": "The unique ID of the vector to be used as a query vector (max length: 512)"
+      },
+      "sparse_indices": {
+        "type": "array",
+        "items": {},
+        "description": "Array of indices for sparse vector data (optional)"
+      },
+      "sparse_values": {
+        "type": "array",
+        "items": {},
+        "description": "Array of sparse values corresponding to indices (must be same length as indices)"
+      },
+      "filter": {
+        "description": "Filter to apply using vector metadata. Examples:\n• {\"genre\": {\"$eq\": \"documentary\"}}\n• {\"year\": {\"$gt\": 2019}}\n• {\"$and\": [{\"genre\": {\"$in\": [\"comedy\", \"drama\"]}}, {\"year\": {\"$gte\": 2020}}]}"
+      },
+      "include_values": {
+        "type": "boolean",
+        "description": "Whether vector values are included in the response"
+      },
+      "include_metadata": {
+        "type": "boolean",
+        "description": "Whether metadata is included in the response"
+      }
+    },
+    "required": [
+      "index_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinecone",
+    "action": "search_vector",
+    "input_map": {
+      "index_name": "indexName",
+      "index_host": "indexHost",
+      "top_k": "topK",
+      "namespace": "namespace",
+      "query_method": "queryMethod",
+      "vector": "vector",
+      "id": "id",
+      "sparse_indices": "sparseIndices",
+      "sparse_values": "sparseValues",
+      "filter": "filter",
+      "include_values": "includeValues",
+      "include_metadata": "includeMetadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

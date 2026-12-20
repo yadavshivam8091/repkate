@@ -1,0 +1,355 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.charge_point_create",
+  "version": "1",
+  "action": "charge_point_create",
+  "type": "action",
+  "category": "connector",
+  "description": "Create new charge point.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "private",
+          "public",
+          "personal"
+        ],
+        "description": "`public` - a charge point visible on the map to everybody </br>\n`private` - by default hidden from the map and for private usage only - company and their employees for example. The visibility of the charge point could be managed in partner object, with the different options for accessType. </br>\n`personal` - the charge point could have a single owner only. The owner is set when the user claims the charger or with Actions / Change Owner. </br>\n"
+      },
+      "pin": {
+        "type": "string",
+        "description": "Required for personal charge points. The PIN should be provided in the mobile app when the charge point is claimed by a user. Should contain only numbers.\n"
+      },
+      "location_id": {
+        "type": "number",
+        "description": "locationId is always a REQUIRED field for commercial public and commercial private charge points. It is NOT a required field only for personal charge points.\n"
+      },
+      "charging_zone_id": {
+        "type": "number"
+      },
+      "electricity_rate_id": {
+        "type": "number",
+        "description": "If there is Electricity rate set to the Charge point the electricity cost for each charging session would be tracked. Dynamic electricity rates could not be selected, only ones created in the resource / electricity-rate.\n"
+      },
+      "subscription_required": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Only for personal charge points. Require an active subscription to use the charge point."
+      },
+      "subscription_plan_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Only for personal charge points. List of subscription plans for any of which the user should have an active subscription, to be able to use the charge point."
+      },
+      "network_type": {
+        "type": "string",
+        "enum": [
+          "cellular",
+          "ethernet",
+          "wlan"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "enabled",
+          "disabled",
+          "out of order",
+          "demo"
+        ],
+        "description": "Shows the system status of the Charge Point. </br>\n`enabled` - the charge point is fully operative.\n`disabled` - the charge point would not be shown on the map if it is a commercial public or commercial private with the relevant option for visibility nor could be claimed or found by ID if it is personal (home). </br>\n`demo` - acts as a simulator so different setups could be tested. </br>\n`out of order` - the charge point is visible and shared with users, but a charging session\n"
+      },
+      "managed_by_operator": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "This flag indicates whether the operator can actively manage the charge point. If the flag is set to \n    false' the charge point can still be shown to users, but they can't request to start a session on it.\n\nDeprecated. Please use 'communicationMode' instead.\n"
+      },
+      "external_id": {
+        "type": "string"
+      },
+      "network_id": {
+        "type": "string",
+        "description": "OCPP Identifier."
+      },
+      "network_protocol": {
+        "type": "string",
+        "enum": [
+          "ocpp 1.5",
+          "ocpp 1.6",
+          "ocpp 1.6 soap",
+          "ocpp 2.0.1"
+        ]
+      },
+      "network_password": {
+        "type": "string"
+      },
+      "network_ip": {
+        "type": "string",
+        "description": "Required for ocpp 1.5 (SOAP)."
+      },
+      "network_port": {
+        "type": "number",
+        "description": "Required for ocpp 1.5 (SOAP)."
+      },
+      "capabilities": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "remote_start_stop_capable",
+            "meter_values",
+            "stop_transaction_on_ev_disconnect",
+            "disregard_the_heartbeats",
+            "display_messages"
+          ]
+        },
+        "description": "`remote_start_stop_capable` - whether Remote start/stop is possible for the Charge Point </br>\n`meter_values` - whether the Charge Point should send meter updates to the system </br>\n`stop_transaction_on_ev_disconnect` - for ongoing sessions, when the cable is unplugged this should stop the session and if it is returned back a new session would be created. </br>\n`disregard_the_heartbeats` - only for OCPP 1.5 SOAP. Network status by default is updated based on the heartbeat messages. When enabled, the Charge Point would be always treated as available and its network status would not depend on heartbeat messages. </br>\n`display_messages` - charger has a display and it is enabled to display messages. This capability is enabled automatically when the charger reports the corresponding configuration key. When creating a charge point, the capability is ignored as it is automatically detected on boot. </br>\n"
+      },
+      "auto_start_without_authorization": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Auto Start Without Authorization"
+      },
+      "disable_auto_start_emulation": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Disable Auto Start Emulation"
+      },
+      "security_desired_profile": {
+        "type": "number",
+        "description": "The backend will try to set it 3 times at boot notification. If the charge point does not support it, the backend will use the highest security profile the charge point could use. </br> The following security profiles are supported: </br> 0: `No Authentication` </br> 1: `Unsecured Trasport with Basic Authentication (Plain-back Authentication)` - It does not include authentication for the CSMS, or measures to set up a secure communication channel."
+      },
+      "model_id": {
+        "type": "number",
+        "description": "The ID of the CP Model, if one is associated with the Charge Point. Can be set to null to remove the current CP Model associated with the Charge Point. Mind that on boot the charger reports the hardware model and it is automatically updated.\n"
+      },
+      "enable_auto_fault_recovery": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ]
+      },
+      "user_id": {
+        "type": "number"
+      },
+      "user_automatic_firmware_updates_enabled": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ]
+      },
+      "partner_id": {
+        "type": "number"
+      },
+      "partner_contract_id": {
+        "type": "number"
+      },
+      "partner_contact_id": {
+        "type": "number"
+      },
+      "partner_corporate_billing_as_default": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "The partner's corporate billing would be used as a payment method by default, when a user who is invited to use the partner's corporate billing starts a session on the charge point."
+      },
+      "partner_access_type": {
+        "type": "string",
+        "enum": [
+          "private_view_private_use",
+          "private_view_public_use",
+          "public_view_private_use"
+        ],
+        "description": "`private_view_private_use` - only users invited by the partner with the option to access private charge points could view this charge point on the map and use it."
+      },
+      "partner_notice": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "type": "string",
+              "description": "valid locale."
+            },
+            "translation": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The notice is only available if the charge point is of type `private` and the accessType is `public_view_private_use`."
+      },
+      "utility_id": {
+        "type": "number"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags can be used for filtering and grouping chargers by tag. When doing a PATCH input all tags that should be associated with the charge point. Omitting a tag would remove it from the charge point."
+      },
+      "sharing_code": {
+        "type": "string"
+      },
+      "enabled_randomised_delay": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Applicable only for personal charge points. For `public` and `private` charge points will be omitted"
+      },
+      "notice_id": {
+        "type": "number",
+        "description": "If both noticeId and partner.notice object are provided in the request the noticeId will be used to complete the request NOT the partner.notice object!"
+      },
+      "uses_renewable_energy": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "When enabled, if no electricity rate is assigned to the charge point any roaming session will be marked as using renewable energy.\nThe actual energy mix can be specified in an electricity rate, which can then be assigned to the charge point. In that case the energy mix will be provided for roaming sessions.\nThis information can be gathered from the utility provider or third-party platforms that provide this information to the public.\n"
+      },
+      "ocpp_connected_charge_point_id": {
+        "type": "number",
+        "description": "The ID of the charge point that is connected to the backend and used by this charge point for OCPP communication. Required when the `communicationMode` is `via_ocpp_connected_charge_point`.\n"
+      },
+      "communication_mode": {
+        "type": "string",
+        "enum": [
+          "none",
+          "direct_ocpp",
+          "via_ocpp_connected_charge_point"
+        ],
+        "description": "This property is required!</br>\nIt obsoletes the `managedByOperator` property, which can still be used by older implementations, so neither is marked as required.</br>\nIndicates how the charge point communicates with the backend.</br>\n`none` - the charge point is not connected to the backend. The charge point can be displayed to users with instructions how to use it. An informational notice can be associated with the charge point using the `noticeId` property.</br>\n`direct_ocpp` - the charge point is connected through OCPP and is actively being managed by the backend.</br>\n`via_ocpp_connected_charge_point` - the charge point is a satellite of another charge point which communicates through OCPP and is identified by `ocppConnectedChargePointId`. The charge point is not actively managed, but inherits most of its properties from its master charge point. When creating this type of charge point, the following fields are not required and will not be used:</br>\n  - electricityRateId</br>\n  - networkType</br>\n  - capabilities</br>\n  - network</br>\n  - autoStartWithoutAuthorization</br>\n  - disableAutoStartEmulation</br>\n  - security</br>\n  - modelId</br>\n  - enableAutoFaultRecovery</br>\n  - utilityId</br>\n  - usesRenewableEnergy</br>\n  - enabledRandomisedDelay</br>\n  - integratedAt</br>\n  - manufacturedAt</br>\n"
+      }
+    },
+    "required": [
+      "name",
+      "type",
+      "status"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "chargePointCreate",
+    "input_map": {
+      "name": "name",
+      "type": "type",
+      "pin": "pin",
+      "location_id": "locationId",
+      "charging_zone_id": "chargingZoneId",
+      "electricity_rate_id": "electricityRateId",
+      "subscription_required": "subscription__required",
+      "subscription_plan_ids": "subscription__planIds",
+      "network_type": "networkType",
+      "status": "status",
+      "managed_by_operator": "managedByOperator",
+      "external_id": "externalId",
+      "network_id": "network__id",
+      "network_protocol": "network__protocol",
+      "network_password": "network__password",
+      "network_ip": "network__ip",
+      "network_port": "network__port",
+      "capabilities": "capabilities",
+      "auto_start_without_authorization": "autoStartWithoutAuthorization",
+      "disable_auto_start_emulation": "disableAutoStartEmulation",
+      "security_desired_profile": "security__desiredProfile",
+      "model_id": "modelId",
+      "enable_auto_fault_recovery": "enableAutoFaultRecovery",
+      "user_id": "user__id",
+      "user_automatic_firmware_updates_enabled": "user__automaticFirmwareUpdatesEnabled",
+      "partner_id": "partner__id",
+      "partner_contract_id": "partner__contractId",
+      "partner_contact_id": "partner__contactId",
+      "partner_corporate_billing_as_default": "partner__corporateBillingAsDefault",
+      "partner_access_type": "partner__accessType",
+      "partner_notice": "partner__notice",
+      "utility_id": "utilityId",
+      "tags": "tags",
+      "sharing_code": "sharingCode",
+      "enabled_randomised_delay": "enabledRandomisedDelay",
+      "notice_id": "noticeId",
+      "uses_renewable_energy": "usesRenewableEnergy",
+      "ocpp_connected_charge_point_id": "ocppConnectedChargePointId",
+      "communication_mode": "communicationMode"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

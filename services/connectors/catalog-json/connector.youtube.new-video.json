@@ -1,0 +1,79 @@
+{
+  "provider": "youtube",
+  "display_name": "YouTube",
+  "provider_description": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/youtube",
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "YouTube is a Video & Media platform. Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube. This connector enables you to integrate YouTube into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.youtube.new-video",
+  "version": "1",
+  "action": "new-video",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Runs when a new video is added to a YouTube channel",
+  "tags": [
+    "content_and_files",
+    "youtube"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "channel_identifier": {
+        "type": "string",
+        "minLength": 1,
+        "description": "YouTube channel's ID, URL, or handle (e.g: @DutchPilotGirl)"
+      }
+    },
+    "required": [
+      "channel_identifier"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtube",
+    "action": "new-video",
+    "input_map": {
+      "channel_identifier": "channel_identifier"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

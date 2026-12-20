@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_content_publish_with_brand_gate",
+  "version": "1.1.0",
+  "name": "LinkedIn Post Approval with Brand Check",
+  "inputs": [
+    {
+      "name": "calendar_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Content calendar spreadsheet",
+      "description": "Needs columns: title, body, link, status. The calendar your team already keeps."
+    },
+    {
+      "name": "calendar_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the calendar."
+    },
+    {
+      "name": "status_column",
+      "type": "string",
+      "required": true,
+      "label": "Column that says a piece is ready",
+      "description": "Nothing happens until this column is changed to Ready.",
+      "default": "status"
+    },
+    {
+      "name": "brand_guidelines",
+      "type": "string",
+      "required": true,
+      "label": "Your brand and tone guidelines",
+      "description": "Paste them in full. This is what every post is checked against before you see it.",
+      "default": "Write plainly, in short sentences, the way we would explain something to a customer face to face. Never claim to be the biggest, the first or the best. No hype words and no exclamation marks. Never name a client without written permission. Never quote a price or a discount in a post. Always spell the company name exactly as it appears on our website."
+    },
+    {
+      "name": "company_page",
+      "type": "string",
+      "required": true,
+      "label": "LinkedIn company page",
+      "description": "The page the post is published as."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "marked_ready",
+      "capabilityRef": "connector.google_sheets.google-sheets-new-or-updated-row",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.calendar_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.calendar_sheet_id}}",
+        "trigger_column": "{{$.inputs.status_column}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_post",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what is ready to publish",
+      "purpose": "Puts the headline, the copy and the link from that row together into the post as it would actually appear, and only when the row says it is ready.",
+      "input": {
+        "expression": "(\n  $v := values;\n  $status := $lowercase($trim($string($exists($v.status) ? $v.status : \"\")));\n  $title := $trim($string($exists($v.title) ? $v.title : \"\"));\n  $body := $trim($string($exists($v.body) ? $v.body : \"\"));\n  $link := $trim($string($exists($v.link) ? $v.link : \"\"));\n  ($body != \"\" and ($status = \"ready\" or $status = \"ready to publish\" or $status = \"approved\"))\n    ? ($title != \"\" ? $title & \"\\n\\n\" : \"\") & $body & ($link != \"\" ? \"\\n\\n\" & $link : \"\")\n    : \"\"\n)",
+        "data": {
+          "values": "{{$.steps.marked_ready.output.values}}"
+        }
+      },
+      "next": "s_ready",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ready",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Marked ready to publish?",
+      "purpose": "Every other edit to the calendar — a typo, a date moved, a note added — passes without waking anybody.",
+      "input": {
+        "left": "{{$.steps.s_post.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_review",
+      "capabilityRef": "agent.brand_review.check",
+      "name": "Check it against your brand guidelines",
+      "purpose": "Tone, claims and anything against your own rules are caught before a person is asked to approve, so the approval is a judgement call rather than a proofread.",
+      "input": {
+        "content": "{{$.steps.s_post.output.result}}",
+        "guidelines": "{{$.inputs.brand_guidelines}}"
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the post",
+      "purpose": "It goes out publicly under the company's name and cannot be taken back cleanly, so one person signs it off — with the checking already done for them.",
+      "input": {
+        "title": "Publish this post to your company page?",
+        "detail": "This is the post exactly as it will appear. Anything it found against your brand guidelines is listed below. Approve to publish.",
+        "context": {
+          "post": "{{$.steps.s_post.output.result}}",
+          "passed_brand_check": "{{$.steps.s_review.output.approved}}",
+          "issues": "{{$.steps.s_review.output.issues}}",
+          "suggested_edits": "{{$.steps.s_review.output.suggested_edits}}"
+        }
+      },
+      "next": "s_publish",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_publish",
+      "capabilityRef": "connector.linkedin.create_company_update",
+      "name": "LinkedIn · Publish it to your company page",
+      "purpose": "The post goes out the day it was planned for, instead of sitting in someone's drafts until the moment has passed.",
+      "input": {
+        "company": "{{$.inputs.company_page}}",
+        "text": "{{$.steps.s_post.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "post": "{{$.steps.s_post.output.result}}"
+  }
+}

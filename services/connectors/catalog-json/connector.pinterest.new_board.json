@@ -1,0 +1,94 @@
+{
+  "provider": "pinterest",
+  "display_name": "Pinterest",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.pinterest.com/oauth/",
+        "token_url": "https://api.pinterest.com/v5/oauth/token",
+        "scopes": [
+          "ads:read",
+          "boards:read",
+          "boards:write",
+          "boards:read_secret",
+          "pins:read",
+          "pins:write",
+          "pins:read_secret",
+          "user_accounts:read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Pinterest is a Social Media platform. This connector enables you to integrate Pinterest into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.pinterest.new_board",
+  "version": "1",
+  "action": "new_board",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new board is created in the account.",
+  "tags": [
+    "pinterest"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ad_account_id": {
+        "description": "Ad account Id"
+      },
+      "privacy_filter": {
+        "type": "string",
+        "enum": [
+          "ALL",
+          "PUBLIC",
+          "PROTECTED",
+          "SECRET",
+          "PUBLIC_AND_SECRET"
+        ],
+        "description": "Filter boards by privacy setting (optional)."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of boards to fetch per page (1-250, default: 25)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinterest",
+    "action": "newBoard",
+    "input_map": {
+      "ad_account_id": "ad_account_id",
+      "privacy_filter": "privacy_filter",
+      "page_size": "page_size"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

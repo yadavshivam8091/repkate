@@ -1,0 +1,87 @@
+{
+  "provider": "typefully",
+  "display_name": "Typefully",
+  "provider_description": "Write, schedule, and publish social media content.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Typefully is a Social Media platform. Write, schedule, and publish social media content. This connector enables you to integrate Typefully into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.typefully.typefully_new_event",
+  "version": "1",
+  "action": "typefully_new_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a webhook event is received from Typefully.",
+  "tags": [
+    "marketing",
+    "typefully"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "draft.created",
+            "draft.scheduled",
+            "draft.published",
+            "draft.status_changed",
+            "draft.tags_changed",
+            "draft.deleted"
+          ]
+        },
+        "description": "Filter which events trigger this flow. Leave empty to receive all events configured in Typefully."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "typefully",
+    "action": "typefully_new_event",
+    "input_map": {
+      "events": "events"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

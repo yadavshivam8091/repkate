@@ -1,0 +1,121 @@
+{
+  "provider": "outseta",
+  "display_name": "Outseta",
+  "provider_description": "Triggers and actions for Outseta CRM and Billing",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Outseta Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "domain"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Outseta is a CRM platform. Triggers and actions for Outseta CRM and Billing. This connector enables you to integrate Outseta into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.outseta.manage_email_list_subscription",
+  "version": "1",
+  "action": "manage_email_list_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Subscribe a person to an email list, or unsubscribe them from it.",
+  "tags": [
+    "sales_and_crm",
+    "outseta"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "subscribe",
+          "unsubscribe"
+        ],
+        "description": "Action"
+      },
+      "email_list_uid": {
+        "description": "Select the email list."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address to subscribe or unsubscribe."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "Only used when subscribing."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Only used when subscribing."
+      },
+      "send_welcome_email": {
+        "type": "boolean",
+        "description": "Only used when subscribing. If checked, Outseta will send the list welcome email."
+      }
+    },
+    "required": [
+      "action",
+      "email_list_uid",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "outseta",
+    "action": "manage_email_list_subscription",
+    "input_map": {
+      "action": "action",
+      "email_list_uid": "emailListUid",
+      "email": "email",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "send_welcome_email": "sendWelcomeEmail"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,142 @@
+{
+  "provider": "zoho_bookings",
+  "display_name": "Zoho Bookings",
+  "provider_description": "Zoho Bookings is an appointment scheduling software for managing bookings, services, and customer appointments.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.{location}/oauth/v2/auth",
+        "token_url": "https://accounts.{location}/oauth/v2/token",
+        "scopes": [
+          "zohobookings.data.CREATE",
+          "zohobookings.data.READ"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Zoho Bookings is a Scheduling & Calendar platform. Zoho Bookings is an appointment scheduling software for managing bookings, services, and customer appointments. This connector enables you to integrate Zoho Bookings into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.zoho_bookings.book_appointment",
+  "version": "1",
+  "action": "book_appointment",
+  "type": "action",
+  "category": "connector",
+  "description": "Book an appointment for a customer for a desired service",
+  "tags": [
+    "zoho_bookings"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "Select the workspace for the appointment"
+      },
+      "service_id": {
+        "description": "Select the service for which the appointment is booked"
+      },
+      "staff_id": {
+        "description": "Select the staff member (use this OR resource_id OR group_id)"
+      },
+      "resource_id": {
+        "description": "Select the resource (use this OR staff_id OR group_id)"
+      },
+      "group_id": {
+        "type": "string",
+        "description": "The unique ID of the staff group for collective booking (use this OR staff_id OR resource_id)"
+      },
+      "from_time": {
+        "type": "string",
+        "description": "The starting time for the appointment (format: mm-dd-yyyy HH:mm:ss)"
+      },
+      "to_time": {
+        "type": "string",
+        "description": "End time for resource booking (optional, format: dd-MMM-yyyy HH:mm:ss)"
+      },
+      "timezone": {
+        "type": "string",
+        "description": "The timezone for the appointment (optional)"
+      },
+      "customer_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the customer"
+      },
+      "customer_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the customer"
+      },
+      "customer_phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number of the customer"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Additional information about the appointment (optional)"
+      },
+      "additional_fields": {
+        "description": "Additional customer details as JSON object (optional)"
+      },
+      "cost_paid": {
+        "type": "number",
+        "description": "Amount paid for the booking (optional)"
+      }
+    },
+    "required": [
+      "workspace_id",
+      "service_id",
+      "from_time",
+      "customer_name",
+      "customer_email",
+      "customer_phone"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoho_bookings",
+    "action": "bookAppointment",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "service_id": "service_id",
+      "staff_id": "staff_id",
+      "resource_id": "resource_id",
+      "group_id": "group_id",
+      "from_time": "from_time",
+      "to_time": "to_time",
+      "timezone": "timezone",
+      "customer_name": "customer_name",
+      "customer_email": "customer_email",
+      "customer_phone": "customer_phone",
+      "notes": "notes",
+      "additional_fields": "additional_fields",
+      "cost_paid": "cost_paid"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,203 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.crawl_website",
+  "version": "1",
+  "action": "crawl_website",
+  "type": "action",
+  "category": "connector",
+  "description": "Crawl a website starting from a base URL and return the content of many pages.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The base URL to start crawling from (e.g. https://example.com). Obtain it from Search Web or Map Website if needed."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of pages to crawl."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html",
+          "links",
+          "summary"
+        ],
+        "description": "Which representation of each page to return."
+      },
+      "only_main_content": {
+        "type": "boolean",
+        "description": "Return only the main content of each page, excluding headers, navs, footers, etc."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Seconds to poll for completion before giving up. Keep well under the action time limit for large crawls; for big jobs prefer Crawl Website with a smaller limit or poll separately via Get Crawl Results."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "completed": {
+        "type": "number",
+        "description": "Completed"
+      },
+      "total": {
+        "type": "number",
+        "description": "Total"
+      },
+      "credits_used": {
+        "type": "number",
+        "description": "Credits Used"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "Expires At"
+      },
+      "next": {
+        "type": "string",
+        "description": "Next Page URL"
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "markdown": {
+              "description": "Markdown"
+            },
+            "html": {
+              "description": "HTML"
+            },
+            "rawHtml": {
+              "description": "Raw HTML"
+            },
+            "links": {
+              "description": "Links"
+            },
+            "summary": {
+              "description": "Summary"
+            },
+            "screenshot": {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "description": "File Name"
+                },
+                "fileUrl": {
+                  "type": "string",
+                  "description": "File URL"
+                }
+              },
+              "description": "Screenshot"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "description": "Title"
+                },
+                "language": {
+                  "description": "Language"
+                },
+                "sourceURL": {
+                  "type": "string",
+                  "description": "Source URL"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Final URL"
+                },
+                "statusCode": {
+                  "type": "number",
+                  "description": "Status Code"
+                },
+                "favicon": {
+                  "description": "Favicon"
+                },
+                "creditsUsed": {
+                  "type": "number",
+                  "description": "Credits Used"
+                }
+              },
+              "description": "Metadata"
+            }
+          }
+        },
+        "description": "Pages"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "crawl_website",
+    "input_map": {
+      "url": "url",
+      "limit": "limit",
+      "format": "format",
+      "only_main_content": "onlyMainContent",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "success": "success",
+      "status": "status",
+      "completed": "completed",
+      "total": "total",
+      "credits_used": "creditsUsed",
+      "expires_at": "expiresAt",
+      "next": "next",
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

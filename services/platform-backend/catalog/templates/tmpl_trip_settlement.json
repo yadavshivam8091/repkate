@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_trip_settlement",
+  "version": "1.1.0",
+  "name": "Driver Trip Settlement Statements",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number your drivers already save. Statements come from here."
+    },
+    {
+      "name": "driver_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Driver statement message",
+      "description": "Your approved WhatsApp message carrying one driver's trip account. Wording that works: 'Trip {trip}, {route}. Advance given {advance}. Spent on fuel and toll {spent}. Balance {balance}. Tell us today if anything is missing.' It needs placeholders for trip, route, advance, spent and balance."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 18 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_day",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which day's trips to settle",
+      "purpose": "Settlement runs on the day just finished, so every trip is settled once and no driver is sent the same statement twice.",
+      "input": {
+        "expression": "$fromMillis($millis() - 86400000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_trips",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_trips",
+      "capabilityRef": "connector.loconav.list_trips",
+      "name": "LocoNav · Read the trips that finished that day",
+      "purpose": "Route, driver, the advance you handed over and the freight the trip earned, straight from the platform that already recorded them. None of it has to be remembered or re-entered.",
+      "input": {
+        "from_date": "{{$.steps.s_day.output.result}}",
+        "to_date": "{{$.steps.s_day.output.result}}",
+        "status": "completed"
+      },
+      "next": "s_expenses",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_expenses",
+      "capabilityRef": "connector.loconav.get_trip_expenses",
+      "name": "LocoNav · Read the fuel, toll and FASTag spent on them",
+      "purpose": "What the trip actually cost, including the FASTag deductions nobody keeps a receipt for. Settling from a folder of slips is how a trip's real cost stays unknown.",
+      "input": {
+        "from_date": "{{$.steps.s_day.output.result}}",
+        "to_date": "{{$.steps.s_day.output.result}}"
+      },
+      "next": "s_settle",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_settle",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out each driver's balance and what the trip earned",
+      "purpose": "Advance minus actual spend is what the driver returns or is owed. Freight minus spend is what the trip actually made. Both have to be arithmetic on the record, because settled from memory each number quietly favours whoever is arguing.",
+      "input": {
+        "expression": "(\n  $exp := $type(expenses) = 'array' ? expenses : [];\n  $append([], $map($type(trips) = 'array' ? trips : [], function($t) {(\n    $id := $string($exists($t.trip_id) ? $t.trip_id : \"\");\n    $spent := $round($sum($append([0], $exp[$string($exists(trip_id) ? trip_id : \"\") = $id].$number($exists(amount) ? amount : 0))), 0);\n    $advance := $exists($t.advance) ? $number($t.advance) : 0;\n    $freight := $exists($t.freight) ? $number($t.freight) : 0;\n    $id != \"\" and $exists($t.driver_phone) ? {\n      \"to\": $string($t.driver_phone),\n      \"fields\": {\n        \"trip\": $id,\n        \"route\": $string($exists($t.route) ? $t.route : \"\"),\n        \"advance\": \"Rs \" & $string($advance),\n        \"spent\": \"Rs \" & $string($spent),\n        \"balance\": \"Rs \" & $string($round($advance - $spent, 0))\n      },\n      \"driver\": $string($exists($t.driver) ? $t.driver : \"\"),\n      \"trip_id\": $id,\n      \"balance\": $round($advance - $spent, 0),\n      \"margin\": $round($freight - $spent, 0)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "trips": "{{$.steps.s_trips.output.trips}}",
+          "expenses": "{{$.steps.s_expenses.output.expenses}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the driver statements",
+      "purpose": "Each statement tells a driver what he owes you or what you owe him, and that is a figure people argue about. You see every trip's balance and what the trip actually made before a single message goes out. On a day with no completed trips nobody is asked anything.",
+      "when": {
+        "not": {
+          "ref": "steps.s_trips.output.count",
+          "equals": 0
+        }
+      },
+      "input": {
+        "title": "Send yesterday's trip statements to the drivers?",
+        "detail": "Below is every trip that finished yesterday, with the advance given, what was spent on fuel and toll, the balance to settle with the driver, and what the trip earned after costs. Approve to send each driver their own statement. Reject to hold them and settle by hand.",
+        "context": {
+          "settlements": "{{$.steps.s_settle.output.result}}",
+          "trips_completed": "{{$.steps.s_trips.output.count}}",
+          "total_spent": "{{$.steps.s_expenses.output.total}}"
+        }
+      },
+      "next": "s_drivers",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_drivers",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each driver his own statement",
+      "purpose": "A driver who can see the arithmetic — advance, fuel, toll, balance — argues about it far less than one who is told a number at the end of the week. Each driver gets only his own trips.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.driver_template_id}}",
+        "recipients": "{{$.steps.s_settle.output.result}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "settlements": "{{$.steps.s_settle.output.result}}",
+    "trips_completed": "{{$.steps.s_trips.output.count}}"
+  }
+}

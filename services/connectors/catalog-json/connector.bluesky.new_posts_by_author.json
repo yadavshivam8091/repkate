@@ -1,0 +1,111 @@
+{
+  "provider": "bluesky",
+  "display_name": "Bluesky",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "pds_host",
+          "label": "PDS Host",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "identifier",
+          "label": "Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Bluesky is a Social Media platform. This connector enables you to integrate Bluesky into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.bluesky.new_posts_by_author",
+  "version": "1",
+  "action": "new_posts_by_author",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a selected author creates a new post",
+  "tags": [
+    "communication",
+    "bluesky"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "author_selection": {
+        "type": "string",
+        "enum": [
+          "following",
+          "manual"
+        ],
+        "description": "Choose how to select the author"
+      },
+      "author_from_following": {
+        "description": "Choose from accounts you follow"
+      },
+      "author_handle": {
+        "type": "string",
+        "description": "Enter the Bluesky username (e.g., username.bsky.social)"
+      },
+      "include_replies": {
+        "type": "boolean",
+        "description": "Include reply posts by this author"
+      },
+      "include_reposts": {
+        "type": "boolean",
+        "description": "Include posts that this author reposted"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bluesky",
+    "action": "newPostsByAuthor",
+    "input_map": {
+      "author_selection": "authorSelection",
+      "author_from_following": "authorFromFollowing",
+      "author_handle": "authorHandle",
+      "include_replies": "includeReplies",
+      "include_reposts": "includeReposts"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

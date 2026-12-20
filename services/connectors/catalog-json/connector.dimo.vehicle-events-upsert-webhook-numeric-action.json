@@ -1,0 +1,161 @@
+{
+  "provider": "dimo",
+  "display_name": "DIMO",
+  "provider_description": "DIMO is an open protocol using blockchain to establish universal digital vehicle identity, permissions, data transmission, vehicle control, and payments. Developers use DIMO to build apps based on connected vehicles around the world while the vehicle owners benefit from monetizing their vehicle data.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "redirect_uri",
+          "label": "Redirect URI",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "DIMO is a Payments platform. DIMO is an open protocol using blockchain to establish universal digital vehicle identity, permissions, data transmission, vehicle control, and payments. Developers use DIMO to build apps based on connected vehicles around the world while the vehicle owners benefit from monetizing their vehicle data. This connector enables you to integrate DIMO into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.dimo.vehicle-events-upsert-webhook-numeric-action",
+  "version": "1",
+  "action": "vehicle-events-upsert-webhook-numeric-action",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new webhook or update existing one for numeric vehicle signals. If Webhook ID is provided, it will update; otherwise, it will create a new webhook.",
+  "tags": [
+    "dimo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "webhook_id": {
+        "type": "string",
+        "description": "ID of the webhook to update. Leave empty to create a new webhook."
+      },
+      "data": {
+        "type": "string",
+        "enum": [
+          "speed",
+          "powertrainTransmissionTravelledDistance",
+          "powertrainFuelSystemRelativeLevel",
+          "powertrainFuelSystemAbsoluteLevel",
+          "powertrainTractionBatteryCurrentPower",
+          "powertrainTractionBatteryStateOfChargeCurrent",
+          "chassisAxleRow1WheelLeftTirePressure",
+          "chassisAxleRow1WheelRightTirePressure",
+          "chassisAxleRow2WheelLeftTirePressure",
+          "chassisAxleRow2WheelRightTirePressure"
+        ],
+        "description": "Which numeric vehicle signal to monitor"
+      },
+      "operator": {
+        "type": "string",
+        "enum": [
+          "less_than",
+          "less_or_equal",
+          "equal",
+          "greater_or_equal",
+          "greater_than"
+        ],
+        "description": "How to compare the battery power in watts"
+      },
+      "trigger_number": {
+        "type": "number",
+        "description": "Numeric value to compare against (e.g., speed in km/h, fuel percentage, battery watts, tire pressure in PSI)"
+      },
+      "cool_down_period": {
+        "type": "number",
+        "description": "Minimum number of seconds between successive webhook firings"
+      },
+      "target_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTTPS endpoint URL that will receive webhook callbacks"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "enabled",
+          "disabled"
+        ],
+        "description": "Webhook status"
+      },
+      "verification_token": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Token for webhook verification."
+      },
+      "display_name": {
+        "type": "string",
+        "description": "Optional name to easily identify your webhook (defaults to webhook ID if not provided)"
+      },
+      "description": {
+        "type": "string",
+        "description": "Brief description of the webhook conditions for your reference (optional)"
+      }
+    },
+    "required": [
+      "data",
+      "trigger_number",
+      "target_url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dimo",
+    "action": "vehicle-events-upsert-webhook-numeric-action",
+    "input_map": {
+      "webhook_id": "webhookId",
+      "data": "data",
+      "operator": "operator",
+      "trigger_number": "triggerNumber",
+      "cool_down_period": "coolDownPeriod",
+      "target_url": "targetURL",
+      "status": "status",
+      "verification_token": "verificationToken",
+      "display_name": "displayName",
+      "description": "description"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

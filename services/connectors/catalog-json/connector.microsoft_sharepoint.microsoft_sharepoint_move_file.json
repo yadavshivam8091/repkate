@@ -1,0 +1,100 @@
+{
+  "provider": "microsoft_sharepoint",
+  "display_name": "Microsoft SharePoint",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "openid",
+          "email",
+          "profile",
+          "offline_access",
+          "Sites.Read.All",
+          "Sites.ReadWrite.All",
+          "Sites.Manage.All",
+          "Files.ReadWrite.All"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Microsoft SharePoint is a Storage & File Management platform. This connector enables you to integrate Microsoft SharePoint into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.microsoft_sharepoint.microsoft_sharepoint_move_file",
+  "version": "1",
+  "action": "microsoft_sharepoint_move_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Move a file from one folder to another within the same drive.",
+  "tags": [
+    "content_and_files",
+    "microsoft_sharepoint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Site"
+      },
+      "drive_id": {
+        "description": "Drive"
+      },
+      "file_id": {
+        "description": "The file you want to move."
+      },
+      "destination_folder_id": {
+        "description": "The folder to move the file into. Select \"Root\" to move to the top level of the drive."
+      },
+      "new_name": {
+        "type": "string",
+        "description": "Provide a new name to rename the file during the move."
+      }
+    },
+    "required": [
+      "site_id",
+      "drive_id",
+      "file_id",
+      "destination_folder_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_sharepoint",
+    "action": "microsoft_sharepoint_move_file",
+    "input_map": {
+      "site_id": "siteId",
+      "drive_id": "driveId",
+      "file_id": "fileId",
+      "destination_folder_id": "destinationFolderId",
+      "new_name": "newName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_service_estimate_approval_chase",
+  "version": "1.1.0",
+  "name": "Vehicle Service Estimate Approval Chase",
+  "inputs": [
+    {
+      "name": "chase_window_days",
+      "type": "number",
+      "required": true,
+      "default": 7,
+      "label": "Only chase job cards opened in the last (days)",
+      "description": "Older than this and the vehicle is a different conversation, not an unanswered estimate."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10,15 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_cards",
+      "capabilityRef": "connector.dealer_dms.list_job_cards",
+      "name": "Dealer DMS · Read the workshop's job cards",
+      "purpose": "Brings back every job card with the stage it has reached and the estimate raised against it, which is where a stalled bay first shows up.",
+      "input": {
+        "from_date": "2015-01-01",
+        "to_date": "2099-12-31",
+        "status": "awaiting_approval"
+      },
+      "next": "s_pending",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_pending",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which estimates are still waiting on the customer",
+      "purpose": "Names the exact job cards where work cannot start until the customer says yes, with the rupee value and how long each has been sitting, so the list is specific enough to send.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(cards) = 'array' ? cards : cards.job_cards;\n  $append([], $map($rows, function($j) {(\n    $st := $lowercase($string($exists($j.stage) ? $j.stage : \"\"));\n    $age := ($exists($j.opened_at) and $j.opened_at != \"\") ? $floor(($todayMs - $toMillis($j.opened_at)) / 86400000) : 0;\n    $st = \"awaiting_approval\" and $exists($j.phone) and $age <= $number(window) ? {\n      \"job_card_id\": $string($exists($j.job_card_id) ? $j.job_card_id : \"\"),\n      \"customer\": $string($exists($j.customer_name) ? $j.customer_name : \"\"),\n      \"vehicle\": $string($exists($j.registration_number) ? $j.registration_number : \"\"),\n      \"amount\": $exists($j.estimate_amount) ? $number($j.estimate_amount) : 0,\n      \"line_items\": $exists($j.line_items) ? $j.line_items : \"\",\n      \"phone\": $string($j.phone),\n      \"waiting_days\": $age\n    } : undefined\n  )}))\n)",
+        "data": {
+          "cards": "{{$.steps.s_cards.output.job_cards}}",
+          "window": "{{$.inputs.chase_window_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything waiting on a customer?",
+      "purpose": "Runs twice a day and stays quiet whenever every bay is moving, so being asked to approve something always means there is work stuck.",
+      "input": {
+        "left": "{{$.steps.s_pending.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve sending these estimates",
+      "purpose": "You see every customer about to be contacted and the value of work held up behind them, and nobody is chased twice for the same job card without you knowing.",
+      "input": {
+        "title": "Send these estimates to customers for approval?",
+        "detail": "Work on each of these vehicles has stopped until the customer accepts the estimate. Approve and each one is sent their own estimate to accept in a single reply. Take anything off the list you would rather ring yourself.",
+        "context": {
+          "waiting": "{{$.steps.s_pending.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.dealer_dms.send_estimate_bulk",
+      "name": "Dealer DMS · Send each customer their estimate to approve",
+      "purpose": "Every held customer gets their own vehicle's estimate at once, and their yes is recorded against the job card so the bill at delivery stops being an argument.",
+      "input": {
+        "estimates": "{{$.steps.s_pending.output.result}}",
+        "stop_on_error": false
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "waiting_on_customer": "{{$.steps.s_pending.output.result}}"
+  }
+}

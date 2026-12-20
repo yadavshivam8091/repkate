@@ -1,0 +1,116 @@
+{
+  "provider": "microsoft_onenote",
+  "display_name": "Microsoft OneNote",
+  "provider_description": "Microsoft OneNote is a note-taking app that allows you to create, edit, and share notes with others.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "Notes.ReadWrite",
+          "User.Read",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Microsoft OneNote is a Productivity platform. Microsoft OneNote is a note-taking app that allows you to create, edit, and share notes with others. This connector enables you to integrate Microsoft OneNote into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.microsoft_onenote.append_note",
+  "version": "1",
+  "action": "append_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Append content to the end of an existing note.",
+  "tags": [
+    "productivity",
+    "microsoft_onenote"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "notebook_id": {
+        "description": "The notebook containing the page to append to."
+      },
+      "section_id": {
+        "description": "The section containing the page to append to."
+      },
+      "page_id": {
+        "description": "The page to append content to."
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "paragraph",
+          "list_item",
+          "heading",
+          "html"
+        ],
+        "description": "The type of content to append."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content to append to the page."
+      },
+      "heading_level": {
+        "type": "string",
+        "enum": [
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6"
+        ],
+        "description": "The heading level (only for heading content type)."
+      }
+    },
+    "required": [
+      "notebook_id",
+      "section_id",
+      "page_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_onenote",
+    "action": "append_note",
+    "input_map": {
+      "notebook_id": "notebook_id",
+      "section_id": "section_id",
+      "page_id": "page_id",
+      "content_type": "content_type",
+      "content": "content",
+      "heading_level": "heading_level"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

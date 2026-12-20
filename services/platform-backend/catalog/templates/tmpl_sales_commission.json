@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_sales_commission",
+  "version": "1.2.0",
+  "name": "Monthly Sales Commission Approval for Payroll",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally, so the right set of books is read."
+    },
+    {
+      "name": "commission_plan",
+      "type": "string",
+      "required": true,
+      "label": "Your commission plan, in your own words",
+      "description": "Edit this to match what you actually promise your reps, including where the rep's name is recorded on a sale.",
+      "default": "Commission is worked out on sales billed in the calendar month that has just ended. Each rep earns 2% of the value of the sales bills raised in their name. A rep who bills more than 10 lakh in the month earns 3% on everything above 10 lakh. Cancelled bills do not count. The rep's name is written in the narration of each sales voucher."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number the payroll message comes from."
+    },
+    {
+      "name": "payroll_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs payroll",
+      "description": "WhatsApp number of the person who prepares the salary run."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "first_of_month",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_sales",
+      "capabilityRef": "connector.tally.list_vouchers",
+      "name": "Tally · Read the sales bills in your books",
+      "purpose": "Every sale that was actually billed, with the party, the amount and the narration the rep's name sits in.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "voucher_type": "Sales"
+      },
+      "next": "s_calc",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_calc",
+      "capabilityRef": "agent.payroll.commission",
+      "name": "Work out each rep's commission against your plan",
+      "purpose": "The same rules applied the same way every month, with the working shown, instead of a spreadsheet somebody rebuilds each time.",
+      "input": {
+        "sales": "{{$.steps.s_sales.output.vouchers}}",
+        "plan": {
+          "rules": "{{$.inputs.commission_plan}}",
+          "period": "the calendar month that has just ended"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the payout list together, rep by rep",
+      "purpose": "One line per rep — what they billed, the rate that applied and what they are owed, highest first, with the month's total underneath. Added up rather than written, so the figure payroll pays is the figure your reps were promised.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $num := function($v) {(\n    $s := $type($v) = 'number' ? $string($v) : ($exists($v) ? $trim($string($v)) : \"\");\n    $clean := $join($filter($split($s, \"\"), function($ch) { ($ch >= \"0\" and $ch <= \"9\") or $ch = \".\" }), \"\");\n    $exists($clean) and $clean != \"\" and $clean != \".\" ? $number($clean) : 0\n  )};\n  $recs := $append([], $map($rows, function($r) {(\n    $who := $trim($string($exists($r.rep) ? $r.rep : ($exists($r.name) ? $r.name : ($exists($r.rep_name) ? $r.rep_name : \"\"))));\n    $billed := $num($exists($r.sales) ? $r.sales : ($exists($r.billed) ? $r.billed : $r.sales_value));\n    $earned := $num($exists($r.commission) ? $r.commission : ($exists($r.commission_due) ? $r.commission_due : $r.amount));\n    $rate := $num($exists($r.rate) ? $r.rate : ($exists($r.commission_rate) ? $r.commission_rate : $r.rate_applied));\n    {\n      \"who\": $who != \"\" ? $who : \"rep not named on the bill\",\n      \"billed\": $billed,\n      \"earned\": $earned,\n      \"rate\": $rate < 1 ? $round($rate * 100, 2) : $round($rate, 2)\n    }\n  )}));\n  $n := $count($recs);\n  $due := $append([], $recs[earned > 0]);\n  $p := $count($due);\n  $total := $sum($append([0], $recs.earned));\n  $ordered := $sort($due, function($a, $b) { $a.earned < $b.earned });\n  $shown := $ordered[[0..14]];\n  $lines := $join($map($shown, function($r) {(\n    $bits := $append(\n      $append(\n        $r.billed > 0 ? [\"billed ₹\" & $inr($r.billed)] : [],\n        $r.rate > 0 ? [$string($r.rate) & \"% applied\"] : []\n      ),\n      [\"commission ₹\" & $inr($r.earned)]\n    );\n    \"- \" & $r.who & \" — \" & $join($bits, \", \")\n  )}), \"\\n\");\n  $rest := $p - $count($shown);\n  {\n    \"summary\": $n = 0\n      ? \"No commission has been worked out for last month.\"\n      : ($p = 0\n          ? ($n = 1 ? \"The one rep on the books earned no commission last month.\" : \"None of the \" & $string($n) & \" reps earned commission last month.\")\n            & \" There is nothing to add to this month's salary run.\"\n          : ($p = 1 ? \"1 rep has commission due\" : $string($p) & \" reps have commission due\")\n            & \" for last month, ₹\" & $inr($total) & \" in total.\"\n            & \"\\n\\nHighest first:\\n\" & $lines\n            & ($rest > 0 ? \"\\n\" & ($rest = 1 ? \"and 1 more rep below these.\" : \"and \" & $string($rest) & \" more reps below these.\") : \"\")\n            & ($n - $p = 0 ? \"\" : \"\\n\\n\" & ($n - $p = 1 ? \"1 more rep billed nothing that earns commission.\" : $string($n - $p) & \" more reps billed nothing that earns commission.\"))),\n    \"flagged_count\": $p,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_calc.output.by_rep}}"
+        }
+      },
+      "next": "s_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_review",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this month's commission",
+      "purpose": "These are figures your reps will hold you to, so you see the working and sign it off before payroll builds on it.",
+      "input": {
+        "title": "Approve this month's sales commission",
+        "detail": "Below is what each rep has earned under your plan, the working behind it, and the total. Check anything that looks off against Tally, then approve to send the figures to payroll.",
+        "context": {
+          "payout_list": "{{$.steps.s_brief.output.summary}}",
+          "by_rep": "{{$.steps.s_calc.output.by_rep}}",
+          "total": "{{$.steps.s_calc.output.total}}",
+          "working": "{{$.steps.s_calc.output.breakdown}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved?",
+      "purpose": "Nothing reaches payroll until you have signed off the numbers.",
+      "input": {
+        "left": "{{$.steps.s_review.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the approved figures to payroll",
+      "purpose": "Payroll gets the signed-off numbers on day one, so reps stop chasing and the money lands with the salary.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.payroll_whatsapp}}",
+        "text": "Sales commission approved for last month:\n\n{{$.steps.s_brief.output.summary}}\n\nPlease add these to this month's salary run. Commission counts as salary income, so it goes through payroll with tax deducted as usual, not as a separate transfer."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "commission_by_rep": "{{$.steps.s_calc.output.by_rep}}",
+    "total_commission": "{{$.steps.s_calc.output.total}}",
+    "payout_list": "{{$.steps.s_brief.output.summary}}"
+  }
+}

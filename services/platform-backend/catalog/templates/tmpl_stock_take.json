@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_stock_take",
+  "version": "1.1.0",
+  "name": "Weekly Stock Count vs Tally Variance Report",
+  "inputs": [
+    {
+      "name": "count_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Your stock count sheet",
+      "description": "Where the staff write the counted quantities. Needs a column for the item and a column for how many were counted."
+    },
+    {
+      "name": "count_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab this week's count goes on."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "admin_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who reads the count",
+      "description": "WhatsApp number of the owner or store manager who decides what to do about a shortage."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_count",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 22 * * 0",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_count",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get the quantities counted this week",
+      "purpose": "Takes the count straight off the sheet the staff filled in, so nobody retypes it and nothing is lost between the shelf and the report.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.count_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.count_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_books",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_books",
+      "capabilityRef": "connector.tally.stock_summary",
+      "name": "Tally · Get what the books say you are holding",
+      "purpose": "Gives the quantity the accounts believe you have, which is the number every valuation and every reorder is built on.",
+      "input": {},
+      "next": "s_variance",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_variance",
+      "capabilityRef": "agent.inventory.reconcile_count",
+      "name": "Work out where the count and the books disagree, and what it is worth",
+      "purpose": "A count is only useful once somebody knows which items are short and how much money that is; doing that by hand across a whole shop is why counts get skipped.",
+      "input": {
+        "counted_stock": "{{$.steps.s_count.output.rows}}",
+        "system_stock": "{{$.steps.s_books.output.result}}"
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the owner tonight's variance report",
+      "purpose": "The night of the count is the only time anybody still remembers what happened during the week, so the shortages arrive while they can still be explained.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.admin_whatsapp}}",
+        "text": "Stock count — this week\n\n{{$.steps.s_variance.output.summary}}\n\nWhat the gap is worth: Rs {{$.steps.s_variance.output.total_variance_value}}\n\nGo through the shortages before Monday. A short item is usually one of four things — a sale rung up wrong, a delivery never entered, breakage nobody wrote down, or theft — and the difference stops being findable within a few days."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "variances": "{{$.steps.s_variance.output.variances}}",
+    "variance_value": "{{$.steps.s_variance.output.total_variance_value}}",
+    "summary": "{{$.steps.s_variance.output.summary}}"
+  }
+}

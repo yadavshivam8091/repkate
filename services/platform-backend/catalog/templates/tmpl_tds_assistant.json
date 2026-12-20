@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_tds_assistant",
+  "version": "1.1.0",
+  "name": "Quarterly TDS Return Draft for Your Accountant",
+  "inputs": [
+    {
+      "name": "tan_number",
+      "type": "string",
+      "required": true,
+      "label": "Your TAN",
+      "description": "The tax deduction account number the return is filed under."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "accountant_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who files your TDS return",
+      "description": "WhatsApp number of your accountant or CA."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "before_each_deadline",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 20 1,5,7,10 *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_deducted",
+      "capabilityRef": "connector.tally.tds_summary",
+      "name": "Tally · Read the tax you deducted from supplier payments",
+      "purpose": "Every deduction and challan already in your books, so the return is built from what actually happened rather than from a spreadsheet someone rebuilds each quarter.",
+      "input": {},
+      "next": "s_draft",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_draft",
+      "capabilityRef": "agent.tds.prepare_return",
+      "name": "Draft the TDS return from what you deducted",
+      "purpose": "Groups the deductions into the return, challan by challan, and totals what has been deducted — the work your accountant would otherwise start from a blank sheet.",
+      "input": {
+        "deductions": "{{$.steps.s_deducted.output.result}}"
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask your accountant to check the draft",
+      "purpose": "A wrong TDS return means a notice and a revision, so the person who signs it looks at the challans and the totals before it is called ready.",
+      "input": {
+        "title": "Is this quarter's TDS return ready to file?",
+        "detail": "The draft is built from the deductions in your books. Check the challan-wise figures and the total deducted, then approve if it is ready to file on TRACES. Reject if a deduction or a challan is missing.",
+        "context": {
+          "tan": "{{$.inputs.tan_number}}",
+          "total_deducted": "{{$.steps.s_draft.output.total_deducted}}",
+          "challan_wise": "{{$.steps.s_draft.output.challan_summary}}",
+          "draft_return": "{{$.steps.s_draft.output.return_data}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell your accountant the return is cleared to file",
+      "purpose": "The person who has to log in and file gets the go-ahead and the figure to expect, in the week the deadline falls rather than on the last day.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.accountant_whatsapp}}",
+        "text": "This quarter's TDS return is checked and cleared to file.\n\nTAN: {{$.inputs.tan_number}}\nTotal tax deducted: {{$.steps.s_draft.output.total_deducted}}\n\nThe challan-wise break-up is on the run in RepKate. Please file it on TRACES before the quarter's due date and send back the acknowledgement."
+      },
+      "when": {
+        "ref": "steps.s_check.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "total_deducted": "{{$.steps.s_draft.output.total_deducted}}",
+    "challan_summary": "{{$.steps.s_draft.output.challan_summary}}",
+    "draft_return": "{{$.steps.s_draft.output.return_data}}",
+    "cleared_to_file": "{{$.steps.s_check.output.approved}}"
+  }
+}

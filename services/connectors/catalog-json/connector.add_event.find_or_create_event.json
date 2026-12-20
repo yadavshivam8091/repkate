@@ -1,0 +1,187 @@
+{
+  "provider": "add_event",
+  "display_name": "AddEvent",
+  "provider_description": "Create and manage calendars, events, and RSVPs with AddEvent — the add-to-calendar service.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "AddEvent is a Scheduling & Calendar platform. Create and manage calendars, events, and RSVPs with AddEvent — the add-to-calendar service. This connector enables you to integrate AddEvent into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.add_event.find_or_create_event",
+  "version": "1",
+  "action": "find_or_create_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for an event by a term. If no match is found, creates a new event with the details below.",
+  "tags": [
+    "productivity",
+    "add_event"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Searches the title, internal name, description, and location of your events. The first match is returned."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The event title."
+      },
+      "calendar_id": {
+        "description": "The calendar to use."
+      },
+      "datetime_start": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Format: 'YYYY-MM-DD HH:mm:ss' (24-hour), interpreted in the event's timezone. Example: 2025-06-15 14:30:00. A date alone (YYYY-MM-DD) is also accepted."
+      },
+      "datetime_end": {
+        "type": "string",
+        "description": "Same format as the start. Defaults to one hour after the start."
+      },
+      "all_day_event": {
+        "type": "boolean",
+        "description": "All-day Event"
+      },
+      "timezone": {
+        "description": "The event's timezone. Defaults to the calendar's timezone if left blank."
+      },
+      "description": {
+        "type": "string",
+        "description": "Plain text or HTML (around 500 characters recommended)."
+      },
+      "location": {
+        "type": "string",
+        "description": "A physical address or a URL. Leave blank if you set a saved Location ID instead."
+      },
+      "location_id": {
+        "type": "number",
+        "description": "The ID of a saved location in AddEvent. Use this instead of Location."
+      },
+      "organizer_name": {
+        "type": "string",
+        "description": "Required if you set an organizer email."
+      },
+      "organizer_email": {
+        "type": "string",
+        "description": "Required if you set an organizer name."
+      },
+      "reminder": {
+        "type": "number",
+        "description": "Minutes before the event to remind attendees (0–10800)."
+      },
+      "color": {
+        "type": "number",
+        "description": "Color from the calendar palette (1–20)."
+      },
+      "free_busy": {
+        "type": "string",
+        "enum": [
+          "default",
+          "busy",
+          "free"
+        ],
+        "description": "How the event appears in attendees' calendars."
+      },
+      "recurring_rule": {
+        "type": "string",
+        "description": "An iCalendar RRULE, e.g. FREQ=WEEKLY;BYDAY=MO. Leave blank for a one-time event."
+      },
+      "internal_name": {
+        "type": "string",
+        "description": "A private label for your reference; not shown to attendees."
+      },
+      "landing_page_template_id": {
+        "type": "string",
+        "description": "A custom landing page template ID, or 'default'."
+      },
+      "rsvp_enabled": {
+        "type": "boolean",
+        "description": "Enable RSVP"
+      },
+      "rsvp_form_id": {
+        "type": "string",
+        "description": "A custom RSVP form ID, or 'default'. Only used when RSVP is enabled."
+      },
+      "custom_data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Arbitrary key-value pairs (use snake_case keys)."
+      }
+    },
+    "required": [
+      "search",
+      "title",
+      "datetime_start"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "add_event",
+    "action": "find_or_create_event",
+    "input_map": {
+      "search": "search",
+      "title": "title",
+      "calendar_id": "calendar_id",
+      "datetime_start": "datetime_start",
+      "datetime_end": "datetime_end",
+      "all_day_event": "all_day_event",
+      "timezone": "timezone",
+      "description": "description",
+      "location": "location",
+      "location_id": "location_id",
+      "organizer_name": "organizer_name",
+      "organizer_email": "organizer_email",
+      "reminder": "reminder",
+      "color": "color",
+      "free_busy": "free_busy",
+      "recurring_rule": "recurring_rule",
+      "internal_name": "internal_name",
+      "landing_page_template_id": "landing_page_template_id",
+      "rsvp_enabled": "rsvp_enabled",
+      "rsvp_form_id": "rsvp_form_id",
+      "custom_data": "custom_data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

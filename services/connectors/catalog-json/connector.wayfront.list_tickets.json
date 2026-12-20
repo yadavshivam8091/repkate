@@ -1,0 +1,85 @@
+{
+  "provider": "wayfront",
+  "display_name": "Wayfront",
+  "provider_description": "Unify your process, automate steps, and help clients find what they need.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "workspace_url",
+          "label": "Workspace URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Wayfront is a Developer Tools platform. Unify your process, automate steps, and help clients find what they need. This connector enables you to integrate Wayfront into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.wayfront.list_tickets",
+  "version": "1",
+  "action": "list_tickets",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns a list of tickets from your Wayfront workspace, sorted by most recent first.",
+  "tags": [
+    "wayfront"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of tickets to return per page. Defaults to 20."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number to retrieve when results span multiple pages. Starts at 1."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wayfront",
+    "action": "list_tickets",
+    "input_map": {
+      "limit": "limit",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

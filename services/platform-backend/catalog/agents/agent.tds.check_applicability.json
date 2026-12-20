@@ -1,0 +1,89 @@
+{
+  "provider": "tds",
+  "display_name": "TDS Agent",
+  "provider_description": "Decides TDS applicability and prepares returns.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Decides TDS applicability and prepares returns.",
+  "capability_ref": "agent.tds.check_applicability",
+  "version": "1",
+  "action": "check_applicability",
+  "type": "action",
+  "category": "agent",
+  "description": "Decide whether TDS applies to a payment and at what section and rate.",
+  "tags": [
+    "agent",
+    "tds",
+    "check",
+    "applicability"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payment": {
+        "type": "object",
+        "description": "Payment with amount, payee type and PAN status"
+      },
+      "financial_year": {
+        "type": "string",
+        "description": "e.g. 2026-27"
+      }
+    },
+    "required": [
+      "payment"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "applicable": {
+        "type": "boolean",
+        "description": "Whether TDS must be deducted"
+      },
+      "section": {
+        "type": "string",
+        "description": "e.g. 194C"
+      },
+      "rate": {
+        "type": "number",
+        "description": "Percent"
+      },
+      "amount": {
+        "type": "number",
+        "description": "TDS to deduct"
+      },
+      "reason": {
+        "type": "string",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "tds",
+    "action": "check_applicability",
+    "input_map": {
+      "payment": "payment",
+      "financial_year": "financial_year"
+    },
+    "output_map": {
+      "applicable": "applicable",
+      "section": "section",
+      "rate": "rate",
+      "amount": "amount",
+      "reason": "reason"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

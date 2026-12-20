@@ -1,0 +1,123 @@
+{
+  "provider": "weekdone",
+  "display_name": "Weekdone",
+  "provider_description": "OKR & weekly status reporting tool for teams.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://weekdone.com/oauth_authorize",
+        "token_url": "https://weekdone.com/oauth_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Weekdone is a Communication platform. OKR & weekly status reporting tool for teams. This connector enables you to integrate Weekdone into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.weekdone.create_item",
+  "version": "1",
+  "action": "create_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new report item in Weekdone.",
+  "tags": [
+    "productivity",
+    "weekdone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content of the report item."
+      },
+      "type_id": {
+        "type": "number",
+        "enum": [
+          2,
+          1,
+          3,
+          0
+        ],
+        "description": "The category this item belongs to in your weekly report. Custom category IDs (4 and above) are available via the Custom API Call action."
+      },
+      "period": {
+        "type": "string",
+        "description": "The report week to add this item to, in YYYYWW format (e.g. \"202403\" for week 3 of 2024). Leave empty to use the current week."
+      },
+      "user_id": {
+        "description": "The user to assign this item to. Leave empty to assign it to yourself."
+      },
+      "team_id": {
+        "description": "The team to add this item to. Leave empty to use your primary team."
+      },
+      "priority": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "description": "The priority level for this item."
+      },
+      "due_on": {
+        "type": "string",
+        "description": "The due date for this item in YYYY-MM-DD format (e.g. \"2024-03-15\"). Leave empty for no due date."
+      },
+      "is_private": {
+        "type": "boolean",
+        "description": "If enabled, only you can see this item. If disabled (default), the item is visible to your team."
+      },
+      "source_id": {
+        "type": "string",
+        "description": "The ID of this item in an external system (e.g. a JIRA ticket number or Asana task ID). Maximum 50 characters."
+      }
+    },
+    "required": [
+      "description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "weekdone",
+    "action": "create_item",
+    "input_map": {
+      "description": "description",
+      "type_id": "type_id",
+      "period": "period",
+      "user_id": "user_id",
+      "team_id": "team_id",
+      "priority": "priority",
+      "due_on": "due_on",
+      "is_private": "is_private",
+      "source_id": "source_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,125 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.get_event",
+  "version": "1",
+  "action": "get_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a single Stripe event by its ID.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The event ID (e.g., evt_...). Obtain it from List Events or a webhook payload."
+      }
+    },
+    "required": [
+      "event_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Event ID"
+      },
+      "type": {
+        "description": "Type"
+      },
+      "api_version": {
+        "description": "API Version"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "pending_webhooks": {
+        "type": "number",
+        "description": "Pending Webhooks"
+      },
+      "request": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Request ID"
+          },
+          "idempotency_key": {
+            "description": "Idempotency Key"
+          }
+        },
+        "description": "Request"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "description": "Object"
+          }
+        },
+        "description": "Data"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "get_event",
+    "input_map": {
+      "event_id": "event_id"
+    },
+    "output_map": {
+      "id": "id",
+      "type": "type",
+      "api_version": "api_version",
+      "created": "created",
+      "pending_webhooks": "pending_webhooks",
+      "request": "request",
+      "data": "data",
+      "livemode": "livemode"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

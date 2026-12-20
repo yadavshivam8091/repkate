@@ -1,0 +1,156 @@
+{
+  "provider": "google_cloud_storage",
+  "display_name": "Google Cloud Storage",
+  "provider_description": "Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/devstorage.read_write",
+          "https://www.googleapis.com/auth/devstorage.full_control",
+          "https://www.googleapis.com/auth/cloud-platform.read-only",
+          "https://www.googleapis.com/auth/pubsub"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Cloud Storage is a Storage & File Management platform. Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers. This connector enables you to integrate Google Cloud Storage into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_cloud_storage.create_bucket",
+  "version": "1",
+  "action": "create_bucket",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new bucket in a specified location/configuration. Perfect for automating storage provisioning for new projects.",
+  "tags": [
+    "content_and_files",
+    "google_cloud_storage"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique name for your bucket (must be globally unique, 3-63 characters)"
+      },
+      "location": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EU",
+          "ASIA",
+          "us-central1",
+          "us-east1",
+          "us-east4",
+          "us-west1",
+          "us-west2",
+          "us-west3",
+          "us-west4",
+          "us-south1",
+          "europe-central2",
+          "europe-north1",
+          "europe-southwest1",
+          "europe-west1",
+          "europe-west2",
+          "europe-west3",
+          "europe-west4",
+          "europe-west6",
+          "europe-west8",
+          "europe-west9",
+          "asia-east1",
+          "asia-east2",
+          "asia-northeast1",
+          "asia-northeast2",
+          "asia-northeast3",
+          "asia-south1",
+          "asia-south2",
+          "asia-southeast1",
+          "asia-southeast2",
+          "australia-southeast1",
+          "australia-southeast2",
+          "northamerica-northeast1",
+          "northamerica-northeast2",
+          "southamerica-east1",
+          "southamerica-west1"
+        ],
+        "description": "Location"
+      },
+      "storage_class": {
+        "type": "string",
+        "enum": [
+          "STANDARD",
+          "NEARLINE",
+          "COLDLINE",
+          "ARCHIVE",
+          "MULTI_REGIONAL",
+          "REGIONAL",
+          "DURABLE_REDUCED_AVAILABILITY"
+        ],
+        "description": "Storage Class"
+      },
+      "versioning": {
+        "type": "boolean",
+        "description": "Enable Versioning"
+      },
+      "uniform_bucket_level_access": {
+        "type": "boolean",
+        "description": "Uniform Bucket Level Access"
+      },
+      "labels": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs for bucket labels"
+      }
+    },
+    "required": [
+      "project_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_cloud_storage",
+    "action": "create_bucket",
+    "input_map": {
+      "project_id": "projectId",
+      "name": "name",
+      "location": "location",
+      "storage_class": "storageClass",
+      "versioning": "versioning",
+      "uniform_bucket_level_access": "uniformBucketLevelAccess",
+      "labels": "labels"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

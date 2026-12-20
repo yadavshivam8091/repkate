@@ -1,0 +1,128 @@
+{
+  "provider": "hugging_face",
+  "display_name": "Hugging Face",
+  "provider_description": "Run inference on 100,000+ open ML models for NLP, vision, and audio tasks",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Hugging Face is a AI / ML platform. Run inference on 100,000+ open ML models for NLP, vision, and audio tasks. This connector enables you to integrate Hugging Face into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.hugging_face.object_detection",
+  "version": "1",
+  "action": "object_detection",
+  "type": "action",
+  "category": "connector",
+  "description": "Detect and locate objects in images with precise bounding boxes - perfect for inventory management, content moderation, and automated tagging",
+  "tags": [
+    "artificial_intelligence",
+    "hugging_face"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "use_case": {
+        "type": "string",
+        "enum": [
+          "general",
+          "documents",
+          "security",
+          "business",
+          "search"
+        ],
+        "description": "What type of object detection do you need?"
+      },
+      "model": {
+        "description": "Select the best model for your detection task"
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Upload an image for object detection. Supports JPG, PNG, WebP formats."
+      },
+      "confidence_threshold": {
+        "type": "number",
+        "description": "Minimum confidence score for detections (0.1-0.9). Higher values = fewer but more accurate detections."
+      },
+      "max_detections": {
+        "type": "number",
+        "description": "Maximum number of objects to detect (1-100)"
+      },
+      "filter_settings": {
+        "type": "string",
+        "enum": [
+          "high_confidence",
+          "balanced",
+          "all_results",
+          "custom"
+        ],
+        "description": "How to handle detection results"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "business",
+          "technical",
+          "analytics",
+          "comprehensive"
+        ],
+        "description": "How to structure the detection results"
+      }
+    },
+    "required": [
+      "model",
+      "image"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hugging_face",
+    "action": "object_detection",
+    "input_map": {
+      "use_case": "useCase",
+      "model": "model",
+      "image": "image",
+      "confidence_threshold": "confidenceThreshold",
+      "max_detections": "maxDetections",
+      "filter_settings": "filterSettings",
+      "output_format": "outputFormat"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

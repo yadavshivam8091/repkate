@@ -1,0 +1,113 @@
+{
+  "provider": "imap",
+  "display_name": "IMAP",
+  "provider_description": "Receive new email trigger",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "tls",
+          "label": "Use TLS",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "validate_certificates",
+          "label": "Validate TLS Certificates",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "IMAP is a Email platform. Receive new email trigger. This connector enables you to integrate IMAP into your workflows for automation of email tasks.",
+  "capability_ref": "connector.imap.delete_email",
+  "version": "1",
+  "action": "delete_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Permanently delete an email",
+  "tags": [
+    "business_intelligence",
+    "imap"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "mailbox": {
+        "description": "Folder to delete the email from."
+      },
+      "uid": {
+        "type": "number",
+        "description": "The UID of the email to delete."
+      }
+    },
+    "required": [
+      "mailbox",
+      "uid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "imap",
+    "action": "delete_email",
+    "input_map": {
+      "mailbox": "mailbox",
+      "uid": "uid"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

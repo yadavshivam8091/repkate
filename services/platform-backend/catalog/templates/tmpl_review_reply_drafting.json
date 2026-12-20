@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_review_reply_drafting",
+  "version": "2.1.0",
+  "name": "Google Business Reviews Reply Automation",
+  "inputs": [
+    {
+      "name": "brand_voice",
+      "type": "string",
+      "required": true,
+      "label": "How you answer reviews",
+      "description": "In your own words: the tone, what you always acknowledge, and what you never promise in public. Every draft is written to exactly this."
+    },
+    {
+      "name": "notify_email",
+      "type": "string",
+      "required": true,
+      "label": "Your email",
+      "description": "Email address. Once a reply is posted, a confirmation is sent here."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "review",
+      "capabilityRef": "connector.google_my_business.new_review",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_read",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Read the new review",
+      "purpose": "Pulls out the rating, the review text and the review's own id — the id is what a public reply has to be attached to.",
+      "input": {
+        "expression": "(\n  $r := review;\n  { \"rating\": $exists($r.starRating) ? $string($r.starRating) : ($exists($r.rating) ? $string($r.rating) : \"\"),\n    \"text\": $string($exists($r.comment) ? $r.comment : ($exists($r.text) ? $r.text : \"\")),\n    \"author\": $string($exists($r.reviewer) ? $r.reviewer : \"\"),\n    \"name\": $string($exists($r.name) ? $r.name : \"\") }\n)",
+        "data": {
+          "review": "{{$.steps.review.output.result}}"
+        }
+      },
+      "next": "s_draft",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_draft",
+      "capabilityRef": "agent.support_writer.review_reply",
+      "name": "Draft a reply in your voice",
+      "purpose": "A reply written to your stated voice, every time, instead of whoever is free improvising in public.",
+      "input": {
+        "review": "{{$.steps.s_read.output.result}}",
+        "tone": "{{$.inputs.brand_voice}}"
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the reply",
+      "purpose": "This publishes under your business name where anyone can read it. Nothing customer-facing goes out unread.",
+      "input": {
+        "title": "Post this reply?",
+        "detail": "Drafted in your voice against the review below. Approve to publish it publicly, reject to leave the review unanswered.",
+        "context": {
+          "review": "{{$.steps.s_read.output.result}}",
+          "draft": "{{$.steps.s_draft.output.response}}"
+        }
+      },
+      "next": "s_post",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_post",
+      "capabilityRef": "connector.google_my_business.create-reply",
+      "name": "Google Business · Publish your reply",
+      "purpose": "Answered reviews are what a prospect reads, and an unanswered bad one is the loudest thing on the listing.",
+      "input": {
+        "review_name": "{{$.steps.s_read.output.result}}",
+        "comment": "{{$.steps.s_draft.output.response}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "next": "s_confirm",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_confirm",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Email you that the reply is posted",
+      "purpose": "So you know it went out, without having to open Google to check.",
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "input": {
+        "receiver": [
+          "{{$.inputs.notify_email}}"
+        ],
+        "subject": "Your Google review reply is posted",
+        "body_type": "plain_text",
+        "body": "Your reply to a new Google review has been posted publicly.\n\nWhat we posted:\n{{$.steps.s_draft.output.response}}\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "reply": "{{$.steps.s_draft.output.response}}"
+  }
+}

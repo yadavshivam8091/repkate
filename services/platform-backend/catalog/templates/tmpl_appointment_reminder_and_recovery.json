@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_appointment_reminder_and_recovery",
+  "version": "1.1.0",
+  "name": "Next-Day OPD Appointment Confirmations",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The hospital's own WhatsApp number."
+    },
+    {
+      "name": "reminder_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the patient",
+      "description": "Your approved WhatsApp message with blanks for patient, doctor and slot. Suggested wording: 'Namaste {patient}, your appointment with {doctor} is tomorrow at {slot}. Reply YES to confirm, or reply with a better day and we will move it.'"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 17 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_day",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which day to confirm",
+      "purpose": "Confirmations go out the evening before, so the day being confirmed is tomorrow's clinic.",
+      "input": {
+        "expression": "$fromMillis($millis() + 86400000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_appointments",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_appointments",
+      "capabilityRef": "connector.insta.list_appointments",
+      "name": "Insta · Get tomorrow's booked appointments",
+      "purpose": "Every slot booked for tomorrow, with the patient's number, the doctor and the time.",
+      "input": {
+        "date": "{{$.steps.s_day.output.result}}"
+      },
+      "next": "s_recipients",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_recipients",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which patients to confirm",
+      "purpose": "Keeps only the slots still marked booked and with a number on file; the rest are the handful the front desk has to ring itself.",
+      "input": {
+        "expression": "(\n  $rows := $type(appointments) = 'array' ? appointments : appointments.appointments;\n  $append([], $map($rows, function($a) {\n    $exists($a.phone) and $lowercase($exists($a.status) ? $a.status : \"booked\") = \"booked\"\n      ? { \"to\": $string($a.phone),\n          \"fields\": { \"patient\": $exists($a.patient_name) ? $a.patient_name : \"\",\n                      \"doctor\": $exists($a.doctor) ? $a.doctor : \"\",\n                      \"slot\": $exists($a.slot_time) ? $string($a.slot_time) : \"\" } }\n      : undefined }))\n)",
+        "data": {
+          "appointments": "{{$.steps.s_appointments.output.appointments}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve tomorrow's confirmations",
+      "purpose": "You see the list before a single message leaves, so nobody is messaged twice and a cancelled clinic never goes out as a confirmation.",
+      "input": {
+        "title": "Send tomorrow's appointment confirmations?",
+        "detail": "These are the patients booked for tomorrow who have a number on file. Approve and each one gets a WhatsApp message they can answer in a single reply to confirm or ask to move.",
+        "context": {
+          "clinic_date": "{{$.steps.s_day.output.result}}",
+          "patients": "{{$.steps.s_recipients.output.result}}"
+        }
+      },
+      "next": "s_remind",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_remind",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each patient their confirmation",
+      "purpose": "Doctor time is the scarcest thing a hospital sells, and a patient who quietly does not turn up wastes the whole slot.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.reminder_template_id}}",
+        "recipients": "{{$.steps.s_recipients.output.result}}",
+        "stop_on_error": false
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "appointments": "{{$.steps.s_appointments.output.appointments}}",
+    "patients_to_confirm": "{{$.steps.s_recipients.output.result}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

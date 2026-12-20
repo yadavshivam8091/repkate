@@ -1,0 +1,100 @@
+{
+  "provider": "hunter",
+  "display_name": "Hunter",
+  "provider_description": "Find, verify and manage professional email addresses at scale. Automate email discovery, validation, lead tracking, and campaign outreach with Hunter.io.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Hunter is a CRM platform. Find, verify and manage professional email addresses at scale. Automate email discovery, validation, lead tracking, and campaign outreach with Hunter.io. This connector enables you to integrate Hunter into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.hunter.find-email",
+  "version": "1",
+  "action": "find-email",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve/propose the most likely email for a person at a domain.",
+  "tags": [
+    "sales_and_crm",
+    "hunter"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "description": "Domain name to count addresses for (e.g., \"stripe.com\"). At least one of domain or company is required."
+      },
+      "company": {
+        "type": "string",
+        "description": "Company name to count addresses for (e.g., \"Stripe\"). At least one of domain or company is required."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "full_name": {
+        "type": "string",
+        "description": "The person's full name (if you can't supply both first and last name)."
+      },
+      "max_duration": {
+        "type": "number",
+        "description": "How long Hunter should spend refining results (3-20, default 10)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "hunter",
+    "action": "find-email",
+    "input_map": {
+      "domain": "domain",
+      "company": "company",
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "full_name": "full_name",
+      "max_duration": "max_duration"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

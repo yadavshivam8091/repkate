@@ -1,0 +1,129 @@
+{
+  "provider": "productboard",
+  "display_name": "Productboard",
+  "provider_description": "Productboard is a product management tool that helps you manage your product roadmap and features.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Productboard is a Analytics platform. Productboard is a product management tool that helps you manage your product roadmap and features. This connector enables you to integrate Productboard into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.productboard.create_note",
+  "version": "1",
+  "action": "create_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new note in Productboard",
+  "tags": [
+    "productivity",
+    "productboard"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the feedback note"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTML-encoded rich text content of the feedback note"
+      },
+      "user_email": {
+        "type": "string",
+        "description": "Email address of a user to be attached to the note. This field can't be combined with `Company Domain`."
+      },
+      "company_domain": {
+        "type": "string",
+        "description": "Domain of a company the note should be linked to. This field can't be combined with `User Email`."
+      },
+      "display_url": {
+        "type": "string",
+        "description": "URL where the external entity can be accessed."
+      },
+      "source_origin": {
+        "type": "string",
+        "description": "A unique string identifying the external system from which the data came."
+      },
+      "source_record_id": {
+        "type": "string",
+        "description": "The unique id of the record in the origin system."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Tag"
+            }
+          },
+          "required": [
+            "tag"
+          ]
+        },
+        "description": "A set of tags for categorizing the note."
+      }
+    },
+    "required": [
+      "title",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "productboard",
+    "action": "create_note",
+    "input_map": {
+      "title": "title",
+      "content": "content",
+      "user_email": "user_email",
+      "company_domain": "company_domain",
+      "display_url": "display_url",
+      "source_origin": "source_origin",
+      "source_record_id": "source_record_id",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

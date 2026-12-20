@@ -1,0 +1,84 @@
+{
+  "provider": "lobstermail",
+  "display_name": "LobsterMail",
+  "provider_description": "Email infrastructure for AI agents — create inboxes, send and receive email, search, threads, and webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "LobsterMail is a Email platform. Email infrastructure for AI agents — create inboxes, send and receive email, search, threads, and webhooks. This connector enables you to integrate LobsterMail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.lobstermail.get_email",
+  "version": "1",
+  "action": "get_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a single email with full body content.",
+  "tags": [
+    "communication",
+    "lobstermail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "inbox_id": {
+        "description": "Select the inbox to use."
+      },
+      "email_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the email to retrieve (starts with eml_). You can get this from the \"List Emails\" action or the \"New Email Received\" trigger output."
+      }
+    },
+    "required": [
+      "inbox_id",
+      "email_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lobstermail",
+    "action": "get_email",
+    "input_map": {
+      "inbox_id": "inbox_id",
+      "email_id": "email_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

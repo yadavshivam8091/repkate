@@ -1,0 +1,129 @@
+{
+  "provider": "campaign_monitor",
+  "display_name": "Campaign Monitor",
+  "provider_description": "Email marketing platform for delivering exceptional email campaigns.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Campaign Monitor is a Email platform. Email marketing platform for delivering exceptional email campaigns. This connector enables you to integrate Campaign Monitor into your workflows for automation of email tasks.",
+  "capability_ref": "connector.campaign_monitor.update_subscriber_details",
+  "version": "1",
+  "action": "update_subscriber_details",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing subscriber in a list.",
+  "tags": [
+    "marketing",
+    "campaign_monitor"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "client_id": {
+        "description": "Client Account"
+      },
+      "list_id": {
+        "description": "List ID"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email Address"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Phone"
+      },
+      "consent_to_track": {
+        "type": "string",
+        "enum": [
+          "Yes",
+          "No",
+          "Unchanged"
+        ],
+        "description": "Whether the subscriber has consented to tracking."
+      },
+      "consent_to_send_sms": {
+        "type": "string",
+        "enum": [
+          "Yes",
+          "No",
+          "Unchanged"
+        ],
+        "description": "Whether the subscriber has consented to send SMS."
+      },
+      "resubscribe": {
+        "type": "boolean",
+        "description": "If true, the subscriber will be resubscribed if they previously unsubscribed."
+      },
+      "fields": {
+        "description": "Custom Fields"
+      }
+    },
+    "required": [
+      "client_id",
+      "list_id",
+      "email",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "campaign_monitor",
+    "action": "update_subscriber_details",
+    "input_map": {
+      "client_id": "clientId",
+      "list_id": "listId",
+      "email": "email",
+      "name": "name",
+      "phone": "phone",
+      "consent_to_track": "consentToTrack",
+      "consent_to_send_sms": "consentToSendSms",
+      "resubscribe": "resubscribe",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

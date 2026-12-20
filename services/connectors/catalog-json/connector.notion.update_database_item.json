@@ -1,0 +1,166 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.update_database_item",
+  "version": "1",
+  "action": "update_database_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Update specific fields in a Notion database item. Perfect for maintaining data, tracking changes, or syncing information across systems.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "description": "Choose the Notion database you want to work with from your workspace"
+      },
+      "database_item_id": {
+        "description": "Select the item you want to update"
+      },
+      "database_fields": {
+        "description": "Fields"
+      }
+    },
+    "required": [
+      "database_id",
+      "database_item_id",
+      "database_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Page URL"
+      },
+      "id": {
+        "description": "Page ID"
+      },
+      "last_edited_time": {
+        "type": "string",
+        "description": "Last Edited Time"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "is_archived": {
+        "type": "boolean",
+        "description": "Is Archived"
+      },
+      "is_locked": {
+        "type": "boolean",
+        "description": "Is Locked"
+      },
+      "properties": {
+        "type": "object",
+        "properties": {
+          "Task name": {
+            "description": "Task Name"
+          },
+          "Status": {
+            "description": "Status"
+          },
+          "Assignee": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "User ID"
+                }
+              }
+            },
+            "description": "Assignee User IDs"
+          }
+        },
+        "description": "Properties"
+      },
+      "parent": {
+        "type": "object",
+        "properties": {
+          "database_id": {
+            "description": "Database ID"
+          },
+          "type": {
+            "description": "Type"
+          }
+        },
+        "description": "Parent"
+      },
+      "created_by_id": {
+        "description": "Created By User ID"
+      },
+      "last_edited_by_id": {
+        "description": "Last Edited By User ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "update_database_item",
+    "input_map": {
+      "database_id": "database_id",
+      "database_item_id": "database_item_id",
+      "database_fields": "databaseFields"
+    },
+    "output_map": {
+      "url": "url",
+      "id": "id",
+      "last_edited_time": "last_edited_time",
+      "created_time": "created_time",
+      "is_archived": "is_archived",
+      "is_locked": "is_locked",
+      "properties": "properties",
+      "parent": "parent",
+      "created_by_id": "created_by_id",
+      "last_edited_by_id": "last_edited_by_id"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

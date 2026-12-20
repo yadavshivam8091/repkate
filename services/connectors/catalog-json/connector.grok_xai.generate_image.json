@@ -1,0 +1,97 @@
+{
+  "provider": "grok_xai",
+  "display_name": "Grok by xAI",
+  "provider_description": "AI chatbot by xAI that answers questions, generates text, extracts data, and provides real-time insights.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Grok by xAI is a AI / ML platform. AI chatbot by xAI that answers questions, generates text, extracts data, and provides real-time insights. This connector enables you to integrate Grok by xAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.grok_xai.generate_image",
+  "version": "1",
+  "action": "generate_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Create images from text prompts using Grok's image generation.",
+  "tags": [
+    "artificial_intelligence",
+    "grok_xai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Detailed description of the image you want to generate."
+      },
+      "model": {
+        "description": "Image generation model to use."
+      },
+      "number_of_images": {
+        "type": "number",
+        "description": "Number of images to generate (1-10)."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "url",
+          "b64_json"
+        ],
+        "description": "Format of the generated images."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "grok_xai",
+    "action": "generate_image",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "number_of_images": "numberOfImages",
+      "response_format": "responseFormat"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

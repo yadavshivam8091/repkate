@@ -1,0 +1,93 @@
+{
+  "provider": "freshdesk",
+  "display_name": "Freshdesk",
+  "provider_description": "Customer support software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "access_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Freshdesk is a Customer Support platform. Customer support software. This connector enables you to integrate Freshdesk into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.freshdesk.get_all_tickets_by_status",
+  "version": "1",
+  "action": "get_all_tickets_by_status",
+  "type": "action",
+  "category": "connector",
+  "description": "Get All Tickets by selected status from Freshdesk.",
+  "tags": [
+    "customer_support",
+    "freshdesk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status_filter": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "status:2",
+            "status:3",
+            "status:4",
+            "status:5"
+          ]
+        },
+        "description": "Select one or status values"
+      }
+    },
+    "required": [
+      "status_filter"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "freshdesk",
+    "action": "get_all_tickets_by_status",
+    "input_map": {
+      "status_filter": "status_filter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

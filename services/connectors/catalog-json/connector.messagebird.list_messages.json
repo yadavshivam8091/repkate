@@ -1,0 +1,120 @@
+{
+  "provider": "messagebird",
+  "display_name": "Bird",
+  "provider_description": "Unified CRM for Marketing, Service & Payments",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "workspace_id",
+          "label": "Workspace ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "channel_id",
+          "label": "Channel ID",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Bird is a SMS & Telephony platform. Unified CRM for Marketing, Service & Payments. This connector enables you to integrate Bird into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.messagebird.list_messages",
+  "version": "1",
+  "action": "list_messages",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists an Messages via Bird Channels API",
+  "tags": [
+    "marketing",
+    "communication",
+    "messagebird"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "all",
+          "pending",
+          "accepted",
+          "rejected",
+          "processing",
+          "scheduled",
+          "sent",
+          "sending_failed",
+          "delivered",
+          "delivery_failed",
+          "deleted",
+          "skipped"
+        ],
+        "description": "The status of the messages to filter by (select \"All\" for all statuses)"
+      },
+      "start_at": {
+        "type": "string",
+        "description": "The start date and time (in UTC) to filter messages"
+      },
+      "end_at": {
+        "type": "string",
+        "description": "The end date and time (in UTC) to filter messages, should not exceed 7 days from start date"
+      },
+      "page_token": {
+        "type": "string",
+        "description": "Token for pagination to fetch next set of results after 1000 messages"
+      }
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "messagebird",
+    "action": "listMessages",
+    "input_map": {
+      "status": "status",
+      "start_at": "startAt",
+      "end_at": "endAt",
+      "page_token": "pageToken"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_ticket_sla_breach_watch",
+  "version": "1.2.0",
+  "name": "Support Ticket Reply Deadline Watch",
+  "inputs": [
+    {
+      "name": "sla_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Ticket log spreadsheet",
+      "description": "The same log the ticket triage template writes. Needs columns: from, subject, intent, route_to, sla_due, status."
+    },
+    {
+      "name": "sla_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the log."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number",
+      "description": "The business number the alert is sent from."
+    },
+    {
+      "name": "support_lead_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who owns the queue",
+      "description": "WhatsApp number of the person who can get a late ticket answered."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "*/30 * * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_tickets",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the open ticket log",
+      "purpose": "Every ticket taken in, with the reply time that was promised when it arrived.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.sla_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.sla_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_risk",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_risk",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out which tickets have missed the reply you promised",
+      "purpose": "A promised reply time nobody watches is a line in a contract. This is the watching, counted off the log itself so the minutes in the alert are the minutes on the clock.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $text := function($v) { $string($exists($v) ? $v : \"\") };\n  $now := $millis();\n  $dueMs := function($v) {(\n    $s := $trim($text($v));\n    $contains($s, /^[0-9]{4}-[0-9]{2}-[0-9]{2}/) ? (\n      $hm := $match($s, /[0-9]{2}:[0-9]{2}/);\n      $zone := $match($s, /(Z|[+-][0-9]{2}:[0-9]{2})$/);\n      $clock := $count($hm) > 0 ? $hm[0].match : \"00:00\";\n      $suffix := $count($zone) > 0 ? $zone[0].match : \"\";\n      $ms := $toMillis($substring($s, 0, 10) & \"T\" & $clock & \":00\" & ($suffix = \"\" ? \"Z\" : $suffix));\n      $suffix = \"\" ? $ms - 19800000 : $ms\n    ) : -1\n  )};\n  $open := $append([], $map($rows, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $state := $lowercase($text($v.status));\n    $due := $dueMs($v.sla_due);\n    $contains($state, \"closed\") or $contains($state, \"resolved\") ? undefined : {\n      \"who\": $text($v.from) != \"\" ? $text($v.from) : \"sender not recorded\",\n      \"about\": $text($v.subject) != \"\" ? $text($v.subject) : \"no subject on it\",\n      \"queue\": $text($v.route_to) != \"\" ? $text($v.route_to) : ($text($v.intent) != \"\" ? $text($v.intent) : \"\"),\n      \"due\": $due,\n      \"mins\": $due < 0 ? -1 : $floor(($due - $now) / 60000)\n    }\n  )}));\n  $t := $count($open);\n  $past := $sort($append([], $filter($open, function($x) { $x.due >= 0 and $x.mins < 0 })), function($a, $b) { $a.mins > $b.mins });\n  $soon := $sort($append([], $filter($open, function($x) { $x.due >= 0 and $x.mins >= 0 and $x.mins < 30 })), function($a, $b) { $a.mins > $b.mins });\n  $blank := $append([], $filter($open, function($x) { $x.due < 0 }));\n  $b := $count($past);\n  $s := $count($soon);\n  $u := $count($blank);\n  $late := function($x) {(\n    $m := -$x.mins;\n    $m < 60 ? ($m = 1 ? \"1 minute late\" : $string($m) & \" minutes late\")\n      : ($m < 1440 ? ($m < 120 ? \"over an hour late\" : \"over \" & $string($floor($m / 60)) & \" hours late\")\n      : ($m < 2880 ? \"over a day late\" : \"over \" & $string($floor($m / 1440)) & \" days late\"))\n  )};\n  $line := function($x, $tail) {\n    \"- \" & $x.who & \" — \" & $x.about & ($x.queue != \"\" ? \", with \" & $x.queue : \"\") & \", \" & $tail\n  };\n  $block := function($label, $set, $tail) {\n    $count($set) = 0 ? \"\" : \"\\n\\n\" & $label & \"\\n\" & $join($map($set[[0..5]], function($x) { $line($x, $tail($x)) }), \"\\n\")\n      & ($count($set) > 6 ? \"\\n- and \" & $string($count($set) - 6) & \" more\" : \"\")\n  };\n  $note := $u = 0 ? \"\"\n    : \"\\n\\n\" & ($u = 1 ? \"One open ticket has no reply time on it\" : $string($u) & \" open tickets have no reply time on them\")\n      & \", so nobody is watching the clock on \" & ($u = 1 ? \"it.\" : \"them.\");\n  {\n    \"summary\": $t = 0\n      ? \"There are no open tickets in the log right now.\"\n      : ($b + $s = 0\n          ? \"Every open ticket is still inside the reply time you promised.\" & $note\n          : ($b = 0\n              ? ($s = 1 ? \"1 ticket runs out of time within the half hour.\" : $string($s) & \" tickets run out of time within the half hour.\")\n              : ($b = 1 ? \"1 ticket has already missed the reply you promised\" : $string($b) & \" tickets have already missed the reply you promised\")\n                & ($s = 0 ? \".\" : ($s = 1 ? \", and 1 more runs out within the half hour.\" : \", and \" & $string($s) & \" more run out within the half hour.\")))\n            & $block(\"Already past the promise, worst first:\", $past, $late)\n            & $block(\"Running out within the half hour:\", $soon, function($x) { $x.mins = 0 ? \"due now\" : ($x.mins = 1 ? \"due in 1 minute\" : \"due in \" & $string($x.mins) & \" minutes\") })\n            & $note),\n    \"flagged_count\": $b + $s,\n    \"total_count\": $t\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_tickets.output.rows}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything late or about to be?",
+      "purpose": "This runs every half hour, so it has to stay silent while the queue is healthy.",
+      "input": {
+        "left": "{{$.steps.s_risk.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_escalate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_escalate",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell your support lead",
+      "purpose": "Half an hour of warning is the difference between a reply and an apology.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.support_lead_whatsapp}}",
+        "text": "Tickets running out of time.\n\n{{$.steps.s_risk.output.summary}}\n\nOut of {{$.steps.s_risk.output.total_count}} open tickets, {{$.steps.s_risk.output.flagged_count}} need answering now."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_risk.output.summary}}",
+    "at_risk": "{{$.steps.s_risk.output.flagged_count}}",
+    "open_tickets": "{{$.steps.s_risk.output.total_count}}"
+  }
+}

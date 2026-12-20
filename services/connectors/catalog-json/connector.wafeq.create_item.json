@@ -1,0 +1,139 @@
+{
+  "provider": "wafeq",
+  "display_name": "Wafeq",
+  "provider_description": "Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Wafeq is a Finance & Accounting platform. Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA). This connector enables you to integrate Wafeq into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.wafeq.create_item",
+  "version": "1",
+  "action": "create_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a product or service to your Wafeq catalog. Catalog items can be quickly added to invoices, bills, and quotes without retyping descriptions or prices.",
+  "tags": [
+    "accounting",
+    "wafeq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What the product or service is called (e.g. \"Pro subscription\", \"Consulting hour\"). This shows up in item pickers."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional longer description used as the default line text when this item is added to an invoice."
+      },
+      "sku": {
+        "type": "string",
+        "description": "Optional short code (e.g. \"SUB-PRO-YR\"). Useful if you also track the item in another system."
+      },
+      "unit_price": {
+        "type": "number",
+        "description": "How much you charge customers per unit. Used as the default on invoices and quotes."
+      },
+      "unit_cost": {
+        "type": "number",
+        "description": "How much you pay suppliers per unit. Used as the default on bills."
+      },
+      "revenue_account": {
+        "type": "string",
+        "description": "Advanced. The account ID sales of this item post to (e.g. \"Sales Revenue\"). Leave blank to use your org default."
+      },
+      "expense_account": {
+        "type": "string",
+        "description": "Advanced. The account ID purchases of this item post to."
+      },
+      "revenue_tax_rate": {
+        "type": "string",
+        "description": "Advanced. Tax rate ID applied when selling this item. Leave blank for no default tax."
+      },
+      "purchase_tax_rate": {
+        "type": "string",
+        "description": "Advanced. Tax rate ID applied when buying this item."
+      },
+      "is_tracked_inventory": {
+        "type": "boolean",
+        "description": "Turn on for physical products where you want Wafeq to track inventory counts. Leave off for services and digital products."
+      },
+      "is_active": {
+        "type": "boolean",
+        "description": "Active items can be added to new invoices. Turn off to hide the item from pickers without deleting it."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. the order number from your online store) so you can find this record in Wafeq later."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. If the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wafeq",
+    "action": "create_item",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "sku": "sku",
+      "unit_price": "unit_price",
+      "unit_cost": "unit_cost",
+      "revenue_account": "revenue_account",
+      "expense_account": "expense_account",
+      "revenue_tax_rate": "revenue_tax_rate",
+      "purchase_tax_rate": "purchase_tax_rate",
+      "is_tracked_inventory": "is_tracked_inventory",
+      "is_active": "is_active",
+      "external_id": "external_id",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

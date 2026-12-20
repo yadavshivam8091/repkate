@@ -1,0 +1,83 @@
+{
+  "provider": "kapso",
+  "display_name": "Kapso",
+  "provider_description": "Send and receive WhatsApp messages, media, templates, and more using the Kapso WhatsApp API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Kapso is a Communication platform. Send and receive WhatsApp messages, media, templates, and more using the Kapso WhatsApp API. This connector enables you to integrate Kapso into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.kapso.message_status_update",
+  "version": "1",
+  "action": "message_status_update",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a message status changes (sent, delivered, read).",
+  "tags": [
+    "communication",
+    "kapso"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status_filter": {
+        "type": "string",
+        "enum": [
+          "all",
+          "sent",
+          "delivered",
+          "read",
+          "failed"
+        ],
+        "description": "Only trigger for a specific status. Leave as All to trigger for any status change."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "kapso",
+    "action": "message_status_update",
+    "input_map": {
+      "status_filter": "statusFilter"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

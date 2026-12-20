@@ -1,0 +1,117 @@
+{
+  "provider": "timelines_ai",
+  "display_name": "TimelinesAI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "TimelinesAI is a Communication platform. This connector enables you to integrate TimelinesAI into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.timelines_ai.send_message_to_new_chat",
+  "version": "1",
+  "action": "send_message_to_new_chat",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new chat (new conversation) by specifying the WhatsApp account, phone number, and message.",
+  "tags": [
+    "marketing",
+    "communication",
+    "timelines_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_type": {
+        "type": "string",
+        "enum": [
+          "phone_number",
+          "jid"
+        ],
+        "description": "Select the type of contact identifier"
+      },
+      "contact": {
+        "description": "Select the contact identifier based on the chosen contact type"
+      },
+      "whatsapp_account_id": {
+        "description": "Select the WhatsApp account"
+      },
+      "text": {
+        "type": "string",
+        "description": "The text message to be sent in the chat."
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to be sent in the chat."
+      },
+      "label": {
+        "type": "string",
+        "description": "An optional label to categorize the chat."
+      },
+      "chat_name": {
+        "type": "string",
+        "description": "An optional name for the chat (useful for group chats)."
+      },
+      "attachment_template_id": {
+        "type": "number",
+        "description": "Optional ID of a predefined attachment template to use when sending files."
+      }
+    },
+    "required": [
+      "contact"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "timelines_ai",
+    "action": "sendMessageToNewChat",
+    "input_map": {
+      "contact_type": "contactType",
+      "contact": "contact",
+      "whatsapp_account_id": "whatsapp_account_id",
+      "text": "text",
+      "file": "file",
+      "label": "label",
+      "chat_name": "chat_name",
+      "attachment_template_id": "attachment_template_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

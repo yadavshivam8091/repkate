@@ -1,0 +1,131 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.update_roaming_custom_tariff_filter",
+  "version": "1",
+  "action": "update_roaming_custom_tariff_filter",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing custom tariff filter.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "roaming_operator": {
+        "type": "number"
+      },
+      "custom_tariff_filter": {
+        "type": "number"
+      },
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "enabled",
+          "disabled"
+        ]
+      },
+      "country_code": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2 country code"
+      },
+      "applicable_current_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "AC",
+            "DC"
+          ]
+        },
+        "description": "Array of current types (AC, DC) that this filter applies to"
+      },
+      "power_below_kw": {
+        "type": "number",
+        "description": "Filter EVSEs with power below specified kW value"
+      },
+      "evse_id_prefix": {
+        "type": "string",
+        "description": "Filter EVSEs whose IDs start with specified prefix(es). Multiple prefixes separated by newlines"
+      },
+      "order": {
+        "type": "number",
+        "description": "Position of the tariff filter in the ordering sequence. If an already existing order number is provided, it will reorder the other tariff filters to take their place in the sequence."
+      }
+    },
+    "required": [
+      "roaming_operator",
+      "custom_tariff_filter"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "updateRoamingCustomTariffFilter",
+    "input_map": {
+      "roaming_operator": "roamingOperator",
+      "custom_tariff_filter": "customTariffFilter",
+      "name": "name",
+      "status": "status",
+      "country_code": "countryCode",
+      "applicable_current_types": "applicableCurrentTypes",
+      "power_below_kw": "powerBelowKw",
+      "evse_id_prefix": "evseIdPrefix",
+      "order": "order"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,113 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.create_expense",
+  "version": "1",
+  "action": "create_expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Log new expense in a project with cost, description, date.",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "The project to log the expense against."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the expense."
+      },
+      "cost": {
+        "type": "number",
+        "description": "The cost of the expense."
+      },
+      "date": {
+        "type": "string",
+        "description": "The date of the expense."
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the expense."
+      }
+    },
+    "required": [
+      "project_id",
+      "name",
+      "cost",
+      "date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "create_expense",
+    "input_map": {
+      "project_id": "project-id",
+      "name": "name",
+      "cost": "cost",
+      "date": "date",
+      "description": "description"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

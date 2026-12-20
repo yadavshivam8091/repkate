@@ -1,0 +1,129 @@
+{
+  "provider": "clickup",
+  "display_name": "ClickUp",
+  "provider_description": "All-in-one productivity platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.clickup.com/api",
+        "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ClickUp is a Forms & Surveys platform. All-in-one productivity platform. This connector enables you to integrate ClickUp into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.clickup.get_channel_messages",
+  "version": "1",
+  "action": "get_channel_messages",
+  "type": "action",
+  "category": "connector",
+  "description": "Gets all messages in a ClickUp channel",
+  "tags": [
+    "productivity",
+    "clickup"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The ID of the ClickUp workspace"
+      },
+      "channel_id": {
+        "description": "The ID of Clickup Channel"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Limit the number of messages returned"
+      },
+      "content_format": {
+        "type": "string",
+        "enum": [
+          "text/md",
+          "text/plain"
+        ],
+        "description": "Format the content of the messages"
+      }
+    },
+    "required": [
+      "workspace_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "description": "Content"
+            },
+            "id": {
+              "description": "Message ID"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "user_id": {
+              "description": "User ID"
+            },
+            "parent_channel": {
+              "description": "Parent Channel"
+            },
+            "resolved": {
+              "type": "boolean",
+              "description": "Resolved"
+            },
+            "replies_count": {
+              "type": "number",
+              "description": "Replies Count"
+            },
+            "date": {
+              "type": "string",
+              "description": "Date"
+            },
+            "date_assigned": {
+              "type": "string",
+              "description": "Date Assigned"
+            }
+          }
+        },
+        "description": "Messages"
+      },
+      "next_cursor": {
+        "description": "Next Cursor"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clickup",
+    "action": "get_channel_messages",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "channel_id": "channel_id",
+      "limit": "limit",
+      "content_format": "content_format"
+    },
+    "output_map": {
+      "data": "data",
+      "next_cursor": "next_cursor"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

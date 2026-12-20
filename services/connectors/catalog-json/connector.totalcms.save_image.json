@@ -1,0 +1,159 @@
+{
+  "provider": "totalcms",
+  "display_name": "Total CMS",
+  "provider_description": "Content management system for modern websites",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Total CMS Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "license",
+          "label": "License Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "license"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "Total CMS is a Website & CMS platform. Content management system for modern websites. This connector enables you to integrate Total CMS into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.totalcms.save_image",
+  "version": "1",
+  "action": "save_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Save image to Total CMS",
+  "tags": [
+    "marketing",
+    "totalcms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The CMS ID of the content to save"
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The image to save"
+      },
+      "alt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The alt text for the image"
+      },
+      "ext": {
+        "type": "string",
+        "enum": [
+          "jpg",
+          "png"
+        ],
+        "description": "The extension of the image"
+      },
+      "quality": {
+        "type": "number",
+        "description": "The quality of the thumbnail"
+      },
+      "scale_th": {
+        "type": "number",
+        "description": "The scale of the thumbnail"
+      },
+      "scale_sq": {
+        "type": "number",
+        "description": "The scale of the square thumbnail"
+      },
+      "resize": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "landscape",
+          "portrait"
+        ],
+        "description": "The method to use when resizing the thumbnail"
+      },
+      "lcrop": {
+        "type": "string",
+        "enum": [
+          "left",
+          "center",
+          "right"
+        ],
+        "description": "The method to use when cropping the landscape thumbnail for the square thumbnail"
+      },
+      "pcrop": {
+        "type": "string",
+        "enum": [
+          "top",
+          "middle",
+          "bottom"
+        ],
+        "description": "The method to use when cropping the landscape thumbnail for the square thumbnail"
+      },
+      "alt_meta": {
+        "type": "boolean",
+        "description": "Pull the alt text from the meta data of the image. If set, place placeholder text in the alt text field above."
+      }
+    },
+    "required": [
+      "slug",
+      "image",
+      "alt",
+      "alt_meta"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "totalcms",
+    "action": "save_image",
+    "input_map": {
+      "slug": "slug",
+      "image": "image",
+      "alt": "alt",
+      "ext": "ext",
+      "quality": "quality",
+      "scale_th": "scaleTh",
+      "scale_sq": "scaleSq",
+      "resize": "resize",
+      "lcrop": "lcrop",
+      "pcrop": "pcrop",
+      "alt_meta": "altMeta"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_bulk_whatsapp_campaign",
+  "version": "1.1.0",
+  "name": "Monthly WhatsApp Offer Campaign",
+  "inputs": [
+    {
+      "name": "contact_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Contact list spreadsheet",
+      "description": "Needs columns: name, phone. The customer list you already keep."
+    },
+    {
+      "name": "contact_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding your contacts."
+    },
+    {
+      "name": "campaign_brief",
+      "type": "string",
+      "required": true,
+      "label": "What this month's campaign is about",
+      "description": "Written in your own words. Edit it whenever the offer changes.",
+      "default": "This month's offer for our regular customers: 10% off every order above 2,000 rupees, valid till the end of the month. Warm and short, no more than four lines."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business's own WhatsApp number."
+    },
+    {
+      "name": "campaign_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Campaign message",
+      "description": "Your approved WhatsApp message with two blanks: one for the customer's name and one for the campaign text. Suggested wording: 'Hi {name}, {message}'"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_contacts",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Get your contact list",
+      "purpose": "The customers this campaign will reach, straight from the list you already maintain.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.contact_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.contact_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_draft",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_draft",
+      "capabilityRef": "agent.marketing.campaign",
+      "name": "Write this month's campaign message",
+      "purpose": "Turns the offer you described into a message short enough to read on a phone, so nobody has to sit and word it every month.",
+      "input": {
+        "brief": {
+          "what_to_promote": "{{$.inputs.campaign_brief}}",
+          "constraints": "One WhatsApp message, under 300 characters, plain and friendly, no marketing jargon."
+        },
+        "channel": "whatsapp",
+        "audience": "Existing customers of a small business in India who have bought before."
+      },
+      "next": "s_recipients",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_recipients",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who gets it and how they are addressed",
+      "purpose": "Keeps only the contacts with a usable number and pairs each one with their own name, so the message reads as written to them and not broadcast at them.",
+      "input": {
+        "expression": "(\n  $rows := $type(contacts) = 'array' ? contacts : contacts.rows;\n  $append([], $map($rows, function($c) {(\n    $v := $exists($c.values) ? $c.values : $c;\n    $phone := $string($exists($v.phone) ? $v.phone : ($exists($v.mobile) ? $v.mobile : \"\"));\n    $phone != \"\"\n      ? { \"to\": $phone,\n          \"fields\": { \"name\": $string($exists($v.name) ? $v.name : \"there\"),\n                      \"message\": $string(body) } }\n      : undefined\n  )}))\n)",
+        "data": {
+          "contacts": "{{$.steps.s_contacts.output.rows}}",
+          "body": "{{$.steps.s_draft.output.body}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the campaign",
+      "purpose": "You read the exact wording and see how many people it will reach before a paisa is spent, and nothing goes out if you say no.",
+      "input": {
+        "title": "Send this month's campaign?",
+        "detail": "This is the message that will go out and the list it will go to. Edit the offer and run it again if the wording is not right.",
+        "context": {
+          "message": "{{$.steps.s_draft.output.body}}",
+          "call_to_action": "{{$.steps.s_draft.output.cta}}",
+          "other_versions": "{{$.steps.s_draft.output.variants}}",
+          "recipients": "{{$.steps.s_recipients.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send the campaign",
+      "purpose": "Every contact gets the message with their own name in it, in one go, and a bad number does not hold up the rest of the list.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.campaign_template_id}}",
+        "recipients": "{{$.steps.s_recipients.output.result}}",
+        "stop_on_error": false
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "campaign_message": "{{$.steps.s_draft.output.body}}",
+    "recipients": "{{$.steps.s_recipients.output.result}}",
+    "approved": "{{$.steps.s_approve.output.approved}}"
+  }
+}

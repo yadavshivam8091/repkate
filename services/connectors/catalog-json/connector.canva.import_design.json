@@ -1,0 +1,93 @@
+{
+  "provider": "canva",
+  "display_name": "Canva",
+  "provider_description": "Create stunning designs with Canva's powerful design automation tools",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.canva.com/api/oauth/authorize",
+        "token_url": "https://api.canva.com/rest/v1/oauth/token",
+        "scopes": [
+          "design:content:read",
+          "design:content:write",
+          "design:meta:read",
+          "asset:read",
+          "asset:write",
+          "folder:read",
+          "folder:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Canva is a Productivity platform. Create stunning designs with Canva's powerful design automation tools. This connector enables you to integrate Canva into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.canva.import_design",
+  "version": "1",
+  "action": "import_design",
+  "type": "action",
+  "category": "connector",
+  "description": "Import an external file (PDF, PSD, DOCX, PPTX, etc.) into Canva as a new design. This creates an asynchronous job that you can monitor for completion.",
+  "tags": [
+    "content_and_files",
+    "canva"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "📄 Supported formats:\n      📋 Documents: PDF, DOC, DOCX, ODT, Pages\n      📊 Presentations: PPT, PPTX, ODP, Keynote  \n      📈 Spreadsheets: XLS, XLSX, ODS, Numbers\n      🎨 Design Files: AI (Illustrator), PSD (Photoshop), ODG"
+      },
+      "design_title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "🏷️ Title for the imported design (max 50 characters, supports emojis and special characters)"
+      },
+      "auto_detect_mime_type": {
+        "type": "boolean",
+        "description": "✅ Recommended: Let Canva automatically detect the file type. Uncheck to manually specify MIME type from file extension."
+      }
+    },
+    "required": [
+      "file",
+      "design_title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "canva",
+    "action": "import_design",
+    "input_map": {
+      "file": "file",
+      "design_title": "designTitle",
+      "auto_detect_mime_type": "autoDetectMimeType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

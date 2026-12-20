@@ -1,0 +1,169 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_filter_tasks",
+  "version": "1",
+  "action": "todoist_filter_tasks",
+  "type": "action",
+  "category": "connector",
+  "description": "Query active tasks using Todoist filter syntax.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Todoist filter query. Examples: \"today | overdue\", \"p1 & !#Work\", \"search: meeting\", \"no due date\". Uses Todoist's native filter syntax."
+      },
+      "lang": {
+        "type": "string",
+        "description": "IETF language code for parsing date keywords in the query (e.g. \"en\", \"de\"). Defaults to the account language."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of tasks to return per page (1-200, default 50). All matching pages are followed automatically."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Task ID"
+            },
+            "content": {
+              "description": "Content"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "project_id": {
+              "description": "Project ID"
+            },
+            "section_id": {
+              "description": "Section ID"
+            },
+            "parent_id": {
+              "description": "Parent Task ID"
+            },
+            "labels": {
+              "description": "Labels"
+            },
+            "priority": {
+              "type": "number",
+              "description": "Priority"
+            },
+            "due": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "Date"
+                },
+                "string": {
+                  "description": "Human-Readable Date"
+                },
+                "is_recurring": {
+                  "type": "boolean",
+                  "description": "Is Recurring"
+                },
+                "timezone": {
+                  "description": "Timezone"
+                }
+              },
+              "description": "Due"
+            },
+            "checked": {
+              "type": "boolean",
+              "description": "Completed"
+            },
+            "is_deleted": {
+              "type": "boolean",
+              "description": "Is Deleted"
+            },
+            "added_at": {
+              "type": "string",
+              "description": "Added At"
+            },
+            "updated_at": {
+              "type": "string",
+              "description": "Updated At"
+            },
+            "completed_at": {
+              "type": "string",
+              "description": "Completed At"
+            },
+            "added_by_uid": {
+              "description": "Added By User ID"
+            },
+            "completed_by_uid": {
+              "description": "Completed By User ID"
+            },
+            "responsible_uid": {
+              "description": "Assigned To User ID"
+            }
+          }
+        },
+        "description": "Tasks"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_filter_tasks",
+    "input_map": {
+      "query": "query",
+      "lang": "lang",
+      "limit": "limit"
+    },
+    "output_map": {
+      "tasks": "tasks",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

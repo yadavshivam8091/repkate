@@ -1,0 +1,103 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.update_merchant",
+  "version": "1",
+  "action": "update_merchant",
+  "type": "action",
+  "category": "connector",
+  "description": "Edit a merchant's trade name or active state. Only the fields you fill in are updated. (Legal name, CR, VAT and other identity fields cannot be changed via the API.)",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "merchant_id": {
+        "description": "Pick the merchant to update. Use \"Create Merchant\" first if they are not yet in Qawafel."
+      },
+      "name_en": {
+        "type": "string",
+        "description": "Optional. Leave blank to keep the current name."
+      },
+      "name_ar": {
+        "type": "string",
+        "description": "Optional. Leave blank to keep the current name."
+      },
+      "is_active": {
+        "type": "boolean",
+        "description": "Optional. Tick to keep the merchant active, untick to disable. Leave blank to keep the current value."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. A UUID v4 — if the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "merchant_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "update_merchant",
+    "input_map": {
+      "merchant_id": "merchant_id",
+      "name_en": "name_en",
+      "name_ar": "name_ar",
+      "is_active": "is_active",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

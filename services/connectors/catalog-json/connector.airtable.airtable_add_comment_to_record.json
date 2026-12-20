@@ -1,0 +1,190 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.airtable_add_comment_to_record",
+  "version": "1",
+  "action": "airtable_add_comment_to_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a comment to an existing record.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base": {
+        "description": "Base"
+      },
+      "table_id": {
+        "description": "Table"
+      },
+      "record_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the record."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the comment. To mention a user, use the format `@[userId]` or `@[userEmail]`."
+      },
+      "parent_comment_id": {
+        "type": "string",
+        "description": "Optional. The ID of a parent comment to create a threaded reply."
+      }
+    },
+    "required": [
+      "base",
+      "table_id",
+      "record_id",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Comment ID"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "last_updated_time": {
+        "type": "string",
+        "description": "Last Updated Time"
+      },
+      "text": {
+        "description": "Comment Text"
+      },
+      "parent_comment_id": {
+        "description": "Parent Comment ID"
+      },
+      "author": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "User ID"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          },
+          "name": {
+            "description": "Name"
+          }
+        },
+        "description": "Author"
+      },
+      "mentioned": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "ID"
+          },
+          "type": {
+            "description": "Type"
+          },
+          "displayName": {
+            "description": "Display Name"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Mentioned Users"
+      },
+      "reactions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "emoji": {
+              "type": "object",
+              "properties": {
+                "unicodeCharacter": {
+                  "description": "Character"
+                }
+              },
+              "description": "Emoji"
+            },
+            "reactingUser": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "description": "User ID"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                },
+                "name": {
+                  "description": "Name"
+                }
+              },
+              "description": "Reacting User"
+            }
+          }
+        },
+        "description": "Reactions"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "airtable_add_comment_to_record",
+    "input_map": {
+      "base": "base",
+      "table_id": "tableId",
+      "record_id": "recordId",
+      "text": "text",
+      "parent_comment_id": "parentCommentId"
+    },
+    "output_map": {
+      "id": "id",
+      "created_time": "createdTime",
+      "last_updated_time": "lastUpdatedTime",
+      "text": "text",
+      "parent_comment_id": "parentCommentId",
+      "author": "author",
+      "mentioned": "mentioned",
+      "reactions": "reactions"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

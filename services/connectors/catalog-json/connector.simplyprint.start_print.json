@@ -1,0 +1,141 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.start_print",
+  "version": "1",
+  "action": "start_print",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a print job on one or more printers from an existing file, queue item, or print-job reference.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "printer_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Pick one or more printers from your account."
+      },
+      "file_source": {
+        "type": "string",
+        "enum": [
+          "apiFile",
+          "userFile",
+          "queueItem"
+        ],
+        "description": "Which kind of existing reference to start from."
+      },
+      "api_file_id": {
+        "type": "string",
+        "description": "Required when source is \"API file\". Hex hash returned by Upload File."
+      },
+      "user_file_uid": {
+        "type": "string",
+        "description": "Required when source is \"User file\". The UserFile.uid string."
+      },
+      "queue_item_id": {
+        "type": "number",
+        "description": "Required when source is \"Queue item\"."
+      },
+      "shared_custom_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom-field values applied to every started job (PRINT_JOB). Keyed by custom-field UUID (fieldId) → value."
+      },
+      "individual_custom_fields": {
+        "type": "string",
+        "description": "Optional. JSON array `[{\"id\": <queueItemId>, \"value\": {\"<fieldId>\": <value>}}]`. Per-item PRINT_JOB custom fields when starting a multi-queue job."
+      },
+      "start_options": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional slicer/print-time metadata (nozzle, filament_material, print_speed, layer_height, infill, quality). Arbitrary keys allowed."
+      },
+      "mms_map": {
+        "type": "string",
+        "description": "Optional. JSON object mapping printer id → multi-material slot configuration. Leave empty for single-material printers."
+      }
+    },
+    "required": [
+      "printer_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "start_print",
+    "input_map": {
+      "printer_ids": "printerIds",
+      "file_source": "fileSource",
+      "api_file_id": "apiFileId",
+      "user_file_uid": "userFileUid",
+      "queue_item_id": "queueItemId",
+      "shared_custom_fields": "sharedCustomFields",
+      "individual_custom_fields": "individualCustomFields",
+      "start_options": "startOptions",
+      "mms_map": "mmsMap"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

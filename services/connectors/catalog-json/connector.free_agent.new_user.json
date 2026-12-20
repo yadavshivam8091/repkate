@@ -1,0 +1,77 @@
+{
+  "provider": "free_agent",
+  "display_name": "FreeAgent",
+  "provider_description": "Accounting and invoicing software for small businesses",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.freeagent.com/v2/approve_app",
+        "token_url": "https://api.freeagent.com/v2/token_endpoint",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "FreeAgent is a Finance & Accounting platform. Accounting and invoicing software for small businesses. This connector enables you to integrate FreeAgent into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.free_agent.new_user",
+  "version": "1",
+  "action": "new_user",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new user is added",
+  "tags": [
+    "accounting",
+    "free_agent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "view": {
+        "type": "string",
+        "enum": [
+          "all",
+          "staff",
+          "active_staff",
+          "advisors",
+          "active_advisors"
+        ],
+        "description": "Filter users by type"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "free_agent",
+    "action": "new_user",
+    "input_map": {
+      "view": "view"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

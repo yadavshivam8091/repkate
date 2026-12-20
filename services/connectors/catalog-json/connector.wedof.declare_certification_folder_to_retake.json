@@ -1,0 +1,130 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.declare_certification_folder_to_retake",
+  "version": "1",
+  "action": "declare_certification_folder_to_retake",
+  "type": "action",
+  "category": "connector",
+  "description": "Change l'état d'un dossier de certification vers : à repasser",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "external_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner la propriété {externalId} du dossier de certification"
+      },
+      "detailed_result": {
+        "type": "string",
+        "description": "Détail du résultat de l'examen"
+      },
+      "european_language_level": {
+        "type": "string",
+        "enum": [
+          "C2",
+          "C1",
+          "B2",
+          "B1",
+          "A2",
+          "A1",
+          "INSUFFISANT"
+        ],
+        "description": "Nomenclature européeenne pour les certifications de langues"
+      },
+      "examination_date": {
+        "type": "string",
+        "description": "Date au format YYYY-MM-DD."
+      },
+      "examination_end_date": {
+        "type": "string",
+        "description": "Date au format YYYY-MM-DD."
+      },
+      "examination_place": {
+        "type": "string",
+        "description": "Lieu de passage de l'examen"
+      },
+      "examination_type": {
+        "type": "string",
+        "enum": [
+          "A_DISTANCE",
+          "EN_PRESENTIEL",
+          "MIXTE"
+        ],
+        "description": "Type de passage de l'examen"
+      },
+      "comment": {
+        "type": "string",
+        "description": "Commentaire"
+      }
+    },
+    "required": [
+      "external_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "declareCertificationFolderToRetake",
+    "input_map": {
+      "external_id": "externalId",
+      "detailed_result": "detailedResult",
+      "european_language_level": "europeanLanguageLevel",
+      "examination_date": "examinationDate",
+      "examination_end_date": "examinationEndDate",
+      "examination_place": "examinationPlace",
+      "examination_type": "examinationType",
+      "comment": "comment"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

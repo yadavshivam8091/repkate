@@ -1,0 +1,81 @@
+{
+  "provider": "dropbox",
+  "display_name": "Dropbox",
+  "provider_description": "Cloud storage and file synchronization",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.dropbox.com/oauth2/authorize",
+        "token_url": "https://api.dropboxapi.com/oauth2/token",
+        "scopes": [
+          "files.metadata.write",
+          "files.metadata.read",
+          "files.content.write",
+          "files.content.read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Dropbox is a Storage & File Management platform. Cloud storage and file synchronization. This connector enables you to integrate Dropbox into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.dropbox.new_folder",
+  "version": "1",
+  "action": "new_folder",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new folder is created inside a watched Dropbox folder.",
+  "tags": [
+    "content_and_files",
+    "dropbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Folder path to watch. Use empty string \"\" for root."
+      },
+      "recursive": {
+        "type": "boolean",
+        "description": "Watch subfolders recursively. May return many results."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dropbox",
+    "action": "new_folder",
+    "input_map": {
+      "path": "path",
+      "recursive": "recursive"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

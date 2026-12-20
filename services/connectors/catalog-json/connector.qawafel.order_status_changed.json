@@ -1,0 +1,94 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.order_status_changed",
+  "version": "1",
+  "action": "order_status_changed",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when an order moves to a specific status (confirmed, out for delivery, delivered, fulfilled, cancelled, etc.). Pick one status per trigger — add the trigger again for additional statuses.",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "order.confirmed",
+          "order.ready_for_pickup",
+          "order.out_for_delivery",
+          "order.delivered",
+          "order.not_delivered",
+          "order.fulfilled",
+          "order.cancelled"
+        ],
+        "description": "The flow runs every time an order transitions into the status you pick here."
+      }
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "order_status_changed",
+    "input_map": {
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

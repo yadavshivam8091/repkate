@@ -1,0 +1,117 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.update_certification_folder",
+  "version": "1",
+  "action": "update_certification_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Met à jour certaines informations modifiables d'un dossier de certification",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "external_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sélectionner la propriété {externalId} du dossier de certification"
+      },
+      "fields_to_update": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "enrollmentDate",
+            "examinationDate",
+            "examinationEndDate",
+            "examinationPlace",
+            "examinationCenterZipCode",
+            "dataProvider",
+            "examinationType",
+            "verbatim",
+            "optionName",
+            "accessModality",
+            "accessModalityVae",
+            "comment",
+            "type",
+            "tags",
+            "cdcExcluded",
+            "amountHt",
+            "certificate",
+            "certificateId",
+            "tiersTemps",
+            "cdcTechnicalId",
+            "badgeAssertion"
+          ]
+        },
+        "description": "Sélectionner les champs que vous souhaitez mettre à jour"
+      },
+      "dynamic_fields": {
+        "description": "Champs sélectionnés"
+      }
+    },
+    "required": [
+      "external_id",
+      "fields_to_update"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "updateCertificationFolder",
+    "input_map": {
+      "external_id": "externalId",
+      "fields_to_update": "fieldsToUpdate",
+      "dynamic_fields": "dynamicFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

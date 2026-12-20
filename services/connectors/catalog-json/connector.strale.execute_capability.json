@@ -1,0 +1,88 @@
+{
+  "provider": "strale",
+  "display_name": "Strale",
+  "provider_description": "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Strale is a Developer Tools platform. Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail. This connector enables you to integrate Strale into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.strale.execute_capability",
+  "version": "1",
+  "action": "execute_capability",
+  "type": "action",
+  "category": "connector",
+  "description": "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.",
+  "tags": [
+    "artificial_intelligence",
+    "strale"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The slug of the capability to run (e.g. \"iban-validate\", \"sanctions-check\"). Use Search to find slugs."
+      },
+      "inputs": {
+        "description": "Input object matching the capability required fields (e.g. {\"iban\": \"DE89370400440532013000\"})"
+      },
+      "max_price_cents": {
+        "type": "number",
+        "description": "Maximum price in EUR cents. Default: 200 (2.00 EUR)."
+      }
+    },
+    "required": [
+      "slug"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "strale",
+    "action": "execute_capability",
+    "input_map": {
+      "slug": "slug",
+      "inputs": "inputs",
+      "max_price_cents": "max_price_cents"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

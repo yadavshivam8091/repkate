@@ -1,0 +1,134 @@
+{
+  "provider": "canny",
+  "display_name": "Canny",
+  "provider_description": "Product feedback management platform. Collect, organize, and prioritize feature requests from your users.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Canny is a Customer Support platform. Product feedback management platform. Collect, organize, and prioritize feature requests from your users. This connector enables you to integrate Canny into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.canny.create_post",
+  "version": "1",
+  "action": "create_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new post on a Canny board.",
+  "tags": [
+    "productivity",
+    "canny"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "board_id": {
+        "description": "The board to use."
+      },
+      "author_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique identifier of the post author (Canny user ID)."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A brief title describing the post."
+      },
+      "details": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The longer description of the post."
+      },
+      "by_id": {
+        "type": "string",
+        "description": "The unique identifier of the admin creating the post on behalf of the author."
+      },
+      "category_id": {
+        "type": "string",
+        "description": "The unique identifier of the category to assign."
+      },
+      "owner_id": {
+        "type": "string",
+        "description": "The unique identifier of the user responsible for completing the work."
+      },
+      "eta": {
+        "type": "string",
+        "description": "The estimated delivery date in MM/YYYY format (e.g. \"06/2026\")."
+      },
+      "eta_public": {
+        "type": "boolean",
+        "description": "Whether the ETA should be visible to all users."
+      },
+      "custom_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom fields as key-value pairs (keys max 30 chars, values max 200 chars)."
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Original creation date in ISO 8601 format, for migrating posts from another source."
+      }
+    },
+    "required": [
+      "board_id",
+      "author_id",
+      "title",
+      "details"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "canny",
+    "action": "create_post",
+    "input_map": {
+      "board_id": "boardID",
+      "author_id": "authorID",
+      "title": "title",
+      "details": "details",
+      "by_id": "byID",
+      "category_id": "categoryID",
+      "owner_id": "ownerID",
+      "eta": "eta",
+      "eta_public": "etaPublic",
+      "custom_fields": "customFields",
+      "created_at": "createdAt"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

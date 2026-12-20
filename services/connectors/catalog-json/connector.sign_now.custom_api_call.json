@@ -1,0 +1,149 @@
+{
+  "provider": "sign_now",
+  "display_name": "SignNow",
+  "provider_description": "eSignature platform for sending, signing, and managing documents.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.signnow.com/authorize",
+        "token_url": "https://api.signnow.com/oauth2/token",
+        "scopes": [
+          "*"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "SignNow is a Documents & E-Sign platform. eSignature platform for sending, signing, and managing documents. This connector enables you to integrate SignNow into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.sign_now.custom_api_call",
+  "version": "1",
+  "action": "custom_api_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Make a custom authenticated request to any SignNow API endpoint.",
+  "tags": [
+    "productivity",
+    "sign_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {},
+      "method": {
+        "type": "string",
+        "enum": [
+          "GET",
+          "POST",
+          "PATCH",
+          "PUT",
+          "DELETE",
+          "HEAD"
+        ],
+        "description": "Method"
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Authorization headers are injected automatically from your connection."
+      },
+      "query_params": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Query Parameters"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "none",
+          "json",
+          "form_data",
+          "raw"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "description": "Body"
+      },
+      "response_is_binary": {
+        "type": "boolean",
+        "description": "Enable for files like PDFs, images, etc."
+      },
+      "failsafe": {
+        "type": "boolean",
+        "description": "No Error on Failure"
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout (in seconds)"
+      },
+      "follow_redirects": {
+        "type": "boolean",
+        "description": "Follow redirects"
+      }
+    },
+    "required": [
+      "url",
+      "method",
+      "headers",
+      "query_params"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sign_now",
+    "action": "custom_api_call",
+    "input_map": {
+      "url": "url",
+      "method": "method",
+      "headers": "headers",
+      "query_params": "queryParams",
+      "body_type": "body_type",
+      "body": "body",
+      "response_is_binary": "response_is_binary",
+      "failsafe": "failsafe",
+      "timeout": "timeout",
+      "follow_redirects": "followRedirects"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

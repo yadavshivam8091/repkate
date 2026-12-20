@@ -1,0 +1,122 @@
+{
+  "provider": "google_docs",
+  "display_name": "Google Docs",
+  "provider_description": "Create and edit documents online",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/documents",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Docs is a Storage & File Management platform. Create and edit documents online. This connector enables you to integrate Google Docs into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_docs.create_and_populate_table",
+  "version": "1",
+  "action": "create_and_populate_table",
+  "type": "action",
+  "category": "connector",
+  "description": "Insert a table into a Google Docs document and fill its cells with text",
+  "tags": [
+    "content_and_files",
+    "google_docs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document to insert the table into."
+      },
+      "data": {
+        "description": "A 2D array of strings (rows of columns), e.g. [[\"Name\",\"Age\"],[\"Alice\",\"30\"]]. Each string is written into its matching cell. The table width is the widest row; shorter rows leave trailing cells empty."
+      }
+    },
+    "required": [
+      "document_id",
+      "data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "document_id": {
+        "description": "Document ID"
+      },
+      "rows": {
+        "type": "number",
+        "description": "Rows"
+      },
+      "columns": {
+        "type": "number",
+        "description": "Columns"
+      },
+      "cells_populated": {
+        "type": "number",
+        "description": "Cells Populated"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_docs",
+    "action": "create_and_populate_table",
+    "input_map": {
+      "document_id": "documentId",
+      "data": "data"
+    },
+    "output_map": {
+      "success": "success",
+      "document_id": "documentId",
+      "rows": "rows",
+      "columns": "columns",
+      "cells_populated": "cellsPopulated"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

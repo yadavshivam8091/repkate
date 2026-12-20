@@ -1,0 +1,305 @@
+{
+  "scenario": "8_workflow_from_scratch",
+  "session_id": "conv_01M1J7SRWFAMAD3YGDKFE5K6E0",
+  "model": "gpt-5.6-luna",
+  "tokens_in": 77254,
+  "tokens_out": 1647,
+  "cost_usd": 0.01743,
+  "turns": [
+    {
+      "user": "Every Monday at 9am, read the new rows added last week to my Google Sheet of sales leads and email me a short summary.",
+      "reply": "",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {},
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "call_oAsKRmK3CqKqAqoBizwRpu7v",
+        "operations": [
+          {
+            "op": "rename_workflow",
+            "name": "Weekly sales leads summary"
+          },
+          {
+            "op": "add_trigger",
+            "capability_ref": "logic.schedule.cron",
+            "name": "Every Monday at 9:00 AM UTC",
+            "input": {
+              "cron_expression": "0 9 * * 1",
+              "timezone": "UTC"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "get_many_rows",
+            "capability_ref": "connector.google_sheets.get-many-rows",
+            "name": "Read sales lead rows",
+            "input": {
+              "first_row_headers": true
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "morning",
+            "capability_ref": "agent.briefing.morning",
+            "name": "Summarize new leads from last week",
+            "input": {
+              "sources": {
+                "sales_lead_rows": "{{$.steps.get_many_rows.output.rows}}",
+                "instructions": "Identify the rows added during the previous calendar week and produce a short summary of the sales leads. Focus on lead names, companies, statuses, values, and notable trends when those fields are present.",
+                "reference_period": "previous calendar week"
+              },
+              "audience": "me",
+              "max_length": 300
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "send_email",
+            "capability_ref": "connector.gmail.send_email",
+            "name": "Email me the summary",
+            "input": {
+              "subject": "Weekly sales leads summary",
+              "body": "{{$.steps.morning.output.brief}}",
+              "body_type": "plain_text"
+            }
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "rename_workflow",
+            "label": "rename_workflow: Weekly sales leads summary"
+          },
+          {
+            "index": 1,
+            "op": "add_trigger",
+            "label": "add_trigger: Every Monday at 9:00 AM UTC"
+          },
+          {
+            "index": 2,
+            "op": "add_step",
+            "label": "add_step: Read sales lead rows"
+          },
+          {
+            "index": 3,
+            "op": "add_step",
+            "label": "add_step: Summarize new leads from last week"
+          },
+          {
+            "index": 4,
+            "op": "add_step",
+            "label": "add_step: Email me the summary"
+          }
+        ],
+        "missing": [
+          {
+            "key": "get_many_rows.spreadsheet_id",
+            "question": "The ID of the spreadsheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "get_many_rows.sheet_id",
+            "question": "The ID of the worksheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "send_email.receiver",
+            "question": "Receiver Email (To)",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "array",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "send_email"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 43280,
+      "tokens_out": 1240
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "Every Monday at 9:00 AM UTC, it will summarize last week\u2019s new Google Sheets sales leads and email you the results.",
+      "say": [],
+      "intent_type": "",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1J7TESSBMHSXRMXZKJWNTD7",
+        "version_id": "wfv_01M1J7TET58NAVM44DJAX8H24R"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1J7TESSBMHSXRMXZKJWNTD7",
+        "version_id": "wfv_01M1J7TET58NAVM44DJAX8H24R"
+      },
+      "tokens_in": 1875,
+      "tokens_out": 31
+    },
+    {
+      "user": "Also post the same summary to Slack.",
+      "reply": "",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {},
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "call_NL6IamUWQLnqeCi9XsSXnvaw",
+        "operations": [
+          {
+            "op": "add_step",
+            "placement": "after",
+            "anchor_step_id": "morning",
+            "step_id": "post_slack_summary",
+            "name": "Post summary to Slack",
+            "capability_ref": "connector.slack.slack_post_message",
+            "input": {
+              "text": "{{$.steps.morning.output.brief}}"
+            }
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "add_step",
+            "label": "add_step: Post summary to Slack"
+          }
+        ],
+        "missing": [
+          {
+            "key": "get_many_rows.spreadsheet_id",
+            "question": "The ID of the spreadsheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "get_many_rows.sheet_id",
+            "question": "The ID of the worksheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "post_slack_summary.channel",
+            "question": "Channel ID to post to (e.g. C0123ABCD). Resolve a #name to an ID first with Find Channel.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "post_slack_summary"
+          },
+          {
+            "key": "send_email.receiver",
+            "question": "Receiver Email (To)",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "array",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "send_email"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": "wf_01M1J7TESSBMHSXRMXZKJWNTD7"
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 29889,
+      "tokens_out": 352
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "The workflow will post the same weekly sales leads summary to Slack in addition to emailing it to you.",
+      "say": [],
+      "intent_type": "",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1J7TESSBMHSXRMXZKJWNTD7",
+        "version_id": "wfv_01M1J7TET58NAVM44DJAX8H24R"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1J7TESSBMHSXRMXZKJWNTD7",
+        "version_id": "wfv_01M1J7TET58NAVM44DJAX8H24R"
+      },
+      "tokens_in": 2210,
+      "tokens_out": 24
+    }
+  ],
+  "db_after": {
+    "apps": [],
+    "sections": [],
+    "workflows": [
+      {
+        "id": "wf_01M1J7TESSBMHSXRMXZKJWNTD7",
+        "name": "Weekly sales leads summary",
+        "kind": "workflow",
+        "status": "draft"
+      }
+    ]
+  },
+  "notes": [
+    "first card after 4 turn(s): True",
+    "clarification first: False",
+    "workflows in db: [('Weekly sales leads summary', 'workflow', 'draft')]",
+    "execution offer after approve: True",
+    "open_panel after approve: True"
+  ]
+}

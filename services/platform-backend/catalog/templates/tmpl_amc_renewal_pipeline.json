@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_amc_renewal_pipeline",
+  "version": "1.2.0",
+  "name": "AMC Renewal Reminders to Customers",
+  "inputs": [
+    {
+      "name": "contract_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Contract spreadsheet",
+      "description": "Needs columns: contract_id, customer, contact_phone, expiry_date, annual_value, status. Mark a contract renewed or lost in the status column and it stops being chased."
+    },
+    {
+      "name": "contract_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding live contracts."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "customer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Customer reminder message",
+      "description": "Your approved WhatsApp message with five blanks in it: customer, contract, expires, days, value."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_contracts",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your live AMC contracts",
+      "purpose": "Picks up every maintenance contract you have on the books, with its expiry date and annual value, from the sheet you already keep.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.contract_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.contract_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which contracts are up for renewal",
+      "purpose": "Keeps only the contracts running out in the next 90 days or already lapsed, soonest first, and works out what each of those customers needs to be told.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(contracts) = 'array' ? contracts : [];\n  $due := $append([], $map($rows, function($row) {(\n    $c := $exists($row.values) ? $row.values : $row;\n    $expires := $exists($c.expiry_date) ? $trim($string($c.expiry_date)) : '';\n    $left := $expires = '' ? 99999 : $floor(($toMillis($expires) - $today) / 86400000);\n    $status := $lowercase($string($exists($c.status) ? $c.status : 'live'));\n    $phone := $exists($c.contact_phone) ? $trim($string($c.contact_phone)) : '';\n    $value := $exists($c.annual_value) ? $number($c.annual_value) : 0;\n    $customer := $string($exists($c.customer) ? $c.customer : 'customer');\n    $contract := $string($exists($c.contract_id) ? $c.contract_id : '');\n    $status != 'renewed' and $status != 'lost' and $phone != '' and $left <= 90\n      ? {\n          'to': $phone,\n          'fields': {\n            'customer': $customer,\n            'contract': $contract,\n            'expires': $expires,\n            'days': $string($left),\n            'value': $string($value)\n          },\n          'customer': $customer,\n          'contract': $contract,\n          'expires': $expires,\n          'days_left': $left,\n          'annual_value': $value,\n          'already_lapsed': $left < 0\n        }\n      : undefined\n  )}));\n  $sort($due, function($a, $b) { $a.days_left > $b.days_left })\n)",
+        "data": {
+          "contracts": "{{$.steps.s_contracts.output.rows}}"
+        }
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything up for renewal?",
+      "purpose": "Stays quiet in the weeks nothing is near expiry, so being asked to approve always means there is a renewal worth chasing.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what renewal money is at stake",
+      "purpose": "The few lines you need before deciding: how much yearly income is up for renewal, which contracts have already lapsed, and which run out within the month. Added up from the contracts themselves, so the figure you approve on is the figure in your sheet.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $total := $sum($append([0], $rows.annual_value));\n  $lapsed := $append([], $rows[already_lapsed = true]);\n  $soon := $append([], $rows[already_lapsed != true and days_left <= 30]);\n  $lc := $count($lapsed);\n  $sc := $count($soon);\n  $lapsedValue := $sum($append([0], $lapsed.annual_value));\n  $lapsedLines := $join($map($lapsed[[0..4]], function($c) {(\n    $ago := 0 - $c.days_left;\n    \"- \" & $c.customer & \" — ran out \" & $c.expires & \", \" & $string($ago) & ($ago = 1 ? \" day\" : \" days\") & \" ago, ₹\" & $inr($c.annual_value) & \" a year\"\n  )}), \"\\n\");\n  $soonLines := $join($map($soon[[0..4]], function($c) {\n    \"- \" & $c.customer & \" — \" & ($c.days_left = 0\n      ? \"runs out today\"\n      : \"runs out \" & $c.expires & \", \" & $string($c.days_left) & ($c.days_left = 1 ? \" day\" : \" days\") & \" left\")\n      & \", ₹\" & $inr($c.annual_value) & \" a year\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No maintenance contract is up for renewal in the next 90 days.\"\n      : ($n = 1\n          ? \"1 maintenance contract is up for renewal, worth ₹\" & $inr($total) & \" a year.\"\n          : $string($n) & \" maintenance contracts are up for renewal, ₹\" & $inr($total) & \" of yearly income between them.\")\n        & \"\\n\"\n        & ($lc = 0\n            ? \"Nothing has lapsed yet.\"\n            : ($lc = 1 ? \"1 has\" : $string($lc) & \" have\") & \" already lapsed, ₹\" & $inr($lapsedValue) & \" a year:\\n\" & $lapsedLines)\n        & ($sc = 0\n            ? \"\"\n            : \"\\n\\n\" & ($sc = 1 ? \"1 runs out\" : $string($sc) & \" run out\") & \" within 30 days:\\n\" & $soonLines),\n    \"flagged_count\": $lc + $sc,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this week's renewal reminders",
+      "purpose": "Nothing reaches a customer until you have seen the list and decided you want these renewals opened this week.",
+      "input": {
+        "title": "Send this week's AMC renewal reminders?",
+        "detail": "{{$.steps.s_brief.output.summary}}\n\nApprove and each of these customers gets a WhatsApp message naming their own contract, its expiry date and its yearly value. Hold it and nothing is sent — they will come up again next Monday.",
+        "context": {
+          "contracts_up_for_renewal": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_reach",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_reach",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each customer their renewal reminder",
+      "purpose": "Each customer hears about their own contract and the date it runs out, which is what gets the renewal talked about while you still have room to negotiate.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.customer_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "contracts_up_for_renewal": "{{$.steps.s_due.output.result}}"
+  }
+}

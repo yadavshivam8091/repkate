@@ -1,0 +1,100 @@
+{
+  "provider": "mycase_piece",
+  "display_name": "MyCase",
+  "provider_description": "Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.mycase.com/login_sessions/new",
+        "token_url": "https://auth.mycase.com/tokens",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "MyCase is a Project Management platform. Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated. This connector enables you to integrate MyCase into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.mycase_piece.create_note",
+  "version": "1",
+  "action": "create_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new note for a case, client, or company in MyCase",
+  "tags": [
+    "mycase_piece"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_type": {
+        "type": "string",
+        "enum": [
+          "case",
+          "client",
+          "company"
+        ],
+        "description": "Choose the type of entity to create the note for"
+      },
+      "entity": {
+        "description": "Select the entity to create the note for"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject of the note"
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body text of the note"
+      },
+      "date": {
+        "type": "string",
+        "description": "The date and time of the note"
+      }
+    },
+    "required": [
+      "entity",
+      "subject",
+      "note",
+      "date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mycase_piece",
+    "action": "create_note",
+    "input_map": {
+      "entity_type": "entity_type",
+      "entity": "entity",
+      "subject": "subject",
+      "note": "note",
+      "date": "date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

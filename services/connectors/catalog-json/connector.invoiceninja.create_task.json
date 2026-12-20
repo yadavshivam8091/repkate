@@ -1,0 +1,107 @@
+{
+  "provider": "invoiceninja",
+  "display_name": "Invoice Ninja",
+  "provider_description": "Free open-source invoicing tool",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "access_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Invoice Ninja is a Payments platform. Free open-source invoicing tool. This connector enables you to integrate Invoice Ninja into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.invoiceninja.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a task instance in Invoice Ninja for billing purposes.",
+  "tags": [
+    "accounting",
+    "invoiceninja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique task or ticket number that has not been used before in Invoice Ninja"
+      },
+      "client_id": {
+        "type": "string",
+        "description": "Client ID from Invoice Ninja (optional)"
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Project ID from Invoice Ninja (optional)"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Description of task to be billed"
+      },
+      "rate": {
+        "type": "number",
+        "description": "Custom hourly rate (optional) otherwise default used"
+      }
+    },
+    "required": [
+      "number",
+      "description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "invoiceninja",
+    "action": "create_task",
+    "input_map": {
+      "number": "number",
+      "client_id": "client_id",
+      "project_id": "project_id",
+      "description": "description",
+      "rate": "rate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

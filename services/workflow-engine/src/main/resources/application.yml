@@ -1,0 +1,80 @@
+# Shared settings. Anything that differs per environment — service URLs, Temporal
+# address, datasource, metrics, log level — lives in application-{dev,qa,prod}.yml.
+spring:
+  application:
+    name: repkate-workflow-execution-engine
+  # A worker, not a web app: nothing serves inbound HTTP.
+  main:
+    web-application-type: none
+  profiles:
+    default: dev
+
+repkate:
+  # engine | poller | both
+  role: ${REPKATE_ROLE:both}
+  # Container probes only: /health (alive) and /ready (this role is running).
+  health-port: ${HEALTH_PORT:8080}
+
+  poller:
+    # How often we LOOK for due sources, not how often any one source is polled.
+    tick-interval: ${POLLER_TICK:30s}
+    batch-size: ${POLLER_BATCH:100}
+    page-size: ${POLLER_PAGE:100}
+    # Quiet sources back off by doubling; this is the ceiling.
+    max-empty-backoff: 1h
+    failure-backoff: 5m
+    # Needs the AccountId search attribute on the namespace.
+    max-inflight-per-tenant: ${MAX_INFLIGHT_PER_TENANT:20}
+    tenant-backoff: 1m
+
+  # request-timeout must stay BELOW the activity's start-to-close timeout (5m),
+  # or Temporal retries while the callee is still working the first request.
+  connector-service:
+    # The connector service enforces its OWN inbound secret, distinct from the
+    # backend's. Falls back to service-token when unset.
+    token: ${CONNECTOR_SERVICE_TOKEN:}
+    connect-timeout: 5s
+    request-timeout: 2m
+  agent-service:
+    connect-timeout: 5s
+    request-timeout: 4m
+  backend:
+    connect-timeout: 5s
+    request-timeout: 30s
+  # RUNTIME_API_TOKEN is the backend's name for the same secret. Accepting both
+  # lets one secret bundle serve both services without duplicating the value —
+  # env_file injects literal key names and cannot rename.
+  service-token: ${SERVICE_TOKEN:${RUNTIME_API_TOKEN:}}
+
+  # Step reports go to the queue, not to the backend. The backend is a consumer,
+  # so a report survives it being down. Key naming is a contract with the
+  # backend's queue adapter — see RedisStepReportQueue.
+  step-report-queue:
+    url: ${QUEUE_URL:}
+    key-prefix: ${QUEUE_KEY_PREFIX:repkate:local}
+    stream: ${QUEUE_STEP_STREAM:runs:steps}
+
+temporal:
+  namespace: ${TEMPORAL_NAMESPACE:default}
+  task-queue: ${TEMPORAL_TASK_QUEUE:workflow}
+  # Not polled here. Where repkate-ai-agents listens, so a plan whose kind is
+  # agent_workflow can be handed to it as a child. Its own queue on purpose: a
+  # model call takes minutes and must not sit in front of connector steps.
+  agent-task-queue: ${AGENT_TASK_QUEUE:agent}
+  # Backpressure is pull-based: a busy worker polls less and tasks wait in Temporal.
+  worker:
+    max-concurrent-workflow-tasks: ${MAX_CONCURRENT_WORKFLOW_TASKS:40}
+    max-concurrent-activities: ${MAX_CONCURRENT_ACTIVITIES:200}
+    # Eviction is not a loss — an evicted run replays.
+    workflow-cache-size: ${WORKFLOW_CACHE_SIZE:1000}
+
+management:
+  # Metrics are PUSHED over OTLP; nothing scrapes us.
+  otlp.metrics.export:
+    url: ${OTLP_ENDPOINT:}
+    step: 60s
+    headers:
+      Authorization: ${OTLP_AUTH:}
+  metrics.tags:
+    service: repkate-workflow-execution-engine
+    role: ${REPKATE_ROLE:both}

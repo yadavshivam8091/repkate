@@ -1,0 +1,97 @@
+{
+  "provider": "coralogix",
+  "display_name": "Coralogix",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_or_team_api_key",
+          "label": "Personal/Team API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "send_your_data_api_key",
+          "label": "Send-Your-Data API Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "coralogix_domain",
+          "label": "Ingestion Region Domain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_or_team_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Coralogix is a Analytics platform. This connector enables you to integrate Coralogix into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.coralogix.new_incident",
+  "version": "1",
+  "action": "new_incident",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new incident appears in Coralogix. Polls on a schedule — ideal for paging on-call, creating Jira tickets, or posting to Slack.",
+  "tags": [
+    "coralogix"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "severity": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "INCIDENT_SEVERITY_CRITICAL",
+            "INCIDENT_SEVERITY_ERROR",
+            "INCIDENT_SEVERITY_WARNING",
+            "INCIDENT_SEVERITY_INFO",
+            "INCIDENT_SEVERITY_LOW"
+          ]
+        },
+        "description": "Only trigger for incidents with these severities. Leave empty for all."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "coralogix",
+    "action": "newIncident",
+    "input_map": {
+      "severity": "severity"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

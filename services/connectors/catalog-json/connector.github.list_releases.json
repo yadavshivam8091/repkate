@@ -1,0 +1,252 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.list_releases",
+  "version": "1",
+  "action": "list_releases",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists the releases in a repository.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      }
+    },
+    "required": [
+      "owner",
+      "repo"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number",
+              "description": "Release ID"
+            },
+            "tag_name": {
+              "description": "Tag Name"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "body": {
+              "description": "Body"
+            },
+            "draft": {
+              "type": "boolean",
+              "description": "Draft"
+            },
+            "prerelease": {
+              "type": "boolean",
+              "description": "Prerelease"
+            },
+            "target_commitish": {
+              "description": "Target Commitish"
+            },
+            "html_url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "tarball_url": {
+              "type": "string",
+              "description": "Tarball URL"
+            },
+            "zipball_url": {
+              "type": "string",
+              "description": "Zipball URL"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            },
+            "published_at": {
+              "type": "string",
+              "description": "Published At"
+            },
+            "author": {
+              "type": "object",
+              "properties": {
+                "login": {
+                  "description": "Username"
+                },
+                "id": {
+                  "type": "number",
+                  "description": "User ID"
+                },
+                "html_url": {
+                  "type": "string",
+                  "description": "Profile URL"
+                },
+                "avatar_url": {
+                  "description": "Avatar"
+                },
+                "type": {
+                  "description": "Type"
+                }
+              },
+              "description": "Author"
+            },
+            "assets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "Name"
+                  },
+                  "label": {
+                    "description": "Label"
+                  },
+                  "content_type": {
+                    "description": "Content Type"
+                  },
+                  "state": {
+                    "description": "State"
+                  },
+                  "size": {
+                    "description": "Size"
+                  },
+                  "download_count": {
+                    "type": "number",
+                    "description": "Download Count"
+                  },
+                  "browser_download_url": {
+                    "type": "string",
+                    "description": "Download URL"
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "description": "Created At"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "description": "Updated At"
+                  },
+                  "uploader": {
+                    "type": "object",
+                    "properties": {
+                      "login": {
+                        "description": "Username"
+                      },
+                      "id": {
+                        "type": "number",
+                        "description": "User ID"
+                      },
+                      "html_url": {
+                        "type": "string",
+                        "description": "Profile URL"
+                      },
+                      "avatar_url": {
+                        "description": "Avatar"
+                      },
+                      "type": {
+                        "description": "Type"
+                      }
+                    },
+                    "description": "Uploader"
+                  }
+                }
+              },
+              "description": "Assets"
+            }
+          }
+        },
+        "description": "Items"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "list_releases",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo"
+    },
+    "output_map": {
+      "items": "items",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

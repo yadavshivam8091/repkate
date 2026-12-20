@@ -1,0 +1,133 @@
+{
+  "provider": "runware",
+  "display_name": "Runware",
+  "provider_description": "Runware.AI is a high-performance, cost-effective AI media generation API specializing in images and videos. Through this integration, workflows can automatically generate visuals via text or image prompts and interact with Runware’s full-featured API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Runware is a AI / ML platform. Runware.AI is a high-performance, cost-effective AI media generation API specializing in images and videos. Through this integration, workflows can automatically generate visuals via text or image prompts and interact with Runware’s full-featured API. This connector enables you to integrate Runware into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.runware.generate_images_from_text",
+  "version": "1",
+  "action": "generate_images_from_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Produce images from a text description.",
+  "tags": [
+    "artificial_intelligence",
+    "runware"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "You can find model in the Model Explorer (https://my.runware.ai/models/all) tool."
+      },
+      "positive_prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A positive prompt is a text instruction to guide the model on generating the image. It is usually a sentence or a paragraph that provides positive guidance for the task. This parameter is essential to shape the desired results."
+      },
+      "negative_prompt": {
+        "type": "string",
+        "description": "A negative prompt is a text instruction to guide the model on generating the image. It is usually a sentence or a paragraph that provides negative guidance for the task. This parameter helps to avoid certain undesired results."
+      },
+      "height": {
+        "type": "number",
+        "description": "Used to define the height dimension of the generated image. Certain models perform better with specific dimensions."
+      },
+      "width": {
+        "type": "number",
+        "description": "Used to define the width dimension of the generated image. Certain models perform better with specific dimensions."
+      },
+      "steps": {
+        "type": "number",
+        "description": "The number of steps is the number of iterations the model will perform to generate the image. The higher the number of steps, the more detailed the image will be. However, increasing the number of steps will also increase the time it takes to generate the image and may not always result in a better image (some schedulers work differently)."
+      },
+      "cfgscale": {
+        "type": "number",
+        "description": "Guidance scale represents how closely the images will resemble the prompt or how much freedom the AI model has. Higher values are closer to the prompt. Low values may reduce the quality of the results."
+      },
+      "scheduler": {
+        "type": "string",
+        "description": "An scheduler is a component that manages the inference process. Different schedulers can be used to achieve different results like more detailed images, faster inference, or more accurate results."
+      },
+      "seed": {
+        "type": "number",
+        "description": "A seed is a value used to randomize the image generation. If you want to make images reproducible (generate the same image multiple times), you can use the same seed value."
+      },
+      "vae": {
+        "type": "string",
+        "description": "VAE (Variational Autoencoder) is a type of neural network architecture used for generating images. Some models may require a specific VAE to work properly. If you want to use a specific VAE, you can provide its AIR identifier here."
+      },
+      "clip_skip": {
+        "type": "number",
+        "description": "Defines additional layer skips during prompt processing in the CLIP model. Some models already skip layers by default, this parameter adds extra skips on top of those. Different values affect how your prompt is interpreted, which can lead to variations in the generated image."
+      }
+    },
+    "required": [
+      "model",
+      "positive_prompt",
+      "height",
+      "width"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "runware",
+    "action": "generateImagesFromText",
+    "input_map": {
+      "model": "model",
+      "positive_prompt": "positivePrompt",
+      "negative_prompt": "negativePrompt",
+      "height": "height",
+      "width": "width",
+      "steps": "steps",
+      "cfgscale": "CFGScale",
+      "scheduler": "scheduler",
+      "seed": "seed",
+      "vae": "vae",
+      "clip_skip": "clipSkip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

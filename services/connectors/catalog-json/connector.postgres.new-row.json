@@ -1,0 +1,134 @@
+{
+  "provider": "postgres",
+  "display_name": "Postgres",
+  "provider_description": "The world's most advanced open-source relational database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user",
+          "label": "User",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "enable_ssl",
+          "label": "Enable SSL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "reject_unauthorized",
+          "label": "Verify server certificate",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "certificate",
+          "label": "Certificate",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Postgres is a Database platform. The world's most advanced open-source relational database. This connector enables you to integrate Postgres into your workflows for automation of database tasks.",
+  "capability_ref": "connector.postgres.new-row",
+  "version": "1",
+  "action": "new-row",
+  "type": "trigger",
+  "category": "connector",
+  "description": "triggered when a new row is added",
+  "tags": [
+    "developer_tools",
+    "postgres"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "description": "Table name"
+      },
+      "order_by": {
+        "description": "Use something like a created timestamp or an auto-incrementing ID."
+      },
+      "order_direction": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "description": "The direction to sort by such that the newest rows are fetched first."
+      }
+    },
+    "required": [
+      "table",
+      "order_by"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "postgres",
+    "action": "new-row",
+    "input_map": {
+      "table": "table",
+      "order_by": "order_by",
+      "order_direction": "order_direction"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

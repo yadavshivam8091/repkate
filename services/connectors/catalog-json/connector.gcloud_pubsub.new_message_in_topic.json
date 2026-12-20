@@ -1,0 +1,90 @@
+{
+  "provider": "gcloud_pubsub",
+  "display_name": "GCloud Pub/Sub",
+  "provider_description": "Google Cloud's event streaming service",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "json",
+          "label": "Service Key (JSON)",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "json"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GCloud Pub/Sub is a Developer Tools platform. Google Cloud's event streaming service. This connector enables you to integrate GCloud Pub/Sub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.gcloud_pubsub.new_message_in_topic",
+  "version": "1",
+  "action": "new_message_in_topic",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Trigger when a new message is sended.",
+  "tags": [
+    "developer_tools",
+    "gcloud_pubsub"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subscription": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subscription name"
+      },
+      "topic": {
+        "description": "Topic"
+      },
+      "ack_deadline_seconds": {
+        "type": "number",
+        "description": "Ack Deadline Seconds"
+      }
+    },
+    "required": [
+      "subscription",
+      "topic"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gcloud_pubsub",
+    "action": "new_message_in_topic",
+    "input_map": {
+      "subscription": "subscription",
+      "topic": "topic",
+      "ack_deadline_seconds": "ackDeadlineSeconds"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

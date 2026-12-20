@@ -1,0 +1,144 @@
+{
+  "provider": "cloudinary",
+  "display_name": "Cloudinary",
+  "provider_description": "Cloudinary is a cloud-based image and video management platform that allows you to upload, store, manage, and deliver your media assets. It provides a range of features for image and video optimization, transformation, and delivery.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_secret",
+          "label": "API Secret",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "cloud_name",
+          "label": "Cloud Name",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Cloudinary is a Developer Tools platform. Cloudinary is a cloud-based image and video management platform that allows you to upload, store, manage, and deliver your media assets. It provides a range of features for image and video optimization, transformation, and delivery. This connector enables you to integrate Cloudinary into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cloudinary.delete_resource",
+  "version": "1",
+  "action": "delete_resource",
+  "type": "action",
+  "category": "connector",
+  "description": "Permanently delete images, videos, or files from Cloudinary.",
+  "tags": [
+    "content_and_files",
+    "cloudinary"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "deletion_mode": {
+        "type": "string",
+        "enum": [
+          "public_ids",
+          "tag",
+          "prefix"
+        ],
+        "description": "Choose how to specify assets for deletion"
+      },
+      "resource_type": {
+        "description": "Select the type of resource to upload to Cloudinary."
+      },
+      "public_ids_dropdown": {
+        "type": "array",
+        "items": {},
+        "description": "Select assets to delete by their public IDs"
+      },
+      "public_ids_manual": {
+        "type": "string",
+        "description": "Or type comma-separated public IDs manually (up to 100). Example: image1,image2,folder/image3"
+      },
+      "tag_dropdown": {
+        "description": "Select existing tags or type new ones (comma-separated)"
+      },
+      "tag_manual": {
+        "type": "string",
+        "description": "Or type tag name manually to delete all assets with this tag (up to 1000 assets)"
+      },
+      "prefix": {
+        "type": "string",
+        "description": "Delete all assets whose public ID starts with this prefix (up to 1000 assets)"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "upload",
+          "private",
+          "authenticated"
+        ],
+        "description": "The delivery type of assets to delete"
+      },
+      "keep_original": {
+        "type": "boolean",
+        "description": "Delete only derived assets, keep the original"
+      },
+      "invalidate": {
+        "type": "boolean",
+        "description": "Whether to invalidate CDN cached copies. Takes a few minutes to propagate."
+      }
+    },
+    "required": [
+      "resource_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cloudinary",
+    "action": "deleteResource",
+    "input_map": {
+      "deletion_mode": "deletion_mode",
+      "resource_type": "resource_type",
+      "public_ids_dropdown": "public_ids_dropdown",
+      "public_ids_manual": "public_ids_manual",
+      "tag_dropdown": "tag_dropdown",
+      "tag_manual": "tag_manual",
+      "prefix": "prefix",
+      "type": "type",
+      "keep_original": "keep_original",
+      "invalidate": "invalidate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

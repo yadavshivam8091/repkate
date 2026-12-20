@@ -1,0 +1,119 @@
+{
+  "provider": "openai",
+  "display_name": "OpenAI",
+  "provider_description": "Use the many tools ChatGPT has to offer.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenAI is a AI / ML platform. Use the many tools ChatGPT has to offer. This connector enables you to integrate OpenAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openai.vision_prompt",
+  "version": "1",
+  "action": "vision_prompt",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask GPT a question about an image",
+  "tags": [
+    "artificial_intelligence",
+    "openai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The image URL or file you want GPT's vision to read."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What do you want ChatGPT to tell you about the image?"
+      },
+      "detail": {
+        "description": "Control how the model processes the image and generates textual understanding."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness: Lowering results in less random completions. As the temperature approaches zero, the model will become deterministic and repetitive."
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "The maximum number of tokens to generate. Requests can use up to 2,048 or 4,096 tokens shared between prompt and completion, don't set the value to maximum and leave some tokens for the input. The exact limit varies by model. (One token is roughly 4 characters for normal English text)"
+      },
+      "top_p": {
+        "type": "number",
+        "description": "An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered."
+      },
+      "frequency_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim."
+      },
+      "presence_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the mode's likelihood to talk about new topics."
+      },
+      "roles": {
+        "description": "Array of roles to specify more accurate response"
+      }
+    },
+    "required": [
+      "image",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openai",
+    "action": "vision_prompt",
+    "input_map": {
+      "image": "image",
+      "prompt": "prompt",
+      "detail": "detail",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens",
+      "top_p": "topP",
+      "frequency_penalty": "frequencyPenalty",
+      "presence_penalty": "presencePenalty",
+      "roles": "roles"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

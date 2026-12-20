@@ -1,0 +1,152 @@
+{
+  "provider": "apify",
+  "display_name": "Apify",
+  "provider_description": "Access Apify tools for web scraping, data extraction, and automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "apikey",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "apikey"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Apify is a Developer Tools platform. Access Apify tools for web scraping, data extraction, and automation. This connector enables you to integrate Apify into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.apify.apify_run_actor",
+  "version": "1",
+  "action": "apify_run_actor",
+  "type": "action",
+  "category": "connector",
+  "description": "Starts an Apify Actor by ID and optionally waits for it to finish.",
+  "tags": [
+    "business_intelligence",
+    "apify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "actor_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID (or \"username~actor-name\") of the Actor to run. Obtain it from Find Actor (public Apify Store search) or List Actors (your account's own actors)."
+      },
+      "input": {
+        "description": "JSON input body for the run. Get the field names/types/required from Get Actor Input Schema for this actor. If omitted, the Actor uses the input from its default run configuration."
+      },
+      "build": {
+        "type": "string",
+        "description": "Build to run — a build tag or build number. Defaults to the build in the Actor's default run configuration (typically \"latest\")."
+      },
+      "memory": {
+        "type": "number",
+        "description": "Memory limit for the run in megabytes (e.g. 256, 1024, 4096). Defaults to the Actor's default run configuration."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Optional timeout for the run in seconds. Defaults to the Actor's default run configuration."
+      },
+      "wait_for_finish": {
+        "type": "boolean",
+        "description": "If true, block until the run finishes (server-side, capped ~60s) and return its dataset items. For long runs leave false and poll with Get Actor Run."
+      }
+    },
+    "required": [
+      "actor_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "run": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Run ID"
+          },
+          "actId": {
+            "description": "Actor ID"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "Started At"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "Finished At"
+          },
+          "buildNumber": {
+            "description": "Build Number"
+          },
+          "exitCode": {
+            "description": "Exit Code"
+          },
+          "defaultDatasetId": {
+            "description": "Dataset ID"
+          },
+          "defaultKeyValueStoreId": {
+            "description": "Key-Value Store ID"
+          },
+          "defaultRequestQueueId": {
+            "description": "Request Queue ID"
+          },
+          "usageTotalUsd": {
+            "description": "Usage (USD)"
+          },
+          "containerUrl": {
+            "type": "string",
+            "description": "Container URL"
+          },
+          "consoleUrl": {
+            "type": "string",
+            "description": "Console URL"
+          }
+        },
+        "description": "Run"
+      },
+      "dataset_items": {
+        "description": "Dataset Items"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apify",
+    "action": "apify_run_actor",
+    "input_map": {
+      "actor_id": "actorId",
+      "input": "input",
+      "build": "build",
+      "memory": "memory",
+      "timeout": "timeout",
+      "wait_for_finish": "waitForFinish"
+    },
+    "output_map": {
+      "run": "run",
+      "dataset_items": "datasetItems"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

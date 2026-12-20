@@ -1,0 +1,112 @@
+{
+  "provider": "klaviyo",
+  "display_name": "Klaviyo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "private_api_key",
+          "label": "Private API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_api_key"
+      }
+    },
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.klaviyo.com/oauth/authorize",
+        "token_url": "https://a.klaviyo.com/oauth/token",
+        "scopes": [
+          "profiles:read",
+          "profiles:write",
+          "lists:read",
+          "lists:write",
+          "tags:read",
+          "segments:read",
+          "events:read",
+          "events:write",
+          "subscriptions:read",
+          "subscriptions:write",
+          "accounts:read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Klaviyo is a Marketing platform. This connector enables you to integrate Klaviyo into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.klaviyo.profile_added_to_list_or_segment",
+  "version": "1",
+  "action": "profile_added_to_list_or_segment",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a profile is added to a specific list or segment.",
+  "tags": [
+    "marketing",
+    "klaviyo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "target_type": {
+        "type": "string",
+        "enum": [
+          "list",
+          "segment"
+        ],
+        "description": "Monitor a list or segment for new profile additions."
+      },
+      "list_id": {
+        "description": "Select the list to monitor for new profile additions."
+      },
+      "segment_id": {
+        "description": "Select the segment to monitor for new profile additions."
+      }
+    },
+    "required": [
+      "target_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "klaviyo",
+    "action": "profile_added_to_list_or_segment",
+    "input_map": {
+      "target_type": "targetType",
+      "list_id": "listId",
+      "segment_id": "segmentId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

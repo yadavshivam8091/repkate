@@ -1,0 +1,147 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.extract",
+  "version": "1",
+  "action": "extract",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract structured data from multiple URLs using AI.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Website URL to extract data from"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "description": "Add one or more URLs to extract data from."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "Describe what information you want to extract."
+      },
+      "enable_web_search": {
+        "type": "boolean",
+        "description": "Enable web search to find additional context."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout in seconds after which the task will be cancelled"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "simple",
+          "advanced"
+        ],
+        "description": "For complex schema, you can use advanced mode."
+      },
+      "schema": {
+        "description": "Data Definition"
+      }
+    },
+    "required": [
+      "urls",
+      "schema"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "description": "Data"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "expires_at": {
+        "type": "string",
+        "description": "Expires At"
+      },
+      "tokens_used": {
+        "type": "number",
+        "description": "Tokens Used"
+      },
+      "credits_used": {
+        "type": "number",
+        "description": "Credits Used"
+      },
+      "warnings": {
+        "description": "Warnings"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "extract",
+    "input_map": {
+      "urls": "urls",
+      "prompt": "prompt",
+      "enable_web_search": "enableWebSearch",
+      "timeout": "timeout",
+      "mode": "mode",
+      "schema": "schema"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data",
+      "status": "status",
+      "expires_at": "expiresAt",
+      "tokens_used": "tokensUsed",
+      "credits_used": "creditsUsed",
+      "warnings": "warnings"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,121 @@
+{
+  "provider": "intercom",
+  "display_name": "Intercom",
+  "provider_description": "Customer messaging platform for sales, marketing, and support",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.{region}.com/oauth",
+        "token_url": "https://api.{region}.io/auth/eagle/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Intercom is a Customer Support platform. Customer messaging platform for sales, marketing, and support. This connector enables you to integrate Intercom into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.intercom.find-or-create-company",
+  "version": "1",
+  "action": "find-or-create-company",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds a company by Company ID or name, creating it if none is found.",
+  "tags": [
+    "customer_support",
+    "intercom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company_id": {
+        "type": "string",
+        "description": "The company ID you have defined for the company. Used to look up and create."
+      },
+      "name": {
+        "type": "string",
+        "description": "Used to look up by name when no Company ID is given, and when creating."
+      },
+      "plan": {
+        "type": "string",
+        "description": "Plan"
+      },
+      "size": {
+        "type": "number",
+        "description": "Size"
+      },
+      "website": {
+        "type": "string",
+        "description": "Website"
+      },
+      "industry": {
+        "type": "string",
+        "description": "Industry"
+      },
+      "custom_attributes": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom Attributes"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "intercom",
+    "action": "find-or-create-company",
+    "input_map": {
+      "company_id": "companyId",
+      "name": "name",
+      "plan": "plan",
+      "size": "size",
+      "website": "website",
+      "industry": "industry",
+      "custom_attributes": "customAttributes"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

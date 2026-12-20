@@ -1,0 +1,90 @@
+{
+  "provider": "sign_now",
+  "display_name": "SignNow",
+  "provider_description": "eSignature platform for sending, signing, and managing documents.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.signnow.com/authorize",
+        "token_url": "https://api.signnow.com/oauth2/token",
+        "scopes": [
+          "*"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "SignNow is a Documents & E-Sign platform. eSignature platform for sending, signing, and managing documents. This connector enables you to integrate SignNow into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.sign_now.upload_document_and_extract_fields",
+  "version": "1",
+  "action": "upload_document_and_extract_fields",
+  "type": "action",
+  "category": "connector",
+  "description": "Uploads a document and automatically converts text tags into SignNow fillable fields.",
+  "tags": [
+    "productivity",
+    "sign_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to upload. Text tags in the document (e.g. {{t:s;r:y;o:\"Signer 1\";}}) will be converted to fillable fields. Accepted formats: .pdf, .doc, .docx, .odt, .rtf, .png, .jpg, .jpeg, .gif, .bmp, .xml, .xls, .xlsx, .ppt, .pptx, .ps, .eps. Maximum size: 50 MB."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sign_now",
+    "action": "upload_document_and_extract_fields",
+    "input_map": {
+      "file": "file"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

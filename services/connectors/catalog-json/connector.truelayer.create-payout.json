@@ -1,0 +1,91 @@
+{
+  "provider": "truelayer",
+  "display_name": "TrueLayer",
+  "provider_description": "Connect with TrueLayer to leverage secure open banking services. This integration allows seamless interaction with TrueLayer's API to manage various financial processes.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.truelayer.com",
+        "token_url": "https://auth.truelayer.com/connect/token",
+        "scopes": [
+          "info",
+          "accounts",
+          "balance",
+          "cards",
+          "transactions",
+          "direct_debits",
+          "standing_orders",
+          "offline_access",
+          "signupplus",
+          "verification"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "TrueLayer is a Payments platform. Connect with TrueLayer to leverage secure open banking services. This integration allows seamless interaction with TrueLayer's API to manage various financial processes. This connector enables you to integrate TrueLayer into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.truelayer.create-payout",
+  "version": "1",
+  "action": "create-payout",
+  "type": "action",
+  "category": "connector",
+  "description": "Pay out from one of your merchant accounts. ",
+  "tags": [
+    "payment_processing",
+    "truelayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "idempotency_key_header": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Used to ensure idempotent requests"
+      },
+      "signature_header": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Used for request signature verification"
+      }
+    },
+    "required": [
+      "idempotency_key_header",
+      "signature_header"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "truelayer",
+    "action": "create-payout",
+    "input_map": {
+      "idempotency_key_header": "IdempotencyKeyHeader",
+      "signature_header": "SignatureHeader"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

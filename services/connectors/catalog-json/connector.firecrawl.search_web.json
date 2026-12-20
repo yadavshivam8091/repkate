@@ -1,0 +1,138 @@
+{
+  "provider": "firecrawl",
+  "display_name": "Firecrawl",
+  "provider_description": "Extract structured data from websites using AI with natural language prompts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Firecrawl is a AI / ML platform. Extract structured data from websites using AI with natural language prompts. This connector enables you to integrate Firecrawl into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.firecrawl.search_web",
+  "version": "1",
+  "action": "search_web",
+  "type": "action",
+  "category": "connector",
+  "description": "Search the web for a keyword query and return matching result URLs.",
+  "tags": [
+    "artificial_intelligence",
+    "firecrawl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The search query (keywords, like a Google search)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results to return."
+      },
+      "lang": {
+        "type": "string",
+        "description": "Optional ISO language code to bias results (e.g. \"en\")."
+      },
+      "country": {
+        "type": "string",
+        "description": "Optional ISO country code to bias results (e.g. \"us\")."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Maximum time to wait for the search, in milliseconds."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "web": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "description": "URL"
+                },
+                "title": {
+                  "description": "Title"
+                },
+                "description": {
+                  "description": "Description"
+                },
+                "position": {
+                  "type": "number",
+                  "description": "Position"
+                }
+              }
+            },
+            "description": "Web Results"
+          }
+        },
+        "description": "Data"
+      },
+      "credits_used": {
+        "type": "number",
+        "description": "Credits Used"
+      },
+      "id": {
+        "description": "Search ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "firecrawl",
+    "action": "search_web",
+    "input_map": {
+      "query": "query",
+      "limit": "limit",
+      "lang": "lang",
+      "country": "country",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "success": "success",
+      "data": "data",
+      "credits_used": "creditsUsed",
+      "id": "id"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

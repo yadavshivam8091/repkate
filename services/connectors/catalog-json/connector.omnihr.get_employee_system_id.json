@@ -1,0 +1,98 @@
+{
+  "provider": "omnihr",
+  "display_name": "Omni HR",
+  "provider_description": "Smart, all-in-one HR platform for managing employees, time tracking, and HR workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "origin",
+          "label": "Origin",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Omni HR is a HR & Recruiting platform. Smart, all-in-one HR platform for managing employees, time tracking, and HR workflows. This connector enables you to integrate Omni HR into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.omnihr.get_employee_system_id",
+  "version": "1",
+  "action": "get_employee_system_id",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for an employee by email and returns their system ID and user ID",
+  "tags": [
+    "human_resources",
+    "omnihr"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the employee to look up"
+      },
+      "employment_statuses": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more status"
+      }
+    },
+    "required": [
+      "email",
+      "employment_statuses"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omnihr",
+    "action": "get_employee_system_id",
+    "input_map": {
+      "email": "email",
+      "employment_statuses": "employmentStatuses"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

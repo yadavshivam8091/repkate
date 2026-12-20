@@ -1,0 +1,140 @@
+{
+  "provider": "pandadoc",
+  "display_name": "PandaDoc",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "PandaDoc is a Storage & File Management platform. This connector enables you to integrate PandaDoc into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.pandadoc.download_document",
+  "version": "1",
+  "action": "download_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Downloads a document as PDF.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "pandadoc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_id": {
+        "description": "Select a document from your PandaDoc workspace"
+      },
+      "separate_files": {
+        "type": "boolean",
+        "description": "Download document bundle as a zip archive of separate PDFs (1 file per section)"
+      },
+      "watermark_text": {
+        "type": "string",
+        "enum": [
+          "CONFIDENTIAL",
+          "DRAFT",
+          "COPY",
+          "SAMPLE",
+          "FOR REVIEW ONLY",
+          "INTERNAL USE ONLY",
+          "PROPRIETARY",
+          "PRELIMINARY",
+          "FINAL",
+          "APPROVED",
+          "VOID",
+          "DUPLICATE",
+          "NOT FOR DISTRIBUTION",
+          "TRADE SECRET",
+          "custom"
+        ],
+        "description": "Select common watermark text or choose \"Custom\" to enter your own"
+      },
+      "custom_watermark_text": {
+        "type": "string",
+        "description": "Enter custom watermark text (only used if \"Custom\" is selected above)"
+      },
+      "watermark_color": {
+        "type": "string",
+        "enum": [
+          "#FF0000",
+          "#0000FF",
+          "#00FF00",
+          "#000000",
+          "#808080",
+          "#FF7F00",
+          "#800080",
+          "custom"
+        ],
+        "description": "Select a watermark color or use custom HEX code"
+      },
+      "custom_watermark_color": {
+        "type": "string",
+        "description": "Enter a custom HEX color code (e.g., #FF5733). Only used if \"Custom HEX Code\" is selected above."
+      },
+      "watermark_font_size": {
+        "type": "number",
+        "description": "Font size of the watermark text"
+      },
+      "watermark_opacity": {
+        "type": "number",
+        "description": "Opacity of the watermark (0.0 to 1.0)"
+      }
+    },
+    "required": [
+      "document_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pandadoc",
+    "action": "downloadDocument",
+    "input_map": {
+      "document_id": "document_id",
+      "separate_files": "separate_files",
+      "watermark_text": "watermark_text",
+      "custom_watermark_text": "custom_watermark_text",
+      "watermark_color": "watermark_color",
+      "custom_watermark_color": "custom_watermark_color",
+      "watermark_font_size": "watermark_font_size",
+      "watermark_opacity": "watermark_opacity"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

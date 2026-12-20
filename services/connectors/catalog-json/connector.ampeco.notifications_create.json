@@ -1,0 +1,208 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.notifications_create",
+  "version": "1",
+  "action": "notifications_create",
+  "type": "action",
+  "category": "connector",
+  "description": "Update a notification.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "notification": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Notification"
+      },
+      "via": {
+        "type": "string",
+        "enum": [
+          "webhook",
+          "kafka"
+        ],
+        "description": "Via"
+      },
+      "notifications": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "AuthorizationNotification",
+            "authorization.changed",
+            "BootNotification",
+            "ChargePointChangedNotification",
+            "chargePoint.changed",
+            "evse.changed",
+            "ChargePointSyncConfigurationNotification",
+            "CircuitConsumptionNotification",
+            "circuit.changed",
+            "DiagnosticsStatusNotification",
+            "HardwareStatusNotification",
+            "LocationChangedNotification",
+            "NetworkStatusNotification",
+            "SecurityEventNotification",
+            "SessionMeterValuesNotification",
+            "SessionStartStopNotification",
+            "session.start.stop.notification",
+            "SessionUpdateNotification",
+            "UserChangedNotification",
+            "SubOperatorChangedNotification",
+            "TariffChangedNotification",
+            "user.subscriptionChanged",
+            "user.subscription.changed",
+            "ReservationChangedNotification",
+            "PaymentMethodChangedNotification",
+            "PartnerInviteChangedNotification",
+            "reservation.changed",
+            "user.paymentMethod.changed",
+            "userBalance.changed",
+            "partnerInvite.changed",
+            "roamingPlatform.changed",
+            "parkingSpace.occupancyStatus.changed",
+            "partner.changed",
+            "transaction.changed",
+            "settlementReport.created",
+            "idTag.changed",
+            "chargePoint.dataTransferReceived",
+            "subscriptionPlan.changed",
+            "user.invoiceDetails.changed",
+            "cdr.received",
+            "chargingProfile.applied",
+            "installerJob.changed"
+          ]
+        },
+        "description": "Notifications"
+      },
+      "webhook_callback_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Webhook - Callback Url"
+      },
+      "kafka_topic": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Kafka - Topic"
+      },
+      "kafka_brokers": {
+        "type": "array",
+        "items": {},
+        "description": "Kafka - Brokers"
+      },
+      "kafka_compression_codec": {
+        "type": "string",
+        "enum": [
+          "none",
+          "gzip",
+          "snappy",
+          "lz4"
+        ],
+        "description": "Kafka - Compression Codec"
+      },
+      "kafka_security_protocol": {
+        "type": "string",
+        "enum": [
+          "PLAINTEXT",
+          "SASL_SSL"
+        ],
+        "description": "Kafka - Security Protocol"
+      },
+      "kafka_sasl_mechanism": {
+        "type": "string",
+        "enum": [
+          "PLAIN",
+          "SCRAM-SHA-256",
+          "SCRAM-SHA-512"
+        ],
+        "description": "Kafka - Sasl Mechanism"
+      },
+      "kafka_sasl_username": {
+        "type": "string",
+        "description": "Kafka - Sasl Username"
+      },
+      "kafka_sasl_password": {
+        "type": "string",
+        "description": "Kafka - Sasl Password"
+      }
+    },
+    "required": [
+      "notification",
+      "via",
+      "notifications",
+      "webhook_callback_url",
+      "kafka_topic",
+      "kafka_brokers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "notificationsCreate",
+    "input_map": {
+      "notification": "notification",
+      "via": "via",
+      "notifications": "notifications",
+      "webhook_callback_url": "webhook__callbackUrl",
+      "kafka_topic": "kafka__topic",
+      "kafka_brokers": "kafka__brokers",
+      "kafka_compression_codec": "kafka__compressionCodec",
+      "kafka_security_protocol": "kafka__securityProtocol",
+      "kafka_sasl_mechanism": "kafka__saslMechanism",
+      "kafka_sasl_username": "kafka__saslUsername",
+      "kafka_sasl_password": "kafka__saslPassword"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

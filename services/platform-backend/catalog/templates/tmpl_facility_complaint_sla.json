@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_facility_complaint_sla",
+  "version": "1.2.0",
+  "name": "Facility Complaint Response Time Watch",
+  "inputs": [
+    {
+      "name": "log_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Complaint spreadsheet",
+      "description": "Where building complaints are written down. Needs columns for when it came in, the location, the category, the description, the vendor and the status."
+    },
+    {
+      "name": "log_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the complaints."
+    },
+    {
+      "name": "response_hours",
+      "type": "number",
+      "required": false,
+      "default": 24,
+      "label": "Hours you promise to respond in",
+      "description": "The response time your tenants or staff are promised. Anything older than this counts as broken."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "fm_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who answers for the building",
+      "description": "WhatsApp number of the facility manager."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 */4 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the complaint sheet",
+      "purpose": "Everything raised about the building, and whether anyone has closed it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.log_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.log_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_late",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_late",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which complaints have run past the time you promised",
+      "purpose": "A complaint sitting in a chat group has no clock on it, so nobody knows it went past the promise until the tenant says so.",
+      "input": {
+        "expression": "(\n  $hours := $number(promise_hours);\n  $nowMs := $millis();\n  $rows := $type(log) = 'array' ? log : [];\n  $append([], $map($rows, function($r) {(\n    $c := $exists($r.values) ? $r.values : $r;\n    $state := $lowercase($trim($string($exists($c.status) ? $c.status : \"open\")));\n    $done := $state = \"closed\" or $state = \"done\" or $state = \"resolved\";\n    $raised := $exists($c.raised_at) and $string($c.raised_at) != \"\" ? $toMillis($string($c.raised_at)) : undefined;\n    $open := $exists($raised) ? $floor(($nowMs - $raised) / 3600000) : 0;\n    $left := $hours - $open;\n    (($done = false) and $left <= 2) ? {\n      \"complaint\": $string($exists($c.description) ? $c.description : ($exists($c.category) ? $c.category : \"complaint\")),\n      \"location\": $string($exists($c.location) and $c.location != \"\" ? $c.location : \"location not stated\"),\n      \"category\": $string($exists($c.category) ? $c.category : \"\"),\n      \"with\": $string($exists($c.vendor) and $c.vendor != \"\" ? $c.vendor : \"nobody assigned yet\"),\n      \"raised_at\": $string($exists($c.raised_at) ? $c.raised_at : \"\"),\n      \"hours_open\": $open,\n      \"standing\": $left < 0 ? \"past the promise by \" & $string($abs($left)) & \" hours\" : \"due in \" & $string($left) & \" hours\"\n    } : undefined\n  )}))\n)",
+        "data": {
+          "log": "{{$.steps.s_log.output.rows}}",
+          "promise_hours": "{{$.inputs.response_hours}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything past its promised time?",
+      "purpose": "This looks every four hours, and on a good day it should say nothing at all.",
+      "input": {
+        "left": "{{$.steps.s_late.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what has to be chased, and which fault keeps coming back",
+      "purpose": "The overdue complaints are ordered by how long they have been sitting, and a location the log names three or more times is counted rather than eyeballed.",
+      "input": {
+        "expression": "(\n  $promise := $type(promise_hours) = 'number' ? promise_hours : 24;\n  $late := $type(late) = 'array' ? late : [];\n  $n := $count($late);\n  $tidy := $map($late, function($c) { {\n    \"what\": $exists($c.complaint) and $string($c.complaint) != \"\" ? $string($c.complaint) : \"complaint not described\",\n    \"place\": $exists($c.location) and $string($c.location) != \"\" ? $string($c.location) : \"location not stated\",\n    \"with\": $exists($c.with) and $string($c.with) != \"\" ? $string($c.with) : \"nobody assigned yet\",\n    \"open\": $exists($c.hours_open) ? $number($c.hours_open) : 0\n  } });\n  $say := function($x) { (\n    $over := $x.open - $promise;\n    $over > 0\n      ? ($over = 1 ? \"past the promise by 1 hour\" : \"past the promise by \" & $string($over) & \" hours\")\n      : ($over = 0 ? \"due within the hour\" : (-$over = 1 ? \"due in 1 hour\" : \"due in \" & $string(-$over) & \" hours\"))\n  ) };\n  $past := $sort($tidy[open > $promise], function($a, $b) { $a.open < $b.open });\n  $near := $sort($tidy[open <= $promise], function($a, $b) { $a.open < $b.open });\n  $p := $count($past);\n  $q := $count($near);\n  $line := function($x) { \"- \" & $x.place & \" — \" & $x.what & \", with \" & $x.with & \", \" & $say($x) };\n  $block := function($label, $set) {\n    $count($set) = 0 ? \"\" : \"\\n\\n\" & $label & \"\\n\" & $join($map($set[[0..5]], $line), \"\\n\")\n  };\n  $everRows := $type(log) = 'array' ? log : [];\n  $ever := $map($everRows, function($r) { (\n    $c := $exists($r.values) ? $r.values : $r;\n    { \"place\": $exists($c.location) and $string($c.location) != \"\" ? $trim($string($c.location)) : \"location not stated\" }\n  ) });\n  $grouped := $ever{place: $};\n  $repeat := $sort(\n    $map($keys($grouped), function($p) { { \"place\": $p, \"times\": $count($lookup($grouped, $p)) } })[times >= 3],\n    function($a, $b) { $a.times < $b.times });\n  $repeatBlock := $count($repeat) = 0\n    ? \"\"\n    : \"\\n\\n\" & $join($map($repeat[[0..2]], function($x) {\n        $x.place & \" has been raised \" & $string($x.times) & \" times in the log — that is one fault coming back, not \" & $string($x.times) & \" separate jobs.\"\n      }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Nothing is past the promised response time or close to it.\"\n      : ($p = 0\n          ? ($q = 1 ? \"1 complaint is within two hours of the promised response time.\" : $string($q) & \" complaints are within two hours of the promised response time.\")\n          : ($p = 1 ? \"1 complaint is past the promised response time\" : $string($p) & \" complaints are past the promised response time\")\n            & ($q = 0 ? \".\" : ($q = 1 ? \" and 1 more is close to it.\" : \" and \" & $string($q) & \" more are close to it.\")))\n        & $block(\"Past it, worst first:\", $past)\n        & $block(\"Close to it:\", $near)\n        & $repeatBlock,\n    \"flagged_count\": $p,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "late": "{{$.steps.s_late.output.result}}",
+          "log": "{{$.steps.s_log.output.rows}}",
+          "promise_hours": "{{$.inputs.response_hours}}"
+        }
+      },
+      "next": "s_fm",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_fm",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the facility manager what is running late",
+      "purpose": "The manager hears it from the building rather than from the tenant who has already lost patience.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.fm_whatsapp}}",
+        "text": "Building complaints running past the {{$.inputs.response_hours}}-hour promise:\n\n{{$.steps.s_brief.output.summary}}\n\nChase the vendors named above, and close each one on the sheet once it is done."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "past_promise": "{{$.steps.s_late.output.result}}"
+  }
+}

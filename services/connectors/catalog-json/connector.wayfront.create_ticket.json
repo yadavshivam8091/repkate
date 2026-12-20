@@ -1,0 +1,119 @@
+{
+  "provider": "wayfront",
+  "display_name": "Wayfront",
+  "provider_description": "Unify your process, automate steps, and help clients find what they need.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "workspace_url",
+          "label": "Workspace URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Wayfront is a Developer Tools platform. Unify your process, automate steps, and help clients find what they need. This connector enables you to integrate Wayfront into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.wayfront.create_ticket",
+  "version": "1",
+  "action": "create_ticket",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new support ticket for a client in Wayfront.",
+  "tags": [
+    "wayfront"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "description": "Select a client from your Wayfront workspace."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subject line of the ticket."
+      },
+      "note": {
+        "type": "string",
+        "description": "An internal note to attach to the ticket."
+      },
+      "status": {
+        "type": "number",
+        "description": "Numeric ID of the ticket status. Find status IDs in your Wayfront workspace settings."
+      },
+      "employees": {
+        "type": "string",
+        "description": "Comma-separated IDs of employees to assign to this ticket (e.g. 1,2,3)."
+      },
+      "tags": {
+        "type": "string",
+        "description": "Comma-separated list of tags to apply to the ticket (e.g. billing,urgent)."
+      },
+      "order": {
+        "type": "string",
+        "description": "The order number or reference to link to this ticket."
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Comma-separated metadata values to attach to the ticket."
+      }
+    },
+    "required": [
+      "user_id",
+      "subject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wayfront",
+    "action": "create_ticket",
+    "input_map": {
+      "user_id": "user_id",
+      "subject": "subject",
+      "note": "note",
+      "status": "status",
+      "employees": "employees",
+      "tags": "tags",
+      "order": "order",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

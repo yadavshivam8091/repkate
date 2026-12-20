@@ -1,0 +1,285 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.update_repository",
+  "version": "1",
+  "action": "update_repository",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates settings on a repository.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories, Search Repositories, or Get Authenticated User."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Name"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "private": {
+        "type": "boolean",
+        "description": "Private"
+      },
+      "default_branch": {
+        "type": "string",
+        "description": "Resolve via List Branches."
+      },
+      "has_issues": {
+        "type": "boolean",
+        "description": "Has Issues"
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "Set true to archive the repository (read-only state)."
+      }
+    },
+    "required": [
+      "owner",
+      "repo"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "number",
+        "description": "Repository ID"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "full_name": {
+        "description": "Full Name"
+      },
+      "private": {
+        "type": "boolean",
+        "description": "Private"
+      },
+      "html_url": {
+        "type": "string",
+        "description": "URL"
+      },
+      "description": {
+        "description": "Description"
+      },
+      "fork": {
+        "type": "boolean",
+        "description": "Fork"
+      },
+      "owner": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "description": "Username"
+          },
+          "id": {
+            "type": "number",
+            "description": "User ID"
+          },
+          "html_url": {
+            "type": "string",
+            "description": "Profile URL"
+          },
+          "avatar_url": {
+            "description": "Avatar"
+          },
+          "type": {
+            "description": "Type"
+          }
+        },
+        "description": "Owner"
+      },
+      "homepage": {
+        "type": "string",
+        "description": "Homepage"
+      },
+      "language": {
+        "description": "Language"
+      },
+      "default_branch": {
+        "description": "Default Branch"
+      },
+      "visibility": {
+        "description": "Visibility"
+      },
+      "topics": {
+        "description": "Topics"
+      },
+      "stargazers_count": {
+        "type": "number",
+        "description": "Stars"
+      },
+      "watchers_count": {
+        "type": "number",
+        "description": "Watchers"
+      },
+      "forks_count": {
+        "type": "number",
+        "description": "Forks"
+      },
+      "open_issues_count": {
+        "type": "number",
+        "description": "Open Issues"
+      },
+      "size": {
+        "type": "number",
+        "description": "Size"
+      },
+      "archived": {
+        "type": "boolean",
+        "description": "Archived"
+      },
+      "disabled": {
+        "type": "boolean",
+        "description": "Disabled"
+      },
+      "has_issues": {
+        "type": "boolean",
+        "description": "Has Issues"
+      },
+      "created_at": {
+        "type": "string",
+        "description": "Created At"
+      },
+      "updated_at": {
+        "type": "string",
+        "description": "Updated At"
+      },
+      "pushed_at": {
+        "type": "string",
+        "description": "Pushed At"
+      },
+      "license": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "Key"
+          },
+          "name": {
+            "description": "Name"
+          },
+          "spdx_id": {
+            "description": "SPDX ID"
+          }
+        },
+        "description": "License"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "update_repository",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "name": "name",
+      "description": "description",
+      "private": "private",
+      "default_branch": "default_branch",
+      "has_issues": "has_issues",
+      "archived": "archived"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "full_name": "full_name",
+      "private": "private",
+      "html_url": "html_url",
+      "description": "description",
+      "fork": "fork",
+      "owner": "owner",
+      "homepage": "homepage",
+      "language": "language",
+      "default_branch": "default_branch",
+      "visibility": "visibility",
+      "topics": "topics",
+      "stargazers_count": "stargazers_count",
+      "watchers_count": "watchers_count",
+      "forks_count": "forks_count",
+      "open_issues_count": "open_issues_count",
+      "size": "size",
+      "archived": "archived",
+      "disabled": "disabled",
+      "has_issues": "has_issues",
+      "created_at": "created_at",
+      "updated_at": "updated_at",
+      "pushed_at": "pushed_at",
+      "license": "license"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

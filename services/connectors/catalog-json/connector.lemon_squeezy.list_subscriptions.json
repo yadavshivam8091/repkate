@@ -1,0 +1,120 @@
+{
+  "provider": "lemon_squeezy",
+  "display_name": "Lemon Squeezy",
+  "provider_description": "Lemon Squeezy is a payment gateway for e-commerce and subscription-based businesses.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Lemon Squeezy is a Payments platform. Lemon Squeezy is a payment gateway for e-commerce and subscription-based businesses. This connector enables you to integrate Lemon Squeezy into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.lemon_squeezy.list_subscriptions",
+  "version": "1",
+  "action": "list_subscriptions",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a paginated list of subscriptions from your Lemon Squeezy store.",
+  "tags": [
+    "lemon_squeezy"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "store_id": {
+        "description": "Filter subscriptions by store."
+      },
+      "order_id": {
+        "description": "Filter subscriptions by order."
+      },
+      "order_item_id": {
+        "type": "string",
+        "description": "Filter subscriptions by a specific order item ID."
+      },
+      "product_id": {
+        "description": "Filter subscriptions by product."
+      },
+      "variant_id": {
+        "description": "Filter subscriptions by variant."
+      },
+      "user_email": {
+        "type": "string",
+        "description": "Filter subscriptions by customer email address."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "",
+          "on_trial",
+          "active",
+          "paused",
+          "past_due",
+          "unpaid",
+          "cancelled",
+          "expired"
+        ],
+        "description": "Filter subscriptions by status."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination (starts at 1)."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Number of subscriptions to return per page (1–100). Default is 10."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lemon_squeezy",
+    "action": "list_subscriptions",
+    "input_map": {
+      "store_id": "storeId",
+      "order_id": "orderId",
+      "order_item_id": "orderItemId",
+      "product_id": "productId",
+      "variant_id": "variantId",
+      "user_email": "userEmail",
+      "status": "status",
+      "page": "page",
+      "per_page": "perPage"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

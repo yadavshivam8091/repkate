@@ -1,0 +1,114 @@
+{
+  "provider": "missive",
+  "display_name": "Missive",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Missive is a Communication platform. This connector enables you to integrate Missive into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.missive.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a task that can be standalone or associated with a conversation",
+  "tags": [
+    "communication",
+    "sales_and_crm",
+    "missive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_type": {
+        "type": "string",
+        "enum": [
+          "standalone",
+          "subtask"
+        ],
+        "description": "Type of task to create"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the task (max 1000 characters)"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the task (max 10000 characters)"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "in_progress",
+          "closed"
+        ],
+        "description": "Current state of the task"
+      },
+      "due_at": {
+        "type": "string",
+        "description": "Due date for the task"
+      },
+      "task_configuration": {
+        "description": "Configure task assignment and organization based on task type"
+      }
+    },
+    "required": [
+      "task_type",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "missive",
+    "action": "create_task",
+    "input_map": {
+      "task_type": "task_type",
+      "title": "title",
+      "description": "description",
+      "state": "state",
+      "due_at": "due_at",
+      "task_configuration": "task_configuration"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

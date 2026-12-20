@@ -1,0 +1,86 @@
+{
+  "provider": "datadog",
+  "display_name": "Datadog",
+  "provider_description": "Cloud monitoring and analytics platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Datadog API key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "app_key",
+          "label": "Datadog App key (required for some endpoints)",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "site",
+          "label": "Site",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Datadog is a Developer Tools platform. Cloud monitoring and analytics platform. This connector enables you to integrate Datadog into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.datadog.send_multiple_logs",
+  "version": "1",
+  "action": "send_multiple_logs",
+  "type": "action",
+  "category": "connector",
+  "description": "Send your logs to your Datadog platform over HTTP.",
+  "tags": [
+    "developer_tools",
+    "datadog"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "description": "Logs to send to Datadog, must contain a `logs` key with an array of objects. Documentation: https://docs.datadoghq.com/api/latest/logs/#send-logs"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "datadog",
+    "action": "sendMultipleLogs",
+    "input_map": {
+      "body": "body"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

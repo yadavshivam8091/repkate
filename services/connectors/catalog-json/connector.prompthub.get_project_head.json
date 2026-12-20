@@ -1,0 +1,93 @@
+{
+  "provider": "prompthub",
+  "display_name": "PromptHub",
+  "provider_description": "Integrate with PromptHub projects, retrieve heads, and run prompts.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "PromptHub is a Project Management platform. Integrate with PromptHub projects, retrieve heads, and run prompts. This connector enables you to integrate PromptHub into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.prompthub.get_project_head",
+  "version": "1",
+  "action": "get_project_head",
+  "type": "action",
+  "category": "connector",
+  "description": "Get the production-ready version of a PromptHub project (typically the last commit on master/main branch). Useful for integrating prompts into your application.",
+  "tags": [
+    "prompthub"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "type": "number",
+        "description": "The ID of the project. Can be found in your browser's URL bar when viewing that project."
+      },
+      "branch": {
+        "type": "string",
+        "description": "Use the head of a specific branch. Defaults to your project's master/main branch. Must be URL-encoded if the branch name contains spaces or special characters."
+      },
+      "fallback": {
+        "type": "boolean",
+        "description": "When enabled, any placeholders not provided in variables will fall back to your Project/Team defaults. Your variable overrides always take precedence."
+      },
+      "variables": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs to override placeholders in the prompt. Both keys and values will be URL-encoded automatically."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "prompthub",
+    "action": "get_project_head",
+    "input_map": {
+      "project_id": "projectId",
+      "branch": "branch",
+      "fallback": "fallback",
+      "variables": "variables"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

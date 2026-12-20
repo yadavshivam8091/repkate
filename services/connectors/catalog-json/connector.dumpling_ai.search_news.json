@@ -1,0 +1,113 @@
+{
+  "provider": "dumpling_ai",
+  "display_name": "Dumpling AI",
+  "provider_description": "Transform unstructured website content into clean, AI-ready data",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Dumpling AI is a AI / ML platform. Transform unstructured website content into clean, AI-ready data. This connector enables you to integrate Dumpling AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.dumpling_ai.search_news",
+  "version": "1",
+  "action": "search_news",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for news articles using Google News.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "dumpling_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The search query for Google News."
+      },
+      "country": {
+        "type": "string",
+        "description": "Country code for location bias (e.g., \"US\" for United States)."
+      },
+      "location": {
+        "type": "string",
+        "description": "Specific location to focus the search (e.g., \"New York, NY\")."
+      },
+      "language": {
+        "type": "string",
+        "description": "Language code for the search results (e.g., \"en\" for English)."
+      },
+      "date_range": {
+        "type": "string",
+        "enum": [
+          "anyTime",
+          "pastHour",
+          "pastDay",
+          "pastWeek",
+          "pastMonth",
+          "pastYear"
+        ],
+        "description": "Filter results by date."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for paginated results."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dumpling_ai",
+    "action": "search_news",
+    "input_map": {
+      "query": "query",
+      "country": "country",
+      "location": "location",
+      "language": "language",
+      "date_range": "dateRange",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

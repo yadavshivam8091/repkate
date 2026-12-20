@@ -1,0 +1,310 @@
+name: ${COMPOSE_PROJECT_NAME:-replikate-local}
+
+networks:
+  replikate_local:
+    name: replikate_local
+
+volumes:
+  replikate_postgres_data:
+    name: replikate_postgres_data
+  replikate_valkey_data:
+    name: replikate_valkey_data
+  replikate_minio_data:
+    name: replikate_minio_data
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    cpus: "${POSTGRES_CPUS:-1.0}"
+    mem_limit: ${POSTGRES_MEM_LIMIT:-768m}
+    pids_limit: ${POSTGRES_PIDS_LIMIT:-256}
+    shm_size: ${POSTGRES_SHM_SIZE:-128m}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-replikate}
+      POSTGRES_USER: ${POSTGRES_USER:-replikate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-replikate_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - replikate_postgres_data:/var/lib/postgresql/data
+    tmpfs:
+      - /tmp:size=${POSTGRES_TMPFS_SIZE:-128m},mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-replikate} -d ${POSTGRES_DB:-replikate}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - replikate_local
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    cpus: "${VALKEY_CPUS:-0.5}"
+    mem_limit: ${VALKEY_MEM_LIMIT:-384m}
+    pids_limit: ${VALKEY_PIDS_LIMIT:-128}
+    command:
+      [
+        "valkey-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "${VALKEY_MAXMEMORY:-256mb}",
+        "--maxmemory-policy",
+        "${VALKEY_MAXMEMORY_POLICY:-noeviction}",
+      ]
+    ports:
+      - "${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - replikate_valkey_data:/data
+    tmpfs:
+      - /tmp:size=${VALKEY_TMPFS_SIZE:-64m},mode=1777
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - replikate_local
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    cpus: "${MINIO_CPUS:-1.0}"
+    mem_limit: ${MINIO_MEM_LIMIT:-768m}
+    pids_limit: ${MINIO_PIDS_LIMIT:-256}
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-replikate}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-replikate_dev_secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - replikate_minio_data:/data
+    tmpfs:
+      - /tmp:size=${MINIO_TMPFS_SIZE:-128m},mode=1777
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - replikate_local
+
+  minio-create-bucket:
+    image: minio/mc:latest
+    cpus: "${MINIO_TOOLS_CPUS:-0.25}"
+    mem_limit: ${MINIO_TOOLS_MEM_LIMIT:-128m}
+    pids_limit: ${MINIO_TOOLS_PIDS_LIMIT:-64}
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" &&
+        (mc mb -p "local/$${MINIO_BUCKET}" || true)
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-replikate}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-replikate_dev_secret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-replikate-local-artifacts}
+    networks:
+      - replikate_local
+
+  minio-client:
+    image: minio/mc:latest
+    cpus: "${MINIO_TOOLS_CPUS:-0.25}"
+    mem_limit: ${MINIO_TOOLS_MEM_LIMIT:-128m}
+    pids_limit: ${MINIO_TOOLS_PIDS_LIMIT:-64}
+    profiles: ["tools"]
+    entrypoint: ["mc"]
+    command: ["--help"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-replikate}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-replikate_dev_secret}
+      MINIO_BUCKET: ${MINIO_BUCKET:-replikate-local-artifacts}
+    networks:
+      - replikate_local
+
+  connector-service:
+    # Built from the sibling repo so local edits land without a registry push.
+    build:
+      context: ${CONNECTOR_SERVICE_CONTEXT:-../services/connectors}
+    image: ${CONNECTOR_SERVICE_IMAGE:-repkate-external-connectors-service:local}
+    restart: unless-stopped
+    cpus: "${CONNECTOR_SERVICE_CPUS:-1.0}"
+    mem_limit: ${CONNECTOR_SERVICE_MEM_LIMIT:-1g}
+    pids_limit: ${CONNECTOR_SERVICE_PIDS_LIMIT:-256}
+    environment:
+      PORT: 8081
+      # The backend runs on the HOST in local (only infra is containerised), so
+      # the connector reaches it back out through the host gateway.
+      BACKEND_URL: ${CONNECTOR_BACKEND_URL:-http://host.docker.internal:8000}
+      # Inbound: the backend's `connector_service_token` must equal this, or every
+      # /v1 call is 401. Empty disables the check and logs a warning at boot.
+      CONNECTOR_SERVICE_TOKEN: ${CONNECTOR_SERVICE_TOKEN:-local-connector-token-change-me}
+      # Outbound: presented when this service calls the backend's internal APIs.
+      SERVICE_TOKEN: ${RUNTIME_API_TOKEN:-local-runtime-token-change-me}
+      CAPABILITY_CACHE_TTL_MS: ${CAPABILITY_CACHE_TTL_MS:-300000}
+      MAX_CONCURRENT_PER_CAPABILITY: ${MAX_CONCURRENT_PER_CAPABILITY:-50}
+    # Published because the host-run backend calls it directly at
+    # connector_service_url (http://localhost:8081).
+    ports:
+      - "${CONNECTOR_SERVICE_PORT:-8081}:8081"
+    extra_hosts:
+      # Docker Desktop provides this already; Linux hosts do not.
+      - "host.docker.internal:host-gateway"
+    tmpfs:
+      - /tmp:size=${CONNECTOR_SERVICE_TMPFS_SIZE:-128m},mode=1777
+    networks:
+      - replikate_local
+
+  temporal:
+    image: temporalio/auto-setup:${TEMPORAL_VERSION:-1.29.7}
+    restart: unless-stopped
+    cpus: "${TEMPORAL_CPUS:-1.0}"
+    mem_limit: ${TEMPORAL_MEM_LIMIT:-1g}
+    pids_limit: ${TEMPORAL_PIDS_LIMIT:-256}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Run state lives in the existing postgres; auto-setup creates its own
+      # `temporal` and `temporal_visibility` databases on first boot.
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-replikate}
+      POSTGRES_PWD: ${POSTGRES_PASSWORD:-replikate_dev}
+    # Host 7234, not 7233: other local stacks commonly hold the default.
+    ports:
+      - "${TEMPORAL_PORT:-7234}:7233"
+    healthcheck:
+      # Service name, not loopback: the frontend binds the container IP only.
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks:
+      - replikate_local
+
+  temporal-init:
+    image: temporalio/auto-setup:${TEMPORAL_VERSION:-1.29.7}
+    cpus: "${TEMPORAL_TOOLS_CPUS:-0.25}"
+    mem_limit: ${TEMPORAL_TOOLS_MEM_LIMIT:-256m}
+    pids_limit: ${TEMPORAL_TOOLS_PIDS_LIMIT:-64}
+    depends_on:
+      temporal:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    # The poller's per-tenant fairness query filters on AccountId; without this
+    # custom search attribute that visibility query fails at runtime.
+    command:
+      - >
+        temporal operator search-attribute create
+        --address temporal:7233
+        --namespace "$${TEMPORAL_NAMESPACE}"
+        --name AccountId --type Keyword || true
+    environment:
+      TEMPORAL_NAMESPACE: ${TEMPORAL_NAMESPACE:-default}
+    networks:
+      - replikate_local
+
+  temporal-ui:
+    image: temporalio/ui:${TEMPORAL_UI_VERSION:-2.53.0}
+    restart: unless-stopped
+    cpus: "${TEMPORAL_UI_CPUS:-0.5}"
+    mem_limit: ${TEMPORAL_UI_MEM_LIMIT:-256m}
+    pids_limit: ${TEMPORAL_UI_PIDS_LIMIT:-128}
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: http://localhost:${TEMPORAL_UI_PORT:-8233}
+    ports:
+      - "${TEMPORAL_UI_PORT:-8233}:8080"
+    networks:
+      - replikate_local
+
+  execution-engine:
+    # Built from the sibling repo so local edits land without a registry push.
+    build:
+      context: ${EXECUTION_ENGINE_CONTEXT:-../services/workflow-engine}
+    image: ${EXECUTION_ENGINE_IMAGE:-repkate-workflow-execution-engine:local}
+    restart: unless-stopped
+    cpus: "${EXECUTION_ENGINE_CPUS:-2.0}"
+    mem_limit: ${EXECUTION_ENGINE_MEM_LIMIT:-2g}
+    pids_limit: ${EXECUTION_ENGINE_PIDS_LIMIT:-512}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+      temporal-init:
+        condition: service_completed_successfully
+    environment:
+      # dev profile, but every address is overridden below: the profile's
+      # localhost defaults are for running this from an IDE, not a container.
+      SPRING_PROFILES_ACTIVE: ${EXECUTION_ENGINE_PROFILE:-dev}
+      # engine | poller | both — one process locally, split in prod.
+      REPKATE_ROLE: ${EXECUTION_ENGINE_ROLE:-both}
+      HEALTH_PORT: 8080
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: ${TEMPORAL_NAMESPACE:-default}
+      TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE:-workflow}
+      CONNECTOR_SERVICE_URL: http://connector-service:8081
+      # The connector service enforces its own inbound secret, which is NOT the
+      # backend's — one shared token cannot authenticate both callees.
+      CONNECTOR_SERVICE_TOKEN: ${CONNECTOR_SERVICE_TOKEN:-local-connector-token-change-me}
+      # The backend and agent service run on the HOST in local.
+      BACKEND_URL: ${ENGINE_BACKEND_URL:-http://host.docker.internal:8000}
+      AGENT_SERVICE_URL: ${ENGINE_AGENT_SERVICE_URL:-http://host.docker.internal:8082}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-replikate}
+      DATABASE_USER: ${POSTGRES_USER:-replikate}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-replikate_dev}
+      # Step reports go here, not to the backend — the backend is a consumer, so a
+      # report survives it being down. Key prefix must match the backend's queue.
+      QUEUE_URL: ${ENGINE_QUEUE_URL:-redis://valkey:6379/0}
+      QUEUE_KEY_PREFIX: ${QUEUE_KEY_PREFIX:-replikate:local}
+      # Presented when this service calls the backend's internal APIs.
+      SERVICE_TOKEN: ${RUNTIME_API_TOKEN:-local-runtime-token-change-me}
+      LOG_LEVEL: ${ENGINE_LOG_LEVEL:-DEBUG}
+    ports:
+      - "${EXECUTION_ENGINE_PORT:-8083}:8080"
+    extra_hosts:
+      # Docker Desktop provides this already; Linux hosts do not.
+      - "host.docker.internal:host-gateway"
+    tmpfs:
+      # exec: gRPC unpacks its native epoll transport here and falls back to
+      # slower NIO if /tmp is noexec.
+      - /tmp:size=${EXECUTION_ENGINE_TMPFS_SIZE:-128m},mode=1777,exec
+    networks:
+      - replikate_local
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    cpus: "${GATEWAY_CPUS:-0.5}"
+    mem_limit: ${GATEWAY_MEM_LIMIT:-256m}
+    pids_limit: ${GATEWAY_PIDS_LIMIT:-128}
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT:-8080}
+      WEB_UPSTREAM: ${WEB_UPSTREAM:-http://host.docker.internal:3000}
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:8000}
+      AI_UPSTREAM: ${AI_UPSTREAM:-http://host.docker.internal:8000}
+      VOICE_UPSTREAM: ${VOICE_UPSTREAM:-http://host.docker.internal:8000}
+      CADDY_ADMIN: ${CADDY_ADMIN:-off}
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    volumes:
+      - ./caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /tmp:size=${GATEWAY_TMPFS_SIZE:-64m},mode=1777
+    networks:
+      - replikate_local

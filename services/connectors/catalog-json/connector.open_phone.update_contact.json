@@ -1,0 +1,189 @@
+{
+  "provider": "open_phone",
+  "display_name": "OpenPhone",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "OpenPhone is a SMS & Telephony platform. This connector enables you to integrate OpenPhone into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.open_phone.update_contact",
+  "version": "1",
+  "action": "update_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing contact in your OpenPhone workspace",
+  "tags": [
+    "open_phone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact_id": {
+        "description": "Select a contact"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "The contact's first name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "The contact's last name"
+      },
+      "company": {
+        "type": "string",
+        "description": "The contact's company name"
+      },
+      "role": {
+        "type": "string",
+        "description": "The contact's role"
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label for this email address (e.g., \"work\", \"personal\")"
+            },
+            "value": {
+              "type": "string",
+              "description": "The email address (set to empty to remove)"
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier for existing email field (required for updates)"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "List of email addresses for the contact (replaces existing emails)"
+      },
+      "phone_numbers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label for this phone number (e.g., \"mobile\", \"work\")"
+            },
+            "value": {
+              "type": "string",
+              "description": "The phone number (set to empty to remove, preferably in E.164 format)"
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier for existing phone number field (required for updates)"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "List of phone numbers for the contact (replaces existing phone numbers)"
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The identifying key for the custom field"
+            },
+            "value": {
+              "type": "string",
+              "description": "The value for the custom field (set to empty to remove)"
+            },
+            "id": {
+              "type": "string",
+              "description": "The unique identifier for the custom field (required for updates)"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        },
+        "description": "Custom fields for the contact"
+      },
+      "source": {
+        "type": "string",
+        "description": "Update the contact's source"
+      },
+      "source_url": {
+        "type": "string",
+        "description": "Update the link to the contact in the source system"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Update the unique identifier from an external system"
+      }
+    },
+    "required": [
+      "contact_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "open_phone",
+    "action": "update_contact",
+    "input_map": {
+      "contact_id": "contactId",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "company": "company",
+      "role": "role",
+      "emails": "emails",
+      "phone_numbers": "phoneNumbers",
+      "custom_fields": "customFields",
+      "source": "source",
+      "source_url": "sourceUrl",
+      "external_id": "externalId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

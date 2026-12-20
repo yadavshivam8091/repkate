@@ -1,0 +1,29 @@
+groups:
+  - name: replikate-platform
+    rules:
+      - alert: ReplikateBackendHighErrorRate
+        expr: |
+          sum(rate(replikate_http_requests_total{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(replikate_http_requests_total[5m])), 0.001) > 0.05
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: Replikate backend 5xx rate is above 5 percent
+      - alert: ReplikateBackendHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(replikate_http_request_duration_seconds_bucket[5m]))) > 2
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Replikate backend p95 latency is above 2 seconds
+      - alert: ReplikateBackendAbsent
+        expr: absent(replikate_http_requests_total)
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: Replikate backend metrics are absent

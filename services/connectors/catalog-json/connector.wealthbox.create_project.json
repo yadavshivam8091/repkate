@@ -1,0 +1,97 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.create_project",
+  "version": "1",
+  "action": "create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Starts a new project with description and organizer. Launch project-based onboarding when new clients sign up.",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the project (e.g., \"Client Onboarding\", \"Q1 Review Process\")"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A detailed explanation of the project goals and scope"
+      },
+      "organizer": {
+        "description": "Select the user who will be responsible for organizing this project"
+      },
+      "visible_to": {
+        "description": "Select who can view this project"
+      },
+      "custom_fields": {
+        "description": "Add custom fields to this project"
+      }
+    },
+    "required": [
+      "name",
+      "description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "create_project",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "organizer": "organizer",
+      "visible_to": "visible_to",
+      "custom_fields": "custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

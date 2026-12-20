@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_ticket_triage_and_route",
+  "version": "1.1.0",
+  "name": "WhatsApp & Email Support Ticket Triage",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number",
+      "description": "The business number customers write to."
+    },
+    {
+      "name": "sla_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Ticket log spreadsheet",
+      "description": "Every ticket with the time you have promised to reply by. The reply deadline watch reads this."
+    },
+    {
+      "name": "sla_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the log."
+    },
+    {
+      "name": "support_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Support queue number",
+      "description": "WhatsApp number the sorted ticket is pushed to."
+    },
+    {
+      "name": "agent_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message that goes to your support queue",
+      "description": "Your approved message, with places for intent, urgency, reply_by, from and message."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "by_whatsapp",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    },
+    {
+      "id": "by_email",
+      "capabilityRef": "connector.gmail.gmail_new_email_received",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_classify",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out what the customer wants and how urgent it is",
+      "purpose": "A queue worked in arrival order answers the easy question first and the angry one last.",
+      "input": {
+        "message": {
+          "$coalesce": [
+            "{{$.steps.by_email.output.text}}",
+            "{{$.steps.by_whatsapp.output.message}}"
+          ]
+        },
+        "intents": [
+          "order_status",
+          "complaint",
+          "refund",
+          "product_question",
+          "billing",
+          "cancellation",
+          "escalation",
+          "spam"
+        ],
+        "context": {
+          "channel": "Customer support for a small business, coming in on WhatsApp and email",
+          "wanted": "What the customer is asking for, how urgent it is, and which person or queue should take it"
+        }
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Set the reply deadline — two hours if urgent, one day otherwise",
+      "purpose": "The promise is made the moment the message lands, not when somebody gets round to reading it. Without this time on the row, nothing can tell you later that a ticket went late.",
+      "input": {
+        "expression": "(\n  $u := $lowercase($string(urgency));\n  $hours := ($u = \"high\" or $u = \"urgent\" or $u = \"critical\") ? 2 : 24;\n  $fromMillis($millis() + $hours * 3600000, '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01]Z')\n)",
+        "data": {
+          "urgency": "{{$.steps.s_classify.output.urgency}}"
+        }
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Log the ticket with its deadline",
+      "purpose": "One row per ticket with a deadline on it is the only thing that makes a late reply visible before the customer complains about it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.sla_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.sla_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "received_at": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.date}}",
+              "{{$.steps.by_whatsapp.output.timestamp}}"
+            ]
+          },
+          "from": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.from_address}}",
+              "{{$.steps.by_whatsapp.output.sender_phone}}"
+            ]
+          },
+          "subject": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.subject}}",
+              "{{$.steps.by_whatsapp.output.message}}"
+            ]
+          },
+          "intent": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}",
+          "route_to": "{{$.steps.s_classify.output.route_to}}",
+          "sla_due": "{{$.steps.s_due.output.result}}",
+          "status": "open"
+        }
+      },
+      "next": "s_route",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_route",
+      "capabilityRef": "connector.whatsapp.send-template-message",
+      "name": "WhatsApp · Push the ticket to your support queue",
+      "purpose": "It arrives already sorted, so whoever picks it up is not re-reading the whole thread to work out what it is.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.support_whatsapp}}",
+        "message_template_id": "{{$.inputs.agent_template_id}}",
+        "message_template_fields": {
+          "intent": "{{$.steps.s_classify.output.intent}}",
+          "urgency": "{{$.steps.s_classify.output.urgency}}",
+          "reply_by": "{{$.steps.s_due.output.result}}",
+          "from": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.from_address}}",
+              "{{$.steps.by_whatsapp.output.sender_phone}}"
+            ]
+          },
+          "message": {
+            "$coalesce": [
+              "{{$.steps.by_email.output.text}}",
+              "{{$.steps.by_whatsapp.output.message}}"
+            ]
+          }
+        }
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "intent": "{{$.steps.s_classify.output.intent}}",
+    "urgency": "{{$.steps.s_classify.output.urgency}}",
+    "route_to": "{{$.steps.s_classify.output.route_to}}",
+    "reply_by": "{{$.steps.s_due.output.result}}"
+  }
+}

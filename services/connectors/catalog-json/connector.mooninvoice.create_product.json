@@ -1,0 +1,175 @@
+{
+  "provider": "mooninvoice",
+  "display_name": "Moon Invoice",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_text",
+          "label": "Secret Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Moon Invoice is a Payments platform. This connector enables you to integrate Moon Invoice into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.mooninvoice.create_product",
+  "version": "1",
+  "action": "create_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new product in MoonInvoice",
+  "tags": [
+    "mooninvoice"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company_id": {
+        "description": "Select the company"
+      },
+      "product_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of product"
+      },
+      "product_code": {
+        "type": "string",
+        "description": "SKU code of product"
+      },
+      "product_buy_cost": {
+        "type": "number",
+        "description": "Buy cost of product"
+      },
+      "product_unit_cost": {
+        "type": "number",
+        "description": "Sell or Unit cost of product"
+      },
+      "product_type": {
+        "type": "string",
+        "description": "Type of product like kg, piece, liter etc."
+      },
+      "product_quantity": {
+        "type": "number",
+        "description": "Quantity of product"
+      },
+      "product_notes": {
+        "type": "string",
+        "description": "Note or Description about product"
+      },
+      "product_category": {
+        "type": "string",
+        "description": "Category of product"
+      },
+      "product_selected_currency": {
+        "type": "string",
+        "description": "Currency code like INR, USD, CAD etc."
+      },
+      "hsn_code": {
+        "type": "string",
+        "description": "HSNCode of product"
+      },
+      "product_stock_manage": {
+        "type": "boolean",
+        "description": "Enable stock management for this product"
+      },
+      "show_in_menu": {
+        "type": "boolean",
+        "description": "Show product in POS menu"
+      },
+      "product_serialized": {
+        "type": "boolean",
+        "description": "Enable serial number tracking for each unit"
+      },
+      "product_batched": {
+        "type": "boolean",
+        "description": "Enable batch management for this product"
+      },
+      "product_diet_type": {
+        "type": "string",
+        "enum": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "description": "Dietary classification of the product"
+      },
+      "product_buy_tax_json": {
+        "type": "string",
+        "description": "Array of tax IDs applied on product buy. Example: [\"95A1956E-E60A-4FAC-8EC4-C88EE7431280\"]"
+      },
+      "product_sales_tax_json": {
+        "type": "string",
+        "description": "Array of tax IDs applied on product sales. Example: [\"95A1956E-E60A-4FAC-8EC4-C88EE7431280\"]"
+      }
+    },
+    "required": [
+      "company_id",
+      "product_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mooninvoice",
+    "action": "createProduct",
+    "input_map": {
+      "company_id": "companyId",
+      "product_name": "productName",
+      "product_code": "productCode",
+      "product_buy_cost": "productBuyCost",
+      "product_unit_cost": "productUnitCost",
+      "product_type": "productType",
+      "product_quantity": "productQuantity",
+      "product_notes": "productNotes",
+      "product_category": "productCategory",
+      "product_selected_currency": "productSelectedCurrency",
+      "hsn_code": "hsnCode",
+      "product_stock_manage": "productStockManage",
+      "show_in_menu": "showInMenu",
+      "product_serialized": "productSerialized",
+      "product_batched": "productBatched",
+      "product_diet_type": "productDietType",
+      "product_buy_tax_json": "productBuyTaxJson",
+      "product_sales_tax_json": "productSalesTaxJson"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

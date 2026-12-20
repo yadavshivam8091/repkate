@@ -1,0 +1,163 @@
+{
+  "provider": "invoiceninja",
+  "display_name": "Invoice Ninja",
+  "provider_description": "Free open-source invoicing tool",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "access_token",
+          "label": "API Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Invoice Ninja is a Payments platform. Free open-source invoicing tool. This connector enables you to integrate Invoice Ninja into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.invoiceninja.create_recurring_invoice",
+  "version": "1",
+  "action": "create_recurring_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a recurring invoice in Invoice Ninja for billing purposes.",
+  "tags": [
+    "accounting",
+    "invoiceninja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "client_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Client ID from Invoice Ninja"
+      },
+      "purchase_order_no": {
+        "type": "string",
+        "description": "Descriptive text or arbitrary number (optional)"
+      },
+      "discount": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter a number for the whole invoice discount"
+      },
+      "discount_type": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Select either amount or percentage for invoice discount. Applies to line items and invoice."
+      },
+      "public_notes": {
+        "type": "string",
+        "description": "Text that may be visible in the client portal (optional)"
+      },
+      "private_notes": {
+        "type": "string",
+        "description": "Text not visible for clients (optional)"
+      },
+      "order_items_json": {
+        "type": "string",
+        "minLength": 1,
+        "description": "e.g., [{ \"quantity\":1,\"product_key\":\"product key\", \"discount\": \"0\" }]"
+      },
+      "frequency": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "description": "Choose one"
+      },
+      "nocycles": {
+        "type": "number",
+        "description": "Enter a number. How many times should this bill be generated"
+      },
+      "auto_frequency": {
+        "type": "number",
+        "description": "Enter a number. 1-12 - corresponds to dropdown above [Daily being 1, Weekly 2 etc..]!"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "e.g., 2024-01-20"
+      },
+      "last_date": {
+        "type": "string",
+        "description": "e.g., 2024-01-20"
+      }
+    },
+    "required": [
+      "client_id",
+      "order_items_json",
+      "due_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "invoiceninja",
+    "action": "create_recurring_invoice",
+    "input_map": {
+      "client_id": "client_id",
+      "purchase_order_no": "purchase_order_no",
+      "discount": "discount",
+      "discount_type": "discount_type",
+      "public_notes": "public_notes",
+      "private_notes": "private_notes",
+      "order_items_json": "order_items_json",
+      "frequency": "frequency",
+      "nocycles": "nocycles",
+      "auto_frequency": "auto_frequency",
+      "due_date": "due_date",
+      "last_date": "last_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

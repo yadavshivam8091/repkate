@@ -1,0 +1,88 @@
+{
+  "provider": "google_cloud_storage",
+  "display_name": "Google Cloud Storage",
+  "provider_description": "Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/devstorage.read_write",
+          "https://www.googleapis.com/auth/devstorage.full_control",
+          "https://www.googleapis.com/auth/cloud-platform.read-only",
+          "https://www.googleapis.com/auth/pubsub"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Cloud Storage is a Storage & File Management platform. Automate file storage operations with Google Cloud Storage. Upload, download, manage buckets, set permissions, and monitor changes with real-time triggers. This connector enables you to integrate Google Cloud Storage into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_cloud_storage.delete_bucket_default_object_acl",
+  "version": "1",
+  "action": "delete_bucket_default_object_acl",
+  "type": "action",
+  "category": "connector",
+  "description": "Remove default ACL settings from a bucket. Perfect for reverting to default behavior.",
+  "tags": [
+    "content_and_files",
+    "google_cloud_storage"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Project"
+      },
+      "bucket": {
+        "description": "Bucket"
+      },
+      "entity": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The entity to grant access to. Must include the entity type prefix. Format: user-emailAddress, group-groupId, group-emailAddress, domain-domainName, project-team-projectId, allUsers, or allAuthenticatedUsers. Examples: user-liz@example.com, group-mygroup@googlegroups.com, domain-example.com, allUsers"
+      }
+    },
+    "required": [
+      "project_id",
+      "bucket",
+      "entity"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_cloud_storage",
+    "action": "delete_bucket_default_object_acl",
+    "input_map": {
+      "project_id": "projectId",
+      "bucket": "bucket",
+      "entity": "entity"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

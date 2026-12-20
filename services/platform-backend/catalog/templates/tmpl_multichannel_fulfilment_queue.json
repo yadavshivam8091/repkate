@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_multichannel_fulfilment_queue",
+  "version": "1.2.0",
+  "name": "Meesho and Flipkart Combined Dispatch Queue",
+  "inputs": [
+    {
+      "name": "report_to",
+      "type": "string",
+      "required": true,
+      "label": "Who packs and dispatches",
+      "description": "Email address of the packing desk. They get one list twice a day, in the order the orders should be packed."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 8,13 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_meesho",
+      "capabilityRef": "connector.meesho.list_orders",
+      "name": "Meesho · Read the orders waiting to be packed",
+      "purpose": "Everything Meesho is waiting on you to hand over, however old. No date window, because the order that has been sitting longest is exactly the one about to cost a penalty.",
+      "input": {
+        "status": "ready_to_ship",
+        "limit": 500
+      },
+      "next": "s_flipkart",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_flipkart",
+      "capabilityRef": "connector.flipkart.search_shipments",
+      "name": "Flipkart · Read the shipments waiting to be packed",
+      "purpose": "The same question on the other channel. If one panel is unreachable the other channel's queue still goes out, because a half list is better than a packing desk with none.",
+      "input": {
+        "status": "APPROVED",
+        "limit": 500
+      },
+      "next": "s_queue",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_queue",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Put every channel's orders in one pack order",
+      "purpose": "Marketplace penalties are charged per late dispatch, and the oldest order is always the one at risk — which is invisible while each channel is looked at in its own panel. This is the order the packing table should work in, so it has to be a plain sort and not somebody's judgement.",
+      "input": {
+        "expression": "(\n  $rowsOf := function($r) {\n    $type($r) = 'array' ? $r\n      : ($exists($r.data) ? $r.data\n         : ($exists($r.orders) ? $r.orders\n            : ($exists($r.shipments) ? $r.shipments : []))) };\n  $norm := function($r, $ch) {\n    $append([], $map($rowsOf($r), function($o) {\n      { \"channel\": $ch,\n        \"order_id\": $string($exists($o.order_id) ? $o.order_id : ($exists($o.shipment_id) ? $o.shipment_id : \"\")),\n        \"sku\": $string($exists($o.sku) ? $o.sku : ($exists($o.sku_id) ? $o.sku_id : \"\")),\n        \"qty\": $exists($o.quantity) ? $number($o.quantity) : 1,\n        \"placed\": $string($exists($o.order_date) ? $o.order_date : ($exists($o.created_at) ? $o.created_at : \"\")),\n        \"dispatch_by\": $string($exists($o.dispatch_by) ? $o.dispatch_by : \"\") } })) };\n  $all := $append($norm(meesho, \"Meesho\"), $norm(flipkart, \"Flipkart\"));\n  $sort($all, function($a, $b) { $a.placed > $b.placed })\n)",
+        "data": {
+          "meesho": "{{$.steps.s_meesho.output.result}}",
+          "flipkart": "{{$.steps.s_flipkart.output.result}}"
+        }
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the packing list for this shift",
+      "purpose": "The list the packing table works from: how many are waiting on each channel, counted, and the ten oldest named in the order they should be packed, with the ones whose hand-over date has already passed marked.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $today := $fromMillis($millis(), '[Y0001]-[M01]-[D01]');\n  $day := function($v) { $exists($v) ? $substring($string($v), 0, 10) : \"\" };\n  $late := function($r) {(\n    $d := $day($r.dispatch_by);\n    $d != \"\" and $d < $today\n  )};\n  $overdue := $append([], $rows[$day(dispatch_by) != \"\" and $day(dispatch_by) < $today]);\n  $o := $count($overdue);\n  $byChannel := $join($map($distinct($rows.channel), function($c) {\n    $string($count($append([], $rows[channel = $c]))) & \" on \" & $string($c)\n  }), \", \");\n  $lines := $join($map($rows[[0..9]], function($r) {(\n    $item := $string($r.sku) != \"\" ? $string($r.sku) : \"item not named\";\n    $placed := $day($r.placed) != \"\" ? \", placed \" & $day($r.placed) : \"\";\n    \"- \" & $string($r.channel) & \", order \" & $string($r.order_id) & \" — \" & $item\n      & \", qty \" & $string($r.qty) & $placed & ($late($r) ? \" — hand-over date already passed\" : \"\")\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Nothing is waiting to be packed on either channel this shift.\"\n      : ($n = 1 ? \"1 order is waiting to be packed\" : $string($n) & \" orders are waiting to be packed\")\n        & \" — \" & $byChannel & \".\"\n        & \"\\n\" & ($o = 0\n            ? ($n = 1 ? \"It is not past its hand-over date yet.\" : \"None of them is past its hand-over date yet.\")\n            : ($n = 1 ? \"It is\" : ($o = 1 ? \"1 of them is\" : $string($o) & \" of them are\"))\n              & \" already past the hand-over date.\")\n        & \"\\n\\nPack in this order:\\n\" & $lines\n        & ($n > 10 ? \"\\n… and \" & $string($n - 10) & \" more after these.\" : \"\"),\n    \"flagged_count\": $o,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_queue.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Send the pack queue to the dispatch desk",
+      "purpose": "One list in dispatch order beats three seller panels and a guess about which order is closest to a penalty. Email rather than WhatsApp because this is your own desk and an internal list should not wait on a Meta template approval.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.report_to}}"
+        ],
+        "subject": "Orders to pack, oldest first",
+        "body_type": "plain_text",
+        "body": "Here is the pack queue across your channels.\n\n{{$.steps.s_write.output.summary}}\n\nPack in this order. Marketplace penalties are charged per late dispatch, so the oldest order is always the expensive one, whichever channel it came from.\n\nEdit this message however you like — it is part of the template, not fixed."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "queue": "{{$.steps.s_queue.output.result}}",
+    "packing_list": "{{$.steps.s_write.output.summary}}"
+  }
+}

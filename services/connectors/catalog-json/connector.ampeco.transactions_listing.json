@@ -1,0 +1,201 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.transactions_listing",
+  "version": "1",
+  "action": "transactions_listing",
+  "type": "action",
+  "category": "connector",
+  "description": "Get all transactions.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filter_created_after": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the transactions created after this datetime"
+      },
+      "filter_created_before": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the transactions created before this datetime"
+      },
+      "filter_last_updated_after": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the transactions that were last updated after this datetime"
+      },
+      "filter_last_updated_before": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the transactions that were last updated before this datetime"
+      },
+      "filter_payment_method": {
+        "type": "string",
+        "enum": [
+          "visa",
+          "mastercard",
+          "paypal",
+          "maestro",
+          "amex",
+          "unknown",
+          "applepay",
+          "googlepay",
+          "twint",
+          "other"
+        ],
+        "description": "Only list transactions by type of payment method"
+      },
+      "filter_user_id": {
+        "type": "number",
+        "description": "Only list transactions by a certain user"
+      },
+      "filter_invoice_number": {
+        "type": "number",
+        "description": "Only list transaction by invoice number"
+      },
+      "filter_status": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "finalized",
+          "failed",
+          "reserved",
+          "refunded",
+          "authorized",
+          "initialized"
+        ],
+        "description": "Only list transaction in this status"
+      },
+      "filter_session_id": {
+        "type": "number",
+        "description": "Only list transaction with this session id"
+      },
+      "filter_ref": {
+        "type": "string",
+        "description": "Only list transactions with specific ref number."
+      },
+      "filter_billing_type": {
+        "type": "string",
+        "enum": [
+          "internal",
+          "external"
+        ],
+        "description": "Only list transactions with the selected billing type."
+      },
+      "filter_terminal_id": {
+        "type": "number",
+        "description": "Only list transactions with specific payment terminal id."
+      },
+      "filter_finalized_before": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the transactions finalized before this datetime"
+      },
+      "filter_finalized_after": {
+        "type": "string",
+        "description": "ISO 8601 formatted date. Lists only the transactions finalized after this datetime"
+      },
+      "filter_voucher_id": {
+        "type": "number",
+        "description": "Only list transactions paid with this specific voucher id."
+      },
+      "filter_purchase_type": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "session",
+            "subscription_plan",
+            "topup_package",
+            "custom_fee",
+            "payment_terminal_authorisation",
+            "payment_authorisation"
+          ]
+        },
+        "description": "Only list transactions with the specified purchase type(s). Determines what the transaction was for based on its associated entity."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "When pagination is enabled: maximum total results across all pages. When pagination is disabled: number of results per API request (max 100)."
+      },
+      "use_pagination": {
+        "type": "boolean",
+        "description": "Whether to automatically paginate to fetch all results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "transactionsListing",
+    "input_map": {
+      "filter_created_after": "filter__createdAfter",
+      "filter_created_before": "filter__createdBefore",
+      "filter_last_updated_after": "filter__lastUpdatedAfter",
+      "filter_last_updated_before": "filter__lastUpdatedBefore",
+      "filter_payment_method": "filter__paymentMethod",
+      "filter_user_id": "filter__userId",
+      "filter_invoice_number": "filter__invoiceNumber",
+      "filter_status": "filter__status",
+      "filter_session_id": "filter__sessionId",
+      "filter_ref": "filter__ref",
+      "filter_billing_type": "filter__billingType",
+      "filter_terminal_id": "filter__terminalId",
+      "filter_finalized_before": "filter__finalizedBefore",
+      "filter_finalized_after": "filter__finalizedAfter",
+      "filter_voucher_id": "filter__voucherId",
+      "filter_purchase_type": "filter__purchaseType",
+      "per_page": "per_page",
+      "use_pagination": "usePagination"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

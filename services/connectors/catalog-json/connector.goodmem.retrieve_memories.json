@@ -1,0 +1,130 @@
+{
+  "provider": "goodmem",
+  "display_name": "GoodMem",
+  "provider_description": "Store documents as memories with vector embeddings and perform similarity-based semantic retrieval using GoodMem",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "GoodMem is a Storage & File Management platform. Store documents as memories with vector embeddings and perform similarity-based semantic retrieval using GoodMem. This connector enables you to integrate GoodMem into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.goodmem.retrieve_memories",
+  "version": "1",
+  "action": "retrieve_memories",
+  "type": "action",
+  "category": "connector",
+  "description": "Perform similarity-based semantic retrieval across one or more spaces. Returns matching chunks ranked by relevance, with optional full memory definitions.",
+  "tags": [
+    "artificial_intelligence",
+    "goodmem"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A natural language query used to find semantically similar memory chunks"
+      },
+      "space_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more spaces to search across"
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Limit the number of returned memories"
+      },
+      "include_memory_definition": {
+        "type": "boolean",
+        "description": "Fetch the full memory metadata (source document info, processing status) alongside the matched chunks"
+      },
+      "wait_for_indexing": {
+        "type": "boolean",
+        "description": "Retry for up to 60 seconds when no results are found. Enable this when memories were just added and may still be undergoing chunking and embedding"
+      },
+      "reranker_id": {
+        "description": "Optional reranker model to improve result ordering"
+      },
+      "llm_id": {
+        "description": "Optional LLM to generate contextual responses alongside retrieved chunks"
+      },
+      "relevance_threshold": {
+        "type": "number",
+        "description": "Minimum score (0-1) for including results. Only used when Reranker or LLM is set."
+      },
+      "llm_temperature": {
+        "type": "number",
+        "description": "Creativity setting for LLM generation (0-2). Only used when LLM ID is set."
+      },
+      "chronological_resort": {
+        "type": "boolean",
+        "description": "Reorder results by creation time instead of relevance score"
+      }
+    },
+    "required": [
+      "query",
+      "space_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "goodmem",
+    "action": "retrieve_memories",
+    "input_map": {
+      "query": "query",
+      "space_ids": "spaceIds",
+      "max_results": "maxResults",
+      "include_memory_definition": "includeMemoryDefinition",
+      "wait_for_indexing": "waitForIndexing",
+      "reranker_id": "rerankerId",
+      "llm_id": "llmId",
+      "relevance_threshold": "relevanceThreshold",
+      "llm_temperature": "llmTemperature",
+      "chronological_resort": "chronologicalResort"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

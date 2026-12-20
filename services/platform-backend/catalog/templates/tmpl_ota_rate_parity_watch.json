@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_ota_rate_parity_watch",
+  "version": "1.2.0",
+  "name": "Hotel Rate Parity Watch Against OTAs",
+  "inputs": [
+    {
+      "name": "direct_channel",
+      "type": "string",
+      "required": true,
+      "label": "What your own website is called",
+      "description": "The name your channel manager uses for your own booking page, such as Direct or Website."
+    },
+    {
+      "name": "days_ahead",
+      "type": "number",
+      "required": false,
+      "default": 30,
+      "label": "How many nights ahead to check",
+      "description": "Far enough ahead that a wrong rate is caught before those nights start selling. Thirty is usual."
+    },
+    {
+      "name": "tolerance",
+      "type": "number",
+      "required": false,
+      "default": 50,
+      "label": "Ignore differences smaller than this",
+      "description": "In rupees. Below this it is rounding between channels, not a real undercut."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your hotel's business number."
+    },
+    {
+      "name": "revenue_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who sets your rates",
+      "description": "WhatsApp number of whoever can change a rate today."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_from",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Start the check from tonight",
+      "purpose": "Only the nights still on sale can be fixed, so the check begins with tonight rather than with the past.",
+      "input": {
+        "expression": "$fromMillis($millis(), '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_to",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_to",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Stop at the number of nights you chose",
+      "purpose": "Holds the check to the booking window you actually sell in, so the report stays short enough to act on.",
+      "input": {
+        "expression": "$fromMillis($millis() + $number(days) * 86400000, '[Y0001]-[M01]-[D01]')",
+        "data": {
+          "days": "{{$.inputs.days_ahead}}"
+        }
+      },
+      "next": "s_rates",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rates",
+      "capabilityRef": "connector.channel_manager.channel_rates",
+      "name": "Channel Manager · Read your rate and every OTA's rate for each night",
+      "purpose": "An undercut is only visible when the same night is compared across every channel at once, which is why spot-checking two listings by hand never finds it.",
+      "input": {
+        "from_date": "{{$.steps.s_from.output.result}}",
+        "to_date": "{{$.steps.s_to.output.result}}"
+      },
+      "next": "s_breaks",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_breaks",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out the nights where a travel site is cheaper than you",
+      "purpose": "Names the exact nights and channels, because a rate is corrected one channel and one date at a time.",
+      "input": {
+        "expression": "(\n  $direct := $lowercase($string(direct));\n  $tol := tolerance;\n  $rows := $type(rates) = 'array' ? rates : rates.rates;\n  $dates := $distinct($rows.$string($exists(date) ? date : \"\"));\n  $append([], $map($dates, function($d) {(\n    $onDate := $rows[$string($exists(date) ? date : \"\") = $d];\n    $own := $onDate[$lowercase($string($exists(channel) ? channel : \"\")) = $direct][0];\n    $mine := $exists($own.rate) ? $number($own.rate) : 0;\n    $under := $append([], $map($onDate, function($r) {(\n      $ch := $lowercase($string($exists($r.channel) ? $r.channel : \"\"));\n      $rate := $exists($r.rate) ? $number($r.rate) : 0;\n      $ch != $direct and $rate > 0 and $mine - $rate > $tol\n        ? $string($r.channel) & \" at \" & $string($rate) : undefined\n    )}));\n    $mine > 0 and $count($under) > 0 ? {\n      \"date\": $d, \"your_rate\": $mine, \"cheaper_on\": $join($under, \", \"),\n      \"worst_gap\": $round($mine - $min($append([$mine], $onDate[$lowercase($string($exists(channel) ? channel : \"\")) != $direct].$number($exists(rate) ? rate : 0))), 0)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "rates": "{{$.steps.s_rates.output.rates}}",
+          "direct": "{{$.inputs.direct_channel}}",
+          "tolerance": "{{$.inputs.tolerance}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "List the nights and channels to correct first",
+      "purpose": "Every night on this list quietly sends a direct booking to a travel site and pays commission on it. The gaps are added up and ordered rather than written, so the rupee figure the rate manager sees is the one the channel manager shows.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $worst := $max($append([0], $rows.worst_gap));\n  $ordered := $sort($rows, function($a, $b) { $a.worst_gap < $b.worst_gap });\n  $lines := $join($map($ordered[[0..4]], function($d) {\n    \"- \" & $d.date & \" — cheaper on \"\n      & $join($map($split($d.cheaper_on, \", \"), function($c) { $substringBefore($c, \" at \") }), \", \")\n      & \" by ₹\" & $inr($d.worst_gap) & \" (your own rate ₹\" & $inr($d.your_rate) & \")\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Your own website is the cheapest place to book on every night checked.\"\n      : ($n = 1 ? \"1 night is\" : $string($n) & \" nights are\")\n        & \" selling cheaper on a travel site than on your own website.\"\n        & \"\\nThe biggest gap is ₹\" & $inr($worst) & \".\"\n        & \"\\n\\nBiggest gap first:\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_breaks.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the rate check to whoever sets rates",
+      "purpose": "A rate corrected this morning is a booking kept; the same break found by a guest at the front desk costs the booking and the argument.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.revenue_whatsapp}}",
+        "text": "This morning's rate check across your booking channels.\n\n{{$.steps.s_summary.output.summary}}\n\nNights needing a correction: {{$.steps.s_summary.output.flagged_count}}. Please fix these in the channel manager before the day's bookings come in."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "parity_breaks": "{{$.steps.s_breaks.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "nights_affected": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

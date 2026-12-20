@@ -1,0 +1,123 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.create_list",
+  "version": "1",
+  "action": "create_list",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a list (column) on a Trello board.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "board_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The board to create the list on. Obtain it from List Boards."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "List Name"
+      },
+      "position": {
+        "type": "string",
+        "enum": [
+          "top",
+          "bottom"
+        ],
+        "description": "Position"
+      }
+    },
+    "required": [
+      "board_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "List ID"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "closed": {
+        "type": "boolean",
+        "description": "Archived"
+      },
+      "color": {
+        "description": "Color"
+      },
+      "id_board": {
+        "description": "Board ID"
+      },
+      "pos": {
+        "type": "number",
+        "description": "Position"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "create_list",
+    "input_map": {
+      "board_id": "board_id",
+      "name": "name",
+      "position": "position"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "closed": "closed",
+      "color": "color",
+      "id_board": "idBoard",
+      "pos": "pos"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

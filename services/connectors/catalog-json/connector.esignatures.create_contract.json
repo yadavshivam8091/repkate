@@ -1,0 +1,159 @@
+{
+  "provider": "esignatures",
+  "display_name": "eSignatures",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "eSignatures is a Documents & E-Sign platform. This connector enables you to integrate eSignatures into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.esignatures.create_contract",
+  "version": "1",
+  "action": "create_contract",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contract from a template in eSignatures",
+  "tags": [
+    "sales_and_crm",
+    "esignatures"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the template to use for the contract"
+      },
+      "title": {
+        "type": "string",
+        "description": "Unique title for the contract (defaults to template title if not specified)"
+      },
+      "locale": {
+        "type": "string",
+        "enum": [
+          "cz",
+          "da",
+          "de",
+          "el",
+          "en",
+          "en-GB",
+          "es",
+          "fi",
+          "fr",
+          "hr",
+          "hu",
+          "id",
+          "it",
+          "ja",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "ro",
+          "rs",
+          "sk",
+          "sl",
+          "sv",
+          "vi",
+          "zh-CN"
+        ],
+        "description": "Language setting for the signer page and emails"
+      },
+      "metadata": {
+        "type": "string",
+        "description": "Custom data to attach to the contract"
+      },
+      "expires_in_hours": {
+        "type": "number",
+        "description": "Sets the expiry time (in hours) for the contract"
+      },
+      "custom_webhook_url": {
+        "type": "string",
+        "description": "Custom URL for webhook notifications"
+      },
+      "assigned_user_email": {
+        "type": "string",
+        "description": "Email to assign management of the contract"
+      },
+      "labels": {
+        "type": "array",
+        "items": {},
+        "description": "Labels to assign to the contract (for grouping)"
+      },
+      "test": {
+        "type": "boolean",
+        "description": "Mark as test/demo contract with no fees charged"
+      },
+      "save_as_draft": {
+        "type": "boolean",
+        "description": "Save as draft instead of sending to signers"
+      },
+      "signers": {
+        "type": "array",
+        "items": {},
+        "description": "List of individuals required to sign (name, email, and/or mobile)"
+      }
+    },
+    "required": [
+      "template_id",
+      "signers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "esignatures",
+    "action": "createContract",
+    "input_map": {
+      "template_id": "templateId",
+      "title": "title",
+      "locale": "locale",
+      "metadata": "metadata",
+      "expires_in_hours": "expiresInHours",
+      "custom_webhook_url": "customWebhookUrl",
+      "assigned_user_email": "assignedUserEmail",
+      "labels": "labels",
+      "test": "test",
+      "save_as_draft": "saveAsDraft",
+      "signers": "signers"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

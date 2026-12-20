@@ -1,0 +1,125 @@
+{
+  "provider": "groq",
+  "display_name": "Groq",
+  "provider_description": "Use Groq's fast language models and audio processing capabilities.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Groq is a AI / ML platform. Use Groq's fast language models and audio processing capabilities. This connector enables you to integrate Groq into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.groq.ask-ai",
+  "version": "1",
+  "action": "ask-ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask Groq anything using fast language models.",
+  "tags": [
+    "artificial_intelligence",
+    "groq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "The model which will generate the completion."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Question"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness: Lowering results in less random completions. As the temperature approaches zero, the model will become deterministic and repetitive."
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "The maximum number of tokens to generate. The total length of input tokens and generated tokens is limited by the model's context length."
+      },
+      "top_p": {
+        "type": "number",
+        "description": "An alternative to sampling with temperature, called nucleus sampling, where the model considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens comprising the top 10% probability mass are considered."
+      },
+      "frequency_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim."
+      },
+      "presence_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics."
+      },
+      "memory_key": {
+        "type": "string",
+        "description": "A memory key that will keep the chat history shared across runs and flows. Keep it empty to leave Groq without memory of previous messages."
+      },
+      "roles": {
+        "description": "Array of roles to specify more accurate response"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Content": {
+              "description": "Content"
+            }
+          }
+        },
+        "description": "Answer"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "groq",
+    "action": "ask-ai",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "temperature": "temperature",
+      "max_tokens": "maxTokens",
+      "top_p": "topP",
+      "frequency_penalty": "frequencyPenalty",
+      "presence_penalty": "presencePenalty",
+      "memory_key": "memoryKey",
+      "roles": "roles"
+    },
+    "output_map": {
+      "answer": "answer"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

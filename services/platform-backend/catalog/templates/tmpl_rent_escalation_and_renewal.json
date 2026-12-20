@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_rent_escalation_and_renewal",
+  "version": "1.2.0",
+  "name": "Monthly Rent Invoicing with Escalation and Renewal",
+  "inputs": [
+    {
+      "name": "lease_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Lease register spreadsheet",
+      "description": "Needs columns: unit, tenant, tenant_phone, base_rent, escalation_pct, escalation_months, last_escalated_on, lease_end, status. Set status to live for the leases currently running. For a lease that has never been escalated, put its start date in last_escalated_on so the first increase falls due on the right anniversary."
+    },
+    {
+      "name": "lease_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the leases."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The number your tenants will see the rent message come from."
+    },
+    {
+      "name": "tenant_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Your approved rent message",
+      "description": "The WhatsApp message each tenant receives. It needs slots for: unit, rent, escalated, note. The note carries the renewal question when their lease is close to ending."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "first_of_month",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_leases",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the lease register",
+      "purpose": "Base rent, the escalation each agreement allows, when it was last applied, and when the lease runs out.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.lease_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.lease_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_rent",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rent",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out this month's rent for every live unit",
+      "purpose": "Raises the rent on any lease whose escalation has come round, and adds a renewal question for leases ending within 90 days.",
+      "input": {
+        "expression": "(\n  $filled := function($x) { $exists($x) and $string($x) != \"\" };\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $until := function($d) { $filled($d) ? $floor(($toMillis($string($d)) - $today) / 86400000) : 9999 };\n  $since := function($d) { $filled($d) ? $floor(($today - $toMillis($string($d))) / 86400000) : -1 };\n  $rows := $type(leases) = 'array' ? leases : leases.rows;\n  $append([], $map($rows, function($r) {(\n    $l := $exists($r.values) ? $r.values : $r;\n    $base := $filled($l.base_rent) ? $number($l.base_rent) : 0;\n    $pct := $filled($l.escalation_pct) ? $number($l.escalation_pct) : 0;\n    $every := $filled($l.escalation_months) ? $number($l.escalation_months) : 0;\n    $due := $every > 0 and $pct > 0 and $since($l.last_escalated_on) >= $every * 30;\n    $rent := $due ? $round($base * (1 + $pct / 100), 0) : $base;\n    $ends := $until($l.lease_end);\n    $renewing := $ends >= 0 and $ends <= 90;\n    $live := $lowercase($string($filled($l.status) ? $l.status : \"live\")) = \"live\";\n    ($live and $base > 0 and $filled($l.tenant_phone)) ? {\n      \"to\": $string($l.tenant_phone),\n      \"fields\": {\n        \"unit\": $string($filled($l.unit) ? $l.unit : \"\"),\n        \"rent\": $string($rent),\n        \"escalated\": $due\n          ? \"yes, up \" & $string($pct) & \"% from this month as per your agreement\"\n          : \"no change this month\",\n        \"note\": $renewing\n          ? \"Your lease ends in \" & $string($ends) & \" days. Please let us know if you would like to continue, so the paperwork is done in good time.\"\n          : \"Thank you for paying on time.\"\n      },\n      \"unit\": $string($filled($l.unit) ? $l.unit : \"\"),\n      \"tenant\": $string($filled($l.tenant) ? $l.tenant : \"\"),\n      \"rent\": $rent,\n      \"previous_rent\": $base,\n      \"escalated\": $due,\n      \"uplift_per_month\": $due ? $round($rent - $base, 0) : 0,\n      \"renewal_due\": $renewing,\n      \"days_to_lease_end\": $ends\n    } : undefined\n  )}))\n)",
+        "data": {
+          "leases": "{{$.steps.s_leases.output.rows}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Sum up what changes this month",
+      "purpose": "The month's total rent, every unit whose rent went up with the old and new figure, and the leases running out. Added up from the register rather than written, so the amounts you approve are the amounts the tenants get.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $n := $count($rows);\n  $tot := $sum($append([0], $rows.rent));\n  $up := $append([], $rows[escalated = true]);\n  $u := $count($up);\n  $uplift := $sum($append([0], $up.uplift_per_month));\n  $ending := $append([], $rows[renewal_due = true]);\n  $e := $count($ending);\n  $upLines := $join($map($sort($up, function($a, $b) { $a.uplift_per_month < $b.uplift_per_month })[[0..4]], function($r) {\n    \"- \" & $string($r.unit) & \" (\" & $string($r.tenant) & \") — ₹\" & $inr($r.previous_rent)\n      & \" to ₹\" & $inr($r.rent) & \", ₹\" & $inr($r.uplift_per_month) & \" more a month\"\n  }), \"\\n\");\n  $endLines := $join($map($sort($ending, function($a, $b) { $a.days_to_lease_end > $b.days_to_lease_end })[[0..4]], function($r) {\n    \"- \" & $string($r.unit) & \" (\" & $string($r.tenant) & \") — \" & $string($r.days_to_lease_end) & \" days left\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"There is no live unit to invoice this month.\"\n      : \"₹\" & $inr($tot) & \" of rent goes out this month across \"\n        & ($n = 1 ? \"1 unit\" : $string($n) & \" units\") & \".\"\n        & \"\\n\\n\" & ($u = 0\n            ? \"No rent goes up this month.\"\n            : ($u = 1 ? \"1 unit goes up\" : $string($u) & \" units go up\")\n              & \", ₹\" & $inr($uplift) & \" more a month in all:\\n\" & $upLines)\n        & \"\\n\\n\" & ($e = 0\n            ? \"No lease ends within the next 90 days.\"\n            : ($e = 1\n                ? \"1 lease ends within 90 days and needs a renewal conversation:\"\n                : $string($e) & \" leases end within 90 days and need a renewal conversation:\")\n              & \"\\n\" & $endLines),\n    \"flagged_count\": $u,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_rent.output.result}}"
+        }
+      },
+      "next": "s_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_review",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this month's rent messages",
+      "purpose": "A rent increase reaching the wrong tenant is a hard conversation to undo, so you see every amount before any of it is sent.",
+      "input": {
+        "title": "Send this month's rent to tenants",
+        "detail": "Each live unit gets one message with its rent for the month, whether it went up and why, and a renewal question if the lease ends within 90 days. Check the escalated units below, then approve to send.",
+        "context": {
+          "this_month": "{{$.steps.s_brief.output.summary}}",
+          "units": "{{$.steps.s_rent.output.result}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved?",
+      "purpose": "If you say no, no tenant hears anything and you can correct the register before running it again.",
+      "input": {
+        "left": "{{$.steps.s_review.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_tenants",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_tenants",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each tenant their rent for the month",
+      "purpose": "Every tenant gets their own unit and their own amount on the same day, with the increase stated rather than sprung on them.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.tenant_template_id}}",
+        "recipients": "{{$.steps.s_rent.output.result}}",
+        "stop_on_error": false
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "rent_schedule": "{{$.steps.s_rent.output.result}}",
+    "this_month": "{{$.steps.s_brief.output.summary}}"
+  }
+}

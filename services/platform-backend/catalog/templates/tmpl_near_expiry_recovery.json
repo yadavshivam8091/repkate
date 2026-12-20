@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_near_expiry_recovery",
+  "version": "1.2.0",
+  "name": "Near-Expiry Stock Return and Write-Off Plan",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "purchase_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who raises returns with distributors",
+      "description": "WhatsApp number of whoever deals with your suppliers."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_batches",
+      "capabilityRef": "connector.marg.batch_stock",
+      "name": "Marg · Get every batch expiring in the next 120 days",
+      "purpose": "Expiry sits on the batch, not on the item, so this is the only reading that shows what is actually about to be lost.",
+      "input": {
+        "expiring_within_days": 120
+      },
+      "next": "s_terms",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_terms",
+      "capabilityRef": "connector.marg.supplier_return_terms",
+      "name": "Marg · Get each supplier's return window",
+      "purpose": "A distributor will take stock back, but only with enough shelf life left, and that deadline is the thing nobody tracks.",
+      "input": {},
+      "next": "s_plan",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_plan",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Decide return, sell down or write-off for each batch",
+      "purpose": "Gives every batch exactly one action by comparing its shelf life left against that supplier's own window, so nothing is argued about later.",
+      "input": {
+        "expression": "(\n  $terms := $type(terms) = 'array' ? terms : [];\n  $rows := $type(batches) = 'array' ? batches : [];\n  $append([], $map($rows, function($b) {(\n    $days := $exists($b.days_to_expiry) ? $number($b.days_to_expiry) : 999;\n    $sup := $string($exists($b.supplier) ? $b.supplier : \"\");\n    $t := $terms[$lowercase($string($exists(supplier) ? supplier : \"\")) = $lowercase($sup)][0];\n    $window := $exists($t.min_expiry_days) ? $number($t.min_expiry_days) : 0;\n    {\n      \"item\": $string($exists($b.item) ? $b.item : \"\"),\n      \"batch\": $string($exists($b.batch_no) ? $b.batch_no : \"\"),\n      \"expires_in_days\": $days,\n      \"value\": $exists($b.value) ? $number($b.value) : 0,\n      \"at\": $string($exists($b.location) ? $b.location : \"\"),\n      \"supplier\": $sup,\n      \"supplier_contact\": $string($exists($t.contact_phone) ? $t.contact_phone : \"\"),\n      \"action\": $window > 0 and $days >= $window\n        ? \"Return to \" & $sup & \" — their window needs \" & $string($window) & \" days of shelf life and this batch still has \" & $string($days)\n        : ($days > 30\n            ? \"Sell it down or move it — past \" & ($sup != \"\" ? $sup : \"the supplier\") & \"'s return window\"\n            : \"Write-off unless it sells in \" & $string($days) & \" days\")\n    }\n  )}))\n)",
+        "data": {
+          "batches": "{{$.steps.s_batches.output.batches}}",
+          "terms": "{{$.steps.s_terms.output.suppliers}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write this week's recovery plan",
+      "purpose": "How much of the near-expiry stock can still go back to a supplier, how much has to be sold down and how much is already lost — added up batch by batch, so the amount you quote a distributor is the amount the stock is worth.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $val := function($r) { $exists($r.value) ? $number($r.value) : 0 };\n  $total := $sum($append([0], $map($rows, $val)));\n  $ret := $append([], $rows[$substring($string(action), 0, 6) = \"Return\"]);\n  $r := $count($ret);\n  $retRs := $sum($append([0], $map($ret, $val)));\n  $off := $append([], $rows[$substring($string(action), 0, 9) = \"Write-off\"]);\n  $w := $count($off);\n  $offRs := $sum($append([0], $map($off, $val)));\n  $sell := $append([], $rows[$substring($string(action), 0, 6) != \"Return\" and $substring($string(action), 0, 9) != \"Write-off\"]);\n  $s := $count($sell);\n  $sellRs := $sum($append([0], $map($sell, $val)));\n  $supLines := $join($map($sort($append([], $map($distinct($ret.supplier), function($sup) {(\n      $mine := $append([], $ret[supplier = $sup]);\n      {\n        \"who\": $sup != \"\" ? $sup : \"supplier not named\",\n        \"phone\": $string($mine[0].supplier_contact),\n        \"how_many\": $count($mine),\n        \"worth\": $sum($append([0], $map($mine, $val)))\n      }\n    )})), function($a, $b) { $a.worth < $b.worth })[[0..5]], function($g) {\n    \"- \" & $g.who & ($g.phone != \"\" ? \" (\" & $g.phone & \")\" : \" (no number recorded)\")\n      & \" — ₹\" & $inr($g.worth) & \" across \" & $string($g.how_many)\n      & ($g.how_many = 1 ? \" batch\" : \" batches\")\n  }), \"\\n\");\n  $sellLines := $join($map($sort($sell, function($a, $b) { $number($a.expires_in_days) > $number($b.expires_in_days) })[[0..4]], function($b) {(\n    $where := $string($b.at) != \"\" ? \", at \" & $string($b.at) : \"\";\n    \"- \" & $string($b.item) & \", batch \" & $string($b.batch) & \" — \" & $string($b.expires_in_days)\n      & \" days left, ₹\" & $inr($val($b)) & $where\n  )}), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No batch is close to expiry this week. Nothing to recover.\"\n      : \"₹\" & $inr($total) & \" of stock is close to expiry, across \" & $string($n)\n        & ($n = 1 ? \" batch.\" : \" batches.\")\n        & ($r = 0\n            ? \"\\n\\nNothing can go back to a supplier this week.\"\n            : \"\\n\\nCan still go back to the supplier — ₹\" & $inr($retRs) & \" across \" & $string($r)\n              & ($r = 1 ? \" batch:\\n\" : \" batches:\\n\") & $supLines\n              & ($r = 1 ? \"\\nCall them today\" : \"\\nCall these first\")\n              & \"; the window closes as the shelf life runs down.\")\n        & ($s = 0 ? \"\"\n            : \"\\n\\nSell down or move — ₹\" & $inr($sellRs) & \" across \" & $string($s)\n              & ($s = 1 ? \" batch:\\n\" : \" batches, shortest shelf life first:\\n\") & $sellLines)\n        & ($w = 0 ? \"\"\n            : \"\\n\\nWrite-off unless it sells — ₹\" & $inr($offRs) & \" across \" & $string($w)\n              & ($w = 1 ? \" batch.\" : \" batches.\")),\n    \"flagged_count\": $r,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_plan.output.result}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything worth recovering?",
+      "purpose": "Stays quiet in a week when nothing can be sent back, so the message is never ignored on the week it matters.",
+      "input": {
+        "left": "{{$.steps.s_summary.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_purchase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_purchase",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the purchase desk this week's plan",
+      "purpose": "Puts the returns in front of the one person who can raise them, while the supplier's window is still open.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.purchase_whatsapp}}",
+        "text": "Near-expiry stock — this week's recovery plan\n\n{{$.steps.s_summary.output.summary}}\n\nRaise the supplier returns first. Every day of delay moves a batch from returnable to written off."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "plan": "{{$.steps.s_plan.output.result}}",
+    "near_expiry_value": "{{$.steps.s_batches.output.total_value}}",
+    "summary": "{{$.steps.s_summary.output.summary}}"
+  }
+}

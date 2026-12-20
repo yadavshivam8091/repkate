@@ -1,0 +1,123 @@
+{
+  "provider": "mistral_ai",
+  "display_name": "Mistral AI",
+  "provider_description": "Mistral AI provides state-of-the-art open-weight and hosted language models for text generation, embeddings, and reasoning tasks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Cloudflare Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "label": "Gateway ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "gateway_auth_token",
+          "label": "Gateway Auth Token",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "mistral_api_key",
+          "label": "Mistral API Key",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "gateway_auth_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Mistral AI is a AI / ML platform. Mistral AI provides state-of-the-art open-weight and hosted language models for text generation, embeddings, and reasoning tasks. This connector enables you to integrate Mistral AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.mistral_ai.upload_file",
+  "version": "1",
+  "action": "upload_file",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a file to Mistral AI (e.g., for fine-tuning or context storage).",
+  "tags": [
+    "artificial_intelligence",
+    "mistral_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to upload (max 512MB).For fine tuning purspose provide .jsonl file."
+      },
+      "purpose": {
+        "type": "string",
+        "enum": [
+          "fine-tune",
+          "batch",
+          "ocr"
+        ],
+        "description": "Purpose of the file."
+      }
+    },
+    "required": [
+      "file",
+      "purpose"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mistral_ai",
+    "action": "upload_file",
+    "input_map": {
+      "file": "file",
+      "purpose": "purpose"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

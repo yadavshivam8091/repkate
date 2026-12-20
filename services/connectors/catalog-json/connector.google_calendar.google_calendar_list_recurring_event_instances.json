@@ -1,0 +1,161 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_list_recurring_event_instances",
+  "version": "1",
+  "action": "google_calendar_list_recurring_event_instances",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists the individual occurrences of one recurring event series, each with its own instance event ID.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "event_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The event ID of the recurring SERIES (the parent), e.g. \"abc123def456\". Obtain it from Search Events Across Calendars or Get all Events. Individual instance IDs will not work here."
+      },
+      "time_min": {
+        "type": "string",
+        "description": "Optional lower bound (inclusive) for an instance's end time, as an ISO 8601 timestamp with offset (e.g. \"2026-06-01T00:00:00Z\")."
+      },
+      "time_max": {
+        "type": "string",
+        "description": "Optional upper bound (exclusive) for an instance's start time, as an ISO 8601 timestamp with offset (e.g. \"2026-06-30T23:59:59Z\")."
+      },
+      "show_deleted": {
+        "type": "boolean",
+        "description": "Whether to include cancelled (deleted) instances of the series in the result. Defaults to false."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of instances to return per page (1-2500). Defaults to the API default of 250."
+      }
+    },
+    "required": [
+      "calendar_id",
+      "event_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "instances": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "description": "Title"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "id": {
+              "description": "Instance Event ID"
+            },
+            "htmlLink": {
+              "type": "string",
+              "description": "Event Link"
+            },
+            "startDateTime": {
+              "type": "string",
+              "description": "Start"
+            },
+            "endDateTime": {
+              "type": "string",
+              "description": "End"
+            },
+            "originalStartDateTime": {
+              "type": "string",
+              "description": "Original Start"
+            }
+          }
+        },
+        "description": "Instances"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "next_page_token": {
+        "description": "Next Page Token"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_list_recurring_event_instances",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "event_id": "event_id",
+      "time_min": "time_min",
+      "time_max": "time_max",
+      "show_deleted": "show_deleted",
+      "max_results": "max_results"
+    },
+    "output_map": {
+      "instances": "instances",
+      "count": "count",
+      "next_page_token": "nextPageToken"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,88 @@
+{
+  "provider": "microsoft_power_bi",
+  "display_name": "Microsoft Power BI",
+  "provider_description": "Create and manage Power BI datasets and push data to them",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "https://analysis.windows.net/powerbi/api/Dataset.ReadWrite.All",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Microsoft Power BI is a Analytics platform. Create and manage Power BI datasets and push data to them. This connector enables you to integrate Microsoft Power BI into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.microsoft_power_bi.push_rows_to_dataset_table",
+  "version": "1",
+  "action": "push_rows_to_dataset_table",
+  "type": "action",
+  "category": "connector",
+  "description": "Add rows to a table in a Power BI dataset (supports Push, Streaming, and PushStreaming modes)",
+  "tags": [
+    "business_intelligence",
+    "microsoft_power_bi"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "dataset_id": {
+        "description": "Select a dataset."
+      },
+      "table_name": {
+        "description": "Select a table"
+      },
+      "rows": {
+        "description": "JSON object containing the rows to add to the table. Each row must match your table schema."
+      },
+      "skip_refresh": {
+        "type": "boolean",
+        "description": "Skip refreshing the dataset after pushing data (only applies to Push and PushStreaming modes)"
+      }
+    },
+    "required": [
+      "dataset_id",
+      "table_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_power_bi",
+    "action": "push_rows_to_dataset_table",
+    "input_map": {
+      "dataset_id": "dataset_id",
+      "table_name": "table_name",
+      "rows": "rows",
+      "skip_refresh": "skip_refresh"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

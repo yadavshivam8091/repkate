@@ -1,0 +1,138 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_find_busy_periods",
+  "version": "1",
+  "action": "google_calendar_find_busy_periods",
+  "type": "action",
+  "category": "connector",
+  "description": "Return the raw busy time blocks of one or more calendars within a window, via the freebusy query.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select the calendars to check for busy periods."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "The start of the time range to check."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "The end of the time range to check."
+      }
+    },
+    "required": [
+      "calendar_ids",
+      "start_date",
+      "end_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "time_min": {
+        "type": "string",
+        "description": "Time Min"
+      },
+      "time_max": {
+        "type": "string",
+        "description": "Time Max"
+      },
+      "calendars": {
+        "type": "object",
+        "properties": {
+          "busy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "description": "Start"
+                },
+                "end": {
+                  "type": "string",
+                  "description": "End"
+                }
+              }
+            },
+            "description": "Busy Periods"
+          }
+        },
+        "description": "Calendars"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_find_busy_periods",
+    "input_map": {
+      "calendar_ids": "calendar_ids",
+      "start_date": "start_date",
+      "end_date": "end_date"
+    },
+    "output_map": {
+      "time_min": "timeMin",
+      "time_max": "timeMax",
+      "calendars": "calendars"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

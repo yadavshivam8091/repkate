@@ -1,0 +1,122 @@
+{
+  "provider": "vidnoz",
+  "display_name": "Vidnoz",
+  "provider_description": "AI video generation platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Vidnoz is a Forms & Surveys platform. AI video generation platform. This connector enables you to integrate Vidnoz into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.vidnoz.generate_video_with_template",
+  "version": "1",
+  "action": "generate_video_with_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate a video using a template.",
+  "tags": [
+    "artificial_intelligence",
+    "vidnoz"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Video Name"
+      },
+      "template_id": {
+        "description": "Template"
+      },
+      "voices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "file",
+                "silence"
+              ],
+              "description": "Voice Mode"
+            },
+            "ttsVoiceId": {
+              "type": "string",
+              "description": "TTS Voice ID"
+            },
+            "ttsText": {
+              "type": "string",
+              "description": "TTS Text"
+            },
+            "fileAssetId": {
+              "type": "string",
+              "description": "Audio Asset ID"
+            },
+            "fileUrl": {
+              "type": "string",
+              "description": "Audio URL"
+            },
+            "silenceDuration": {
+              "type": "number",
+              "description": "Silence Duration (seconds)"
+            }
+          }
+        },
+        "description": "Voices (Per Scene)"
+      }
+    },
+    "required": [
+      "template_id",
+      "voices"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vidnoz",
+    "action": "generate_video_with_template",
+    "input_map": {
+      "name": "name",
+      "template_id": "templateId",
+      "voices": "voices"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

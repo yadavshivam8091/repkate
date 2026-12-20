@@ -1,0 +1,110 @@
+{
+  "provider": "repkate",
+  "display_name": "RepKate Browser",
+  "provider_description": "Drives a real browser session, signed in as you, for portals that have no API.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "Browser",
+  "long_description": "Drives a real browser session, signed in as you, for portals that have no API.",
+  "capability_ref": "browser.repkate.submit_scheme_claim",
+  "version": "1",
+  "action": "submit_scheme_claim",
+  "type": "action",
+  "category": "browser",
+  "description": "Lodge a government scheme claim (PMJAY, CGHS, ECHS) with its package code and evidence pack. Rejected on a technicality means weeks of working capital.",
+  "tags": [
+    "browser",
+    "portal",
+    "pmjay",
+    "cghs",
+    "echs",
+    "scheme",
+    "claim",
+    "hospital",
+    "india"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "scheme": {
+        "type": "string",
+        "description": "pmjay, cghs or echs."
+      },
+      "state": {
+        "type": "string",
+        "description": "Scheme portals are per state for PMJAY."
+      },
+      "beneficiary_id": {
+        "type": "string"
+      },
+      "package_code": {
+        "type": "string"
+      },
+      "claim": {
+        "type": "object",
+        "description": "Admission, procedure and amount."
+      },
+      "documents": {
+        "type": "array",
+        "description": "File URLs to attach."
+      }
+    },
+    "required": [
+      "scheme",
+      "beneficiary_id",
+      "package_code",
+      "claim"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "claim_reference": {
+        "type": "string"
+      },
+      "submitted": {
+        "type": "boolean"
+      },
+      "checklist_failures": {
+        "type": "array",
+        "description": "What the portal rejected before accepting."
+      },
+      "evidence_url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "claim_reference"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "high",
+    "requires_approval": true,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "BrowserRunner",
+    "provider": "repkate",
+    "action": "submit_scheme_claim",
+    "input_map": {
+      "scheme": "scheme",
+      "state": "state",
+      "beneficiary_id": "beneficiary_id",
+      "package_code": "package_code",
+      "claim": "claim",
+      "documents": "documents"
+    },
+    "output_map": {
+      "claim_reference": "claim_reference",
+      "submitted": "submitted",
+      "checklist_failures": "checklist_failures",
+      "evidence_url": "evidence_url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

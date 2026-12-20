@@ -1,0 +1,138 @@
+{
+  "provider": "pinecone",
+  "display_name": "Pinecone",
+  "provider_description": "Manage vector databases, store embeddings, and perform similarity searches",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Pinecone is a Forms & Surveys platform. Manage vector databases, store embeddings, and perform similarity searches. This connector enables you to integrate Pinecone into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.pinecone.update_vector",
+  "version": "1",
+  "action": "update_vector",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates a vector in a namespace. Overwrites existing values and metadata.",
+  "tags": [
+    "artificial_intelligence",
+    "pinecone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "index_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the index containing the vector to update"
+      },
+      "index_host": {
+        "type": "string",
+        "description": "The unique host for the index (optional, see Pinecone docs for targeting an index)"
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Vector's unique id (required, string length: 1 - 512)"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "The namespace containing the vector to update (e.g., \"example-namespace\")"
+      },
+      "values": {
+        "type": "array",
+        "items": {},
+        "description": "Vector data to update (e.g., [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8])"
+      },
+      "sparse_indices": {
+        "type": "array",
+        "items": {},
+        "description": "Array of indices for sparse values (optional)"
+      },
+      "sparse_values": {
+        "type": "array",
+        "items": {},
+        "description": "Array of sparse values corresponding to indices (must be same length as indices)"
+      },
+      "metadata": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Metadata field name"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Metadata field value"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ]
+        },
+        "description": "Key-value pairs to set for the vector"
+      }
+    },
+    "required": [
+      "index_name",
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinecone",
+    "action": "update_vector",
+    "input_map": {
+      "index_name": "indexName",
+      "index_host": "indexHost",
+      "id": "id",
+      "namespace": "namespace",
+      "values": "values",
+      "sparse_indices": "sparseIndices",
+      "sparse_values": "sparseValues",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

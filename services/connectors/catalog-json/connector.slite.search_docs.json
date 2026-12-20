@@ -1,0 +1,98 @@
+{
+  "provider": "slite",
+  "display_name": "Slite",
+  "provider_description": "Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Slite is a Productivity platform. Slite is a modern knowledge base. Create, search, update, and ask questions about your team docs. This connector enables you to integrate Slite into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.slite.search_docs",
+  "version": "1",
+  "action": "search_docs",
+  "type": "action",
+  "category": "connector",
+  "description": "Performs a keyword search across the docs you have access to.",
+  "tags": [
+    "productivity",
+    "slite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The keywords to search for."
+      },
+      "parent_note_id": {
+        "description": "Limit results to docs nested under this parent."
+      },
+      "include_archived": {
+        "type": "boolean",
+        "description": "Also search archived docs."
+      },
+      "hits_per_page": {
+        "type": "number",
+        "description": "How many results to return per page (1–100)."
+      },
+      "page": {
+        "type": "number",
+        "description": "Which page of results to return (starts at 0)."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slite",
+    "action": "search_docs",
+    "input_map": {
+      "query": "query",
+      "parent_note_id": "parent_note_id",
+      "include_archived": "include_archived",
+      "hits_per_page": "hits_per_page",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

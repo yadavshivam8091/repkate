@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_newsletter_automation",
+  "version": "1.1.0",
+  "name": "Weekly Email Newsletter Draft and Send",
+  "inputs": [
+    {
+      "name": "ideas_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Content ideas spreadsheet",
+      "description": "Where you and your team drop links, offers and notes during the week. Useful columns: item, link, note."
+    },
+    {
+      "name": "ideas_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding this week's ideas."
+    },
+    {
+      "name": "newsletter_brief",
+      "type": "string",
+      "required": true,
+      "label": "What your newsletter is and who reads it",
+      "description": "For example: a weekly note to our retail customers about new arrivals and offers, friendly, in simple English, five short items and one clear thing to do at the end."
+    },
+    {
+      "name": "list_address",
+      "type": "string",
+      "required": true,
+      "label": "The address your list is on",
+      "description": "The group address that reaches your subscribers. Send one to yourself first to see how it lands."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 4",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_ideas",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read this week's content ideas",
+      "purpose": "Everything the team noticed during the week is already in that sheet; the newsletter usually fails because nobody sits down to turn it into one.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.ideas_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.ideas_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_write",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_write",
+      "capabilityRef": "agent.marketing.campaign",
+      "name": "Pick this week's items and write the newsletter",
+      "purpose": "Chooses the handful of ideas worth sending and turns them into a subject line and a readable letter, so the week's work is a review rather than a blank page.",
+      "input": {
+        "brief": {
+          "ideas": "{{$.steps.s_ideas.output.rows}}",
+          "about": "{{$.inputs.newsletter_brief}}",
+          "instructions": "Pick the five or six strongest items and leave the rest. Write a subject line under sixty characters that says what is inside rather than teasing it. Keep each item to two or three sentences with the link if there is one, and finish with one clear thing the reader should do. Plain text, no headings in symbols, nothing that reads like an advertisement."
+        },
+        "channel": "email",
+        "audience": "{{$.inputs.newsletter_brief}}"
+      },
+      "next": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the newsletter",
+      "purpose": "This goes to your whole list in one shot and cannot be pulled back, so you read it first and can edit anything you do not like.",
+      "input": {
+        "title": "Send this week's newsletter?",
+        "detail": "Subject: {{$.steps.s_write.output.subject}}\n\n{{$.steps.s_write.output.body}}\n\nEnding with: {{$.steps.s_write.output.cta}}\n\nApprove and this goes to {{$.inputs.list_address}} as written. Reject and nothing is sent this week.",
+        "context": {
+          "subject": "{{$.steps.s_write.output.subject}}",
+          "body": "{{$.steps.s_write.output.body}}",
+          "cta": "{{$.steps.s_write.output.cta}}",
+          "going_to": "{{$.inputs.list_address}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved to send?",
+      "purpose": "Nothing reaches your subscribers unless you said yes.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.gmail.send_email",
+      "name": "Gmail · Send the newsletter to your list",
+      "purpose": "It goes out from the address your customers already recognise, on the same day every week.",
+      "input": {
+        "receiver": [
+          "{{$.inputs.list_address}}"
+        ],
+        "subject": "{{$.steps.s_write.output.subject}}",
+        "body_type": "plain_text",
+        "body": "{{$.steps.s_write.output.body}}\n\n{{$.steps.s_write.output.cta}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "subject": "{{$.steps.s_write.output.subject}}",
+    "body": "{{$.steps.s_write.output.body}}"
+  },
+  "on_failure": {
+    "strategy": "fail",
+    "notify": true
+  },
+  "requirements": [
+    {
+      "ref": "credential_ref:google_sheets",
+      "kind": "credential",
+      "label": "Google Sheets",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:google_sheets"
+    },
+    {
+      "ref": "credential_ref:gmail",
+      "kind": "credential",
+      "label": "Gmail",
+      "required": true,
+      "resolve_at": "provision",
+      "provider_ref": "connector_ref:gmail"
+    }
+  ]
+}

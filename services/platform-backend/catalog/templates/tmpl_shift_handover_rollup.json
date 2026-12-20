@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_shift_handover_rollup",
+  "version": "1.2.0",
+  "name": "Plant Shift Handover and Daily Output Report",
+  "inputs": [
+    {
+      "name": "shift_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Shift log spreadsheet",
+      "description": "Needs columns: shift, output_units, rejects, downtime_minutes, open_issues."
+    },
+    {
+      "name": "shift_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab your supervisors fill in at the end of every shift."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The plant's own business number."
+    },
+    {
+      "name": "management_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who reads the daily plant report",
+      "description": "WhatsApp number of the plant head or works manager."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 23 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_entries",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the day's shift log",
+      "purpose": "Takes what each supervisor already wrote at the end of their shift, so nobody has to retype the same figures into a second register for management.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.shift_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.shift_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_rollup",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rollup",
+      "capabilityRef": "transform.report.compose",
+      "name": "Add up the day and carry the open issues forward",
+      "purpose": "The day's output, rejects and downtime added straight off the three shift entries, with every issue a shift left open repeated underneath so it cannot quietly vanish at handover. Counted rather than written, so the figures match the log.",
+      "input": {
+        "expression": "(\n  $raw := $type(rows) = 'array' ? rows : [];\n  $num := function($v) {(\n    $s := $type($v) = 'number' ? $string($v) : ($exists($v) ? $trim($string($v)) : \"\");\n    $clean := $join($filter($split($s, \"\"), function($ch) { ($ch >= \"0\" and $ch <= \"9\") or $ch = \".\" }), \"\");\n    $exists($clean) and $clean != \"\" and $clean != \".\" ? $number($clean) : 0\n  )};\n  $recs := $append([], $map($raw, function($r) {(\n    $f := $exists($r.values) ? $r.values : $r;\n    $made := $num($f.output_units);\n    $bad := $num($f.rejects);\n    $down := $num($f.downtime_minutes);\n    {\n      \"shift\": $trim($string($exists($f.shift) ? $f.shift : \"\")) != \"\" ? $trim($string($f.shift)) : \"a shift with no name in the log\",\n      \"made\": $made,\n      \"bad\": $bad,\n      \"down\": $down,\n      \"bad_pct\": $made > 0 ? $round($bad * 100 / $made, 1) : 0,\n      \"issue\": $trim($string($exists($f.open_issues) ? $f.open_issues : \"\"))\n    }\n  )}));\n  $n := $count($recs);\n  $made := $sum($append([0], $recs.made));\n  $bad := $sum($append([0], $recs.bad));\n  $down := $sum($append([0], $recs.down));\n  $pct := $made > 0 ? $round($bad * 100 / $made, 1) : 0;\n  $watch := $append([], $recs[bad_pct > 2 or down > 60]);\n  $w := $count($watch);\n  $issues := $append([], $recs[issue != \"\"]);\n  $i := $count($issues);\n  $dur := function($m) {(\n    $h := $floor($m / 60);\n    $mm := $round($m - ($h * 60), 0);\n    $h = 0\n      ? $string($mm) & ($mm = 1 ? \" minute\" : \" minutes\")\n      : ($mm = 0\n          ? $string($h) & ($h = 1 ? \" hour\" : \" hours\")\n          : $string($h) & ($h = 1 ? \" hour \" : \" hours \") & $string($mm) & ($mm = 1 ? \" minute\" : \" minutes\"))\n  )};\n  $watch_lines := $join($map($watch, function($r) {(\n    $why := $append(\n      $r.bad_pct > 2 ? [$string($r.bad_pct) & \"% rejects on its own output\"] : [],\n      $r.down > 60 ? [$dur($r.down) & \" of downtime\"] : []\n    );\n    \"- \" & $r.shift & \" — \" & $join($why, \", \")\n  )}), \"\\n\");\n  $issue_lines := $join($map($issues, function($r) { \"- \" & $r.shift & \": \" & $r.issue }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"No shift has filled in the log today, so there is nothing to report.\"\n      : ($n = 1 ? \"1 shift has filled in the log today.\" : $string($n) & \" shifts filled in the log today.\")\n        & \" Output \" & $inr($made) & \" units, rejects \" & $inr($bad)\n        & ($made > 0 ? \" — \" & $string($pct) & \"% of the day.\" : \".\")\n        & \"\\nDowntime across the day: \" & ($down = 0 ? \"none recorded.\" : $dur($down) & \".\")\n        & ($n >= 3 ? \"\" : \"\\nOnly \" & $string($n) & ($n = 1 ? \" of the three shifts is in so far: \" : \" of the three shifts are in so far: \") & $join($recs.shift, \", \") & \".\")\n        & \"\\n\\n\" & ($w = 0\n            ? \"No shift went over 2% rejects or an hour of downtime.\"\n            : ($w = 1 ? \"1 shift needs a look:\" : $string($w) & \" shifts need a look:\") & \"\\n\" & $watch_lines)\n        & \"\\n\\n\" & ($i = 0\n            ? \"No shift left an issue open.\"\n            : ($i = 1 ? \"Carried forward, 1 open issue:\" : \"Carried forward, \" & $string($i) & \" open issues:\") & \"\\n\" & $issue_lines),\n    \"flagged_count\": $w,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_entries.output.rows}}"
+        }
+      },
+      "next": "s_report",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_report",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the plant head the day's report",
+      "purpose": "Management sees the plant the same night rather than a day later, while the shift that had the trouble is still reachable.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.management_whatsapp}}",
+        "text": "Plant report for today\n\n{{$.steps.s_rollup.output.summary}}\n\nAnything carried forward above is the first thing for the morning shift to pick up.\n\nChange this wording whenever you like — it is part of the template."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "day_report": "{{$.steps.s_rollup.output.summary}}",
+    "shifts_needing_attention": "{{$.steps.s_rollup.output.flagged_count}}"
+  }
+}

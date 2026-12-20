@@ -1,0 +1,122 @@
+{
+  "provider": "housecall_pro",
+  "display_name": "Housecall Pro",
+  "provider_description": "Manage your home service business with Housecall Pro CRM integration",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Housecall Pro is a CRM platform. Manage your home service business with Housecall Pro CRM integration. This connector enables you to integrate Housecall Pro into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.housecall_pro.get_customers",
+  "version": "1",
+  "action": "get_customers",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a list of customers from Housecall Pro.",
+  "tags": [
+    "sales_and_crm",
+    "housecall_pro"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination (starts from 1)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of customers per page (max 100)"
+      },
+      "q": {
+        "type": "string",
+        "description": "Search customers by name, email, mobile number, and address"
+      },
+      "expand": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "attachments",
+            "do_not_service"
+          ]
+        },
+        "description": "Expand related data"
+      },
+      "location_ids": {
+        "type": "array",
+        "items": {},
+        "description": "IDs of locations from which to pull customers"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "created_at",
+          "updated_at",
+          "last_name"
+        ],
+        "description": "The customer attribute by which to sort the results"
+      },
+      "sort_direction": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "The order of sorting (ascending or descending)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "housecall_pro",
+    "action": "get_customers",
+    "input_map": {
+      "page": "page",
+      "page_size": "page_size",
+      "q": "q",
+      "expand": "expand",
+      "location_ids": "location_ids",
+      "sort_by": "sort_by",
+      "sort_direction": "sort_direction"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

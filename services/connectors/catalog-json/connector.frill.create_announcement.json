@@ -1,0 +1,95 @@
+{
+  "provider": "frill",
+  "display_name": "Frill",
+  "provider_description": "Collect feedback, manage ideas, and publish announcements with Frill.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Frill is a Customer Support platform. Collect feedback, manage ideas, and publish announcements with Frill. This connector enables you to integrate Frill into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.frill.create_announcement",
+  "version": "1",
+  "action": "create_announcement",
+  "type": "action",
+  "category": "connector",
+  "description": "Publish a changelog or product update announcement.",
+  "tags": [
+    "customer_support",
+    "frill"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the announcement."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The announcement body in Markdown format."
+      },
+      "category": {
+        "description": "Select the announcement category"
+      },
+      "is_published": {
+        "type": "boolean",
+        "description": "Check to publish immediately. Uncheck to save as draft."
+      }
+    },
+    "required": [
+      "name",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "frill",
+    "action": "create_announcement",
+    "input_map": {
+      "name": "name",
+      "content": "content",
+      "category": "category",
+      "is_published": "is_published"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

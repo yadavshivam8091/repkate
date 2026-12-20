@@ -1,0 +1,127 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_get_about",
+  "version": "1",
+  "action": "drive_get_about",
+  "type": "action",
+  "category": "connector",
+  "description": "Get the authenticated Drive account, storage quota, and supported formats.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "description": "Display Name"
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "Email Address"
+          },
+          "photoLink": {
+            "description": "Photo"
+          },
+          "me": {
+            "type": "boolean",
+            "description": "Is Me"
+          },
+          "permissionId": {
+            "description": "Permission ID"
+          }
+        },
+        "description": "Current User"
+      },
+      "storage_quota": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "description": "Total Limit"
+          },
+          "usage": {
+            "description": "Used Space"
+          },
+          "usageInDrive": {
+            "description": "Used in Drive"
+          },
+          "usageInDriveTrash": {
+            "description": "Used in Trash"
+          }
+        },
+        "description": "Storage Quota"
+      },
+      "max_upload_size": {
+        "description": "Max Upload Size"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_get_about",
+    "input_map": {},
+    "output_map": {
+      "user": "user",
+      "storage_quota": "storageQuota",
+      "max_upload_size": "maxUploadSize"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,97 @@
+{
+  "provider": "gotify",
+  "display_name": "Gotify",
+  "provider_description": "Self-hosted push notification service",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "app_token",
+          "label": "App Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "app_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Gotify is a Communication platform. Self-hosted push notification service. This connector enables you to integrate Gotify into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.gotify.send_notification",
+  "version": "1",
+  "action": "send_notification",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a notification to gotify",
+  "tags": [
+    "developer_tools",
+    "gotify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the notification"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message to send"
+      },
+      "priority": {
+        "type": "number",
+        "description": "The priority of the notification (0-10). 0 is lowest priority."
+      }
+    },
+    "required": [
+      "title",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gotify",
+    "action": "send_notification",
+    "input_map": {
+      "title": "title",
+      "message": "message",
+      "priority": "priority"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

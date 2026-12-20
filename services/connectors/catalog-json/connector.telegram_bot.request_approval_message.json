@@ -1,0 +1,100 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.request_approval_message",
+  "version": "1",
+  "action": "request_approval_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an approval message to a chat and wait until the message is approved or disapproved",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The approval message to be sent"
+      },
+      "parse_mode": {
+        "type": "string",
+        "enum": [
+          "MarkdownV2",
+          "HTML",
+          "None"
+        ],
+        "description": "How the message text should be parsed by Telegram."
+      }
+    },
+    "required": [
+      "chat_id",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean",
+        "description": "Approved"
+      },
+      "chat_id": {
+        "description": "Chat ID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "request_approval_message",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message": "message",
+      "parse_mode": "parse_mode"
+    },
+    "output_map": {
+      "approved": "approved",
+      "chat_id": "chatId"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

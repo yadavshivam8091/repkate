@@ -1,0 +1,96 @@
+{
+  "provider": "repkate",
+  "display_name": "RepKate Browser",
+  "provider_description": "Drives a real browser session, signed in as you, for portals that have no API.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "Browser",
+  "long_description": "Drives a real browser session, signed in as you, for portals that have no API.",
+  "capability_ref": "browser.repkate.file_gstr1",
+  "version": "1",
+  "action": "file_gstr1",
+  "type": "action",
+  "category": "browser",
+  "description": "Sign in to the GST portal and file GSTR-1 for a period.",
+  "tags": [
+    "browser",
+    "portal",
+    "file",
+    "gstr1"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "gstin": {
+        "type": "string",
+        "description": ""
+      },
+      "period": {
+        "type": "string",
+        "description": "MMYYYY"
+      },
+      "invoices": {
+        "type": "array",
+        "description": "Outward supplies"
+      },
+      "dry_run": {
+        "type": "boolean",
+        "description": "Prepare but do not submit"
+      }
+    },
+    "required": [
+      "gstin",
+      "period",
+      "invoices"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "filed": {
+        "type": "boolean",
+        "description": ""
+      },
+      "arn": {
+        "type": "string",
+        "description": "Acknowledgement reference number"
+      },
+      "summary": {
+        "type": "object",
+        "description": ""
+      },
+      "evidence_url": {
+        "type": "string",
+        "description": "Screenshot or receipt"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "high",
+    "requires_approval": true,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "BrowserRunner",
+    "provider": "repkate",
+    "action": "file_gstr1",
+    "input_map": {
+      "gstin": "gstin",
+      "period": "period",
+      "invoices": "invoices",
+      "dry_run": "dry_run"
+    },
+    "output_map": {
+      "filed": "filed",
+      "arn": "arn",
+      "summary": "summary",
+      "evidence_url": "evidence_url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

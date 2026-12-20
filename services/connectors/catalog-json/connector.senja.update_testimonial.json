@@ -1,0 +1,100 @@
+{
+  "provider": "senja",
+  "display_name": "Senja",
+  "provider_description": "Collect, manage, and share testimonials with Senja.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Senja is a Marketing platform. Collect, manage, and share testimonials with Senja. This connector enables you to integrate Senja into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.senja.update_testimonial",
+  "version": "1",
+  "action": "update_testimonial",
+  "type": "action",
+  "category": "connector",
+  "description": "Approve, unapprove, or update tags on an existing testimonial.",
+  "tags": [
+    "marketing",
+    "senja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The unique ID of the testimonial. You can find it in the URL when viewing a testimonial in Senja, or from the output of a \"List Testimonials\" step."
+      },
+      "approved": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Set to \"Approved\" to publish the testimonial, or \"Pending\" to unpublish it. Leave empty to keep the current status."
+      },
+      "add_tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tag names to add to this testimonial. Tags are created automatically if they do not already exist."
+      },
+      "remove_tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tag names to remove from this testimonial."
+      }
+    },
+    "required": [
+      "id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "senja",
+    "action": "update_testimonial",
+    "input_map": {
+      "id": "id",
+      "approved": "approved",
+      "add_tags": "add_tags",
+      "remove_tags": "remove_tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

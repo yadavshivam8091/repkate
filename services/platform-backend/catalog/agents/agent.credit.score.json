@@ -1,0 +1,113 @@
+{
+  "provider": "credit",
+  "display_name": "Credit Agent",
+  "provider_description": "Scores customer credit risk and exposure.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Scores customer credit risk and exposure.",
+  "capability_ref": "agent.credit.score",
+  "version": "1",
+  "action": "score",
+  "type": "action",
+  "category": "agent",
+  "description": "Score a customer's credit risk from payment history and exposure.",
+  "tags": [
+    "agent",
+    "credit",
+    "score"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer": {
+        "type": "object",
+        "description": ""
+      },
+      "payment_history": {
+        "type": "array",
+        "description": ""
+      },
+      "outstanding": {
+        "type": "number",
+        "description": ""
+      },
+      "policy": {
+        "type": "string",
+        "description": "The company's credit policy in its own words: limits by customer type, how many overdue days should block a dispatch, who may override."
+      }
+    },
+    "required": [
+      "customer"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "score": {
+        "type": "number",
+        "description": "0-100"
+      },
+      "band": {
+        "type": "string",
+        "description": "low|medium|high"
+      },
+      "recommended_limit": {
+        "type": "number",
+        "description": ""
+      },
+      "reason": {
+        "type": "string",
+        "description": ""
+      },
+      "critical_customer": {
+        "type": "string",
+        "description": "Customer needing escalation."
+      },
+      "critical_amount": {
+        "type": "number",
+        "description": "Amount overdue for them."
+      },
+      "critical_days": {
+        "type": "number",
+        "description": "Days overdue."
+      },
+      "critical_history": {
+        "type": "string",
+        "description": "Their payment history."
+      },
+      "critical_actions": {
+        "type": "string",
+        "description": "Recommended next actions."
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "credit",
+    "action": "score",
+    "input_map": {
+      "customer": "customer",
+      "payment_history": "payment_history",
+      "outstanding": "outstanding",
+      "policy": "policy"
+    },
+    "output_map": {
+      "score": "score",
+      "band": "band",
+      "recommended_limit": "recommended_limit",
+      "reason": "reason"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

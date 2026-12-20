@@ -1,0 +1,117 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.registration_folder_selected",
+  "version": "1",
+  "action": "registration_folder_selected",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Se déclenche lorsque l'événement choisi se produit sur un dossier de formation",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "scope": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "registrationFolder.created",
+            "registrationFolder.updated",
+            "registrationFolder.notProcessed",
+            "registrationFolder.validated",
+            "registrationFolder.waitingAcceptation",
+            "registrationFolder.accepted",
+            "registrationFolder.inTraining",
+            "registrationFolder.terminated",
+            "registrationFolder.serviceDoneDeclared",
+            "registrationFolder.serviceDoneValidated",
+            "registrationFolderFile.added",
+            "registrationFolderFile.updated",
+            "registrationFolderFile.deleted",
+            "registrationFolderFile.valid",
+            "registrationFolderFile.refused",
+            "registrationFolderFile.toReview",
+            "registrationFolder.canceledByAttendee",
+            "registrationFolder.canceledByAttendeeNotRealized",
+            "registrationFolder.canceledByOrganism",
+            "registrationFolder.canceledByFinancer",
+            "registrationFolder.rejectedWithoutTitulaireSuite",
+            "registrationFolder.refusedByAttendee",
+            "registrationFolder.refusedByOrganism",
+            "registrationFolder.refusedByFinancer",
+            "registrationFolder.refusedByFinancer",
+            "registrationFolderBilling.notBillable",
+            "registrationFolderBilling.depositWait",
+            "registrationFolderBilling.depositPaid",
+            "registrationFolderBilling.toBill",
+            "registrationFolderBilling.billed",
+            "registrationFolderBilling.paid"
+          ]
+        },
+        "description": "Événement sur le dossier de formation"
+      }
+    },
+    "required": [
+      "scope"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "registrationFolderSelected",
+    "input_map": {
+      "scope": "scope"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,117 @@
+{
+  "provider": "frill",
+  "display_name": "Frill",
+  "provider_description": "Collect feedback, manage ideas, and publish announcements with Frill.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Frill is a Customer Support platform. Collect feedback, manage ideas, and publish announcements with Frill. This connector enables you to integrate Frill into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.frill.update_follower",
+  "version": "1",
+  "action": "update_follower",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing user (follower), including custom attributes and company associations.",
+  "tags": [
+    "customer_support",
+    "frill"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "follower": {
+        "description": "Select a follower to update"
+      },
+      "name": {
+        "type": "string",
+        "description": "New name for the follower. Leave empty to keep unchanged."
+      },
+      "email": {
+        "type": "string",
+        "description": "New email address. Leave empty to keep unchanged."
+      },
+      "attributes": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom attributes to merge with existing ones (requires custom attributes feature)."
+      },
+      "companies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The unique identifier for the company in Frill (found in the company URL or via the API)."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The display name for the company."
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ]
+        },
+        "description": "Companies to merge with this follower's existing associations. Find company IDs in your Frill dashboard under Settings > Companies."
+      }
+    },
+    "required": [
+      "follower"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "frill",
+    "action": "update_follower",
+    "input_map": {
+      "follower": "follower",
+      "name": "name",
+      "email": "email",
+      "attributes": "attributes",
+      "companies": "companies"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

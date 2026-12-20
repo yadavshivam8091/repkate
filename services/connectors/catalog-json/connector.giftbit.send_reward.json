@@ -1,0 +1,165 @@
+{
+  "provider": "giftbit",
+  "display_name": "Giftbit",
+  "provider_description": "Send digital gift cards and rewards to recipients via email.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Giftbit is a Email platform. Send digital gift cards and rewards to recipients via email. This connector enables you to integrate Giftbit into your workflows for automation of email tasks.",
+  "capability_ref": "connector.giftbit.send_reward",
+  "version": "1",
+  "action": "send_reward",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends a gift card reward by email",
+  "tags": [
+    "marketing",
+    "giftbit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "use_testbed": {
+        "type": "boolean",
+        "description": "Enable for testing. Disable for production."
+      },
+      "gift_template": {
+        "type": "string",
+        "description": "Template ID from your Giftbit account (optional if subject/message provided)"
+      },
+      "order_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for this order"
+      },
+      "price_in_cents": {
+        "type": "number",
+        "description": "Value in cents (e.g., 2500 = $25.00)"
+      },
+      "use_full_catalog": {
+        "type": "boolean",
+        "description": "Let recipients choose from all brands in their region"
+      },
+      "brand_codes": {
+        "type": "array",
+        "items": {},
+        "description": "Select one or more brands for the reward"
+      },
+      "region": {
+        "type": "string",
+        "enum": [
+          "United States",
+          "Canada",
+          "United Kingdom",
+          "Australia",
+          "Germany",
+          "France",
+          "Italy",
+          "Spain",
+          "Netherlands",
+          "Belgium"
+        ],
+        "description": "Required for Full Catalog rewards"
+      },
+      "expiry_date": {
+        "type": "string",
+        "description": "Claim deadline (defaults to 1 year if not set)"
+      },
+      "subject": {
+        "type": "string",
+        "description": "Required if no template is used"
+      },
+      "message": {
+        "type": "string",
+        "description": "Required if no template is used"
+      },
+      "contacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email"
+            },
+            "firstname": {
+              "type": "string",
+              "description": "First Name"
+            },
+            "lastname": {
+              "type": "string",
+              "description": "Last Name"
+            }
+          },
+          "required": [
+            "email"
+          ]
+        },
+        "description": "List of recipients"
+      }
+    },
+    "required": [
+      "order_id",
+      "price_in_cents",
+      "contacts"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "giftbit",
+    "action": "send_reward",
+    "input_map": {
+      "use_testbed": "use_testbed",
+      "gift_template": "gift_template",
+      "order_id": "order_id",
+      "price_in_cents": "price_in_cents",
+      "use_full_catalog": "use_full_catalog",
+      "brand_codes": "brand_codes",
+      "region": "region",
+      "expiry_date": "expiry_date",
+      "subject": "subject",
+      "message": "message",
+      "contacts": "contacts"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

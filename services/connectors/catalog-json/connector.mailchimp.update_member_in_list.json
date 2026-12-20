@@ -1,0 +1,91 @@
+{
+  "provider": "mailchimp",
+  "display_name": "Mailchimp",
+  "provider_description": "All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.mailchimp.com/oauth2/authorize",
+        "token_url": "https://login.mailchimp.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailchimp is a Email platform. All-in-One integrated marketing platform for managing audiences, sending campaigns, tracking engagement, and automating lifecycle communications. This connector enables you to integrate Mailchimp into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailchimp.update_member_in_list",
+  "version": "1",
+  "action": "update_member_in_list",
+  "type": "action",
+  "category": "connector",
+  "description": "Update a member in an existing Mailchimp audience (list)",
+  "tags": [
+    "marketing",
+    "mailchimp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email of the new contact"
+      },
+      "list_id": {
+        "description": "Audience you want to add the contact to"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "subscribed",
+          "unsubscribed",
+          "cleaned",
+          "pending",
+          "transactional"
+        ],
+        "description": "Status"
+      }
+    },
+    "required": [
+      "email",
+      "list_id",
+      "status"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailchimp",
+    "action": "update_member_in_list",
+    "input_map": {
+      "email": "email",
+      "list_id": "list_id",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

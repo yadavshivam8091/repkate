@@ -1,0 +1,90 @@
+{
+  "provider": "youtrack",
+  "display_name": "YouTrack",
+  "provider_description": "JetBrains project management and issue tracking for agile teams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "Permanent Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "YouTrack is a Project Management platform. JetBrains project management and issue tracking for agile teams. This connector enables you to integrate YouTrack into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.youtrack.create_tag",
+  "version": "1",
+  "action": "create_tag",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new tag in YouTrack.",
+  "tags": [
+    "developer_tools",
+    "youtrack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name like \"Regression\" or \"To deploy\"."
+      },
+      "untag_on_resolve": {
+        "type": "boolean",
+        "description": "Remove when resolved?"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtrack",
+    "action": "create_tag",
+    "input_map": {
+      "name": "name",
+      "untag_on_resolve": "untagOnResolve"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

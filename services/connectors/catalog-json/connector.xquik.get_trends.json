@@ -1,0 +1,81 @@
+{
+  "provider": "xquik",
+  "display_name": "Xquik",
+  "provider_description": "Search public X/Twitter posts, users, timelines, and trends for automation workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "xquik_api_key",
+          "label": "Xquik API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "xquik_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Xquik is a Social Media platform. Search public X/Twitter posts, users, timelines, and trends for automation workflows. This connector enables you to integrate Xquik into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.xquik.get_trends",
+  "version": "1",
+  "action": "get_trends",
+  "type": "action",
+  "category": "connector",
+  "description": "Get X/Twitter trending topics by region",
+  "tags": [
+    "business_intelligence",
+    "marketing",
+    "xquik"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "woeid": {
+        "type": "number",
+        "description": "Yahoo Where On Earth ID. Use 1 for worldwide, 23424977 for US, 23424975 for UK, or 23424969 for Turkey."
+      },
+      "count": {
+        "type": "number",
+        "description": "Number of trends to return. Use 1-50."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "xquik",
+    "action": "get_trends",
+    "input_map": {
+      "woeid": "woeid",
+      "count": "count"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

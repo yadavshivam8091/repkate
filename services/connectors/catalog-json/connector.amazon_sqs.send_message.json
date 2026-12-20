@@ -1,0 +1,97 @@
+{
+  "provider": "amazon_sqs",
+  "display_name": "Amazon SQS",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_key_id",
+          "label": "Access Key ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_access_key",
+          "label": "Secret Access Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_access_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Amazon SQS is a Developer Tools platform. This connector enables you to integrate Amazon SQS into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.amazon_sqs.send_message",
+  "version": "1",
+  "action": "send_message",
+  "type": "action",
+  "category": "connector",
+  "description": "",
+  "tags": [
+    "amazon_sqs"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "queue_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of the SQS queue"
+      },
+      "message_body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body of the message"
+      }
+    },
+    "required": [
+      "queue_url",
+      "message_body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "amazon_sqs",
+    "action": "sendMessage",
+    "input_map": {
+      "queue_url": "queueUrl",
+      "message_body": "messageBody"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

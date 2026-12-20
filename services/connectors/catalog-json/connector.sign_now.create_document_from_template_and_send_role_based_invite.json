@@ -1,0 +1,184 @@
+{
+  "provider": "sign_now",
+  "display_name": "SignNow",
+  "provider_description": "eSignature platform for sending, signing, and managing documents.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.signnow.com/authorize",
+        "token_url": "https://api.signnow.com/oauth2/token",
+        "scopes": [
+          "*"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "SignNow is a Documents & E-Sign platform. eSignature platform for sending, signing, and managing documents. This connector enables you to integrate SignNow into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.sign_now.create_document_from_template_and_send_role_based_invite",
+  "version": "1",
+  "action": "create_document_from_template_and_send_role_based_invite",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new document from a template with fillable fields and sends an invite to one or more signers by role.",
+  "tags": [
+    "productivity",
+    "sign_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "template_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the template to create the document from."
+      },
+      "document_name": {
+        "type": "string",
+        "description": "Name for the new document. Defaults to the template name if not provided."
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Must be the email address associated with your SignNow account."
+      },
+      "signers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Signer's email address."
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Role name as defined in the template (e.g. \"Signer 1\")."
+            },
+            "order": {
+              "type": "number",
+              "description": "Order in which this signer receives the invite. Multiple signers can share the same order to sign in parallel."
+            },
+            "subject": {
+              "type": "string",
+              "description": "Custom email subject for this signer."
+            },
+            "message": {
+              "type": "string",
+              "description": "Custom email body for this signer."
+            },
+            "redirect_uri": {
+              "type": "string",
+              "description": "URL the signer is redirected to after signing."
+            }
+          },
+          "required": [
+            "email",
+            "role"
+          ]
+        },
+        "description": "One entry per signer role defined in the template. Each signer must have an email and a role name (e.g. \"Signer 1\")."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Default email subject sent to all signers. Overridden by per-signer subject if set."
+      },
+      "message": {
+        "type": "string",
+        "description": "Default email body sent to all signers. Overridden by per-signer message if set."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "Email addresses to CC on the invite."
+      },
+      "cc_subject": {
+        "type": "string",
+        "description": "Subject line for CC recipient emails."
+      },
+      "cc_message": {
+        "type": "string",
+        "description": "Body message for CC recipient emails."
+      },
+      "expiration_days": {
+        "type": "number",
+        "description": "Number of days before the invite expires (3–180). Defaults to 30."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es",
+          "fr"
+        ],
+        "description": "Language for the signing session and notification emails."
+      }
+    },
+    "required": [
+      "template_id",
+      "from",
+      "signers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sign_now",
+    "action": "create_document_from_template_and_send_role_based_invite",
+    "input_map": {
+      "template_id": "template_id",
+      "document_name": "document_name",
+      "from": "from",
+      "signers": "signers",
+      "subject": "subject",
+      "message": "message",
+      "cc": "cc",
+      "cc_subject": "cc_subject",
+      "cc_message": "cc_message",
+      "expiration_days": "expiration_days",
+      "language": "language"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

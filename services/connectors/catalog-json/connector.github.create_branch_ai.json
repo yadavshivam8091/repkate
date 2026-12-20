@@ -1,0 +1,147 @@
+{
+  "provider": "github",
+  "display_name": "GitHub",
+  "provider_description": "Developer platform that allows developers to create, store, manage and share their code",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://github.com/login/oauth/authorize",
+        "token_url": "https://github.com/login/oauth/access_token",
+        "scopes": [
+          "admin:repo_hook",
+          "admin:org",
+          "repo",
+          "gist"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID or Client ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "installation_id",
+          "label": "Installation ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "private_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "GitHub is a Developer Tools platform. Developer platform that allows developers to create, store, manage and share their code. This connector enables you to integrate GitHub into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.github.create_branch_ai",
+  "version": "1",
+  "action": "create_branch_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new branch from the tip of a source branch.",
+  "tags": [
+    "developer_tools",
+    "github"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository owner login (user or org). Resolve via List My Repositories or Search Repositories."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Repository name (without the owner prefix)."
+      },
+      "source_branch": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The branch whose tip the new branch starts from (e.g. \"main\"). Resolve via List Branches."
+      },
+      "new_branch_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name for the new branch (e.g. 'feature/new-design')."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "source_branch",
+      "new_branch_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ref": {
+        "description": "Reference"
+      },
+      "url": {
+        "type": "string",
+        "description": "API URL"
+      },
+      "object": {
+        "type": "object",
+        "properties": {
+          "sha": {
+            "description": "SHA"
+          },
+          "type": {
+            "description": "Type"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          }
+        },
+        "description": "Object"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "github",
+    "action": "create_branch_ai",
+    "input_map": {
+      "owner": "owner",
+      "repo": "repo",
+      "source_branch": "source_branch",
+      "new_branch_name": "new_branch_name"
+    },
+    "output_map": {
+      "ref": "ref",
+      "url": "url",
+      "object": "object"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

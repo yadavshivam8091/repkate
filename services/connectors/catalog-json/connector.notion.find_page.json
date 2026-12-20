@@ -1,0 +1,184 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.find_page",
+  "version": "1",
+  "action": "find_page",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for Notion pages by title with flexible matching options. Perfect for finding specific pages, building page references, or creating automated workflows based on page discovery.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Enter the page title or part of the title you want to search for"
+      },
+      "exact_match": {
+        "type": "boolean",
+        "description": "Enable this to find pages with exactly the same title. Disable for partial matching (finds pages containing your search term)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "How many pages to return at most (between 1 and 100)"
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "message": {
+        "description": "Message"
+      },
+      "search_term": {
+        "description": "Search Term"
+      },
+      "exact_match": {
+        "type": "boolean",
+        "description": "Exact Match"
+      },
+      "total_found": {
+        "type": "number",
+        "description": "Total Found"
+      },
+      "returned": {
+        "type": "number",
+        "description": "Returned"
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "Title"
+            },
+            "id": {
+              "description": "Page ID"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "archived": {
+              "type": "boolean",
+              "description": "Archived"
+            },
+            "created_time": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "last_edited_time": {
+              "type": "string",
+              "description": "Last Edited Time"
+            },
+            "parent_type": {
+              "description": "Parent Type"
+            },
+            "database_id": {
+              "description": "Parent Database ID"
+            },
+            "status": {
+              "description": "Status"
+            }
+          }
+        },
+        "description": "Pages"
+      },
+      "summary": {
+        "type": "object",
+        "properties": {
+          "matchType": {
+            "description": "Match Type"
+          },
+          "totalFound": {
+            "type": "number",
+            "description": "Total Found"
+          },
+          "returned": {
+            "type": "number",
+            "description": "Returned"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Has More"
+          }
+        },
+        "description": "Summary"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "find_page",
+    "input_map": {
+      "title": "title",
+      "exact_match": "exact_match",
+      "limit": "limit"
+    },
+    "output_map": {
+      "success": "success",
+      "message": "message",
+      "search_term": "searchTerm",
+      "exact_match": "exactMatch",
+      "total_found": "totalFound",
+      "returned": "returned",
+      "pages": "pages",
+      "summary": "summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

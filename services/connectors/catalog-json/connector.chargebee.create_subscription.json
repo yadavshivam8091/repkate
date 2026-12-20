@@ -1,0 +1,158 @@
+{
+  "provider": "chargebee",
+  "display_name": "Chargebee",
+  "provider_description": "Subscription billing and revenue operations platform for managing customers and subscriptions.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "site",
+          "label": "Site",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Chargebee is a Payments platform. Subscription billing and revenue operations platform for managing customers and subscriptions. This connector enables you to integrate Chargebee into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.chargebee.create_subscription",
+  "version": "1",
+  "action": "create_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a subscription for an existing customer using a Chargebee item price.",
+  "tags": [
+    "accounting",
+    "payment_processing",
+    "chargebee"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Customer ID"
+      },
+      "item_price_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Chargebee item price ID to subscribe the customer to."
+      },
+      "quantity": {
+        "type": "number",
+        "description": "Quantity"
+      },
+      "auto_collection": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off"
+        ],
+        "description": "Whether to automatically charge the customer. Defaults to the customer setting."
+      },
+      "billing_cycles": {
+        "type": "number",
+        "description": "Number of billing cycles before the subscription ends. Defaults to the item price setting."
+      },
+      "trial_end": {
+        "type": "number",
+        "description": "UTC timestamp in seconds when the trial period ends. Set to 0 for no trial."
+      },
+      "start_date": {
+        "type": "number",
+        "description": "UTC timestamp in seconds when the subscription starts. Defaults to now. Provide a past value to backdate."
+      },
+      "coupon_ids": {
+        "type": "string",
+        "description": "A coupon ID or code to apply to this subscription."
+      },
+      "po_number": {
+        "type": "string",
+        "description": "Purchase order number to associate with this subscription."
+      },
+      "invoice_notes": {
+        "type": "string",
+        "description": "Customer-facing note added to all invoices for this subscription."
+      },
+      "payment_source_id": {
+        "type": "string",
+        "description": "ID of the payment source to attach to this subscription."
+      },
+      "invoice_immediately": {
+        "type": "boolean",
+        "description": "Invoice any charges raised at creation time immediately rather than adding them to unbilled charges."
+      },
+      "net_term_days": {
+        "type": "number",
+        "description": "Number of days within which invoices for this subscription must be paid (Net D). Must match a value configured in Chargebee."
+      },
+      "meta_data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Key-value pairs to store extra information on the subscription."
+      }
+    },
+    "required": [
+      "customer_id",
+      "item_price_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "chargebee",
+    "action": "create_subscription",
+    "input_map": {
+      "customer_id": "customer_id",
+      "item_price_id": "item_price_id",
+      "quantity": "quantity",
+      "auto_collection": "auto_collection",
+      "billing_cycles": "billing_cycles",
+      "trial_end": "trial_end",
+      "start_date": "start_date",
+      "coupon_ids": "coupon_ids",
+      "po_number": "po_number",
+      "invoice_notes": "invoice_notes",
+      "payment_source_id": "payment_source_id",
+      "invoice_immediately": "invoice_immediately",
+      "net_term_days": "net_term_days",
+      "meta_data": "meta_data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

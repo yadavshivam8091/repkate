@@ -1,0 +1,96 @@
+{
+  "provider": "formstack",
+  "display_name": "Formstack",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.formstack.com/api/v2/oauth2/authorize",
+        "token_url": "https://www.formstack.com/api/v2/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Formstack is a Forms & Surveys platform. This connector enables you to integrate Formstack into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.formstack.find_submission_by_field_value",
+  "version": "1",
+  "action": "find_submission_by_field_value",
+  "type": "action",
+  "category": "connector",
+  "description": "Search submissions by field values",
+  "tags": [
+    "formstack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "search_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Value to search for (minimum 3 characters)"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Number of results per page (1-100)"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number to return"
+      },
+      "sort_order": {
+        "type": "string",
+        "enum": [
+          "DESC",
+          "ASC"
+        ],
+        "description": "Sort results by submission ID"
+      },
+      "include_form_names": {
+        "type": "boolean",
+        "description": "Include form names in results"
+      }
+    },
+    "required": [
+      "search_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "formstack",
+    "action": "findSubmissionByFieldValue",
+    "input_map": {
+      "search_value": "search_value",
+      "per_page": "per_page",
+      "page": "page",
+      "sort_order": "sort_order",
+      "include_form_names": "include_form_names"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,124 @@
+{
+  "provider": "asknews",
+  "display_name": "AskNews",
+  "provider_description": "AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AskNews is a Developer Tools platform. AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API. This connector enables you to integrate AskNews into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.asknews.search_stories",
+  "version": "1",
+  "action": "search_stories",
+  "type": "action",
+  "category": "connector",
+  "description": "Filter and search for top news narratives and story clusters",
+  "tags": [
+    "commerce",
+    "asknews"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Natural language or keyword query for search"
+      },
+      "method": {
+        "type": "string",
+        "enum": [
+          "kw",
+          "nl",
+          "both"
+        ],
+        "description": "nl: semantic search, kw: keyword search, both: combined"
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "Politics",
+            "Economy",
+            "Finance",
+            "Science",
+            "Technology",
+            "Sports",
+            "Climate",
+            "Environment",
+            "Culture",
+            "Entertainment",
+            "Business",
+            "Health",
+            "International"
+          ]
+        },
+        "description": "Filter stories by categories"
+      },
+      "expand_updates": {
+        "type": "boolean",
+        "description": "Include story updates in results"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "published",
+          "coverage",
+          "sentiment",
+          "relevance"
+        ],
+        "description": "Sort results by field"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "asknews",
+    "action": "searchStories",
+    "input_map": {
+      "query": "query",
+      "method": "method",
+      "categories": "categories",
+      "expand_updates": "expand_updates",
+      "sort_by": "sort_by"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_leave_attendance",
+  "version": "1.1.0",
+  "name": "Employee Leave Approval with Balance Check",
+  "inputs": [
+    {
+      "name": "employee_id",
+      "type": "string",
+      "required": true,
+      "label": "Who is asking for leave",
+      "description": "Their employee number in greytHR."
+    },
+    {
+      "name": "leave_type",
+      "type": "string",
+      "required": true,
+      "label": "Kind of leave",
+      "description": "Casual, sick, earned, and so on — whatever you call it in greytHR."
+    },
+    {
+      "name": "start_date",
+      "type": "string",
+      "required": true,
+      "label": "First day off",
+      "description": "For example 2026-09-14."
+    },
+    {
+      "name": "end_date",
+      "type": "string",
+      "required": true,
+      "label": "Last day off",
+      "description": "For example 2026-09-16."
+    },
+    {
+      "name": "employee_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Employee's WhatsApp number",
+      "description": "Where the decision is sent."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_balance",
+      "capabilityRef": "connector.greythr.get_leave_balance",
+      "name": "greytHR · Look up how much leave they have left",
+      "purpose": "The entitlement, what has already been taken and what is left, straight from greytHR instead of from memory.",
+      "input": {
+        "employee_id": "{{$.inputs.employee_id}}"
+      },
+      "next": "s_check",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_check",
+      "capabilityRef": "agent.hr_policy.check_leave",
+      "name": "Check the request against their balance and your leave rules",
+      "purpose": "Says whether the days are actually available, what would be left afterwards, and anything in the request that clashes with your leave rules.",
+      "input": {
+        "request": {
+          "employee_id": "{{$.inputs.employee_id}}",
+          "leave_type": "{{$.inputs.leave_type}}",
+          "from_date": "{{$.inputs.start_date}}",
+          "to_date": "{{$.inputs.end_date}}"
+        },
+        "balance": {
+          "balances": "{{$.steps.s_balance.output.balances}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the leave",
+      "purpose": "The balance and the rules are checked for you; the call on whether the team can spare them stays yours.",
+      "input": {
+        "title": "Approve leave for {{$.inputs.employee_id}}?",
+        "detail": "{{$.inputs.leave_type}} leave from {{$.inputs.start_date}} to {{$.inputs.end_date}}.\n\nWhat the balance check found: {{$.steps.s_check.output.reason}}\nLeave left if you approve: {{$.steps.s_check.output.remaining}} days.\n\nApprove and the employee is told straight away. Decline and they are told it was not approved, with the reason."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the employee the leave is approved",
+      "purpose": "They get the answer the same day instead of chasing it, and the dates are in writing.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.employee_whatsapp}}",
+        "text": "Your leave is approved.\n\n{{$.inputs.leave_type}} leave from {{$.inputs.start_date}} to {{$.inputs.end_date}}.\nLeave left after this: {{$.steps.s_check.output.remaining}} days.\n\nPlease hand over anything urgent before you go."
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_declined",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the employee it was not approved",
+      "purpose": "A refusal with the reason attached ends the argument; silence starts one.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.employee_whatsapp}}",
+        "text": "Your leave request for {{$.inputs.start_date}} to {{$.inputs.end_date}} has not been approved.\n\nReason: {{$.steps.s_check.output.reason}}\n\nPlease speak to your manager if you want to rework the dates."
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": false
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "days_remaining": "{{$.steps.s_check.output.remaining}}",
+    "policy_note": "{{$.steps.s_check.output.reason}}",
+    "approved": "{{$.steps.s_gate.output.approved}}"
+  }
+}

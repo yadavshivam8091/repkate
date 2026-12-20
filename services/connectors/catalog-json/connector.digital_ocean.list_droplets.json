@@ -1,0 +1,108 @@
+{
+  "provider": "digital_ocean",
+  "display_name": "DigitalOcean",
+  "provider_description": "Cloud infrastructure provider for developers.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://cloud.digitalocean.com/v1/oauth/authorize",
+        "token_url": "https://cloud.digitalocean.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DigitalOcean is a Developer Tools platform. Cloud infrastructure provider for developers. This connector enables you to integrate DigitalOcean into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.digital_ocean.list_droplets",
+  "version": "1",
+  "action": "list_droplets",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a list of all Droplets in your account.",
+  "tags": [
+    "developer_tools",
+    "digital_ocean"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "per_page": {
+        "type": "number",
+        "description": "Number of Droplets to return per page (1-200)."
+      },
+      "page": {
+        "type": "number",
+        "description": "Which page of results to return."
+      },
+      "tag_name": {
+        "type": "string",
+        "description": "Filter Droplets by a specific tag. Cannot be combined with Name or Type."
+      },
+      "name": {
+        "type": "string",
+        "description": "Filter by exact Droplet name (case-insensitive). Cannot be combined with Tag Name."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "droplets",
+          "gpus"
+        ],
+        "description": "Filter by Droplet type. Cannot be combined with Tag Name."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "digital_ocean",
+    "action": "list_droplets",
+    "input_map": {
+      "per_page": "per_page",
+      "page": "page",
+      "tag_name": "tag_name",
+      "name": "name",
+      "type": "type"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

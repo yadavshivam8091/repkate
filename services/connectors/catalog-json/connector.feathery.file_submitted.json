@@ -1,0 +1,89 @@
+{
+  "provider": "feathery",
+  "display_name": "Feathery",
+  "provider_description": "Build powerful forms, workflows, and document automation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Feathery is a Forms & Surveys platform. Build powerful forms, workflows, and document automation. This connector enables you to integrate Feathery into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.feathery.file_submitted",
+  "version": "1",
+  "action": "file_submitted",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a file is submitted in your form, or when a document is signed/generated.",
+  "tags": [
+    "forms_and_surveys",
+    "feathery"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "lookup_type": {
+        "type": "string",
+        "enum": [
+          "document",
+          "user"
+        ],
+        "description": "Choose how to find document envelopes."
+      },
+      "document_id": {
+        "type": "string",
+        "description": "The ID of the document template to monitor."
+      },
+      "user_id": {
+        "description": "Select the user to monitor for file submissions."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "feathery",
+    "action": "file_submitted",
+    "input_map": {
+      "lookup_type": "lookup_type",
+      "document_id": "document_id",
+      "user_id": "user_id"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,104 @@
+{
+  "provider": "discord",
+  "display_name": "Discord",
+  "provider_description": "Instant messaging and VoIP social platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Discord is a Communication platform. Instant messaging and VoIP social platform. This connector enables you to integrate Discord into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.discord.create_guild_role",
+  "version": "1",
+  "action": "create_guild_role",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new role on the specified guild",
+  "tags": [
+    "communication",
+    "discord"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "guild_id": {
+        "description": "List of guilds"
+      },
+      "role_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the role"
+      },
+      "role_color": {
+        "type": "string",
+        "description": "The RGB color of the role (may be better to set manually on the server)"
+      },
+      "display_separated": {
+        "type": "boolean",
+        "description": "Whether the role should be displayed separately in the sidebar"
+      },
+      "role_mentionable": {
+        "type": "boolean",
+        "description": "Whether the role can be mentioned by other users"
+      },
+      "creation_reason": {
+        "type": "string",
+        "description": "The reason for creating the role"
+      }
+    },
+    "required": [
+      "guild_id",
+      "role_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "discord",
+    "action": "createGuildRole",
+    "input_map": {
+      "guild_id": "guild_id",
+      "role_name": "role_name",
+      "role_color": "role_color",
+      "display_separated": "display_separated",
+      "role_mentionable": "role_mentionable",
+      "creation_reason": "creation_reason"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

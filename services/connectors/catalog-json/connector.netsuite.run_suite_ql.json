@@ -1,0 +1,109 @@
+{
+  "provider": "netsuite",
+  "display_name": "NetSuite",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "consumer_key",
+          "label": "Consumer Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "consumer_secret",
+          "label": "Consumer Secret",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "token_id",
+          "label": "Token ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token_secret",
+          "label": "Token Secret",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "consumer_secret"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "NetSuite is a Finance & Accounting platform. This connector enables you to integrate NetSuite into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.netsuite.run_suite_ql",
+  "version": "1",
+  "action": "run_suite_ql",
+  "type": "action",
+  "category": "connector",
+  "description": "Run SuiteQL Query on NetSuite.",
+  "tags": [
+    "accounting",
+    "netsuite"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Please use :1, :2, :3 etc. for parameterized queries"
+      },
+      "args": {
+        "type": "array",
+        "items": {},
+        "description": "Arguments to be used in the query"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "netsuite",
+    "action": "runSuiteQL",
+    "input_map": {
+      "query": "query",
+      "args": "args"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,115 @@
+{
+  "provider": "teable",
+  "display_name": "Teable",
+  "provider_description": "No-code database built on PostgreSQL",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.teable.ai/api/oauth/authorize",
+        "token_url": "https://app.teable.ai/api/oauth/access_token",
+        "scopes": [
+          "base|read",
+          "table|read",
+          "field|read",
+          "record|read",
+          "record|create",
+          "record|update",
+          "record|delete"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Teable is a Developer Tools platform. No-code database built on PostgreSQL. This connector enables you to integrate Teable into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.teable.teable_update_record",
+  "version": "1",
+  "action": "teable_update_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing record in a Teable table.",
+  "tags": [
+    "productivity",
+    "teable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "description": "Base"
+      },
+      "table_id": {
+        "description": "The table inside the selected base."
+      },
+      "record_id": {
+        "description": "The record to act on."
+      },
+      "fields": {
+        "description": "The fields to add to the record."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id",
+      "record_id",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teable",
+    "action": "teable_update_record",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id": "table_id",
+      "record_id": "record_id",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

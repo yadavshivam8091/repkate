@@ -1,0 +1,160 @@
+{
+  "provider": "docsbot",
+  "display_name": "DocsBot",
+  "provider_description": "DocsBot AI allows you to build AI-powered chatbots that pull answers from your existing documentation and content. This integration enables workflows to ask DocsBot questions and update its training sources dynamically.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "DocsBot is a AI / ML platform. DocsBot AI allows you to build AI-powered chatbots that pull answers from your existing documentation and content. This integration enables workflows to ask DocsBot questions and update its training sources dynamically. This connector enables you to integrate DocsBot into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.docsbot.ask_question",
+  "version": "1",
+  "action": "ask_question",
+  "type": "action",
+  "category": "connector",
+  "description": "Ask a question to a specific bot in a specific team.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "docsbot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "team_id": {
+        "description": "The team to use."
+      },
+      "bot_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The bot to use."
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The question to ask the bot. 2 to 500 characters. Max increased to 8K tokens (roughtly 32k chars) when authenticated."
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "A user identification object with arbitrary metadata about the user. Will be saved to the question and conversation. Keys referrer, email, and name are shown in question history logs. Optional, defaults to null."
+      },
+      "context_items": {
+        "type": "number",
+        "description": "Number of sources to lookup for the bot to answer from. Optional, default is 5. Research mode uses 16 (more expensive token usage)."
+      },
+      "human_escalation": {
+        "type": "boolean",
+        "description": "Whether to enable human escalation for this question. Optional, default is false."
+      },
+      "followup_rating": {
+        "type": "boolean",
+        "description": "Whether to ask the user for a follow-up rating after the question is answered. Optional, default is false."
+      },
+      "document_retriever": {
+        "type": "boolean",
+        "description": "Whether to use the document retriever for this question. Optional, default is false."
+      },
+      "full_source": {
+        "type": "boolean",
+        "description": "Whether to return the full source content in the response. Optional, default is false."
+      },
+      "autocut": {
+        "type": "number",
+        "description": "Autocut results to num groups. Optional, defaults to false."
+      },
+      "testing": {
+        "type": "boolean",
+        "description": "Whether the request is for testing purposes. Optional, defaults to false."
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {},
+        "description": "List of image URLs to include with the question as context. Optional, defaults to null."
+      },
+      "model": {
+        "type": "string",
+        "description": "Override the model used for this request. Requires an OpenAI API key to be set on your team. Optional, defaults to the model configured for the bot."
+      },
+      "default_language": {
+        "type": "string",
+        "description": "The default language to use if the language of the conversation is unclear. Use locale codes like 'en' or 'en-US'. Optional, defaults to the bot's configured language."
+      },
+      "reasoning_effort": {
+        "type": "string",
+        "enum": [
+          "minimal",
+          "low",
+          "medium",
+          "high"
+        ],
+        "description": "Reasoning depth for the response. Requires authentication to override default."
+      }
+    },
+    "required": [
+      "team_id",
+      "bot_id",
+      "question"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "docsbot",
+    "action": "askQuestion",
+    "input_map": {
+      "team_id": "teamId",
+      "bot_id": "botId",
+      "question": "question",
+      "metadata": "metadata",
+      "context_items": "context_items",
+      "human_escalation": "human_escalation",
+      "followup_rating": "followup_rating",
+      "document_retriever": "document_retriever",
+      "full_source": "full_source",
+      "autocut": "autocut",
+      "testing": "testing",
+      "image_urls": "image_urls",
+      "model": "model",
+      "default_language": "default_language",
+      "reasoning_effort": "reasoning_effort"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

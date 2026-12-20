@@ -1,0 +1,190 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.create_filament",
+  "version": "1",
+  "action": "create_filament",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new filament spool to your inventory. Use the free-text brand/color fields for ad-hoc spools or the catalog ids for known SKUs.",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "brand": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Free-text brand name (always required, even when catalog ids are set)."
+      },
+      "color_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Color name"
+      },
+      "color_hex": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Hex color (e.g. `#FF8800`). For multi-color spools, comma-separate (e.g. `#FF8800,#0044CC`)."
+      },
+      "width": {
+        "type": "string",
+        "enum": [
+          "1.75",
+          "2.85",
+          "3.00"
+        ],
+        "description": "Filament diameter (mm)"
+      },
+      "total_length": {
+        "type": "number",
+        "description": "Spool size — interpretation depends on \"Length type\" below. Required when creating a new spool."
+      },
+      "total_length_type": {
+        "type": "string",
+        "enum": [
+          "g",
+          "kg",
+          "m",
+          "mm"
+        ],
+        "description": "Unit for \"Total length / weight\" and \"Length used\"."
+      },
+      "length_remaining": {
+        "type": "number",
+        "description": "Amount of filament still on the spool. For a brand-new untouched spool, set this equal to \"Total length / weight\". For a partially-used spool, set this lower. Same unit as \"Length type\". (Backend's `length_used` POST param is, despite its name, semantically \"remaining\" — see Create.php math.)"
+      },
+      "amount": {
+        "type": "number",
+        "description": "Create N identical spools at once (capped at 500). Defaults to 1."
+      },
+      "filament_type": {
+        "type": "number",
+        "description": "Numeric id of the material type / profile (look up via \"List Filaments\" results — `type.id` on each spool — or via your filament management page). EITHER this OR a \"Catalog filament ID\" (+ optional \"Catalog variant ID\") pair is required when creating a new spool — the backend uses the catalog chain to auto-resolve / auto-import a profile. Throws \"The Filament type is required\" if neither is set."
+      },
+      "cost": {
+        "type": "number",
+        "description": "Optional. Spool cost in account currency (cents/whole-units depending on your currency)."
+      },
+      "location_id": {
+        "type": "number",
+        "description": "Optional. Numeric id of the storage location."
+      },
+      "nfc_id": {
+        "type": "string",
+        "description": "Optional. NFC tag identifier for app tracking."
+      },
+      "qr_id": {
+        "type": "string",
+        "description": "Optional. 4-character short id printed on the spool QR sticker. Auto-generated if omitted."
+      },
+      "brand_id": {
+        "type": "number",
+        "description": "Catalog brand ID"
+      },
+      "brand_filament_id": {
+        "type": "number",
+        "description": "Catalog filament ID"
+      },
+      "brand_color_id": {
+        "type": "number",
+        "description": "Catalog color ID"
+      },
+      "brand_variant_id": {
+        "type": "number",
+        "description": "Catalog variant ID"
+      }
+    },
+    "required": [
+      "brand",
+      "color_name",
+      "color_hex",
+      "total_length"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "create_filament",
+    "input_map": {
+      "brand": "brand",
+      "color_name": "colorName",
+      "color_hex": "colorHex",
+      "width": "width",
+      "total_length": "totalLength",
+      "total_length_type": "totalLengthType",
+      "length_remaining": "lengthRemaining",
+      "amount": "amount",
+      "filament_type": "filamentType",
+      "cost": "cost",
+      "location_id": "locationId",
+      "nfc_id": "nfcId",
+      "qr_id": "qrId",
+      "brand_id": "brandId",
+      "brand_filament_id": "brandFilamentId",
+      "brand_color_id": "brandColorId",
+      "brand_variant_id": "brandVariantId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

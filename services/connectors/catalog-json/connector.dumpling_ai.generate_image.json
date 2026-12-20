@@ -1,0 +1,129 @@
+{
+  "provider": "dumpling_ai",
+  "display_name": "Dumpling AI",
+  "provider_description": "Transform unstructured website content into clean, AI-ready data",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Dumpling AI is a AI / ML platform. Transform unstructured website content into clean, AI-ready data. This connector enables you to integrate Dumpling AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.dumpling_ai.generate_image",
+  "version": "1",
+  "action": "generate_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate images based on a text prompt using AI.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "dumpling_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "FLUX.1-schnell",
+          "FLUX.1-dev",
+          "FLUX.1-pro",
+          "FLUX.1.1-pro",
+          "recraft-v3"
+        ],
+        "description": "The model to use for image generation"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text prompt for image generation"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "enum": [
+          "1:1",
+          "16:9",
+          "21:9",
+          "3:2",
+          "4:3",
+          "2:3",
+          "3:4",
+          "4:5",
+          "9:16",
+          "9:21"
+        ],
+        "description": "Aspect ratio of the generated image"
+      },
+      "num_outputs": {
+        "type": "number",
+        "description": "Number of images to generate (1-4)"
+      },
+      "seed": {
+        "type": "number",
+        "description": "Seed for reproducible results"
+      },
+      "output_format": {
+        "type": "string",
+        "enum": [
+          "webp",
+          "jpg",
+          "png"
+        ],
+        "description": "Format of the generated image"
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dumpling_ai",
+    "action": "generate_image",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "aspect_ratio": "aspect_ratio",
+      "num_outputs": "num_outputs",
+      "seed": "seed",
+      "output_format": "output_format"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

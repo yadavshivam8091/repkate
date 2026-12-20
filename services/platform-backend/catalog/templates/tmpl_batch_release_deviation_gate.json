@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_batch_release_deviation_gate",
+  "version": "1.2.0",
+  "name": "Batch Release Deviation Check",
+  "inputs": [
+    {
+      "name": "release_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Batch release request spreadsheet",
+      "description": "Where production asks for a batch to be released. Needs a batch column."
+    },
+    {
+      "name": "release_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab release requests land in."
+    },
+    {
+      "name": "deviation_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Deviation register spreadsheet",
+      "description": "Needs columns: deviation_id, description, severity, status, raised_on, owner, affected_batches."
+    },
+    {
+      "name": "deviation_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "release_note_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who receives the release note",
+      "description": "WhatsApp number of whoever dispatches the batch once it is cleared."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "release_asked",
+      "capabilityRef": "connector.google_sheets.googlesheets_new_row_added",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.release_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.release_sheet_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_batch",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Read the batch number off the request",
+      "purpose": "Picks the batch number out of the release request that was just raised.",
+      "input": {
+        "expression": "($trim($string($exists(values.batch) ? values.batch : '')))",
+        "data": {
+          "values": "{{$.steps.release_asked.output.values}}"
+        }
+      },
+      "next": "s_register",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the deviation register",
+      "purpose": "Brings up every deviation on record and which batches each one touches, which on paper is a link nobody can actually see.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.deviation_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.deviation_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which open deviations touch this batch",
+      "purpose": "Pulls out every deviation naming this batch that has not been closed, so the release is gated on the register rather than on somebody's memory of a meeting.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $batch := $lowercase($trim($string(batch)));\n  $rows := $type(register) = 'array' ? register : [];\n  $batch = ''\n    ? []\n    : $append([], $map($rows, function($x) {(\n        $d := $exists($x.values) ? $x.values : $x;\n        $st := $lowercase($trim($string($exists($d.status) ? $d.status : 'open')));\n        $touches := $contains($lowercase($string($exists($d.affected_batches) ? $d.affected_batches : '')), $batch);\n        $on := $exists($d.raised_on) ? $trim($string($d.raised_on)) : '';\n        $age := $on = '' ? -1 : $floor(($today - $toMillis($on)) / 86400000);\n        $touches and $st != 'closed'\n          ? {\n              'batch': $string(batch),\n              'deviation_id': $string($exists($d.deviation_id) ? $d.deviation_id : ''),\n              'description': $string($exists($d.description) ? $d.description : ''),\n              'severity': $string($exists($d.severity) ? $d.severity : 'unclassified'),\n              'status': $st,\n              'days_open': $age,\n              'owner': $string($exists($d.owner) ? $d.owner : 'unassigned')\n            }\n          : undefined\n      )}))\n)",
+        "data": {
+          "register": "{{$.steps.s_register.output.rows}}",
+          "batch": "{{$.steps.s_batch.output.result}}"
+        }
+      },
+      "next": "s_verdict",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_verdict",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what is holding this batch back",
+      "purpose": "Puts the open deviations against this batch into a few readable lines, worst severity first, with who owns each and how long it has been open. Assembled from the register itself, so the release decision and its basis are both on the record exactly as the register has them.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $rank := function($s) {(\n    $r := $lookup({\"critical\": 0, \"major\": 1, \"serious\": 1, \"minor\": 3}, $lowercase($trim($string($s))));\n    $exists($r) ? $r : 2\n  )};\n  $ordered := $sort($rows, function($a, $b) {(\n    $ra := $rank($a.severity);\n    $rb := $rank($b.severity);\n    $ra > $rb or ($ra = $rb and $number($a.days_open) < $number($b.days_open))\n  )});\n  $line := function($d) {(\n    $id := $trim($string($d.deviation_id));\n    $days := $number($d.days_open);\n    \"- \" & ($id != \"\" ? $id : \"unnumbered\") & \" (\" & $string($d.severity) & \")\"\n      & ($trim($string($d.description)) != \"\" ? \" — \" & $trim($string($d.description)) : \"\")\n      & ($days >= 0 ? \", open \" & $string($days) & ($days = 1 ? \" day\" : \" days\") : \", date raised not recorded\")\n      & ($lowercase($trim($string($d.owner))) = \"unassigned\" or $trim($string($d.owner)) = \"\" ? \", nobody assigned to it\" : \", with \" & $trim($string($d.owner)))\n  )};\n  {\n    \"summary\": $n = 0\n      ? \"No open deviation is recorded against batch \" & $string(batch) & \".\"\n      : ($n = 1 ? \"1 deviation is\" : $string($n) & \" deviations are\")\n        & \" still open against batch \" & $string(batch) & \".\\n\\n\"\n        & $join($map($ordered[[0..4]], $line), \"\\n\")\n        & ($n > 5 ? \"\\n- and \" & $string($n - 5) & \" more\" : \"\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_open.output.result}}",
+          "batch": "{{$.steps.s_batch.output.result}}"
+        }
+      },
+      "next": "s_decide",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_decide",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to release or hold the batch",
+      "purpose": "A person makes the release call, and the answer becomes the written record an inspector asks for: who released it, and on what basis.",
+      "input": {
+        "title": "Release batch {{$.steps.s_batch.output.result}}?",
+        "detail": "{{$.steps.s_verdict.output.summary}}\n\nReleasing a batch while a deviation against it is still open is the most serious finding an inspector can make. Approve only if every one of these is genuinely closed out. Approving issues the release note to dispatch; declining holds the batch.",
+        "context": {
+          "batch": "{{$.steps.s_batch.output.result}}",
+          "open_deviations": "{{$.steps.s_open.output.result}}"
+        }
+      },
+      "next": "s_note",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_note",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Issue the release note to dispatch",
+      "purpose": "Dispatch only ever ships against a release note, so nothing leaves the floor unless this message went out.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.release_note_whatsapp}}",
+        "text": "Batch {{$.steps.s_batch.output.result}} is released for dispatch.\n\nDeviation position at the time of release:\n{{$.steps.s_verdict.output.summary}}\n\nReleased by {{$.steps.s_decide.output.answered_by}}. Keep this message with the batch record."
+      },
+      "when": {
+        "ref": "steps.s_decide.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "batch": "{{$.steps.s_batch.output.result}}",
+    "blocking_deviations": "{{$.steps.s_open.output.result}}",
+    "verdict": "{{$.steps.s_verdict.output.summary}}"
+  }
+}

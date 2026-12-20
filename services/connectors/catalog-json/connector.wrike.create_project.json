@@ -1,0 +1,129 @@
+{
+  "provider": "wrike",
+  "display_name": "Wrike",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://login.wrike.com/oauth2/authorize/v4",
+        "token_url": "https://login.wrike.com/oauth2/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Wrike is a Project Management platform. This connector enables you to integrate Wrike into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.wrike.create_project",
+  "version": "1",
+  "action": "create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new project in Wrike",
+  "tags": [
+    "productivity",
+    "wrike"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "parent_folder_id": {
+        "type": "string",
+        "description": "The ID of the parent folder where the project will be created. Leave empty to create at root level."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the project"
+      },
+      "description": {
+        "type": "string",
+        "description": "The description of the project"
+      },
+      "owner_ids": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "User ID"
+            }
+          },
+          "required": [
+            "userId"
+          ]
+        },
+        "description": "User IDs who will own the project"
+      },
+      "shareds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "userId": {
+              "type": "string",
+              "minLength": 1,
+              "description": "User ID"
+            }
+          },
+          "required": [
+            "userId"
+          ]
+        },
+        "description": "User IDs to share the project with"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Project start date (format: YYYY-MM-DD)"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Project end date (format: YYYY-MM-DD)"
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wrike",
+    "action": "create_project",
+    "input_map": {
+      "parent_folder_id": "parentFolderId",
+      "title": "title",
+      "description": "description",
+      "owner_ids": "ownerIds",
+      "shareds": "shareds",
+      "start_date": "start_date",
+      "end_date": "end_date"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

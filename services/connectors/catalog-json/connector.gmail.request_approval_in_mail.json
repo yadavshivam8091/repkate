@@ -1,0 +1,147 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.request_approval_in_mail",
+  "version": "1",
+  "action": "request_approval_in_mail",
+  "type": "action",
+  "category": "connector",
+  "description": "Send approval request email and then wait until the email is approved or disapproved",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "receiver": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the recipient who will receive the approval request."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "The email addresses of the recipients who will receive a carbon copy of the approval request."
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "The email addresses of the recipients who will receive a blind carbon copy of the approval request."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The subject of the approval request email."
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Body for the email you want to send"
+      },
+      "reply_to": {
+        "type": "array",
+        "items": {},
+        "description": "Email address to set as the \"Reply-To\" header"
+      },
+      "sender_name": {
+        "type": "string",
+        "description": "Sender Name"
+      },
+      "from": {
+        "type": "string",
+        "description": "The address must be listed in your GMail account's settings"
+      },
+      "in_reply_to": {
+        "type": "string",
+        "description": "Reply to this Message-ID"
+      }
+    },
+    "required": [
+      "receiver",
+      "subject",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean",
+        "description": "Approved"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "request_approval_in_mail",
+    "input_map": {
+      "receiver": "receiver",
+      "cc": "cc",
+      "bcc": "bcc",
+      "subject": "subject",
+      "body": "body",
+      "reply_to": "reply_to",
+      "sender_name": "sender_name",
+      "from": "from",
+      "in_reply_to": "in_reply_to"
+    },
+    "output_map": {
+      "approved": "approved"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

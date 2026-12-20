@@ -1,0 +1,94 @@
+{
+  "provider": "recurly",
+  "display_name": "Recurly",
+  "provider_description": "Manage subscriptions, billing accounts, and recurring revenue with Recurly.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Recurly is a Payments platform. Manage subscriptions, billing accounts, and recurring revenue with Recurly. This connector enables you to integrate Recurly into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.recurly.create_subscription",
+  "version": "1",
+  "action": "create_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a new subscription for an existing Recurly account.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "recurly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "account_code": {
+        "description": "Select the account that should own the subscription."
+      },
+      "plan_code": {
+        "description": "Select the plan for the new subscription."
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The 3-letter ISO currency code to bill in, for example USD."
+      },
+      "quantity": {
+        "type": "number",
+        "description": "The subscription quantity. Leave at 1 for standard subscriptions."
+      }
+    },
+    "required": [
+      "account_code",
+      "plan_code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "recurly",
+    "action": "create_subscription",
+    "input_map": {
+      "account_code": "accountCode",
+      "plan_code": "planCode",
+      "currency": "currency",
+      "quantity": "quantity"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,86 @@
+{
+  "provider": "googlechat",
+  "display_name": "Google Chat",
+  "provider_description": "Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.messages",
+          "https://www.googleapis.com/auth/chat.spaces",
+          "https://www.googleapis.com/auth/chat.memberships",
+          "https://www.googleapis.com/auth/cloud-platform",
+          "https://www.googleapis.com/auth/directory.readonly"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Google Chat is a Communication platform. Google Chat is a messaging app that allows you to send and receive messages, create spaces, and more. This connector enables you to integrate Google Chat into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.googlechat.new_mention",
+  "version": "1",
+  "action": "new_mention",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new mention is received in Google Chat.",
+  "tags": [
+    "communication",
+    "googlechat"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select a Google Cloud Project"
+      },
+      "space_id": {
+        "description": "Select a Space, leave empty for all spaces"
+      },
+      "space_member_id": {
+        "description": "Select a space member, leave empty for all members"
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "googlechat",
+    "action": "newMention",
+    "input_map": {
+      "project_id": "projectId",
+      "space_id": "spaceId",
+      "space_member_id": "spaceMemberId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

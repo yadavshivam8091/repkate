@@ -1,0 +1,107 @@
+{
+  "provider": "salesforce",
+  "display_name": "Salesforce",
+  "provider_description": "CRM software solutions and enterprise cloud computing",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{environment}/services/oauth2/authorize",
+        "token_url": "https://{environment}/services/oauth2/token",
+        "scopes": [
+          "refresh_token",
+          "full",
+          "api"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Salesforce is a CRM platform. CRM software solutions and enterprise cloud computing. This connector enables you to integrate Salesforce into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.salesforce.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new task.",
+  "tags": [
+    "sales_and_crm",
+    "salesforce"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "owner_id": {
+        "description": "The owner of the task."
+      },
+      "status": {
+        "description": "Status"
+      },
+      "priority": {
+        "description": "Priority"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "who_id": {
+        "type": "string",
+        "description": "The ID of a Contact or Lead to relate the task to."
+      },
+      "what_id": {
+        "type": "string",
+        "description": "The ID of an Account, Opportunity, or other object to relate the task to."
+      }
+    },
+    "required": [
+      "subject",
+      "owner_id",
+      "status",
+      "priority"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "salesforce",
+    "action": "create_task",
+    "input_map": {
+      "subject": "Subject",
+      "owner_id": "OwnerId",
+      "status": "Status",
+      "priority": "Priority",
+      "description": "Description",
+      "who_id": "WhoId",
+      "what_id": "WhatId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

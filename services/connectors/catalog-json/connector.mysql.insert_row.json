@@ -1,0 +1,113 @@
+{
+  "provider": "mysql",
+  "display_name": "MySQL",
+  "provider_description": "The world's most popular open-source database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "MySQL is a Database platform. The world's most popular open-source database. This connector enables you to integrate MySQL into your workflows for automation of database tasks.",
+  "capability_ref": "connector.mysql.insert_row",
+  "version": "1",
+  "action": "insert_row",
+  "type": "action",
+  "category": "connector",
+  "description": "Inserts a new row into a table",
+  "tags": [
+    "developer_tools",
+    "mysql"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "timezone": {
+        "type": "string",
+        "description": "Timezone for the MySQL server to use"
+      },
+      "table": {
+        "description": "Table"
+      },
+      "values": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Values"
+      }
+    },
+    "required": [
+      "table",
+      "values"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mysql",
+    "action": "insert_row",
+    "input_map": {
+      "timezone": "timezone",
+      "table": "table",
+      "values": "values"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,196 @@
+{
+  "scenario": "15_mixed_canvas_then_chat",
+  "session_id": "conv_01M1HXWX944BQHYM2D3GMR88XK",
+  "model": "gpt-5.6-luna",
+  "tokens_in": 67398,
+  "tokens_out": 1453,
+  "cost_usd": 0.01522,
+  "turns": [
+    {
+      "user": "Every day at 9am, read new invoice rows added to my Google Sheet and post a short summary to Slack.",
+      "reply": "",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {},
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "call_7BjZrIryXYDRjjOaOg5ZlaLH",
+        "operations": [
+          {
+            "op": "rename_workflow",
+            "name": "Daily invoice summary to Slack"
+          },
+          {
+            "op": "add_trigger",
+            "capability_ref": "logic.schedule.cron",
+            "input": {
+              "cron_expression": "0 9 * * *",
+              "timezone": "UTC"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "get_many_rows",
+            "capability_ref": "connector.google_sheets.get-many-rows",
+            "name": "Read invoice rows",
+            "input": {
+              "first_row_headers": true
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "briefing_morning",
+            "capability_ref": "agent.briefing.morning",
+            "name": "Summarize invoices",
+            "input": {
+              "sources": {
+                "invoice_rows": "{{$.steps.get_many_rows.output.rows}}"
+              },
+              "audience": "Finance team",
+              "max_length": 500
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "slack_post_message",
+            "capability_ref": "connector.slack.slack_post_message",
+            "name": "Post summary to Slack",
+            "input": {
+              "text": "Daily invoice summary:\n{{$.steps.briefing_morning.output.brief}}"
+            }
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "rename_workflow",
+            "label": "rename_workflow: Daily invoice summary to Slack"
+          },
+          {
+            "index": 1,
+            "op": "add_trigger",
+            "label": "add_trigger"
+          },
+          {
+            "index": 2,
+            "op": "add_step",
+            "label": "add_step: Read invoice rows"
+          },
+          {
+            "index": 3,
+            "op": "add_step",
+            "label": "add_step: Summarize invoices"
+          },
+          {
+            "index": 4,
+            "op": "add_step",
+            "label": "add_step: Post summary to Slack"
+          }
+        ],
+        "missing": [
+          {
+            "key": "get_many_rows.spreadsheet_id",
+            "question": "The ID of the spreadsheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "get_many_rows.sheet_id",
+            "question": "The ID of the worksheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "slack_post_message.channel",
+            "question": "Channel ID to post to (e.g. C0123ABCD). Resolve a #name to an ID first with Find Channel.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "slack_post_message"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 40066,
+      "tokens_out": 911
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "Every day at 9:00 AM UTC, it will read new invoice rows from your Google Sheet, summarize them, and post the summary to Slack.",
+      "say": [],
+      "intent_type": "",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1HXXHJHCT094B6R3H7T9EPR",
+        "version_id": "wfv_01M1HXXHJYKN989JPCJDE9F86G"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1HXXHJHCT094B6R3H7T9EPR",
+        "version_id": "wfv_01M1HXXHJYKN989JPCJDE9F86G"
+      },
+      "tokens_in": 1808,
+      "tokens_out": 35
+    },
+    {
+      "user": "also email me if it fails",
+      "reply": "I can\u2019t add this reliably because the available workflow capabilities don\u2019t expose a \u201cworkflow failed\u201d trigger or error handler. The existing Gmail step could send an email, but it would run during normal executions\u2014not only on failure.\n\nThe daily Google Sheets \u2192 summary \u2192 Slack workflow remains unchanged.",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {},
+      "card": null,
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 25524,
+      "tokens_out": 507
+    }
+  ],
+  "notes": [
+    "canvas save status: applied; steps now: ['get_many_rows', 'briefing_morning', 'slack_post_message', 'send_email']",
+    "follow-up card: False; ops: []; changes: []",
+    "follow-up preview doc: 0 trigger(s), 0 step(s) \u2014 base had 4 steps",
+    "follow-up reply: 'I can\u2019t add this reliably because the available workflow capabilities don\u2019t expose a \u201cworkflow failed\u201d trigger or error handler. The existing Gmail step could send an email, but it would run during no'"
+  ],
+  "db_after": {
+    "apps": [],
+    "sections": [],
+    "workflows": [
+      {
+        "id": "wf_01M1HXXHJHCT094B6R3H7T9EPR",
+        "name": "Daily invoice summary to Slack",
+        "kind": "workflow",
+        "status": "draft"
+      }
+    ]
+  }
+}

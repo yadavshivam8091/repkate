@@ -1,0 +1,84 @@
+{
+  "provider": "tds",
+  "display_name": "TDS Agent",
+  "provider_description": "Decides TDS applicability and prepares returns.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Decides TDS applicability and prepares returns.",
+  "capability_ref": "agent.tds.prepare_return",
+  "version": "1",
+  "action": "prepare_return",
+  "type": "action",
+  "category": "agent",
+  "description": "Assemble a TDS return from deduction records.",
+  "tags": [
+    "agent",
+    "tds",
+    "prepare",
+    "return"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "deductions": {
+        "type": "array",
+        "description": "Deduction records for the quarter"
+      },
+      "quarter": {
+        "type": "string",
+        "description": "e.g. Q2"
+      },
+      "financial_year": {
+        "type": "string",
+        "description": ""
+      }
+    },
+    "required": [
+      "deductions"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "return_data": {
+        "type": "object",
+        "description": "Return payload"
+      },
+      "total_deducted": {
+        "type": "number",
+        "description": ""
+      },
+      "challan_summary": {
+        "type": "array",
+        "description": ""
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "tds",
+    "action": "prepare_return",
+    "input_map": {
+      "deductions": "deductions",
+      "quarter": "quarter",
+      "financial_year": "financial_year"
+    },
+    "output_map": {
+      "return_data": "return_data",
+      "total_deducted": "total_deducted",
+      "challan_summary": "challan_summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,108 @@
+{
+  "provider": "mycase_piece",
+  "display_name": "MyCase",
+  "provider_description": "Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.mycase.com/login_sessions/new",
+        "token_url": "https://auth.mycase.com/tokens",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "MyCase is a Project Management platform. Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated. This connector enables you to integrate MyCase into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.mycase_piece.create_document",
+  "version": "1",
+  "action": "create_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new document in MyCase",
+  "tags": [
+    "mycase_piece"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_type": {
+        "type": "string",
+        "enum": [
+          "firm",
+          "case"
+        ],
+        "description": "Choose whether to create a firm document or associate it with a specific case"
+      },
+      "case": {
+        "description": "Select the case to associate this document with"
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The relative path including document name (e.g., folder1/folder2/document_name). Folders will be created automatically."
+      },
+      "filename": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The filename of the physical file including extension (e.g., file.pdf)"
+      },
+      "description": {
+        "type": "string",
+        "description": "The description of this document"
+      },
+      "assigned_date": {
+        "type": "string",
+        "description": "The assigned date of this document"
+      },
+      "staff": {
+        "type": "array",
+        "items": {},
+        "description": "Staff members to share this document with (only for firm documents)"
+      }
+    },
+    "required": [
+      "path",
+      "filename"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mycase_piece",
+    "action": "create_document",
+    "input_map": {
+      "document_type": "document_type",
+      "case": "case",
+      "path": "path",
+      "filename": "filename",
+      "description": "description",
+      "assigned_date": "assigned_date",
+      "staff": "staff"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

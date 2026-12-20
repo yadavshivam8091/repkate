@@ -1,0 +1,118 @@
+{
+  "provider": "descript",
+  "display_name": "Descript",
+  "provider_description": "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Descript is a Video & Media platform. AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish. This connector enables you to integrate Descript into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.descript.publish_project",
+  "version": "1",
+  "action": "publish_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Publishes a composition from a project to create a shareable link and a downloadable export file.",
+  "tags": [
+    "content_and_files",
+    "descript"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select the Descript project to use."
+      },
+      "composition_id": {
+        "description": "Select the composition (timeline) within the project. If omitted, the agent chooses automatically."
+      },
+      "media_type": {
+        "type": "string",
+        "enum": [
+          "Video",
+          "Audio"
+        ],
+        "description": "Choose whether to export the project as a video or audio file."
+      },
+      "resolution": {
+        "type": "string",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "1440p",
+          "4K"
+        ],
+        "description": "Resolution for the exported video. Only applies when Output Type is Video."
+      },
+      "access_level": {
+        "type": "string",
+        "enum": [
+          "public",
+          "unlisted",
+          "drive",
+          "private"
+        ],
+        "description": "Who can view the published share page. Leave blank to use your Drive's default. Note: requesting a level your Drive disallows (e.g. Public when search-engine indexing is off) will return an error."
+      },
+      "callback_url": {
+        "type": "string",
+        "description": "Optional webhook URL. When the publish job finishes or fails, Descript will POST the job status to this URL (same payload as Get Job Status). The result includes share_url and download_url once complete."
+      }
+    },
+    "required": [
+      "project_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "descript",
+    "action": "publish_project",
+    "input_map": {
+      "project_id": "project_id",
+      "composition_id": "composition_id",
+      "media_type": "media_type",
+      "resolution": "resolution",
+      "access_level": "access_level",
+      "callback_url": "callback_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

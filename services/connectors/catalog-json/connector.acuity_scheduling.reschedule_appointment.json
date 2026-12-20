@@ -1,0 +1,106 @@
+{
+  "provider": "acuity_scheduling",
+  "display_name": "Acuity Scheduling",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://acuityscheduling.com/oauth2/authorize",
+        "token_url": "https://acuityscheduling.com/oauth2/token",
+        "scopes": [
+          "api-v1"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Acuity Scheduling is a CRM platform. This connector enables you to integrate Acuity Scheduling into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.acuity_scheduling.reschedule_appointment",
+  "version": "1",
+  "action": "reschedule_appointment",
+  "type": "action",
+  "category": "connector",
+  "description": "Reschedules an existing appointment to a new date/time.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "acuity_scheduling"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "number",
+        "description": "The ID of the appointment to reschedule."
+      },
+      "appointment_type_id": {
+        "description": "Select the type of appointment (used for finding new available slots)."
+      },
+      "datetime": {
+        "type": "string",
+        "description": "New Date and time of the appointment."
+      },
+      "timezone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Client's timezone (e.g., America/New_York)."
+      },
+      "calendar_id": {
+        "description": "Numeric ID of the new calendar to reschedule to. If blank, stays on current calendar. Submit 0 to auto-assign."
+      },
+      "admin_reschedule": {
+        "type": "boolean",
+        "description": "Set to true to reschedule as an admin. Disables availability validations."
+      },
+      "no_email": {
+        "type": "boolean",
+        "description": "If true, rescheduling emails or SMS will not be sent."
+      }
+    },
+    "required": [
+      "id",
+      "appointment_type_id",
+      "datetime"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "acuity_scheduling",
+    "action": "reschedule_appointment",
+    "input_map": {
+      "id": "id",
+      "appointment_type_id": "appointmentTypeID",
+      "datetime": "datetime",
+      "timezone": "timezone",
+      "calendar_id": "calendarID",
+      "admin_reschedule": "adminReschedule",
+      "no_email": "noEmail"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,85 @@
+{
+  "provider": "aiprise",
+  "display_name": "AiPrise",
+  "provider_description": "KYC, KYB, and fraud prevention platform — verify user identities, onboard businesses, run AML/sanctions checks, and detect fraud signals.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_text",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_text"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "AiPrise is a Forms & Surveys platform. KYC, KYB, and fraud prevention platform — verify user identities, onboard businesses, run AML/sanctions checks, and detect fraud signals. This connector enables you to integrate AiPrise into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.aiprise.get_business_documents",
+  "version": "1",
+  "action": "get_business_documents",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists all documents attached to a business profile — including file UUIDs, names, S3 URLs, timestamps, document sources, and associated verification sessions.",
+  "tags": [
+    "business_intelligence",
+    "aiprise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "business_profile_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the business profile whose documents you want to list. You can get this from the output of the **Create Business Profile** action."
+      }
+    },
+    "required": [
+      "business_profile_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "aiprise",
+    "action": "get_business_documents",
+    "input_map": {
+      "business_profile_id": "business_profile_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,78 @@
+{
+  "provider": "box",
+  "display_name": "Box",
+  "provider_description": "Secure content management and collaboration",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://account.box.com/api/oauth2/authorize",
+        "token_url": "https://api.box.com/oauth2/token",
+        "scopes": [
+          "manage_webhook",
+          "root_readonly",
+          "root_readwrite"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Box is a Storage & File Management platform. Secure content management and collaboration. This connector enables you to integrate Box into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.box.new_folder",
+  "version": "1",
+  "action": "new_folder",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a folder is created",
+  "tags": [
+    "content_and_files",
+    "box"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "folder": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the folder in which file uploads will trigger this webhook"
+      }
+    },
+    "required": [
+      "folder"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "box",
+    "action": "new_folder",
+    "input_map": {
+      "folder": "folder"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,111 @@
+{
+  "provider": "insightly",
+  "display_name": "Insightly",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Insightly is a CRM platform. This connector enables you to integrate Insightly into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.insightly.find_records",
+  "version": "1",
+  "action": "find_records",
+  "type": "action",
+  "category": "connector",
+  "description": "Find records in a specified Insightly object",
+  "tags": [
+    "insightly"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "pod": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your Insightly pod (e.g., \"na1\", \"eu1\")."
+      },
+      "object_name": {
+        "type": "string",
+        "enum": [
+          "Contacts",
+          "Leads",
+          "Opportunities",
+          "Organisations",
+          "Projects",
+          "Tasks",
+          "Events",
+          "Products",
+          "Quotations"
+        ],
+        "description": "Select the type of records to find"
+      },
+      "field_name": {
+        "description": "Select the field to search by"
+      },
+      "field_value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The value to search for"
+      },
+      "top": {
+        "type": "number",
+        "description": "Maximum number of records to return"
+      }
+    },
+    "required": [
+      "object_name",
+      "field_name",
+      "field_value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "insightly",
+    "action": "find_records",
+    "input_map": {
+      "pod": "pod",
+      "object_name": "objectName",
+      "field_name": "fieldName",
+      "field_value": "fieldValue",
+      "top": "top"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

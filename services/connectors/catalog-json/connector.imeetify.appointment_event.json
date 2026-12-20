@@ -1,0 +1,64 @@
+{
+  "provider": "imeetify",
+  "display_name": "iMeetify",
+  "provider_description": "Online appointment scheduling: receive appointment confirmation and cancellation events via webhook.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "iMeetify is a Scheduling & Calendar platform. Online appointment scheduling: receive appointment confirmation and cancellation events via webhook. This connector enables you to integrate iMeetify into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.imeetify.appointment_event",
+  "version": "1",
+  "action": "appointment_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when an appointment is confirmed or cancelled in iMeetify.",
+  "tags": [
+    "productivity",
+    "imeetify"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event_type": {
+        "type": "string",
+        "enum": [
+          "appointment_schedule",
+          "appointment_cancel"
+        ],
+        "description": "Choose which event to listen for. Other event types received on this URL will be ignored."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "imeetify",
+    "action": "appointment_event",
+    "input_map": {
+      "event_type": "eventType"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

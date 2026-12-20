@@ -1,0 +1,146 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_find_free_slots",
+  "version": "1",
+  "action": "google_calendar_find_free_slots",
+  "type": "action",
+  "category": "connector",
+  "description": "Computes open time slots shared across one or more calendars within a window, by inverting their busy blocks.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_ids": {
+        "type": "array",
+        "items": {},
+        "description": "The calendars whose schedules must all be free. A slot is returned only when it is open on every selected calendar."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start of the search window, as an absolute ISO 8601 timestamp (e.g. \"2026-06-01T09:00:00Z\"). Prefer absolute times over relative ones."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End of the search window, as an absolute ISO 8601 timestamp (e.g. \"2026-06-05T18:00:00Z\")."
+      },
+      "min_duration_minutes": {
+        "type": "number",
+        "description": "Discard any open slot shorter than this many minutes. Leave empty to return every open slot regardless of length."
+      },
+      "working_hours_start": {
+        "type": "number",
+        "description": "If set together with Working Hours End, each day's open slots are clipped to this hour range, interpreted in UTC (not the calendar's local time zone). Example: 9 for 09:00 UTC. Leave both unset to return slots across the full window."
+      },
+      "working_hours_end": {
+        "type": "number",
+        "description": "Upper bound of the daily working-hours window. Example: 17 for 5 PM. Ignored unless Working Hours Start is also set."
+      }
+    },
+    "required": [
+      "calendar_ids",
+      "start_date",
+      "end_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "free_slots": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "description": "Start"
+            },
+            "end": {
+              "type": "string",
+              "description": "End"
+            },
+            "duration_minutes": {
+              "type": "number",
+              "description": "Duration (Minutes)"
+            }
+          }
+        },
+        "description": "Free Slots"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_find_free_slots",
+    "input_map": {
+      "calendar_ids": "calendar_ids",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "min_duration_minutes": "min_duration_minutes",
+      "working_hours_start": "working_hours_start",
+      "working_hours_end": "working_hours_end"
+    },
+    "output_map": {
+      "free_slots": "free_slots",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

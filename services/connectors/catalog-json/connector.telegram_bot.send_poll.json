@@ -1,0 +1,279 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.send_poll",
+  "version": "1",
+  "action": "send_poll",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a native Telegram poll (regular or quiz) to a chat",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "message_thread_id": {
+        "type": "string",
+        "description": "Unique identifier for the target message thread of the forum; supergroup forums only."
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Poll question, 1–300 characters."
+      },
+      "options": {
+        "type": "array",
+        "items": {},
+        "description": "List of answer options (2–10 options, each 1–100 characters)."
+      },
+      "is_anonymous": {
+        "type": "boolean",
+        "description": "True, if the poll needs to be anonymous. Default true."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "quiz"
+        ],
+        "description": "Poll type. Defaults to \"regular\"."
+      },
+      "allows_multiple_answers": {
+        "type": "boolean",
+        "description": "True if the poll allows multiple answers (regular polls only)."
+      },
+      "correct_option_id": {
+        "type": "number",
+        "description": "0-based index of the correct answer option (required for quizzes)."
+      },
+      "explanation": {
+        "type": "string",
+        "description": "Explanation shown when a user picks an incorrect answer (0–200 chars)."
+      },
+      "explanation_parse_mode": {
+        "type": "string",
+        "enum": [
+          "MarkdownV2",
+          "HTML",
+          "None"
+        ],
+        "description": "How the message text should be parsed by Telegram."
+      },
+      "open_period": {
+        "type": "number",
+        "description": "Amount of time in seconds the poll will be active (5–600)."
+      },
+      "close_date": {
+        "type": "string",
+        "description": "Point in time when the poll will be automatically closed."
+      },
+      "is_closed": {
+        "type": "boolean",
+        "description": "Pass True if the poll should be immediately closed. Useful for previews."
+      },
+      "disable_notification": {
+        "type": "boolean",
+        "description": "Send the message silently. Users will receive a notification with no sound."
+      },
+      "protect_content": {
+        "type": "boolean",
+        "description": "Protects the contents of the sent message from forwarding and saving."
+      },
+      "reply_to_message_id": {
+        "type": "number",
+        "description": "If the message is a reply, ID of the original message."
+      },
+      "reply_markup": {
+        "description": "Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user."
+      }
+    },
+    "required": [
+      "chat_id",
+      "question",
+      "options"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "description": "Message ID"
+          },
+          "date": {
+            "type": "string",
+            "description": "Date"
+          },
+          "chat": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Chat ID"
+              },
+              "first_name": {
+                "description": "First Name"
+              },
+              "last_name": {
+                "description": "Last Name"
+              },
+              "username": {
+                "description": "Username"
+              },
+              "type": {
+                "description": "Type"
+              }
+            },
+            "description": "Chat"
+          },
+          "from": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Bot ID"
+              },
+              "first_name": {
+                "description": "First Name"
+              },
+              "username": {
+                "description": "Username"
+              },
+              "is_bot": {
+                "type": "boolean",
+                "description": "Is Bot"
+              }
+            },
+            "description": "From"
+          },
+          "poll": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "description": "Question"
+              },
+              "id": {
+                "description": "Poll ID"
+              },
+              "type": {
+                "description": "Type"
+              },
+              "total_voter_count": {
+                "type": "number",
+                "description": "Total Voter Count"
+              },
+              "is_closed": {
+                "type": "boolean",
+                "description": "Is Closed"
+              },
+              "is_anonymous": {
+                "type": "boolean",
+                "description": "Is Anonymous"
+              },
+              "allows_multiple_answers": {
+                "type": "boolean",
+                "description": "Allows Multiple Answers"
+              },
+              "allows_revoting": {
+                "type": "boolean",
+                "description": "Allows Revoting"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "description": "Text"
+                    },
+                    "persistent_id": {
+                      "description": "Option ID"
+                    },
+                    "voter_count": {
+                      "type": "number",
+                      "description": "Voter Count"
+                    }
+                  }
+                },
+                "description": "Options"
+              }
+            },
+            "description": "Poll"
+          }
+        },
+        "description": "Result"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "send_poll",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message_thread_id": "message_thread_id",
+      "question": "question",
+      "options": "options",
+      "is_anonymous": "is_anonymous",
+      "type": "type",
+      "allows_multiple_answers": "allows_multiple_answers",
+      "correct_option_id": "correct_option_id",
+      "explanation": "explanation",
+      "explanation_parse_mode": "explanation_parse_mode",
+      "open_period": "open_period",
+      "close_date": "close_date",
+      "is_closed": "is_closed",
+      "disable_notification": "disable_notification",
+      "protect_content": "protect_content",
+      "reply_to_message_id": "reply_to_message_id",
+      "reply_markup": "reply_markup"
+    },
+    "output_map": {
+      "ok": "ok",
+      "result": "result"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

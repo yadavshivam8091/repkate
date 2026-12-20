@@ -1,0 +1,88 @@
+{
+  "provider": "youtube",
+  "display_name": "YouTube",
+  "provider_description": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/youtube",
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "YouTube is a Video & Media platform. Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube. This connector enables you to integrate YouTube into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.youtube.list_captions",
+  "version": "1",
+  "action": "list_captions",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns caption tracks for a specific YouTube video using the captions.list endpoint.",
+  "tags": [
+    "content_and_files",
+    "youtube"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "video_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The YouTube video ID to list caption tracks for."
+      },
+      "caption_ids": {
+        "type": "string",
+        "description": "Optional comma-separated caption track IDs to retrieve (for example: id1,id2)."
+      },
+      "on_behalf_of_content_owner": {
+        "type": "string",
+        "description": "Optional. Intended for YouTube CMS content partners acting on behalf of a content owner."
+      }
+    },
+    "required": [
+      "video_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtube",
+    "action": "list_captions",
+    "input_map": {
+      "video_id": "videoId",
+      "caption_ids": "captionIds",
+      "on_behalf_of_content_owner": "onBehalfOfContentOwner"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,118 @@
+{
+  "provider": "eden_ai",
+  "display_name": "Eden AI",
+  "provider_description": "Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "eden_ai_api_key",
+          "label": "Eden AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "eden_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Eden AI is a AI / ML platform. Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more. This connector enables you to integrate Eden AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.eden_ai.invoice_parser",
+  "version": "1",
+  "action": "invoice_parser",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract structured invoice data from files using Eden AI. Supports multiple providers, languages, and document types.",
+  "tags": [
+    "artificial_intelligence",
+    "eden_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "description": "The AI provider to use for financial document parsing."
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Provide the financial document file (PDF, image, etc)."
+      },
+      "document_type": {
+        "description": "The type of financial document to parse."
+      },
+      "language": {
+        "description": "The language of the document. Choose \"Auto Detection\" if unsure."
+      },
+      "model": {
+        "type": "string",
+        "description": "Specific model to use (e.g., gpt-4o, gpt-4o-mini, gpt-4-turbo). Leave empty for default."
+      },
+      "file_password": {
+        "type": "string",
+        "description": "Password for protected PDF files (if applicable)."
+      },
+      "convert_to_pdf": {
+        "type": "boolean",
+        "description": "Convert DOC/DOCX files to PDF format for better compatibility."
+      },
+      "fallback_providers": {
+        "type": "array",
+        "items": {},
+        "description": "Alternative providers to try if the main provider fails (up to 5)."
+      },
+      "show_original_response": {
+        "type": "boolean",
+        "description": "Include the raw provider response in the output for debugging."
+      }
+    },
+    "required": [
+      "provider",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "eden_ai",
+    "action": "invoice_parser",
+    "input_map": {
+      "provider": "provider",
+      "file": "file",
+      "document_type": "document_type",
+      "language": "language",
+      "model": "model",
+      "file_password": "file_password",
+      "convert_to_pdf": "convert_to_pdf",
+      "fallback_providers": "fallback_providers",
+      "show_original_response": "show_original_response"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

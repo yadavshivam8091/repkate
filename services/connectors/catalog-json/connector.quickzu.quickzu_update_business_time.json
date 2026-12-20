@@ -1,0 +1,114 @@
+{
+  "provider": "quickzu",
+  "display_name": "Quickzu",
+  "provider_description": "Streamline ordering from whatsapp",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Quickzu is a Communication platform. Streamline ordering from whatsapp. This connector enables you to integrate Quickzu into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.quickzu.quickzu_update_business_time",
+  "version": "1",
+  "action": "quickzu_update_business_time",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates business hours.",
+  "tags": [
+    "quickzu"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "weekday": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ],
+              "description": "Day"
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Please use 24:00 hour format"
+            },
+            "end": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Please use 24:00 hour format"
+            },
+            "status": {
+              "type": "boolean",
+              "description": "Status"
+            }
+          },
+          "required": [
+            "weekday",
+            "start",
+            "end"
+          ]
+        },
+        "description": "Business Hours"
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "quickzu",
+    "action": "quickzu_update_business_time",
+    "input_map": {
+      "items": "items"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

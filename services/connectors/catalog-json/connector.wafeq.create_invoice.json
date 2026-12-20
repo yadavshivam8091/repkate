@@ -1,0 +1,222 @@
+{
+  "provider": "wafeq",
+  "display_name": "Wafeq",
+  "provider_description": "Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Wafeq is a Finance & Accounting platform. Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA). This connector enables you to integrate Wafeq into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.wafeq.create_invoice",
+  "version": "1",
+  "action": "create_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new sales invoice for a customer.",
+  "tags": [
+    "accounting",
+    "wafeq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "contact": {
+        "description": "Who are you billing? Pick from your Wafeq contacts."
+      },
+      "invoice_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique number for this invoice (e.g. INV-2024-001). If you reuse a number, Wafeq will reject the invoice."
+      },
+      "invoice_date": {
+        "type": "string",
+        "description": "The date shown on the invoice. Usually today."
+      },
+      "invoice_due_date": {
+        "type": "string",
+        "description": "The date you expect to be paid by."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "AED",
+          "SAR",
+          "USD",
+          "EUR",
+          "GBP",
+          "QAR",
+          "KWD",
+          "BHD",
+          "OMR",
+          "JOD",
+          "EGP",
+          "TRY",
+          "INR",
+          "CNY",
+          "JPY",
+          "CAD",
+          "AUD"
+        ],
+        "description": "Which currency the amounts below are in. Pick AED for UAE, SAR for Saudi Arabia, or any other currency you invoice in."
+      },
+      "default_account": {
+        "description": "Where the money from this invoice is booked (e.g. \"Sales Revenue\"). This is applied to every line item unless you override it on a specific line."
+      },
+      "default_tax_rate": {
+        "description": "Tax applied to every line by default (e.g. \"VAT 15%\"). Leave blank if this invoice has no tax."
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What this line is for (e.g. \"Consulting — April\", \"Office chair\"). This is printed on the document."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "How many units. Use 1 if unsure."
+            },
+            "unit_amount": {
+              "type": "number",
+              "description": "Price per single unit, in the currency you chose above (before tax)."
+            },
+            "item": {
+              "type": "string",
+              "description": "Optional. Paste a Wafeq item ID here to link this line to a product in your catalog. You can get item IDs from the \"List Items\" action. Leave blank to just use the description and price."
+            },
+            "account": {
+              "type": "string",
+              "description": "Optional. Paste an account ID to override the default account you chose above — e.g. book this one line to a different sales account. Leave blank to use the default."
+            },
+            "tax_rate": {
+              "type": "string",
+              "description": "Optional. Paste a tax rate ID to override the default tax rate for this line only. Leave blank to use the default or no tax."
+            },
+            "discount": {
+              "type": "number",
+              "description": "Optional per-line discount, as a percentage (e.g. 10 for 10% off)."
+            }
+          },
+          "required": [
+            "description",
+            "unit_amount"
+          ]
+        },
+        "description": "Add one row for each product or service on the document. Each row needs at least a description, quantity, and unit price. Leave the account and tax fields blank to use the defaults you set above."
+      },
+      "prices_include_tax": {
+        "type": "string",
+        "enum": [
+          "TAX_EXCLUSIVE",
+          "TAX_INCLUSIVE"
+        ],
+        "description": "If you already baked tax into the unit prices, pick \"Yes\". If tax should be added on top of the prices, pick \"No\". Most B2B invoices use \"No\"."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SENT",
+          "FINALIZED"
+        ],
+        "description": "Draft = still editable, not posted to your books yet. Sent = emailed to the customer. Finalized = locked and posted to your books. Start with Draft if unsure."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "ar"
+        ],
+        "description": "Language used on the PDF invoice sent to the customer."
+      },
+      "reference": {
+        "type": "string",
+        "description": "Optional text printed on the invoice (e.g. a project name or the customer's PO number)."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Optional notes printed at the bottom of the invoice (e.g. payment instructions, thank-you note)."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. the order number from your online store) so you can find this record in Wafeq later."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. If the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "contact",
+      "invoice_number",
+      "invoice_date",
+      "invoice_due_date",
+      "currency",
+      "default_account",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wafeq",
+    "action": "create_invoice",
+    "input_map": {
+      "contact": "contact",
+      "invoice_number": "invoice_number",
+      "invoice_date": "invoice_date",
+      "invoice_due_date": "invoice_due_date",
+      "currency": "currency",
+      "default_account": "default_account",
+      "default_tax_rate": "default_tax_rate",
+      "line_items": "line_items",
+      "prices_include_tax": "prices_include_tax",
+      "status": "status",
+      "language": "language",
+      "reference": "reference",
+      "notes": "notes",
+      "external_id": "external_id",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

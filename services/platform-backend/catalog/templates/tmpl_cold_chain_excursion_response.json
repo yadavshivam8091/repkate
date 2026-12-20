@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_cold_chain_excursion_response",
+  "version": "1.1.0",
+  "name": "Cold Chain Temperature Alert and Excursion Register",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number alerts come from."
+    },
+    {
+      "name": "duty_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who is on duty",
+      "description": "WhatsApp number of the person who has to go and look at the unit."
+    },
+    {
+      "name": "escalation_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who decides on the stock",
+      "description": "Pulled in only when the excursion has run long enough to put the product itself in question."
+    },
+    {
+      "name": "serious_minutes",
+      "type": "number",
+      "required": true,
+      "default": 30,
+      "label": "Escalate after this many minutes out of limits",
+      "description": "Past this, somebody has to judge whether the stock is still good, not just fix the temperature."
+    },
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Excursion register",
+      "description": "An inspector asks for this trail, not for the alert."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "breach",
+      "capabilityRef": "connector.iot_gateway.threshold_breached",
+      "input": {
+        "device_type": "temperature"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Record the excursion in the register",
+      "purpose": "Catching it is not what an inspection asks about. The written trail, with the reading and the limit it crossed, is.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "values": {
+          "device": "{{$.steps.breach.output.device_name}}",
+          "location": "{{$.steps.breach.output.location}}",
+          "value": "{{$.steps.breach.output.value}}",
+          "limit": "{{$.steps.breach.output.limit}}",
+          "direction": "{{$.steps.breach.output.direction}}",
+          "breached_at": "{{$.steps.breach.output.breached_at}}",
+          "duration_minutes": "{{$.steps.breach.output.duration_minutes}}"
+        }
+      },
+      "next": "s_alert",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_alert",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Alert whoever is on duty",
+      "purpose": "A buzzer on a panel at two in the morning reaches nobody. A message reaches the phone of the person who can go and open the unit.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.duty_whatsapp}}",
+        "text": "Cold chain alert — {{$.steps.breach.output.device_name}} at {{$.steps.breach.output.location}}\n\nReading {{$.steps.breach.output.value}} {{$.steps.breach.output.unit}}, which is {{$.steps.breach.output.direction}} the limit of {{$.steps.breach.output.limit}} {{$.steps.breach.output.unit}}.\nOut of limits for {{$.steps.breach.output.duration_minutes}} minutes, since {{$.steps.breach.output.breached_at}}.\n\nPlease check the unit now. Reply here with what you found and what you did — that reply is what goes on record against this excursion."
+      },
+      "next": "s_serious",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_serious",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Out of limits long enough to threaten the stock?",
+      "purpose": "A door left open for two minutes is not a write-off. Time above the limit is the only thing that separates the two.",
+      "input": {
+        "left": "{{$.steps.breach.output.duration_minutes}}",
+        "operator": "greater_than",
+        "right": "{{$.inputs.serious_minutes}}"
+      },
+      "then": "s_escalate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_escalate",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Pull in whoever decides on the stock",
+      "purpose": "Past this point the question is no longer the temperature but whether the product can still be sold, and that is not the duty technician's call to make.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.escalation_whatsapp}}",
+        "text": "Escalation — cold chain excursion still running\n\n{{$.steps.breach.output.device_name}} at {{$.steps.breach.output.location}} has been {{$.steps.breach.output.direction}} its limit for {{$.steps.breach.output.duration_minutes}} minutes, since {{$.steps.breach.output.breached_at}}. Last reading {{$.steps.breach.output.value}} {{$.steps.breach.output.unit}} against a limit of {{$.steps.breach.output.limit}} {{$.steps.breach.output.unit}}.\n\nThis has run past the point where fixing the temperature is enough. Please decide whether the stock in this unit is released, held back or written off, and put that decision on record against this excursion."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "device": "{{$.steps.breach.output.device_id}}",
+    "location": "{{$.steps.breach.output.location}}",
+    "value": "{{$.steps.breach.output.value}}",
+    "duration_minutes": "{{$.steps.breach.output.duration_minutes}}"
+  }
+}

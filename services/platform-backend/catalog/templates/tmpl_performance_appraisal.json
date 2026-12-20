@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_performance_appraisal",
+  "version": "1.1.0",
+  "name": "Employee Appraisal and Bonus Approval",
+  "inputs": [
+    {
+      "name": "employee_name",
+      "type": "string",
+      "required": true,
+      "label": "Who is being appraised",
+      "description": "The employee's name, as it should read on the record."
+    },
+    {
+      "name": "review_period",
+      "type": "string",
+      "required": true,
+      "label": "Which period",
+      "description": "For example FY 2025-26, or Apr-Sep 2026."
+    },
+    {
+      "name": "bonus_policy",
+      "type": "string",
+      "required": true,
+      "label": "Your bonus rules",
+      "description": "Paste your rules in your own words. For example: 5 out of 5 gets one month's salary, 4 gets half a month, below 3 gets nothing, anyone on notice is not eligible."
+    },
+    {
+      "name": "employee_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Employee's WhatsApp number",
+      "description": "Where the outcome is sent, once you have approved it."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_ratings",
+      "capabilityRef": "human.gate.collect",
+      "name": "Ask the manager for this period's ratings",
+      "purpose": "Collects the rating and the reasoning in one place instead of chasing a form around, and the run waits until the manager has actually filled it in.",
+      "input": {
+        "title": "Appraisal ratings for {{$.inputs.employee_name}} — {{$.inputs.review_period}}",
+        "fields": [
+          {
+            "name": "manager_rating",
+            "label": "Your rating out of 5",
+            "type": "text"
+          },
+          {
+            "name": "goals",
+            "label": "Which goals were met, and which were missed",
+            "type": "text"
+          },
+          {
+            "name": "self_review",
+            "label": "What the employee said about their own year",
+            "type": "text"
+          },
+          {
+            "name": "manager_note",
+            "label": "Anything the owner should know before deciding the bonus",
+            "type": "text"
+          }
+        ]
+      },
+      "next": "s_bonus",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_bonus",
+      "capabilityRef": "agent.payroll.bonus",
+      "name": "Work out the bonus your rules allow",
+      "purpose": "Applies your own written bonus rules to the rating, so two people with the same year get the same answer and you can say why.",
+      "input": {
+        "employee": {
+          "name": "{{$.inputs.employee_name}}",
+          "review_period": "{{$.inputs.review_period}}"
+        },
+        "ratings": "{{$.steps.s_ratings.output.values}}",
+        "policy": {
+          "rules": "{{$.inputs.bonus_policy}}"
+        }
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the appraisal and the bonus",
+      "purpose": "Money and a promise to an employee both stop here until you say yes; nothing is filed or told to anyone before that.",
+      "input": {
+        "title": "Approve the appraisal and bonus for {{$.inputs.employee_name}}?",
+        "detail": "{{$.inputs.review_period}} appraisal for {{$.inputs.employee_name}}.\n\nBonus your rules work out to: Rs {{$.steps.s_bonus.output.amount}}\nHow that was reached: {{$.steps.s_bonus.output.rationale}}\n\nApprove and the appraisal is filed in your Drive and the employee is told the outcome. Decline and nothing is filed and nothing is said to them."
+      },
+      "next": "s_file",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_file",
+      "capabilityRef": "connector.google_drive.create_new_gdrive_file",
+      "name": "Google Drive · File the approved appraisal",
+      "purpose": "Keeps a dated record of the rating, the bonus and who approved it — the thing you need two years later when the increment is questioned.",
+      "input": {
+        "file_name": "Appraisal - {{$.inputs.employee_name}} - {{$.inputs.review_period}}.txt",
+        "file_type": "text/plain",
+        "text": "APPRAISAL RECORD\n\nEmployee: {{$.inputs.employee_name}}\nPeriod: {{$.inputs.review_period}}\n\nBonus approved: Rs {{$.steps.s_bonus.output.amount}}\nHow it was worked out, from the manager's ratings and your bonus rules:\n{{$.steps.s_bonus.output.rationale}}\n\nApproved by: {{$.steps.s_gate.output.answered_by}}\nNote from the approver: {{$.steps.s_gate.output.note}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell the employee the outcome",
+      "purpose": "The employee hears the result from you on the day it is decided, rather than through the office.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.employee_whatsapp}}",
+        "text": "Your appraisal for {{$.inputs.review_period}} is complete.\n\nPerformance bonus approved: Rs {{$.steps.s_bonus.output.amount}}\n\n{{$.steps.s_bonus.output.rationale}}\n\nYour manager will take you through the detail and hand over the letter this week. Thank you for the year."
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "bonus_amount": "{{$.steps.s_bonus.output.amount}}",
+    "basis": "{{$.steps.s_bonus.output.rationale}}",
+    "approved": "{{$.steps.s_gate.output.approved}}"
+  }
+}

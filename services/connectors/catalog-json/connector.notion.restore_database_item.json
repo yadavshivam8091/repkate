@@ -1,0 +1,149 @@
+{
+  "provider": "notion",
+  "display_name": "Notion",
+  "provider_description": "The all-in-one workspace",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://api.notion.com/v1/oauth/authorize",
+        "token_url": "https://api.notion.com/v1/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Internal Integration Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Notion is a Productivity platform. The all-in-one workspace. This connector enables you to integrate Notion into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.notion.restore_database_item",
+  "version": "1",
+  "action": "restore_database_item",
+  "type": "action",
+  "category": "connector",
+  "description": "Restore an archived database item back to active status. Perfect for recovering accidentally archived tasks, projects, or records.",
+  "tags": [
+    "productivity",
+    "notion"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database_id": {
+        "description": "Choose the Notion database you want to work with from your workspace"
+      },
+      "archived_item_id": {
+        "description": "Choose which archived item to restore from the selected database"
+      }
+    },
+    "required": [
+      "database_id",
+      "archived_item_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "message": {
+        "description": "Message"
+      },
+      "restored_item": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Title"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "id": {
+            "description": "Item ID"
+          },
+          "restored_at": {
+            "type": "string",
+            "description": "Restored At"
+          }
+        },
+        "description": "Restored Item"
+      },
+      "full_response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Page ID"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "description": "Is Archived"
+          },
+          "in_trash": {
+            "type": "boolean",
+            "description": "In Trash"
+          },
+          "created_time": {
+            "type": "string",
+            "description": "Created Time"
+          },
+          "last_edited_time": {
+            "type": "string",
+            "description": "Last Edited Time"
+          },
+          "database_id": {
+            "description": "Parent Database ID"
+          }
+        },
+        "description": "Full Response"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "notion",
+    "action": "restore_database_item",
+    "input_map": {
+      "database_id": "database_id",
+      "archived_item_id": "archived_item_id"
+    },
+    "output_map": {
+      "success": "success",
+      "message": "message",
+      "restored_item": "restoredItem",
+      "full_response": "fullResponse"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

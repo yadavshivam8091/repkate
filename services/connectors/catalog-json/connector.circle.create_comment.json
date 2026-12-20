@@ -1,0 +1,98 @@
+{
+  "provider": "circle",
+  "display_name": "Circle",
+  "provider_description": "Circle.so is a platform for creating and managing communities.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Circle is a Communication platform. Circle.so is a platform for creating and managing communities. This connector enables you to integrate Circle into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.circle.create_comment",
+  "version": "1",
+  "action": "create_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new comment on a post.",
+  "tags": [
+    "circle"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "space_id": {
+        "description": "Space"
+      },
+      "post_id": {
+        "description": "Post"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the comment."
+      },
+      "parent_comment_id": {
+        "type": "number",
+        "description": "ID of the comment to reply to. Leave empty if not a reply."
+      },
+      "skip_notifications": {
+        "type": "boolean",
+        "description": "Skip sending notifications for this comment?"
+      }
+    },
+    "required": [
+      "space_id",
+      "post_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "circle",
+    "action": "create_comment",
+    "input_map": {
+      "space_id": "space_id",
+      "post_id": "post_id",
+      "body": "body",
+      "parent_comment_id": "parent_comment_id",
+      "skip_notifications": "skip_notifications"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

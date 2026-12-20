@@ -1,0 +1,87 @@
+{
+  "provider": "fillout_forms",
+  "display_name": "Fillout Forms",
+  "provider_description": "Create interactive forms and automate workflows with Fillout",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Fillout Forms is a Forms & Surveys platform. Create interactive forms and automate workflows with Fillout. This connector enables you to integrate Fillout Forms into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.fillout_forms.get_single_response",
+  "version": "1",
+  "action": "get_single_response",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a specific submission from a form.",
+  "tags": [
+    "forms_and_surveys",
+    "fillout_forms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_id": {
+        "description": "Form"
+      },
+      "submission_id": {
+        "description": "Select from the 50 most recent submissions for the chosen form."
+      },
+      "include_edit_link": {
+        "type": "boolean",
+        "description": "Include a link to edit the submission."
+      }
+    },
+    "required": [
+      "form_id",
+      "submission_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fillout_forms",
+    "action": "getSingleResponse",
+    "input_map": {
+      "form_id": "formId",
+      "submission_id": "submissionId",
+      "include_edit_link": "includeEditLink"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,86 @@
+{
+  "provider": "zendesk_sell",
+  "display_name": "Zendesk-sell",
+  "provider_description": "Sales CRM for pipeline management, lead tracking, and contact organization.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Zendesk-sell is a CRM platform. Sales CRM for pipeline management, lead tracking, and contact organization. This connector enables you to integrate Zendesk-sell into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.zendesk_sell.find_deal",
+  "version": "1",
+  "action": "find_deal",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up a deal by ID or name.",
+  "tags": [
+    "sales_and_crm",
+    "zendesk_sell"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "deal_id": {
+        "type": "number",
+        "description": "Find a deal by its unique ID. (Prioritized over Name)"
+      },
+      "deal_name": {
+        "type": "string",
+        "description": "Find a deal by its exact name. (Used if Deal ID is not provided)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk_sell",
+    "action": "find_deal",
+    "input_map": {
+      "deal_id": "deal_id",
+      "deal_name": "deal_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

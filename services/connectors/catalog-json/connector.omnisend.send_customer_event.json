@@ -1,0 +1,93 @@
+{
+  "provider": "omnisend",
+  "display_name": "Omnisend",
+  "provider_description": "All-in-one ecommerce marketing platform for email, SMS, and push notification campaigns with powerful automation and segmentation.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Omnisend is a Email platform. All-in-one ecommerce marketing platform for email, SMS, and push notification campaigns with powerful automation and segmentation. This connector enables you to integrate Omnisend into your workflows for automation of email tasks.",
+  "capability_ref": "connector.omnisend.send_customer_event",
+  "version": "1",
+  "action": "send_customer_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a customer event to Omnisend. Events track customer behavior and trigger automations (e.g. welcome emails, abandoned cart reminders). Use predefined events or create custom ones.",
+  "tags": [
+    "marketing",
+    "sales_and_crm",
+    "omnisend"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the contact to send the event for."
+      },
+      "event_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the event. Use predefined names (e.g. \"added product to cart\", \"placed order\") or a custom event name."
+      },
+      "properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Custom key-value properties to include with the event (e.g. {\"orderId\": \"12345\", \"totalPrice\": 99.99})."
+      }
+    },
+    "required": [
+      "email",
+      "event_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omnisend",
+    "action": "send_customer_event",
+    "input_map": {
+      "email": "email",
+      "event_name": "eventName",
+      "properties": "properties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

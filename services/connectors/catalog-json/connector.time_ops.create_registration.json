@@ -1,0 +1,108 @@
+{
+  "provider": "time_ops",
+  "display_name": "TimeOps",
+  "provider_description": "Time tracking and project management for teams and freelancers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "TimeOps is a Project Management platform. Time tracking and project management for teams and freelancers. This connector enables you to integrate TimeOps into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.time_ops.create_registration",
+  "version": "1",
+  "action": "create_registration",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a registration.",
+  "tags": [
+    "productivity",
+    "time_ops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "description": "The user for this registration."
+      },
+      "started_at": {
+        "type": "string",
+        "description": "The start date and time of the registration."
+      },
+      "stopped_at": {
+        "type": "string",
+        "description": "The end date and time of the registration."
+      },
+      "project_id": {
+        "description": "The project to associate with this registration."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the registration."
+      },
+      "billable": {
+        "type": "boolean",
+        "description": "Whether this registration is billable."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tag IDs to associate with this registration."
+      }
+    },
+    "required": [
+      "user_id",
+      "started_at"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "time_ops",
+    "action": "create_registration",
+    "input_map": {
+      "user_id": "userId",
+      "started_at": "startedAt",
+      "stopped_at": "stoppedAt",
+      "project_id": "projectId",
+      "description": "description",
+      "billable": "billable",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

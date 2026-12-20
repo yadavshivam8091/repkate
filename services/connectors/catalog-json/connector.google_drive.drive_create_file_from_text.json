@@ -1,0 +1,203 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_create_file_from_text",
+  "version": "1",
+  "action": "drive_create_file_from_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new text file in your Google Drive from text",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the new text file"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content to add to file"
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "plain/text",
+          "text/csv",
+          "text/xml"
+        ],
+        "description": "Select file type"
+      },
+      "parent_folder_id": {
+        "type": "string",
+        "description": "The ID of the folder to create the file inside. Leave empty to create it in the root of My Drive. Resolve a folder ID with `drive_search_files`."
+      }
+    },
+    "required": [
+      "file_name",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "File ID"
+      },
+      "name": {
+        "description": "File Name"
+      },
+      "mime_type": {
+        "description": "MIME Type"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "modified_time": {
+        "type": "string",
+        "description": "Modified Time"
+      },
+      "web_view_link": {
+        "type": "string",
+        "description": "View Link"
+      },
+      "web_content_link": {
+        "type": "string",
+        "description": "Download Link"
+      },
+      "file_extension": {
+        "description": "File Extension"
+      },
+      "size": {
+        "description": "Size"
+      },
+      "parents": {
+        "description": "Parent Folder IDs"
+      },
+      "owners": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "displayName": {
+              "description": "Name"
+            },
+            "emailAddress": {
+              "type": "string",
+              "description": "Email"
+            },
+            "photoLink": {
+              "description": "Photo"
+            },
+            "me": {
+              "type": "boolean",
+              "description": "Is Me"
+            }
+          }
+        },
+        "description": "Owners"
+      },
+      "last_modifying_user": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "description": "Name"
+          },
+          "emailAddress": {
+            "type": "string",
+            "description": "Email"
+          },
+          "photoLink": {
+            "description": "Photo"
+          }
+        },
+        "description": "Last Modifying User"
+      },
+      "shared": {
+        "type": "boolean",
+        "description": "Shared"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_create_file_from_text",
+    "input_map": {
+      "file_name": "file_name",
+      "text": "text",
+      "content_type": "content_type",
+      "parent_folder_id": "parent_folder_id"
+    },
+    "output_map": {
+      "id": "id",
+      "name": "name",
+      "mime_type": "mimeType",
+      "created_time": "createdTime",
+      "modified_time": "modifiedTime",
+      "web_view_link": "webViewLink",
+      "web_content_link": "webContentLink",
+      "file_extension": "fileExtension",
+      "size": "size",
+      "parents": "parents",
+      "owners": "owners",
+      "last_modifying_user": "lastModifyingUser",
+      "shared": "shared"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

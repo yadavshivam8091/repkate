@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_cancellation_save_attempt",
+  "version": "1.1.0",
+  "name": "Subscription Cancellation Save Alert",
+  "inputs": [
+    {
+      "name": "churn_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Cancellation log spreadsheet",
+      "description": "Every cancellation lands here with its likely reason. Without a log the same reason repeats for years and nobody ever counts it."
+    },
+    {
+      "name": "churn_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the log."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business's own WhatsApp number."
+    },
+    {
+      "name": "cs_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who tries to save it",
+      "description": "WhatsApp number of whoever is allowed to offer a discount or an extension."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "cancelled",
+      "capabilityRef": "connector.stripe.canceled_subscription",
+      "input": {}
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_reason",
+      "capabilityRef": "agent.customer.predict_churn",
+      "name": "Work out why they left and what might win them back",
+      "purpose": "The cancellation itself is not information. Whether they left over price, over a trial that ended, or over something you could still fix — that is.",
+      "input": {
+        "customers": [
+          {
+            "customer": "{{$.steps.cancelled.output.customer}}",
+            "subscription_id": "{{$.steps.cancelled.output.id}}",
+            "status": "{{$.steps.cancelled.output.status}}",
+            "started": "{{$.steps.cancelled.output.start_date}}",
+            "cancelled_at": "{{$.steps.cancelled.output.canceled_at}}",
+            "at_period_end": "{{$.steps.cancelled.output.cancel_at_period_end}}",
+            "trial_end": "{{$.steps.cancelled.output.trial_end}}",
+            "items": "{{$.steps.cancelled.output.items}}",
+            "description": "{{$.steps.cancelled.output.description}}"
+          }
+        ]
+      },
+      "next": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Log the cancellation and its reason",
+      "purpose": "One row per cancellation, so a reason that keeps coming back stops being a save call and becomes something you actually fix.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.churn_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.churn_sheet_id}}",
+        "first_row_headers": true,
+        "values": {
+          "customer": "{{$.steps.cancelled.output.customer}}",
+          "subscription_id": "{{$.steps.cancelled.output.id}}",
+          "cancelled_at": "{{$.steps.cancelled.output.canceled_at}}",
+          "started": "{{$.steps.cancelled.output.start_date}}",
+          "at_period_end": "{{$.steps.cancelled.output.cancel_at_period_end}}",
+          "likely_reason": "{{$.steps.s_reason.output.summary}}",
+          "detail": "{{$.steps.s_reason.output.at_risk}}"
+        }
+      },
+      "next": "s_cs",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_cs",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Put the save brief on someone's phone",
+      "purpose": "Retention work has a half-life measured in hours: a call today saves a real share of cancellations, the same call next week saves almost none.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.cs_whatsapp}}",
+        "text": "A subscription was just cancelled — {{$.steps.cancelled.output.customer}}.\n\n{{$.steps.s_reason.output.summary}}\n\nPlease call them today, while they still remember why they left and before they have signed up somewhere else."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "customer": "{{$.steps.cancelled.output.customer}}",
+    "cancelled_at": "{{$.steps.cancelled.output.canceled_at}}",
+    "likely_reason": "{{$.steps.s_reason.output.summary}}",
+    "detail": "{{$.steps.s_reason.output.at_risk}}"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "provider": "documerge",
+  "display_name": "DocuMerge",
+  "provider_description": "Merge and generate documents with dynamic data",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "DocuMerge is a Storage & File Management platform. Merge and generate documents with dynamic data. This connector enables you to integrate DocuMerge into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.documerge.create_document_merge",
+  "version": "1",
+  "action": "create_document_merge",
+  "type": "action",
+  "category": "connector",
+  "description": "Send data to your Merge URL",
+  "tags": [
+    "content_and_files",
+    "documerge"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document_key": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The key of the document to merge"
+      },
+      "fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Field data to merge into the document"
+      }
+    },
+    "required": [
+      "document_key"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "documerge",
+    "action": "create_document_merge",
+    "input_map": {
+      "document_key": "documentKey",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,102 @@
+{
+  "provider": "plausible",
+  "display_name": "Plausible Analytics",
+  "provider_description": "Privacy-friendly website analytics",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Plausible Analytics is a Analytics platform. Privacy-friendly website analytics. This connector enables you to integrate Plausible Analytics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.plausible.create_goal",
+  "version": "1",
+  "action": "create_goal",
+  "type": "action",
+  "category": "connector",
+  "description": "Find or create a goal for a site",
+  "tags": [
+    "marketing",
+    "plausible"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Select a site"
+      },
+      "goal_type": {
+        "type": "string",
+        "enum": [
+          "event",
+          "page"
+        ],
+        "description": "Type of goal to create"
+      },
+      "event_name": {
+        "type": "string",
+        "description": "Name of the event (required if goal type is Event)"
+      },
+      "page_path": {
+        "type": "string",
+        "description": "Page path to track (required if goal type is Page). Supports wildcards."
+      },
+      "display_name": {
+        "type": "string",
+        "description": "Custom display name for the goal in the dashboard"
+      }
+    },
+    "required": [
+      "site_id",
+      "goal_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "plausible",
+    "action": "create_goal",
+    "input_map": {
+      "site_id": "site_id",
+      "goal_type": "goal_type",
+      "event_name": "event_name",
+      "page_path": "page_path",
+      "display_name": "display_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

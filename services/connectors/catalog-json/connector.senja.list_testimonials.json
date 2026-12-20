@@ -1,0 +1,176 @@
+{
+  "provider": "senja",
+  "display_name": "Senja",
+  "provider_description": "Collect, manage, and share testimonials with Senja.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Senja is a Marketing platform. Collect, manage, and share testimonials with Senja. This connector enables you to integrate Senja into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.senja.list_testimonials",
+  "version": "1",
+  "action": "list_testimonials",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve all testimonials from your Senja project.",
+  "tags": [
+    "marketing",
+    "senja"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Full-text search across testimonial text, title, customer name, customer email, and customer tagline."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "date",
+          "rating"
+        ],
+        "description": "Field used to sort the results."
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "desc",
+          "asc"
+        ],
+        "description": "Sort direction."
+      },
+      "approved": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Filter by approval status. Leave empty to return all testimonials."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "video"
+        ],
+        "description": "Filter by testimonial type. Leave empty to return all types."
+      },
+      "rating": {
+        "type": "number",
+        "description": "Filter testimonials by star rating (1 to 5)."
+      },
+      "integration": {
+        "type": "string",
+        "enum": [
+          "twitter",
+          "linkedin",
+          "google",
+          "facebook",
+          "airbnb",
+          "amazon",
+          "app_store",
+          "apple_podcasts",
+          "appsumo",
+          "capterra",
+          "chrome-web-store",
+          "embedsocial",
+          "fiverr",
+          "g2",
+          "homestars",
+          "instagram",
+          "play-store",
+          "product-hunt",
+          "realtor",
+          "reddit",
+          "skillshare",
+          "sourceforge",
+          "testimonial-to",
+          "tiktok",
+          "trustpilot",
+          "udemy",
+          "upwork",
+          "whop",
+          "wordpress",
+          "yelp",
+          "youtube",
+          "zillow"
+        ],
+        "description": "Filter testimonials by their source platform (e.g. Google, Twitter)."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Filter testimonials that have all of the specified tags."
+      },
+      "lang": {
+        "type": "string",
+        "description": "Filter by language using an ISO 639 code (e.g. \"en\", \"fr\", \"de\")."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of testimonials to return (1–1000)."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination. Start at 1."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "senja",
+    "action": "list_testimonials",
+    "input_map": {
+      "query": "query",
+      "sort": "sort",
+      "order": "order",
+      "approved": "approved",
+      "type": "type",
+      "rating": "rating",
+      "integration": "integration",
+      "tags": "tags",
+      "lang": "lang",
+      "limit": "limit",
+      "page": "page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,168 @@
+{
+  "provider": "lightfunnels",
+  "display_name": "Lightfunnels",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.lightfunnels.com/admin/oauth",
+        "token_url": "https://services.lightfunnels.com/oauth/access",
+        "scopes": [
+          "products,orders,customers,funnels"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Lightfunnels is a CRM platform. This connector enables you to integrate Lightfunnels into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.lightfunnels.create_product",
+  "version": "1",
+  "action": "create_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new product",
+  "tags": [
+    "sales_and_crm",
+    "commerce",
+    "lightfunnels"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title of the product"
+      },
+      "price": {
+        "type": "number",
+        "description": "The price of the product"
+      },
+      "description": {
+        "type": "string",
+        "description": "The description of the product"
+      },
+      "compare_at_price": {
+        "type": "number",
+        "description": "The original price before discount"
+      },
+      "sku": {
+        "type": "string",
+        "description": "The SKU of the product"
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique identifier for the option"
+            },
+            "label": {
+              "type": "string",
+              "description": "The option label (e.g., \"Color\", \"Size\")"
+            },
+            "options": {
+              "description": "Available values for this option (e.g., [{\"value\": \"Red\"}, {\"value\": \"Blue\"}])"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "text",
+                "color",
+                "image"
+              ],
+              "description": "The type of option"
+            }
+          },
+          "required": [
+            "id",
+            "options"
+          ]
+        },
+        "description": "Product options like size, color, etc."
+      },
+      "variants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique identifier for the variant"
+            },
+            "sku": {
+              "type": "string",
+              "description": "SKU for this specific variant"
+            },
+            "price": {
+              "type": "number",
+              "description": "Price for this variant"
+            },
+            "compare_at_price": {
+              "type": "number",
+              "description": "Original price for this variant"
+            },
+            "options": {
+              "description": "Option values for this variant (array of objects with id and value pairs)"
+            }
+          },
+          "required": [
+            "id",
+            "options"
+          ]
+        },
+        "description": "Product variants with their details"
+      }
+    },
+    "required": [
+      "title",
+      "price",
+      "options",
+      "variants"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "lightfunnels",
+    "action": "create_product",
+    "input_map": {
+      "title": "title",
+      "price": "price",
+      "description": "description",
+      "compare_at_price": "compare_at_price",
+      "sku": "sku",
+      "options": "options",
+      "variants": "variants"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

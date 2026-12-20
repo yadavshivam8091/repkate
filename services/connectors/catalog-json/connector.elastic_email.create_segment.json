@@ -1,0 +1,86 @@
+{
+  "provider": "elastic_email",
+  "display_name": "Elastic Email",
+  "provider_description": "Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Elastic Email is a Email platform. Email delivery and marketing platform for sending emails, managing contacts, campaigns, and segments. This connector enables you to integrate Elastic Email into your workflows for automation of email tasks.",
+  "capability_ref": "connector.elastic_email.create_segment",
+  "version": "1",
+  "action": "create_segment",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new contact segment in Elastic Email using a SQL-like rule.",
+  "tags": [
+    "marketing",
+    "elastic_email"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Segment Name"
+      },
+      "rule": {
+        "type": "string",
+        "minLength": 1,
+        "description": "SQL-like rule to determine which contacts belong to this segment. See https://help.elasticemail.com/en/articles/5162182-segment-rules"
+      }
+    },
+    "required": [
+      "name",
+      "rule"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "elastic_email",
+    "action": "create_segment",
+    "input_map": {
+      "name": "name",
+      "rule": "rule"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

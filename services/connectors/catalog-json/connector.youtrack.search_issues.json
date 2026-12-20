@@ -1,0 +1,90 @@
+{
+  "provider": "youtrack",
+  "display_name": "YouTrack",
+  "provider_description": "JetBrains project management and issue tracking for agile teams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "Permanent Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "YouTrack is a Project Management platform. JetBrains project management and issue tracking for agile teams. This connector enables you to integrate YouTrack into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.youtrack.search_issues",
+  "version": "1",
+  "action": "search_issues",
+  "type": "action",
+  "category": "connector",
+  "description": "Searches for issues using YouTrack query syntax. Returns flat rows for spreadsheets.",
+  "tags": [
+    "developer_tools",
+    "youtrack"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Optional: filter by project. Leave empty to search across all projects."
+      },
+      "query": {
+        "type": "string",
+        "description": "YouTrack search query. Examples:\n- #unresolved — all unresolved issues\n- assignee: me — assigned to you\n- Priority: Critical — critical priority\n- created: this week — created this week\n- summary: login — issues mentioning \"login\""
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum issues to return. Default is 100."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtrack",
+    "action": "search_issues",
+    "input_map": {
+      "project": "project",
+      "query": "query",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

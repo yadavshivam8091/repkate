@@ -1,0 +1,105 @@
+{
+  "provider": "onfleet",
+  "display_name": "Onfleet",
+  "provider_description": "Last mile delivery software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Logistics & Shipping",
+  "long_description": "Onfleet is a Logistics & Shipping platform. Last mile delivery software. This connector enables you to integrate Onfleet into your workflows for automation of logistics & shipping tasks.",
+  "capability_ref": "connector.onfleet.create_recipient",
+  "version": "1",
+  "action": "create_recipient",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a recipient",
+  "tags": [
+    "onfleet"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The recipient's full name"
+      },
+      "phone": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A unique, valid phone number as per the organization's country if there's no leading + sign. If a phone number has a leading + sign, it will disregard the organization's country setting."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Notes"
+      },
+      "skip_smsnotifications": {
+        "type": "boolean",
+        "description": "Skip SMS Notifications"
+      },
+      "skip_phone_number_validation": {
+        "type": "boolean",
+        "description": "Skip Phone Number Validation"
+      },
+      "use_long_code_for_text": {
+        "type": "boolean",
+        "description": "Checking this option will default the Onfleet system to use a toll-free long code number for SMS communication."
+      }
+    },
+    "required": [
+      "name",
+      "phone"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "onfleet",
+    "action": "create_recipient",
+    "input_map": {
+      "name": "name",
+      "phone": "phone",
+      "notes": "notes",
+      "skip_smsnotifications": "skipSMSNotifications",
+      "skip_phone_number_validation": "skipPhoneNumberValidation",
+      "use_long_code_for_text": "useLongCodeForText"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

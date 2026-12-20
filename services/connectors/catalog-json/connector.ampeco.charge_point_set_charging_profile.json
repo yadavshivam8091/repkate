@@ -1,0 +1,195 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.charge_point_set_charging_profile",
+  "version": "1",
+  "action": "charge_point_set_charging_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Set a smart charging profile.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "evse_network_id": {
+        "type": "number",
+        "description": "Evse Network Id"
+      },
+      "charge_point": {
+        "type": "number",
+        "description": "Charge Point"
+      },
+      "transaction_id": {
+        "type": "number",
+        "description": "Transaction Id"
+      },
+      "stack_level": {
+        "type": "number",
+        "description": "Stack Level"
+      },
+      "charging_profile_purpose": {
+        "type": "string",
+        "enum": [
+          "ChargePointMaxProfile",
+          "TxDefaultProfile",
+          "TxProfile"
+        ]
+      },
+      "charging_profile_kind": {
+        "type": "string",
+        "enum": [
+          "Absolute",
+          "Recurring",
+          "Relative"
+        ]
+      },
+      "recurrency_kind": {
+        "type": "string",
+        "enum": [
+          "Daily",
+          "Weekly"
+        ]
+      },
+      "valid_from": {
+        "type": "string",
+        "description": "Valid From"
+      },
+      "valid_to": {
+        "type": "string",
+        "description": "Valid To"
+      },
+      "charging_schedule_id": {
+        "type": "number",
+        "description": "Charging Schedule - Id"
+      },
+      "charging_schedule_duration": {
+        "type": "number",
+        "description": "Charging Schedule - Duration"
+      },
+      "charging_schedule_start_schedule": {
+        "type": "string",
+        "description": "Charging Schedule - Start Schedule"
+      },
+      "charging_schedule_charging_rate_unit": {
+        "type": "string",
+        "enum": [
+          "A",
+          "W"
+        ],
+        "description": "Charging Schedule - Charging Rate Unit"
+      },
+      "charging_schedule_charging_schedule_period": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "startPeriod": {
+              "type": "number",
+              "description": "Start Period"
+            },
+            "limit": {
+              "type": "number",
+              "description": "Limit"
+            },
+            "numberPhases": {
+              "type": "number",
+              "description": "Number Phases"
+            }
+          },
+          "required": [
+            "startPeriod",
+            "limit"
+          ]
+        },
+        "description": "Charging Schedule - Charging Schedule Period"
+      },
+      "charging_schedule_min_charging_rate": {
+        "type": "number",
+        "description": "Charging Schedule - Min Charging Rate"
+      }
+    },
+    "required": [
+      "evse_network_id",
+      "charge_point",
+      "stack_level",
+      "charging_profile_purpose",
+      "charging_profile_kind",
+      "charging_schedule_charging_rate_unit",
+      "charging_schedule_charging_schedule_period"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "chargePointSetChargingProfile",
+    "input_map": {
+      "evse_network_id": "evseNetworkId",
+      "charge_point": "chargePoint",
+      "transaction_id": "transactionId",
+      "stack_level": "stackLevel",
+      "charging_profile_purpose": "chargingProfilePurpose",
+      "charging_profile_kind": "chargingProfileKind",
+      "recurrency_kind": "recurrencyKind",
+      "valid_from": "validFrom",
+      "valid_to": "validTo",
+      "charging_schedule_id": "chargingSchedule__id",
+      "charging_schedule_duration": "chargingSchedule__duration",
+      "charging_schedule_start_schedule": "chargingSchedule__startSchedule",
+      "charging_schedule_charging_rate_unit": "chargingSchedule__chargingRateUnit",
+      "charging_schedule_charging_schedule_period": "chargingSchedule__chargingSchedulePeriod",
+      "charging_schedule_min_charging_rate": "chargingSchedule__minChargingRate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

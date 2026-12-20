@@ -1,0 +1,118 @@
+{
+  "provider": "nocodb",
+  "display_name": "NocoDB",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "NocoDB Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "version",
+          "label": "API Version",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "NocoDB is a Developer Tools platform. This connector enables you to integrate NocoDB into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.nocodb.nocodb-search-records",
+  "version": "1",
+  "action": "nocodb-search-records",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns a list of records matching the where condition.",
+  "tags": [
+    "nocodb"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "For self-hosted instances,select \"No Workspace\"."
+      },
+      "base_id": {
+        "description": "Base ID"
+      },
+      "table_id": {
+        "description": "Table ID"
+      },
+      "column_id": {
+        "type": "array",
+        "items": {},
+        "description": "Allows you to specify the fields that you wish to include in your API response. By default, all the fields are included in the response."
+      },
+      "where_condition": {
+        "type": "string",
+        "description": "Enables you to define specific conditions for filtering records.See docs [here](https://docs.nocodb.com/0.109.7/developer-resources/rest-apis/#comparison-operators)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Enables you to set a limit on the number of records you want to retrieve."
+      },
+      "sort": {
+        "type": "string",
+        "description": "Comma separated field names without space.Example: **field1,-field2** will sort the records first by 'field1' in ascending order and then by 'field2' in descending order."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "nocodb",
+    "action": "nocodb-search-records",
+    "input_map": {
+      "workspace_id": "workspaceId",
+      "base_id": "baseId",
+      "table_id": "tableId",
+      "column_id": "columnId",
+      "where_condition": "whereCondition",
+      "limit": "limit",
+      "sort": "sort"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,88 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.create_update_custom_object",
+  "version": "1",
+  "action": "create_update_custom_object",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates or updates a Workday custom object instance (PUT upsert).",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "definition_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Custom object definition alias or ID from Workday."
+      },
+      "object_id": {
+        "type": "string",
+        "description": "Optional ID for update. Leave blank to create a new custom object."
+      },
+      "body": {
+        "description": "JSON payload for create or update operations."
+      }
+    },
+    "required": [
+      "definition_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "create_update_custom_object",
+    "input_map": {
+      "definition_id": "definitionId",
+      "object_id": "objectId",
+      "body": "body"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

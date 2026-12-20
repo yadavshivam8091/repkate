@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_training_compliance_tracker",
+  "version": "1.2.0",
+  "name": "Mandatory Training Gap and Expiry Check",
+  "inputs": [
+    {
+      "name": "training_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Training workbook",
+      "description": "The workbook holding both the role-to-training matrix and the completion records."
+    },
+    {
+      "name": "matrix_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Matrix tab",
+      "description": "Needs columns: role, training, validity_months, mandatory. Which roles must hold what."
+    },
+    {
+      "name": "record_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Completions tab",
+      "description": "Needs columns: employee_id, employee, phone, role, training, completed_on."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "employee_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Staff reminder template",
+      "description": "Approved template with placeholders for training and status."
+    },
+    {
+      "name": "hr_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who runs training",
+      "description": "WhatsApp number of the person who books the sessions."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_matrix",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read which roles need which training",
+      "purpose": "The rule you are measuring people against: what each role must hold, and how long it stays valid for.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.training_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.matrix_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_records",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_records",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read who has completed what",
+      "purpose": "Who did which training and when — the same completions you record today, just read every month instead of at audit.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.training_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.record_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_gaps",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gaps",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who is missing training or about to lapse",
+      "purpose": "Uncovered statutory training is a direct legal exposure and a lapsed certificate means unqualified people doing regulated work — neither shows up on an attendance sheet.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysSince := function($d) { $exists($d) and $d != \"\" ? $floor(($todayMs - $toMillis($d)) / 86400000) : -1 };\n  $lead := 30;\n  $matrix := $append([], $map(($type(matrix) = 'array' ? matrix : matrix.rows), function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    {\n      \"role\": $lowercase($string($exists($v.role) ? $v.role : \"\")),\n      \"training\": $string($exists($v.training) ? $v.training : \"\"),\n      \"months\": $exists($v.validity_months) ? $number($v.validity_months) : 12,\n      \"mandatory\": $lowercase($string($exists($v.mandatory) ? $v.mandatory : \"yes\")) != \"no\"\n    }\n  )}));\n  $done := $append([], $map(($type(records) = 'array' ? records : records.rows), function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    {\n      \"id\": $string($exists($v.employee_id) ? $v.employee_id : \"\"),\n      \"employee\": $string($exists($v.employee) ? $v.employee : \"\"),\n      \"phone\": $string($exists($v.phone) ? $v.phone : \"\"),\n      \"role\": $lowercase($string($exists($v.role) ? $v.role : \"\")),\n      \"training\": $lowercase($string($exists($v.training) ? $v.training : \"\")),\n      \"age\": $daysSince($v.completed_on)\n    }\n  )}));\n  $append([], $map($distinct($done.id), function($id) {(\n    $mine := $done[id = $id];\n    $me := $mine[0];\n    $need := $matrix[role = $me.role and mandatory];\n    $bad := $append([], $map($need, function($n) {(\n      $rec := $mine[training = $lowercase($n.training)][0];\n      $age := $exists($rec) ? $rec.age : -1;\n      $left := $n.months * 30 - $age;\n      $age < 0\n        ? $n.training & \" - never done\"\n        : ($left <= $lead\n            ? $n.training & ($left < 0 ? \" - expired\" : \" - expires in \" & $string($left) & \" days\")\n            : undefined)\n    )}));\n    $id != \"\" and $me.phone != \"\" and $count($bad) > 0 ? {\n      \"to\": $me.phone,\n      \"fields\": {\n        \"training\": $join($bad, \", \"),\n        \"status\": $count($bad) = 1 ? \"one item\" : $string($count($bad)) & \" items\"\n      },\n      \"employee\": $me.employee != \"\" ? $me.employee : $id,\n      \"role\": $me.role,\n      \"issues\": $join($bad, \", \"),\n      \"never_done\": $count($bad[$contains($, \"never done\")]) > 0,\n      \"count\": $count($bad)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "matrix": "{{$.steps.s_matrix.output.rows}}",
+          "records": "{{$.steps.s_records.output.rows}}"
+        }
+      },
+      "next": "s_nudge",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_nudge",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Tell each person what they owe",
+      "purpose": "Named items, not a general reminder — that is the difference between somebody booking a session and ignoring the message.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.employee_template_id}}",
+        "recipients": "{{$.steps.s_gaps.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Write the month's coverage report",
+      "purpose": "Puts never-completed first, because that is the one an auditor writes up, and lets a clean month say so plainly. Counted off the records themselves, so the coverage in the report is the coverage on the floor.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $recs := $type(records) = 'array' ? records : [];\n  $text := function($v) { $string($exists($v) ? $v : \"\") };\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $people := $count($distinct($append([], $map($recs, function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $text($v.employee_id) != \"\" ? $text($v.employee_id) : undefined\n  )}))));\n  $n := $count($rows);\n  $items := $sum($append([0], $map($rows, function($r) { $num($r.count) })));\n  $never := $append([], $filter($rows, function($r) { $r.never_done = true }));\n  $k := $count($never);\n  $rank := function($r) { ($r.never_done = true ? 1000 : 0) + $num($r.count) };\n  $ordered := $sort($rows, function($a, $b) { $rank($a) < $rank($b) });\n  $named := function($r) { $text($r.employee) != \"\" ? $text($r.employee) : \"somebody with no name in the records\" };\n  $lines := $join($map($ordered[[0..4]], function($r) {\n    \"- \" & $named($r) & ($text($r.role) != \"\" ? \" (\" & $text($r.role) & \")\" : \"\") & \" — \" & $text($r.issues)\n  }), \"\\n\") & ($n > 5 ? \"\\n- and \" & $string($n - 5) & \" more\" : \"\");\n  $neverLine := $k = 0\n    ? \"Nobody is sitting on a training they have never done.\"\n    : ($k = 1 ? \"1 person has never done a mandatory training at all: \" : $string($k) & \" people have never done a mandatory training at all: \")\n      & $join($map($never[[0..9]], function($r) { $named($r) }), \", \")\n      & ($k > 10 ? \" and \" & $string($k - 10) & \" more\" : \"\")\n      & \". That is the one an auditor writes up.\";\n  {\n    \"summary\": $n = 0\n      ? ($people = 0\n          ? \"Everybody is covered this month — nothing is missing and nothing is about to lapse.\"\n          : \"Everybody is covered this month. All \" & $string($people) & \" people hold every mandatory training their role calls for.\")\n      : ($n = 1 ? \"1 person is short of a mandatory training\" : $string($n) & \" people are short of a mandatory training\")\n        & ($people > 0 ? \", out of \" & $string($people) & \" on record\" : \"\")\n        & ($items = 1 ? \", 1 item in all.\" : \", \" & $string($items) & \" items in all.\")\n        & \"\\n\\n\" & $neverLine\n        & \"\\n\\nWorst first:\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $people > 0 ? $people : $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_gaps.output.result}}",
+          "records": "{{$.steps.s_records.output.rows}}"
+        }
+      },
+      "next": "s_hr",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_hr",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the coverage report",
+      "purpose": "Arrives every month whether the news is good or bad, so the clean months are evidence too.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.hr_whatsapp}}",
+        "text": "Training coverage for this month. {{$.steps.s_summary.output.summary}}\n\nEveryone with a gap has already been sent their own list this morning."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "people_with_gaps": "{{$.steps.s_gaps.output.result}}",
+    "coverage_report": "{{$.steps.s_summary.output.summary}}"
+  }
+}

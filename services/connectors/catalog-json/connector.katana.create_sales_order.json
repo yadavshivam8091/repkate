@@ -1,0 +1,237 @@
+{
+  "provider": "katana",
+  "display_name": "Katana",
+  "provider_description": "Katana is a cloud-based manufacturing ERP software for inventory, production, and order management.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "E-Commerce",
+  "long_description": "Katana is a E-Commerce platform. Katana is a cloud-based manufacturing ERP software for inventory, production, and order management. This connector enables you to integrate Katana into your workflows for automation of e-commerce tasks.",
+  "capability_ref": "connector.katana.create_sales_order",
+  "version": "1",
+  "action": "create_sales_order",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new sales order in Katana.",
+  "tags": [
+    "productivity",
+    "katana"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "order_no": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique order number."
+      },
+      "customer_id": {
+        "description": "Select the customer."
+      },
+      "variant_id": {
+        "description": "Select the product variant."
+      },
+      "quantity": {
+        "type": "number",
+        "description": "Quantity for the product variant."
+      },
+      "price_per_unit": {
+        "type": "number",
+        "description": "Override price per unit."
+      },
+      "total_discount": {
+        "type": "number",
+        "description": "Discount amount for this line."
+      },
+      "tax_rate_id": {
+        "description": "Tax Rate"
+      },
+      "additional_order_rows": {
+        "description": "Add more line items as JSON array. Each object needs: variant_id, quantity. Optional: price_per_unit, total_discount, tax_rate_id, location_id."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "NOT_SHIPPED",
+          "PENDING"
+        ],
+        "description": "Order status. Use PENDING for quotes."
+      },
+      "location_id": {
+        "description": "Location"
+      },
+      "currency": {
+        "type": "string",
+        "description": "Currency code (ISO 4217), e.g. USD, EUR."
+      },
+      "order_created_date": {
+        "type": "string",
+        "description": "Order Created Date"
+      },
+      "delivery_date": {
+        "type": "string",
+        "description": "Delivery Date"
+      },
+      "customer_ref": {
+        "type": "string",
+        "description": "Customer reference number (max 255 characters)."
+      },
+      "additional_info": {
+        "type": "string",
+        "description": "Additional notes for this order."
+      },
+      "tracking_number": {
+        "type": "string",
+        "description": "Shipping tracking number (max 256 characters)."
+      },
+      "tracking_number_url": {
+        "type": "string",
+        "description": "URL to track the shipment."
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "entity_type": {
+              "type": "string",
+              "enum": [
+                "billing",
+                "shipping"
+              ],
+              "description": "Address Type"
+            },
+            "first_name": {
+              "type": "string",
+              "description": "First Name"
+            },
+            "last_name": {
+              "type": "string",
+              "description": "Last Name"
+            },
+            "company": {
+              "type": "string",
+              "description": "Company"
+            },
+            "phone": {
+              "type": "string",
+              "description": "Phone"
+            },
+            "line_1": {
+              "type": "string",
+              "description": "Address Line 1"
+            },
+            "line_2": {
+              "type": "string",
+              "description": "Address Line 2"
+            },
+            "city": {
+              "type": "string",
+              "description": "City"
+            },
+            "state": {
+              "type": "string",
+              "description": "State"
+            },
+            "zip": {
+              "type": "string",
+              "description": "Zip/Postal Code"
+            },
+            "country": {
+              "type": "string",
+              "description": "Country"
+            }
+          },
+          "required": [
+            "entity_type"
+          ]
+        },
+        "description": "Addresses"
+      },
+      "ecommerce_order_type": {
+        "type": "string",
+        "description": "Source platform (e.g. shopify)."
+      },
+      "ecommerce_store_name": {
+        "type": "string",
+        "description": "Store identifier."
+      },
+      "ecommerce_order_id": {
+        "type": "string",
+        "description": "External order ID from the e-commerce platform."
+      }
+    },
+    "required": [
+      "order_no",
+      "customer_id",
+      "variant_id",
+      "quantity"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "katana",
+    "action": "create_sales_order",
+    "input_map": {
+      "order_no": "order_no",
+      "customer_id": "customer_id",
+      "variant_id": "variant_id",
+      "quantity": "quantity",
+      "price_per_unit": "price_per_unit",
+      "total_discount": "total_discount",
+      "tax_rate_id": "tax_rate_id",
+      "additional_order_rows": "additional_order_rows",
+      "status": "status",
+      "location_id": "location_id",
+      "currency": "currency",
+      "order_created_date": "order_created_date",
+      "delivery_date": "delivery_date",
+      "customer_ref": "customer_ref",
+      "additional_info": "additional_info",
+      "tracking_number": "tracking_number",
+      "tracking_number_url": "tracking_number_url",
+      "addresses": "addresses",
+      "ecommerce_order_type": "ecommerce_order_type",
+      "ecommerce_store_name": "ecommerce_store_name",
+      "ecommerce_order_id": "ecommerce_order_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

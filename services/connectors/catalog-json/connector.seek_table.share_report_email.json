@@ -1,0 +1,120 @@
+{
+  "provider": "seek_table",
+  "display_name": "SeekTable",
+  "provider_description": "Generate and automate reports from SeekTable.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SeekTable is a Developer Tools platform. Generate and automate reports from SeekTable. This connector enables you to integrate SeekTable into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.seek_table.share_report_email",
+  "version": "1",
+  "action": "share_report_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Sends report in email body with optional attachments.",
+  "tags": [
+    "seek_table"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "report_id": {
+        "description": "Select the report to share"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the recipient"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email subject line"
+      },
+      "message": {
+        "type": "string",
+        "description": "Additional text content included in the email body"
+      },
+      "include_report_html": {
+        "type": "boolean",
+        "description": "Place the report HTML directly into the email body"
+      },
+      "attach_export": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "pdf",
+            "csv",
+            "excel",
+            "excelpivottable"
+          ]
+        },
+        "description": "Select which export formats to attach to the email"
+      },
+      "report_parameters": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "JSON object with report parameters like {\"param_name\": \"value\"}"
+      }
+    },
+    "required": [
+      "report_id",
+      "to",
+      "subject"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "seek_table",
+    "action": "share_report_email",
+    "input_map": {
+      "report_id": "reportId",
+      "to": "to",
+      "subject": "subject",
+      "message": "message",
+      "include_report_html": "include_report_html",
+      "attach_export": "attach_export",
+      "report_parameters": "report_parameters"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

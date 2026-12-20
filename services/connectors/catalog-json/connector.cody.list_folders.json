@@ -1,0 +1,132 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.list_folders",
+  "version": "1",
+  "action": "list_folders",
+  "type": "action",
+  "category": "connector",
+  "description": "List or search the knowledge-base folders in the Cody workspace.",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "keyword": {
+        "type": "string",
+        "description": "Optional name keyword to filter folders by (partial match). Omit to list all folders."
+      },
+      "page": {
+        "type": "number",
+        "description": "Optional 1-based page number for pagination."
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Optional number of folders to return per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Folder ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            }
+          }
+        },
+        "description": "Folders"
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number",
+                "description": "Total"
+              },
+              "count": {
+                "type": "number",
+                "description": "Count"
+              },
+              "per_page": {
+                "type": "number",
+                "description": "Per Page"
+              },
+              "current_page": {
+                "type": "number",
+                "description": "Current Page"
+              },
+              "total_pages": {
+                "type": "number",
+                "description": "Total Pages"
+              }
+            },
+            "description": "Pagination"
+          }
+        },
+        "description": "Meta"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "list_folders",
+    "input_map": {
+      "keyword": "keyword",
+      "page": "page",
+      "per_page": "per_page"
+    },
+    "output_map": {
+      "data": "data",
+      "meta": "meta"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

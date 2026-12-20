@@ -1,0 +1,166 @@
+{
+  "provider": "housecall_pro",
+  "display_name": "Housecall Pro",
+  "provider_description": "Manage your home service business with Housecall Pro CRM integration",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Housecall Pro is a CRM platform. Manage your home service business with Housecall Pro CRM integration. This connector enables you to integrate Housecall Pro into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.housecall_pro.get_estimates",
+  "version": "1",
+  "action": "get_estimates",
+  "type": "action",
+  "category": "connector",
+  "description": "Get a list of estimates with filtering and pagination",
+  "tags": [
+    "sales_and_crm",
+    "housecall_pro"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_id": {
+        "type": "string",
+        "description": "Filter estimates by a single customer ID"
+      },
+      "employee_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Filter estimates by assigned employee IDs"
+      },
+      "expand": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "address",
+            "assigned_employees",
+            "options",
+            "attachments"
+          ]
+        },
+        "description": "Array of strings to expand response body"
+      },
+      "location_ids": {
+        "type": "array",
+        "items": {},
+        "description": "IDs of locations to retrieve estimates from"
+      },
+      "page": {
+        "type": "number",
+        "description": "The paginated page number"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "The number of estimates returned per page"
+      },
+      "scheduled_end_max": {
+        "type": "string",
+        "description": "Filters estimates with an end time less than or equal to the date sent"
+      },
+      "scheduled_end_min": {
+        "type": "string",
+        "description": "Filters estimates with an end time greater than or equal to the date sent"
+      },
+      "scheduled_start_max": {
+        "type": "string",
+        "description": "Filters estimates with a starting time less than or equal to the date sent"
+      },
+      "scheduled_start_min": {
+        "type": "string",
+        "description": "Filters estimates with a starting time greater than or equal to the date sent"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "created_at",
+          "updated_at",
+          "id"
+        ],
+        "description": "The attribute to sort the results by"
+      },
+      "sort_direction": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "The sorting order"
+      },
+      "work_status": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "unscheduled",
+            "scheduled",
+            "in_progress",
+            "completed",
+            "canceled"
+          ]
+        },
+        "description": "Filters estimates by their work status"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "housecall_pro",
+    "action": "get_estimates",
+    "input_map": {
+      "customer_id": "customer_id",
+      "employee_ids": "employee_ids",
+      "expand": "expand",
+      "location_ids": "location_ids",
+      "page": "page",
+      "page_size": "page_size",
+      "scheduled_end_max": "scheduled_end_max",
+      "scheduled_end_min": "scheduled_end_min",
+      "scheduled_start_max": "scheduled_start_max",
+      "scheduled_start_min": "scheduled_start_min",
+      "sort_by": "sort_by",
+      "sort_direction": "sort_direction",
+      "work_status": "work_status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

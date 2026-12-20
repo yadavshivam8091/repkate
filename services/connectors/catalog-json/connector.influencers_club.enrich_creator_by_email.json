@@ -1,0 +1,106 @@
+{
+  "provider": "influencers_club",
+  "display_name": "Influencers.club",
+  "provider_description": "Connect to Influencers.club to enrich and find influencers for your marketing campaigns.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "influencers_club_api_key",
+          "label": "Influencers Club API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "influencers_club_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Influencers.club is a Marketing platform. Connect to Influencers.club to enrich and find influencers for your marketing campaigns. This connector enables you to integrate Influencers.club into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.influencers_club.enrich_creator_by_email",
+  "version": "1",
+  "action": "enrich_creator_by_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Enrich creator data by email address with advanced mode including all social medias and full profile stats",
+  "tags": [
+    "marketing",
+    "influencers_club"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the creator to enrich"
+      },
+      "exclude_platforms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "instagram",
+            "tiktok",
+            "youtube",
+            "twitter",
+            "twitch",
+            "onlyfans",
+            "linkedin",
+            "facebook",
+            "snapchat",
+            "reddit",
+            "pinterest",
+            "discord"
+          ]
+        },
+        "description": "Platforms to exclude from enrichment (optional)"
+      },
+      "min_followers": {
+        "type": "number",
+        "description": "Minimum follower count filter (default: 1000)"
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "influencers_club",
+    "action": "enrichCreatorByEmail",
+    "input_map": {
+      "email": "email",
+      "exclude_platforms": "exclude_platforms",
+      "min_followers": "min_followers"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

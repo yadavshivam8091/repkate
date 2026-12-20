@@ -1,0 +1,112 @@
+{
+  "provider": "asknews",
+  "display_name": "AskNews",
+  "provider_description": "AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AskNews is a Developer Tools platform. AskNews piece allows you to search and retrieve enriched real-time and historical news articles using AskNews API. This connector enables you to integrate AskNews into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.asknews.alert_for_query",
+  "version": "1",
+  "action": "alert_for_query",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Trigger when a new alert is created for a specific news query",
+  "tags": [
+    "commerce",
+    "asknews"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Query to monitor (e.g., \"I want to be alerted if there is a protest in paris\")"
+      },
+      "cron": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Cron schedule for alert checks (5-7 fields, e.g., \"0 * * * *\" for every hour, or \"0 0 * * * America/New_York\")"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "gpt-4o-mini",
+          "gpt-4o",
+          "meta-llama/Meta-Llama-3.1-8B-Instruct"
+        ],
+        "description": "AI model to use for alert checking"
+      },
+      "always_trigger": {
+        "type": "boolean",
+        "description": "Skip alert check and trigger immediately on schedule"
+      },
+      "repeat": {
+        "type": "boolean",
+        "description": "Repeat alert after each trigger (disable for one-time alert)"
+      },
+      "title": {
+        "type": "string",
+        "description": "Optional title for the alert"
+      }
+    },
+    "required": [
+      "query",
+      "cron"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "asknews",
+    "action": "alertForQuery",
+    "input_map": {
+      "query": "query",
+      "cron": "cron",
+      "model": "model",
+      "always_trigger": "alwaysTrigger",
+      "repeat": "repeat",
+      "title": "title"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

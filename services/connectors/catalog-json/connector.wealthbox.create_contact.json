@@ -1,0 +1,265 @@
+{
+  "provider": "wealthbox",
+  "display_name": "Wealthbox",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_access_token",
+          "label": "API Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Wealthbox is a CRM platform. This connector enables you to integrate Wealthbox into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.wealthbox.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds a new contact with rich details (name, address, email, tags, etc.)",
+  "tags": [
+    "wealthbox"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The first name of the contact"
+      },
+      "last_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The last name of the contact"
+      },
+      "prefix": {
+        "type": "string",
+        "description": "The preferred prefix for the contact (e.g., Mr., Ms., Dr.)"
+      },
+      "middle_name": {
+        "type": "string",
+        "description": "The middle name of the contact"
+      },
+      "suffix": {
+        "type": "string",
+        "description": "The suffix associated with the contact (e.g., Jr., Sr., M.D.)"
+      },
+      "nickname": {
+        "type": "string",
+        "description": "A preferred shortname for the contact"
+      },
+      "job_title": {
+        "type": "string",
+        "description": "The title the contact holds at their present company"
+      },
+      "company_name": {
+        "type": "string",
+        "description": "The name of the contact's present company"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "Person",
+          "Household",
+          "Organization",
+          "Trust"
+        ],
+        "description": "The type of the contact being created"
+      },
+      "contact_type": {
+        "type": "string",
+        "enum": [
+          "Client",
+          "Past Client",
+          "Prospect",
+          "Vendor",
+          "Organization"
+        ],
+        "description": "A string further classifying the contact"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "Active",
+          "Inactive"
+        ],
+        "description": "Whether the contact is currently active"
+      },
+      "gender": {
+        "type": "string",
+        "enum": [
+          "Female",
+          "Male",
+          "Non-binary",
+          "Unknown"
+        ],
+        "description": "The gender of the contact"
+      },
+      "birth_date": {
+        "type": "string",
+        "description": "The birthdate of the contact (YYYY-MM-DD format)"
+      },
+      "marital_status": {
+        "type": "string",
+        "enum": [
+          "Married",
+          "Single",
+          "Divorced",
+          "Widowed",
+          "Life Partner",
+          "Separated",
+          "Unknown"
+        ],
+        "description": "The marital status of the contact"
+      },
+      "email_address": {
+        "type": "string",
+        "description": "Primary email address for the contact"
+      },
+      "phone_number": {
+        "type": "string",
+        "description": "Primary phone number for the contact (e.g., (555) 123-4567)"
+      },
+      "street_line_1": {
+        "type": "string",
+        "description": "First line of street address"
+      },
+      "street_line_2": {
+        "type": "string",
+        "description": "Second line of street address (apt, suite, etc.)"
+      },
+      "city": {
+        "type": "string",
+        "description": "City for the address"
+      },
+      "state": {
+        "type": "string",
+        "description": "State or province for the address"
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "ZIP or postal code for the address"
+      },
+      "country": {
+        "type": "string",
+        "description": "Country for the address"
+      },
+      "twitter_name": {
+        "type": "string",
+        "description": "The twitter handle of the contact"
+      },
+      "linkedin_url": {
+        "type": "string",
+        "description": "The LinkedIn URL for the contact"
+      },
+      "background_information": {
+        "type": "string",
+        "description": "A brief description of the contact"
+      },
+      "important_information": {
+        "type": "string",
+        "description": "Any other important info for the contact"
+      },
+      "personal_interests": {
+        "type": "string",
+        "description": "Personal interests for the contact"
+      },
+      "contact_source": {
+        "type": "string",
+        "enum": [
+          "Referral",
+          "Conference",
+          "Direct Mail",
+          "Cold Call",
+          "Other"
+        ],
+        "description": "The method in which this contact was acquired"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags to associate with the contact (e.g., \"Client\", \"VIP\", \"Referral\")"
+      },
+      "external_unique_id": {
+        "type": "string",
+        "description": "A unique identifier for this contact in an external system"
+      }
+    },
+    "required": [
+      "first_name",
+      "last_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wealthbox",
+    "action": "create_contact",
+    "input_map": {
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "prefix": "prefix",
+      "middle_name": "middle_name",
+      "suffix": "suffix",
+      "nickname": "nickname",
+      "job_title": "job_title",
+      "company_name": "company_name",
+      "type": "type",
+      "contact_type": "contact_type",
+      "status": "status",
+      "gender": "gender",
+      "birth_date": "birth_date",
+      "marital_status": "marital_status",
+      "email_address": "email_address",
+      "phone_number": "phone_number",
+      "street_line_1": "street_line_1",
+      "street_line_2": "street_line_2",
+      "city": "city",
+      "state": "state",
+      "zip_code": "zip_code",
+      "country": "country",
+      "twitter_name": "twitter_name",
+      "linkedin_url": "linkedin_url",
+      "background_information": "background_information",
+      "important_information": "important_information",
+      "personal_interests": "personal_interests",
+      "contact_source": "contact_source",
+      "tags": "tags",
+      "external_unique_id": "external_unique_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,100 @@
+{
+  "provider": "contextual_ai",
+  "display_name": "Contextual AI",
+  "provider_description": "Integrate with Contextual AI to automate document processing and AI workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Contextual AI is a AI / ML platform. Integrate with Contextual AI to automate document processing and AI workflows. This connector enables you to integrate Contextual AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.contextual_ai.query_agent",
+  "version": "1",
+  "action": "query_agent",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a message to a Contextual AI agent and get a response",
+  "tags": [
+    "artificial_intelligence",
+    "contextual_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "agent_id": {
+        "description": "Select the agent to query"
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message to send to the agent"
+      },
+      "conversation_id": {
+        "type": "string",
+        "description": "Optional conversation ID to continue an existing conversation (leave empty for new conversation)"
+      },
+      "include_retrieval_content": {
+        "type": "boolean",
+        "description": "Include the text of retrieved contents in the response"
+      }
+    },
+    "required": [
+      "agent_id",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "contextual_ai",
+    "action": "query_agent",
+    "input_map": {
+      "agent_id": "agentId",
+      "message": "message",
+      "conversation_id": "conversationId",
+      "include_retrieval_content": "includeRetrievalContent"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

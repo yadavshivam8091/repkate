@@ -1,0 +1,125 @@
+{
+  "provider": "bigin_by_zoho",
+  "display_name": "Bigin by Zoho CRM",
+  "provider_description": "Bigin by Zoho CRM is a lightweight CRM designed for small businesses to manage contacts, companies, deals (pipeline records), tasks, calls, and events.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "{domain}/oauth/v2/auth",
+        "token_url": "{domain}/oauth/v2/token",
+        "scopes": [
+          "ZohoBigin.modules.ALL",
+          "ZohoBigin.settings.ALL",
+          "ZohoBigin.users.ALL",
+          "ZohoBigin.notifications.ALL",
+          "ZohoSearch.securesearch.READ"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Bigin by Zoho CRM is a CRM platform. Bigin by Zoho CRM is a lightweight CRM designed for small businesses to manage contacts, companies, deals (pipeline records), tasks, calls, and events. This connector enables you to integrate Bigin by Zoho CRM into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.bigin_by_zoho.update_pipeline",
+  "version": "1",
+  "action": "update_pipeline",
+  "type": "action",
+  "category": "connector",
+  "description": "updates a pipeline record in Bigin",
+  "tags": [
+    "sales_and_crm",
+    "bigin_by_zoho"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "pipeline_record_id": {
+        "description": "Select a pipeline record"
+      },
+      "pipeline_details": {
+        "description": "These fields will be prepopulated with pipeline data"
+      },
+      "pipeline": {
+        "description": "Provide the Team Pipeline to which the pipeline record (deal) belongs"
+      },
+      "sub_pipeline": {
+        "description": "Pick one of the configured sub-pipelines"
+      },
+      "stage": {
+        "description": "Provide the current stage of the pipeline record (deal) within the Sub-Pipeline"
+      },
+      "owner": {
+        "description": "Select the owner to which the record will be assigned."
+      },
+      "account_name": {
+        "description": "The ID of the company to which the record will be associated. If not provided, the record will not be associated with any company."
+      },
+      "contact_name": {
+        "description": "The ID of the contact to which the record will be associated. If not provided, the record will not be associated with any contact."
+      },
+      "secondary_contacts": {
+        "type": "array",
+        "items": {},
+        "description": "Provide a list of additional contacts associated with the record"
+      },
+      "associated_products": {
+        "type": "array",
+        "items": {},
+        "description": "Provide a list of products associated with the record"
+      },
+      "tag": {
+        "type": "array",
+        "items": {},
+        "description": "Select tags to associate with this module, \"Pipelines\"."
+      }
+    },
+    "required": [
+      "pipeline_details",
+      "sub_pipeline",
+      "stage"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bigin_by_zoho",
+    "action": "updatePipeline",
+    "input_map": {
+      "pipeline_record_id": "pipelineRecordId",
+      "pipeline_details": "pipelineDetails",
+      "pipeline": "pipeline",
+      "sub_pipeline": "subPipeline",
+      "stage": "stage",
+      "owner": "owner",
+      "account_name": "accountName",
+      "contact_name": "contactName",
+      "secondary_contacts": "secondaryContacts",
+      "associated_products": "associatedProducts",
+      "tag": "tag"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,108 @@
+{
+  "provider": "fathom",
+  "display_name": "Fathom",
+  "provider_description": "Fathom is an AI meeting assistant that automatically records, transcribes, highlights, and generates AI summaries and action items from your meetings. Integrate with workflows to react to meeting events and retrieve meeting data.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://fathom.video/external/v1/oauth2/authorize",
+        "token_url": "https://fathom.video/external/v1/oauth2/token",
+        "scopes": [
+          "public_api"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Fathom is a Project Management platform. Fathom is an AI meeting assistant that automatically records, transcribes, highlights, and generates AI summaries and action items from your meetings. Integrate with workflows to react to meeting events and retrieve meeting data. This connector enables you to integrate Fathom into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.fathom.new_recording",
+  "version": "1",
+  "action": "new_recording",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a meeting is recorded (i.e. a new meeting recording is produced)",
+  "tags": [
+    "productivity",
+    "fathom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "triggered_for": {
+        "type": "array",
+        "items": {},
+        "description": "Select which types of recordings should trigger this webhook"
+      },
+      "include_transcript": {
+        "type": "boolean",
+        "description": "Include the transcript in the webhook payload"
+      },
+      "include_summary": {
+        "type": "boolean",
+        "description": "Include the summary in the webhook payload"
+      },
+      "include_action_items": {
+        "type": "boolean",
+        "description": "Include the action items in the webhook payload"
+      },
+      "include_crm_matches": {
+        "type": "boolean",
+        "description": "Include CRM matches in the webhook payload"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fathom",
+    "action": "newRecording",
+    "input_map": {
+      "triggered_for": "triggered_for",
+      "include_transcript": "include_transcript",
+      "include_summary": "include_summary",
+      "include_action_items": "include_action_items",
+      "include_crm_matches": "include_crm_matches"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

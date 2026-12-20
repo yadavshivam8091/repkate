@@ -1,0 +1,94 @@
+{
+  "provider": "uptimerobot",
+  "display_name": "UptimeRobot",
+  "provider_description": "Monitor your websites, APIs, and servers. Get alerted when things go down.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "UptimeRobot is a Developer Tools platform. Monitor your websites, APIs, and servers. Get alerted when things go down. This connector enables you to integrate UptimeRobot into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.uptimerobot.edit_monitor",
+  "version": "1",
+  "action": "edit_monitor",
+  "type": "action",
+  "category": "connector",
+  "description": "Update the settings of an existing UptimeRobot monitor",
+  "tags": [
+    "developer_tools",
+    "uptimerobot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "monitor": {
+        "description": "Select the monitor to act on, or leave blank and use \"Monitor ID\" below to pass a dynamic value."
+      },
+      "monitor_id_override": {
+        "type": "string",
+        "description": "Use this to pass a dynamic Monitor ID from a previous step (e.g. {{create_monitor.id}}). If set, this overrides the dropdown selection above."
+      },
+      "friendly_name": {
+        "type": "string",
+        "description": "Update the monitor's name. Leave empty to keep the current name."
+      },
+      "url": {
+        "type": "string",
+        "description": "Update the URL or IP being monitored. Leave empty to keep the current value."
+      },
+      "interval": {
+        "type": "number",
+        "description": "Minimum 300s (5 min) on the Free plan, 60s on Solo/Team, 30s on Enterprise. Values below the plan minimum are rejected by UptimeRobot. Leave empty to keep the current interval."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "uptimerobot",
+    "action": "edit_monitor",
+    "input_map": {
+      "monitor": "monitor",
+      "monitor_id_override": "monitor_id_override",
+      "friendly_name": "friendly_name",
+      "url": "url",
+      "interval": "interval"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

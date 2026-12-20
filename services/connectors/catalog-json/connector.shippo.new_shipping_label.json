@@ -1,0 +1,75 @@
+{
+  "provider": "shippo",
+  "display_name": "Shippo",
+  "provider_description": "Multi-carrier shipping platform for real-time rates, labels, and tracking",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Logistics & Shipping",
+  "long_description": "Shippo is a Logistics & Shipping platform. Multi-carrier shipping platform for real-time rates, labels, and tracking. This connector enables you to integrate Shippo into your workflows for automation of logistics & shipping tasks.",
+  "capability_ref": "connector.shippo.new_shipping_label",
+  "version": "1",
+  "action": "new_shipping_label",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Trigger when a new shipping label is created",
+  "tags": [
+    "shippo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "test_mode": {
+        "type": "boolean",
+        "description": "Include test shipping labels in the trigger"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "shippo",
+    "action": "new_shipping_label",
+    "input_map": {
+      "test_mode": "test_mode"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

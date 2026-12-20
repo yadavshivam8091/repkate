@@ -1,0 +1,140 @@
+{
+  "provider": "cashfree_payments",
+  "display_name": "Cashfree Payments",
+  "provider_description": "Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "client_id",
+          "label": "Cashfree Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "Cashfree Client Secret",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "client_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Cashfree Payments is a Payments platform. Cashfree Payments integration for processing payments, refunds, and managing payment links and cashgrams. This connector enables you to integrate Cashfree Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.cashfree_payments.create-refund",
+  "version": "1",
+  "action": "create-refund",
+  "type": "action",
+  "category": "connector",
+  "description": "Initiate a refund for a Cashfree order. Refunds can only be initiated within six months of the original transaction.",
+  "tags": [
+    "cashfree_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "environment": {
+        "type": "string",
+        "enum": [
+          "sandbox",
+          "production"
+        ],
+        "description": "Choose the environment for API calls"
+      },
+      "order_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID which uniquely identifies your order"
+      },
+      "refund_amount": {
+        "type": "number",
+        "description": "Amount to be refunded. Should be lesser than or equal to the transaction amount. (Decimals allowed)"
+      },
+      "refund_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "An unique ID to associate the refund with. Provide alphanumeric values (3-40 characters)"
+      },
+      "refund_note": {
+        "type": "string",
+        "description": "A refund note for your reference (3-100 characters)"
+      },
+      "refund_speed": {
+        "type": "string",
+        "enum": [
+          "STANDARD",
+          "INSTANT"
+        ],
+        "description": "Speed at which the refund is processed"
+      },
+      "refund_splits": {
+        "type": "string",
+        "description": "JSON array for vendor splits. Example: [{\"vendor_id\":\"vendor1\",\"amount\":100},{\"vendor_id\":\"vendor2\",\"percentage\":25}]"
+      },
+      "tags": {
+        "type": "string",
+        "description": "Custom Tags in JSON format {\"key\":\"value\"}. Maximum 10 tags allowed. Example: {\"refund_reason\":\"customer_request\",\"processed_by\":\"admin\"}"
+      },
+      "request_id": {
+        "type": "string",
+        "description": "Request ID for the API call. Can be used to resolve tech issues"
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "UUID format idempotency key to avoid duplicate actions if request fails or times out"
+      }
+    },
+    "required": [
+      "order_id",
+      "refund_amount",
+      "refund_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cashfree_payments",
+    "action": "create-refund",
+    "input_map": {
+      "environment": "environment",
+      "order_id": "orderId",
+      "refund_amount": "refundAmount",
+      "refund_id": "refundId",
+      "refund_note": "refundNote",
+      "refund_speed": "refundSpeed",
+      "refund_splits": "refundSplits",
+      "tags": "tags",
+      "request_id": "requestId",
+      "idempotency_key": "idempotencyKey"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

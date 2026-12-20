@@ -1,0 +1,143 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.create_invite_link",
+  "version": "1",
+  "action": "create_invite_link",
+  "type": "action",
+  "category": "connector",
+  "description": "Create an invite link for a chat",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Name of the invite link (max 32 chars)"
+      },
+      "expire_date": {
+        "type": "string",
+        "description": "Point in time when the link will expire"
+      },
+      "member_limit": {
+        "type": "number",
+        "description": "Maximum number of users that can be members of the chat simultaneously after joining the chat via this invite link; 1-99999"
+      },
+      "creates_join_request": {
+        "type": "boolean",
+        "description": "If True, users joining the chat via the link need to be approved by chat administrators."
+      }
+    },
+    "required": [
+      "chat_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "invite_link": {
+        "type": "string",
+        "description": "Invite Link"
+      },
+      "name": {
+        "description": "Name"
+      },
+      "creates_join_request": {
+        "type": "boolean",
+        "description": "Creates Join Request"
+      },
+      "is_primary": {
+        "type": "boolean",
+        "description": "Is Primary"
+      },
+      "is_revoked": {
+        "type": "boolean",
+        "description": "Is Revoked"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "description": "First Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "id": {
+            "description": "Creator ID"
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Is Bot"
+          }
+        },
+        "description": "Creator"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "create_invite_link",
+    "input_map": {
+      "chat_id": "chat_id",
+      "name": "name",
+      "expire_date": "expire_date",
+      "member_limit": "member_limit",
+      "creates_join_request": "creates_join_request"
+    },
+    "output_map": {
+      "ok": "ok",
+      "invite_link": "invite_link",
+      "name": "name",
+      "creates_join_request": "creates_join_request",
+      "is_primary": "is_primary",
+      "is_revoked": "is_revoked",
+      "creator": "creator"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

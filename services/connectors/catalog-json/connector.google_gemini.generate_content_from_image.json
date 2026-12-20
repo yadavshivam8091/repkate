@@ -1,0 +1,138 @@
+{
+  "provider": "google_gemini",
+  "display_name": "Google Gemini",
+  "provider_description": "Use the new Gemini models from Google",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Google Gemini is a AI / ML platform. Use the new Gemini models from Google. This connector enables you to integrate Google Gemini into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.google_gemini.generate_content_from_image",
+  "version": "1",
+  "action": "generate_content_from_image",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate content using Google Gemini using the \"gemini-pro-vision\" model",
+  "tags": [
+    "artificial_intelligence",
+    "google_gemini"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The prompt to generate content from."
+      },
+      "image": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The image to generate content from."
+      },
+      "model": {
+        "description": "The model which will generate the completion"
+      }
+    },
+    "required": [
+      "prompt",
+      "image"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "description": "Generated Text"
+      },
+      "model_version": {
+        "description": "Model Version"
+      },
+      "finish_reason": {
+        "description": "Finish Reason"
+      },
+      "candidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "Text"
+            },
+            "role": {
+              "description": "Role"
+            },
+            "finishReason": {
+              "description": "Finish Reason"
+            }
+          }
+        },
+        "description": "Candidates"
+      },
+      "usage_metadata": {
+        "type": "object",
+        "properties": {
+          "promptTokenCount": {
+            "type": "number",
+            "description": "Prompt Tokens"
+          },
+          "candidatesTokenCount": {
+            "type": "number",
+            "description": "Candidates Tokens"
+          },
+          "totalTokenCount": {
+            "type": "number",
+            "description": "Total Tokens"
+          },
+          "serviceTier": {
+            "description": "Service Tier"
+          }
+        },
+        "description": "Usage Metadata"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_gemini",
+    "action": "generate_content_from_image",
+    "input_map": {
+      "prompt": "prompt",
+      "image": "image",
+      "model": "model"
+    },
+    "output_map": {
+      "text": "text",
+      "model_version": "modelVersion",
+      "finish_reason": "finishReason",
+      "candidates": "candidates",
+      "usage_metadata": "usageMetadata"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

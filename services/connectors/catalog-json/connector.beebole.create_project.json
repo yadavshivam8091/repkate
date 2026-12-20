@@ -1,0 +1,95 @@
+{
+  "provider": "beebole",
+  "display_name": "Beebole",
+  "provider_description": "Time tracking and project management. Create companies, projects, people, and log time entries.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Beebole is a Project Management platform. Time tracking and project management. Create companies, projects, people, and log time entries. This connector enables you to integrate Beebole into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.beebole.create_project",
+  "version": "1",
+  "action": "create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new project under a company in Beebole.",
+  "tags": [
+    "productivity",
+    "human_resources",
+    "beebole"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company": {
+        "description": "The company (customer) that owns this project."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the new project (e.g. \"Website Redesign\")."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "The project start date in YYYY-MM-DD format (e.g. \"2026-01-15\"). Leave empty for no start date."
+      },
+      "description": {
+        "type": "string",
+        "description": "Optional description of the project."
+      }
+    },
+    "required": [
+      "company",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "beebole",
+    "action": "create_project",
+    "input_map": {
+      "company": "company",
+      "name": "name",
+      "start_date": "startDate",
+      "description": "description"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

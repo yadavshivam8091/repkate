@@ -1,0 +1,95 @@
+{
+  "provider": "tables",
+  "display_name": "Tables",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Automation & Utility",
+  "long_description": "Tables is a Automation & Utility platform. This connector enables you to integrate Tables into your workflows for automation of automation & utility tasks.",
+  "capability_ref": "connector.tables.tables-create-table",
+  "version": "1",
+  "action": "tables-create-table",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new table, optionally with fields.",
+  "tags": [
+    "core",
+    "tables"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Table Name"
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Field Name"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "TEXT",
+                "NUMBER",
+                "DATE",
+                "STATIC_DROPDOWN"
+              ],
+              "description": "Type"
+            },
+            "options": {
+              "type": "string",
+              "description": "Comma-separated options, used only when Type is Single Select."
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "The columns to create. Leave empty to create a table with no fields."
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tables",
+    "action": "tables-create-table",
+    "input_map": {
+      "name": "name",
+      "fields": "fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

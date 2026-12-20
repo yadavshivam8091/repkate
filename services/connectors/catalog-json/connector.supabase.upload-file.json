@@ -1,0 +1,99 @@
+{
+  "provider": "supabase",
+  "display_name": "Supabase",
+  "provider_description": "The open-source Firebase alternative",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Project URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Supabase is a Developer Tools platform. The open-source Firebase alternative. This connector enables you to integrate Supabase into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.supabase.upload-file",
+  "version": "1",
+  "action": "upload-file",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a file to Supabase Storage",
+  "tags": [
+    "developer_tools",
+    "supabase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "File path"
+      },
+      "bucket": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bucket"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Base64 or URL"
+      }
+    },
+    "required": [
+      "file_path",
+      "bucket",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "public_url": {
+        "type": "string",
+        "description": "Public URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "supabase",
+    "action": "upload-file",
+    "input_map": {
+      "file_path": "filePath",
+      "bucket": "bucket",
+      "file": "file"
+    },
+    "output_map": {
+      "public_url": "publicUrl"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

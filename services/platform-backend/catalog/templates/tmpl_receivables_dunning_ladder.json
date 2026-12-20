@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_receivables_dunning_ladder",
+  "version": "1.2.0",
+  "name": "Tally Overdue Invoice Chase on WhatsApp",
+  "inputs": [
+    {
+      "name": "tally_company",
+      "type": "string",
+      "required": true,
+      "label": "Tally company",
+      "description": "Company name exactly as it appears in Tally, so the right set of books is read."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number your customers will see the reminder come from."
+    },
+    {
+      "name": "reminder_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Your approved reminder message",
+      "description": "The WhatsApp message customers receive. It needs slots for: customer, amount, count, invoices, oldest_days, note. The note is the line that gets firmer the later the bill is."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "weekly_monday",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_receivables",
+      "capabilityRef": "connector.tally.outstanding_by_party",
+      "name": "Tally · Get every unpaid customer bill and how late it is",
+      "purpose": "Bill by bill, who owes it, how much is still pending and how many days past due it is.",
+      "input": {
+        "company": "{{$.inputs.tally_company}}",
+        "direction": "receivable"
+      },
+      "next": "s_chase_list",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase_list",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who to chase, and how firmly",
+      "purpose": "One message per customer covering all their bills, with the closing line getting firmer the later their oldest bill is.",
+      "input": {
+        "expression": "(\n  $rows := $type(bills) = 'array' ? bills : bills.bills;\n  $due := $append([], $map($rows, function($b) {(\n    $days := $number($exists($b.days_overdue) ? $b.days_overdue : 0);\n    $amt := $number($exists($b.pending) ? $b.pending : $b.amount);\n    ($days >= 1 and $amt > 0 and $exists($b.phone) and $string($b.phone) != \"\") ? {\n      \"party\": $string($b.party),\n      \"phone\": $string($b.phone),\n      \"amount\": $amt,\n      \"invoice\": $string($b.bill_number),\n      \"days\": $days\n    } : undefined\n  )}));\n  $append([], $map($distinct($due.party), function($p) {(\n    $mine := $due[party = $p];\n    $oldest := $max($mine.days);\n    {\n      \"to\": $mine[0].phone,\n      \"fields\": {\n        \"customer\": $p,\n        \"amount\": $string($round($sum($mine.amount), 0)),\n        \"count\": $string($count($mine)),\n        \"invoices\": $join($mine.invoice, \", \"),\n        \"oldest_days\": $string($oldest),\n        \"note\": $oldest > 45\n          ? \"This is now seriously overdue and we will have to hold further supply until it is cleared. Please transfer today and share the reference.\"\n          : ($oldest > 15\n             ? \"These are well past their due date now. Please clear them this week so we can keep your account running normally.\"\n             : \"Please arrange payment at your convenience, or tell us a date we can expect it.\")\n      }\n    }\n  )}))\n)",
+        "data": {
+          "bills": "{{$.steps.s_receivables.output.bills}}"
+        }
+      },
+      "next": "s_position",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_position",
+      "capabilityRef": "transform.report.compose",
+      "name": "Sum up where the money stands this week",
+      "purpose": "How much is stuck, across how many bills and customers, who owes the most and who has crossed 45 days. Counted and added from the books rather than written, so the figure you approve against is the figure in Tally.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = \"array\" ? rows : [];\n  $due := $append([], $map($rows, function($b) {(\n    $days := $exists($b.days_overdue) ? $number($b.days_overdue) : 0;\n    $amt := $exists($b.pending) ? $number($b.pending) : ($exists($b.amount) ? $number($b.amount) : 0);\n    ($days >= 1 and $amt > 0) ? {\n      \"party\": $string($b.party),\n      \"amount\": $amt,\n      \"days\": $days\n    } : undefined\n  )}));\n  $n := $count($due);\n  $byParty := $append([], $map($distinct($due.party), function($p) {(\n    $mine := $append([], $due[party = $p]);\n    {\n      \"party\": $p,\n      \"amount\": $sum($append([0], $mine.amount)),\n      \"bills\": $count($mine),\n      \"oldest\": $max($append([0], $mine.days))\n    }\n  )}));\n  $c := $count($byParty);\n  $tot := $sum($append([0], $due.amount));\n  $late := $append([], $byParty[oldest > 45]);\n  $l := $count($late);\n  $ordered := $sort($byParty, function($a, $b) { $a.amount < $b.amount });\n  $lines := $join($map($ordered[[0..4]], function($p) {\n    \"- \" & $p.party & \" — ₹\" & $inr($p.amount) & \" across \"\n      & ($p.bills = 1 ? \"1 bill\" : $string($p.bills) & \" bills\")\n      & \", oldest \" & $string($p.oldest) & \" days past due\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Nothing is past its due date this week.\"\n      : \"₹\" & $inr($tot) & \" is overdue across \"\n        & ($n = 1 ? \"1 bill\" : $string($n) & \" bills\") & \" from \"\n        & ($c = 1 ? \"1 customer\" : $string($c) & \" customers\") & \".\"\n        & \"\\n\" & ($l = 0\n            ? \"Nobody has crossed 45 days yet.\"\n            : ($l = 1 ? \"1 customer has\" : $string($l) & \" customers have\")\n              & \" crossed 45 days, ₹\" & $inr($sum($append([0], $late.amount))) & \" of that total.\")\n        & \"\\n\\nMost owed first:\\n\" & $lines,\n    \"flagged_count\": $l,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_receivables.output.bills}}"
+        }
+      },
+      "next": "s_review",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_review",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve this week's reminders",
+      "purpose": "These go to your customers under your name, so you see the position and the list before anything leaves.",
+      "input": {
+        "title": "Send this week's payment reminders",
+        "detail": "Each customer gets one message listing their own unpaid bills. The closing line is gentle up to 15 days, firm to 45 days, and warns about holding supply beyond that. Approve to send, or reject to send nothing.",
+        "context": {
+          "position": "{{$.steps.s_position.output.summary}}",
+          "customers_to_chase": "{{$.steps.s_chase_list.output.result}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved?",
+      "purpose": "If you say no, nothing goes out at all — not a softer version.",
+      "input": {
+        "left": "{{$.steps.s_review.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each customer their reminder",
+      "purpose": "One message per customer listing their own bills, so nobody gets five separate pings.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.reminder_template_id}}",
+        "recipients": "{{$.steps.s_chase_list.output.result}}",
+        "stop_on_error": false
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "position": "{{$.steps.s_position.output.summary}}",
+    "reminders": "{{$.steps.s_chase_list.output.result}}"
+  }
+}

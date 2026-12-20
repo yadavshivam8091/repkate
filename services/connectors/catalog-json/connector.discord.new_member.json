@@ -1,0 +1,85 @@
+{
+  "provider": "discord",
+  "display_name": "Discord",
+  "provider_description": "Instant messaging and VoIP social platform",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Discord is a Communication platform. Instant messaging and VoIP social platform. This connector enables you to integrate Discord into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.discord.new_member",
+  "version": "1",
+  "action": "new_member",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new member joins a guild",
+  "tags": [
+    "communication",
+    "discord"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "The number of members to fetch (max 1000)"
+      },
+      "guild_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the Discord guild (server)"
+      }
+    },
+    "required": [
+      "guild_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "discord",
+    "action": "new_member",
+    "input_map": {
+      "limit": "limit",
+      "guild_id": "guildId"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

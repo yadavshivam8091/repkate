@@ -1,0 +1,148 @@
+{
+  "provider": "letmepost",
+  "display_name": "Letmepost",
+  "provider_description": "Publish and schedule posts to Bluesky, X, LinkedIn, Instagram, Threads, Facebook, Pinterest, and TikTok through one API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Letmepost is a Social Media platform. Publish and schedule posts to Bluesky, X, LinkedIn, Instagram, Threads, Facebook, Pinterest, and TikTok through one API. This connector enables you to integrate Letmepost into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.letmepost.publish_post",
+  "version": "1",
+  "action": "publish_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Publish or schedule a post to one or more connected accounts",
+  "tags": [
+    "marketing",
+    "letmepost"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "accounts": {
+        "type": "array",
+        "items": {},
+        "description": "The connected accounts to publish to"
+      },
+      "text": {
+        "type": "string",
+        "description": "The post body. Optional when the post is media-only on platforms that allow it."
+      },
+      "media": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video"
+              ],
+              "description": "Type"
+            },
+            "url": {
+              "type": "string",
+              "description": "Public URL of the media. Use this or Media ID."
+            },
+            "mediaId": {
+              "type": "string",
+              "description": "ID of a media asset already uploaded to letmepost. Use this or URL."
+            },
+            "altText": {
+              "type": "string",
+              "description": "Accessibility description for the media."
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "description": "Media attachments. Give each item a public URL or an existing letmepost media ID, not both."
+      },
+      "first_comment": {
+        "type": "string",
+        "description": "Posted as the first comment under the published post, where the platform supports it."
+      },
+      "publish_now": {
+        "type": "boolean",
+        "description": "Publish immediately. Turn off to schedule for a future time."
+      },
+      "scheduled_at": {
+        "type": "string",
+        "description": "When to publish the post (ISO 8601). Required when Publish Now is off."
+      },
+      "profile_id": {
+        "type": "string",
+        "description": "Optional profile to attribute this post to."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Reusing the same key never publishes twice, which makes retries safe."
+      }
+    },
+    "required": [
+      "accounts"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "letmepost",
+    "action": "publish_post",
+    "input_map": {
+      "accounts": "accounts",
+      "text": "text",
+      "media": "media",
+      "first_comment": "firstComment",
+      "publish_now": "publishNow",
+      "scheduled_at": "scheduledAt",
+      "profile_id": "profileId",
+      "idempotency_key": "idempotencyKey"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

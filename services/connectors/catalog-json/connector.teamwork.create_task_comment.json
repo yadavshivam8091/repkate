@@ -1,0 +1,117 @@
+{
+  "provider": "teamwork",
+  "display_name": "Teamwork",
+  "provider_description": "Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Teamwork is a Project Management platform. Teamwork is a work and project management tool that helps teams improve collaboration, visibility, and accountability. This connector enables you to integrate Teamwork into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.teamwork.create_task_comment",
+  "version": "1",
+  "action": "create_task_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Leave a comment in a task.",
+  "tags": [
+    "productivity",
+    "teamwork"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "description": "The task to add a comment to."
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the comment."
+      },
+      "attachment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "A file to attach to the comment."
+      },
+      "notify": {
+        "type": "string",
+        "enum": [
+          "",
+          "true",
+          "all"
+        ],
+        "description": "Who to notify about this comment."
+      },
+      "isprivate": {
+        "type": "boolean",
+        "description": "Set to true to make the comment private."
+      }
+    },
+    "required": [
+      "task_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamwork",
+    "action": "create_task_comment",
+    "input_map": {
+      "task_id": "taskId",
+      "body": "body",
+      "attachment": "attachment",
+      "notify": "notify",
+      "isprivate": "isprivate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

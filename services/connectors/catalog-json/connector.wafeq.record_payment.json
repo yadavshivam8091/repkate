@@ -1,0 +1,164 @@
+{
+  "provider": "wafeq",
+  "display_name": "Wafeq",
+  "provider_description": "Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Wafeq is a Finance & Accounting platform. Cloud accounting software for invoicing, bills, expenses, and tax reporting (ZATCA, UAE FTA). This connector enables you to integrate Wafeq into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.wafeq.record_payment",
+  "version": "1",
+  "action": "record_payment",
+  "type": "action",
+  "category": "connector",
+  "description": "Record money received from a customer (paying an invoice) or money sent to a supplier (paying a bill).",
+  "tags": [
+    "accounting",
+    "wafeq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payment_for": {
+        "type": "string",
+        "enum": [
+          "invoice",
+          "bill",
+          "credit_note",
+          "advanced"
+        ],
+        "description": "Pick what the money was used to pay. \"Advanced\" lets you split a single payment across multiple invoices or bills."
+      },
+      "target": {
+        "description": "Paying"
+      },
+      "amount": {
+        "type": "number",
+        "description": "The full amount of the payment, including any fees. For a simple single-document payment, this should match the unpaid balance."
+      },
+      "amount_to_pcy": {
+        "type": "number",
+        "description": "The amount in the payment currency. Must be greater than zero."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "AED",
+          "SAR",
+          "USD",
+          "EUR",
+          "GBP",
+          "QAR",
+          "KWD",
+          "BHD",
+          "OMR",
+          "JOD",
+          "EGP",
+          "TRY",
+          "INR",
+          "CNY",
+          "JPY",
+          "CAD",
+          "AUD"
+        ],
+        "description": "Which currency the amounts below are in. Pick AED for UAE, SAR for Saudi Arabia, or any other currency you invoice in."
+      },
+      "date": {
+        "type": "string",
+        "description": "When the payment was made or received. Use the date on your bank statement."
+      },
+      "paid_through_account": {
+        "description": "Which bank, cash, or card account the money moved through. Only payment-enabled accounts are shown."
+      },
+      "contact": {
+        "description": "Optional. The customer or supplier this payment is with. Usually auto-detected from the document."
+      },
+      "payment_fees": {
+        "type": "number",
+        "description": "Optional. Any bank or card processing fees deducted from the payment (e.g. Stripe fee). Leave blank if none."
+      },
+      "payment_fees_account": {
+        "description": "Only needed if you entered Payment Fees above. Pick the expense account the fees are booked to (e.g. \"Bank Charges\")."
+      },
+      "reference": {
+        "type": "string",
+        "description": "Optional. A bank transaction ID or any note you want to attach."
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. the order number from your online store) so you can find this record in Wafeq later."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. If the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "target",
+      "amount",
+      "amount_to_pcy",
+      "currency",
+      "date",
+      "paid_through_account"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wafeq",
+    "action": "record_payment",
+    "input_map": {
+      "payment_for": "payment_for",
+      "target": "target",
+      "amount": "amount",
+      "amount_to_pcy": "amount_to_pcy",
+      "currency": "currency",
+      "date": "date",
+      "paid_through_account": "paid_through_account",
+      "contact": "contact",
+      "payment_fees": "payment_fees",
+      "payment_fees_account": "payment_fees_account",
+      "reference": "reference",
+      "external_id": "external_id",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

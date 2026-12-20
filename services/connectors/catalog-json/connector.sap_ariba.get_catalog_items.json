@@ -1,0 +1,139 @@
+{
+  "provider": "sap_ariba",
+  "display_name": "SAP Ariba",
+  "provider_description": "Automate procurement, contracts, and invoices with SAP Ariba.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Application Key (APIKey)",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "OAuth Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "OAuth Client Secret",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "oauth_server_url",
+          "label": "OAuth Server URL Prefix",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "SAP Ariba is a Payments platform. Automate procurement, contracts, and invoices with SAP Ariba. This connector enables you to integrate SAP Ariba into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sap_ariba.get_catalog_items",
+  "version": "1",
+  "action": "get_catalog_items",
+  "type": "action",
+  "category": "connector",
+  "description": "Get list of filtered catalog items for a specific supplier.",
+  "tags": [
+    "business_intelligence",
+    "commerce",
+    "sap_ariba"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "realm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Realm name."
+      },
+      "catalog_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the catalog."
+      },
+      "supplier_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Supplier ID domain value pair (e.g., buyersystemid:Supplier16)."
+      },
+      "select": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Output fields to return, comma-separated (e.g., SupplierPartId,SupplierId,LeadTime)."
+      },
+      "rsqlfilter": {
+        "type": "string",
+        "description": "Optional RSQL filter expression (e.g., CatalogName==JCNTechnologies)."
+      },
+      "offset": {
+        "type": "number",
+        "description": "Starting position for results."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of items to return (default 1000)."
+      }
+    },
+    "required": [
+      "realm",
+      "catalog_name",
+      "supplier_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sap_ariba",
+    "action": "get_catalog_items",
+    "input_map": {
+      "realm": "realm",
+      "catalog_name": "catalogName",
+      "supplier_id": "supplierId",
+      "select": "select",
+      "rsqlfilter": "rsqlfilter",
+      "offset": "offset",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

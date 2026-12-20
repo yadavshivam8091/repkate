@@ -1,0 +1,96 @@
+{
+  "provider": "google_gemini",
+  "display_name": "Google Gemini",
+  "provider_description": "Use the new Gemini models from Google",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Google Gemini is a AI / ML platform. Use the new Gemini models from Google. This connector enables you to integrate Google Gemini into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.google_gemini.generate_content_with_filesearch",
+  "version": "1",
+  "action": "generate_content_with_filesearch",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate content with file search functionality.",
+  "tags": [
+    "artificial_intelligence",
+    "google_gemini"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The prompt to generate content from."
+      },
+      "model": {
+        "description": "The model which will generate the completion"
+      },
+      "file_store_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "File Store Name"
+      },
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "File"
+      }
+    },
+    "required": [
+      "prompt",
+      "file_store_name",
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "description": "Generated Content"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_gemini",
+    "action": "generate_content_with_filesearch",
+    "input_map": {
+      "prompt": "prompt",
+      "model": "model",
+      "file_store_name": "fileStoreName",
+      "file": "file"
+    },
+    "output_map": {
+      "text": "text"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

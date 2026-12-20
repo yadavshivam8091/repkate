@@ -1,0 +1,191 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_list_completed_tasks",
+  "version": "1",
+  "action": "todoist_list_completed_tasks",
+  "type": "action",
+  "category": "connector",
+  "description": "List tasks completed within a date window.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "since": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Start of the window, RFC3339 datetime (e.g. \"2026-06-01T00:00:00Z\"). Tasks completed at or after this time are included."
+      },
+      "until": {
+        "type": "string",
+        "minLength": 1,
+        "description": "End of the window, RFC3339 datetime (e.g. \"2026-06-27T23:59:59Z\"). Must be within ~3 months of Since."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "Optional. Limit results to this project (16-character base32 ID from List Projects)."
+      },
+      "section_id": {
+        "type": "string",
+        "description": "Optional. Limit results to this section (16-character base32 ID from List Sections)."
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "Optional. Limit results to sub-tasks of this parent task."
+      },
+      "filter_query": {
+        "type": "string",
+        "description": "Optional Todoist filter query to further narrow the results (same syntax as Filter Tasks)."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum tasks per page (default 200). All pages are followed automatically."
+      }
+    },
+    "required": [
+      "since",
+      "until"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "tasks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Task ID"
+            },
+            "content": {
+              "description": "Content"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "project_id": {
+              "description": "Project ID"
+            },
+            "section_id": {
+              "description": "Section ID"
+            },
+            "parent_id": {
+              "description": "Parent Task ID"
+            },
+            "labels": {
+              "description": "Labels"
+            },
+            "priority": {
+              "type": "number",
+              "description": "Priority"
+            },
+            "due": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "Date"
+                },
+                "string": {
+                  "description": "Human-Readable Date"
+                },
+                "is_recurring": {
+                  "type": "boolean",
+                  "description": "Is Recurring"
+                },
+                "timezone": {
+                  "description": "Timezone"
+                }
+              },
+              "description": "Due"
+            },
+            "checked": {
+              "type": "boolean",
+              "description": "Completed"
+            },
+            "is_deleted": {
+              "type": "boolean",
+              "description": "Is Deleted"
+            },
+            "added_at": {
+              "type": "string",
+              "description": "Added At"
+            },
+            "updated_at": {
+              "type": "string",
+              "description": "Updated At"
+            },
+            "completed_at": {
+              "type": "string",
+              "description": "Completed At"
+            },
+            "added_by_uid": {
+              "description": "Added By User ID"
+            },
+            "completed_by_uid": {
+              "description": "Completed By User ID"
+            },
+            "responsible_uid": {
+              "description": "Assigned To User ID"
+            }
+          }
+        },
+        "description": "Tasks"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_list_completed_tasks",
+    "input_map": {
+      "since": "since",
+      "until": "until",
+      "project_id": "project_id",
+      "section_id": "section_id",
+      "parent_id": "parent_id",
+      "filter_query": "filter_query",
+      "limit": "limit"
+    },
+    "output_map": {
+      "tasks": "tasks",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

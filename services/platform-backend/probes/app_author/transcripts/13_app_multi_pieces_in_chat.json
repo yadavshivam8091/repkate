@@ -1,0 +1,485 @@
+{
+  "scenario": "13_app_multi_pieces_in_chat",
+  "session_id": "conv_01M1HSDRMY70X6NQHVPE26MQYJ",
+  "model": "gpt-5.6-luna",
+  "tokens_in": 36726,
+  "tokens_out": 1458,
+  "cost_usd": 0.00909,
+  "turns": [
+    {
+      "user": "One place to see which customers still owe us",
+      "reply": "Unpaid invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid.",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {},
+      "card": null,
+      "clarification": {
+        "kind": "clarification",
+        "items": [
+          {
+            "key": "intake",
+            "question": "Where do your unpaid invoices come from?",
+            "clarification_type": "general",
+            "input_type": "combobox",
+            "options": [
+              "a form",
+              "my email",
+              "WhatsApp",
+              "an accounting system",
+              "I have a spreadsheet already",
+              "I'll add them myself"
+            ],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": null
+          }
+        ]
+      },
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 13621,
+      "tokens_out": 386
+    },
+    {
+      "user": "I'll add them myself",
+      "reply": "Review the proposed setup and approve it when it looks right.",
+      "say": [],
+      "intent_type": "general_message",
+      "app_summary": {},
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "app_b8f1e25ca361",
+        "operations": [
+          {
+            "op": "rename_workflow",
+            "name": "Customer balances"
+          },
+          {
+            "op": "set_instructions",
+            "instructions": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself."
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "create_app",
+            "label": "Create 'Customer balances'"
+          },
+          {
+            "index": 1,
+            "op": "stages",
+            "label": "Stages: Issued \u2192 Due \u2192 Overdue \u2192 Paid"
+          }
+        ],
+        "missing": [],
+        "target": {
+          "kind": "app",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 2965,
+      "tokens_out": 137
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "'Customer balances' is set up. Each one moves Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+      "say": [
+        "'Customer balances' is set up. Each one moves Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself."
+      ],
+      "intent_type": "",
+      "app_summary": {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "description": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+        "status": "draft"
+      },
+      "card": null,
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 0,
+      "tokens_out": 0
+    },
+    {
+      "user": "Add a part that every Friday at 5pm emails me the customers in my Google Sheet whose invoice is more than 30 days overdue.",
+      "reply": "Review the proposed setup and approve it when it looks right.",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "description": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+        "status": "draft",
+        "spec": {
+          "entity": "Invoice",
+          "intake": "manual",
+          "stages": [
+            "Issued",
+            "Due",
+            "Overdue",
+            "Paid"
+          ]
+        }
+      },
+      "card": {
+        "kind": "plan_approval",
+        "tool_call_id": "call_oqVLi3K6OWRFzXZ5D9LoWQbc",
+        "operations": [
+          {
+            "op": "rename_workflow",
+            "name": "Weekly overdue invoice report"
+          },
+          {
+            "op": "add_trigger",
+            "capability_ref": "logic.schedule.cron",
+            "name": "Every Friday at 5:00 PM UTC",
+            "input": {
+              "cron_expression": "0 17 * * 5",
+              "timezone": "UTC"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "get_many_rows",
+            "capability_ref": "connector.google_sheets.get-many-rows",
+            "name": "Read invoice rows",
+            "input": {
+              "first_row_headers": true
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "apply",
+            "capability_ref": "transform.jsonata.apply",
+            "name": "Find invoices over 30 days overdue",
+            "input": {
+              "data": "{{$.steps.get_many_rows.output.rows}}",
+              "expression": "$filter($, function($r) { $r.values.Status = \"Overdue\" and $toMillis($r.values['Due Date']) < ($millis() - 30 * 24 * 60 * 60 * 1000) }) ~> $map(function($r) { {\"customer\": $r.values.Customer, \"invoice\": $r.values['Invoice Number'], \"due_date\": $r.values['Due Date'], \"amount\": $r.values.Amount} })"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "compose",
+            "capability_ref": "transform.report.compose",
+            "name": "Format overdue customer list",
+            "input": {
+              "data": "{{$.steps.apply.output.result}}",
+              "expression": "\"Customers with invoices more than 30 days overdue:\\n\" & $join($map($, function($r) { $r.customer & \" \u2014 Invoice \" & $r.invoice & \" \u2014 Due \" & $r.due_date & \" \u2014 Amount \" & $r.amount }), \"\\n\")"
+            }
+          },
+          {
+            "op": "add_step",
+            "step_id": "send_email",
+            "capability_ref": "connector.gmail.send_email",
+            "name": "Email me the overdue list",
+            "input": {
+              "subject": "Weekly overdue invoices",
+              "body": "{{$.steps.compose.output.summary}}",
+              "body_type": "plain_text"
+            }
+          }
+        ],
+        "changes": [
+          {
+            "index": 0,
+            "op": "rename_workflow",
+            "label": "rename_workflow: Weekly overdue invoice report"
+          },
+          {
+            "index": 1,
+            "op": "add_trigger",
+            "label": "add_trigger: Every Friday at 5:00 PM UTC"
+          },
+          {
+            "index": 2,
+            "op": "add_step",
+            "label": "add_step: Read invoice rows"
+          },
+          {
+            "index": 3,
+            "op": "add_step",
+            "label": "add_step: Find invoices over 30 days overdue"
+          },
+          {
+            "index": 4,
+            "op": "add_step",
+            "label": "add_step: Format overdue customer list"
+          },
+          {
+            "index": 5,
+            "op": "add_step",
+            "label": "add_step: Email me the overdue list"
+          }
+        ],
+        "missing": [
+          {
+            "key": "get_many_rows.spreadsheet_id",
+            "question": "The ID of the spreadsheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "get_many_rows.sheet_id",
+            "question": "The ID of the worksheet to use.",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "get_many_rows"
+          },
+          {
+            "key": "send_email.receiver",
+            "question": "Receiver Email (To)",
+            "clarification_type": "general",
+            "input_type": "text_input",
+            "options": [],
+            "value_type": "array",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": "send_email"
+          }
+        ],
+        "target": {
+          "kind": "workflow",
+          "id": null
+        }
+      },
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 4796,
+      "tokens_out": 290
+    },
+    {
+      "user": "Looks good, go ahead.",
+      "reply": "Every Friday at 5:00 PM UTC, this will find Google Sheet customers with invoices over 30 days overdue and email you a formatted list.\n\n'Weekly overdue invoice report' is set up and added to your app.",
+      "say": [
+        "'Weekly overdue invoice report' is set up and added to your app."
+      ],
+      "intent_type": "",
+      "app_summary": {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "description": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+        "status": "draft",
+        "spec": {
+          "entity": "Invoice",
+          "intake": "manual",
+          "stages": [
+            "Issued",
+            "Due",
+            "Overdue",
+            "Paid"
+          ]
+        }
+      },
+      "card": null,
+      "clarification": null,
+      "open_panel": {
+        "panel": "workflow",
+        "workflow_id": "wf_01M1HSFT8S45RQ9QHQ2FN71HW5",
+        "version_id": "wfv_01M1HSFT9AQ8T16T2X3RFMM5JK"
+      },
+      "execution_offer": {
+        "kind": "execution",
+        "action": "publish",
+        "workflow_id": "wf_01M1HSFT8S45RQ9QHQ2FN71HW5",
+        "version_id": "wfv_01M1HSFT9AQ8T16T2X3RFMM5JK"
+      },
+      "tokens_in": 2010,
+      "tokens_out": 34
+    },
+    {
+      "user": "Also add an assistant that reads replies customers send to my Gmail about their dues and decides for itself how to handle each one \u2014 log a promised date, flag a dispute for me, or draft a polite nudge for my approval.",
+      "reply": "Which Gmail label or inbox should it monitor?",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "description": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+        "status": "draft",
+        "spec": {
+          "entity": "Invoice",
+          "intake": "manual",
+          "stages": [
+            "Issued",
+            "Due",
+            "Overdue",
+            "Paid"
+          ]
+        }
+      },
+      "card": null,
+      "clarification": {
+        "kind": "clarification",
+        "items": [
+          {
+            "key": "balances_system",
+            "question": "Where is the \u201cCustomer balances\u201d invoice data stored, so promised payment dates can be matched and updated?",
+            "clarification_type": "general",
+            "input_type": "combobox",
+            "options": [
+              "Xero",
+              "Google Sheets"
+            ],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": null
+          },
+          {
+            "key": "dispute_destination",
+            "question": "Where should invoice disputes be flagged for you?",
+            "clarification_type": "general",
+            "input_type": "combobox",
+            "options": [
+              "Google Tasks",
+              "Slack"
+            ],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": null
+          }
+        ]
+      },
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 5391,
+      "tokens_out": 291
+    },
+    {
+      "user": "Gmail",
+      "reply": "Please answer the question shown on screen so I can finish setting this up.",
+      "say": [],
+      "intent_type": "workflow_authoring",
+      "app_summary": {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "description": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+        "status": "draft",
+        "spec": {
+          "entity": "Invoice",
+          "intake": "manual",
+          "stages": [
+            "Issued",
+            "Due",
+            "Overdue",
+            "Paid"
+          ]
+        }
+      },
+      "card": null,
+      "clarification": {
+        "kind": "clarification",
+        "items": [
+          {
+            "key": "invoice_records_system",
+            "question": "I can monitor Gmail and classify replies, but I can\u2019t find a catalog connector named \u201cCustomer balances.\u201d Which connected system contains the Invoice records?",
+            "clarification_type": "general",
+            "input_type": "combobox",
+            "options": [
+              "Airtable",
+              "Base44",
+              "FreeAgent"
+            ],
+            "value_type": "string",
+            "default": null,
+            "required": true,
+            "severity": "normal",
+            "resolve_at": "authoring",
+            "section": null
+          }
+        ]
+      },
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 3994,
+      "tokens_out": 209
+    },
+    {
+      "user": "what parts does my app have now?",
+      "reply": "Your app currently has one part:\n\n- **Weekly overdue invoice report** \u2014 **unpublished**\n  - Runs every Friday at **5:00 PM UTC**\n  - Finds customers in your Google Sheet whose invoices are more than 30 days overdue\n  - Emails you a formatted list\n\nThe Gmail assistant hasn\u2019t been added yet.",
+      "say": [],
+      "intent_type": "information",
+      "app_summary": {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "description": "Invoices, moving Issued \u2192 Due \u2192 Overdue \u2192 Paid. You add them yourself.",
+        "status": "draft",
+        "spec": {
+          "entity": "Invoice",
+          "intake": "manual",
+          "stages": [
+            "Issued",
+            "Due",
+            "Overdue",
+            "Paid"
+          ]
+        }
+      },
+      "card": null,
+      "clarification": null,
+      "open_panel": null,
+      "execution_offer": null,
+      "tokens_in": 3949,
+      "tokens_out": 111
+    }
+  ],
+  "db_after": {
+    "apps": [
+      {
+        "id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y",
+        "name": "Customer balances",
+        "status": "draft"
+      }
+    ],
+    "sections": [
+      {
+        "id": "pasec_01M1HSFVKKEX2RZ2XJMG5XFPHC",
+        "name": "Weekly overdue invoice report",
+        "workflow_id": "wf_01M1HSFT8S45RQ9QHQ2FN71HW5",
+        "design_status": "unpublished",
+        "app_id": "papp_01M1HSEFCBN8ECH3C3B98NGK2Y"
+      }
+    ],
+    "workflows": [
+      {
+        "id": "wf_01M1HSFT8S45RQ9QHQ2FN71HW5",
+        "name": "Weekly overdue invoice report",
+        "kind": "workflow",
+        "status": "draft"
+      }
+    ]
+  },
+  "notes": [
+    "cards: 2; targets: [{'kind': 'app', 'id': None}, {'kind': 'workflow', 'id': None}]",
+    "apps: 1, sections: 1",
+    "workflows: [('Weekly overdue invoice report', 'workflow')]",
+    "intents: ['workflow_authoring', 'general_message', '', 'workflow_authoring', '', 'workflow_authoring', 'workflow_authoring', 'information']"
+  ]
+}

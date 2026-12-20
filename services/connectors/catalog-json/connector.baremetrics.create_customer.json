@@ -1,0 +1,116 @@
+{
+  "provider": "baremetrics",
+  "display_name": "Baremetrics",
+  "provider_description": "Analytics and metrics platform for subscription businesses. Create customers, plans, and subscriptions to track your revenue and customer data.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.baremetrics.com/oauth/authorize",
+        "token_url": "https://app.baremetrics.com/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Baremetrics is a Analytics platform. Analytics and metrics platform for subscription businesses. Create customers, plans, and subscriptions to track your revenue and customer data. This connector enables you to integrate Baremetrics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.baremetrics.create_customer",
+  "version": "1",
+  "action": "create_customer",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new customer record",
+  "tags": [
+    "commerce",
+    "baremetrics"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_id": {
+        "description": "Select the data source (Payment Provider or API)"
+      },
+      "oid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your unique ID for this customer"
+      },
+      "name": {
+        "type": "string",
+        "description": "Customer name"
+      },
+      "email": {
+        "type": "string",
+        "description": "Email address for profile information lookup"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Your own notes for this customer"
+      },
+      "created": {
+        "type": "string",
+        "description": "When this customer was created (defaults to now)"
+      }
+    },
+    "required": [
+      "source_id",
+      "oid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "baremetrics",
+    "action": "create_customer",
+    "input_map": {
+      "source_id": "source_id",
+      "oid": "oid",
+      "name": "name",
+      "email": "email",
+      "notes": "notes",
+      "created": "created"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

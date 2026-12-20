@@ -1,0 +1,97 @@
+{
+  "provider": "vlm_run",
+  "display_name": "VLM Run",
+  "provider_description": "VLM Run is a visual AI platform that extracts data from images, videos, audio, and documents. It helps automate analysis workflows, such as object detection, transcription, image/audio analysis, and document parsing.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "VLM Run is a Storage & File Management platform. VLM Run is a visual AI platform that extracts data from images, videos, audio, and documents. It helps automate analysis workflows, such as object detection, transcription, image/audio analysis, and document parsing. This connector enables you to integrate VLM Run into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.vlm_run.analyze_document",
+  "version": "1",
+  "action": "analyze_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Process a document (PDF, DOCX, etc.), extracting structured data or text.",
+  "tags": [
+    "business_intelligence",
+    "content_and_files",
+    "vlm_run"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "document": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The document file to be analyzed."
+      },
+      "domain": {
+        "type": "string",
+        "enum": [
+          "document.bank-statement",
+          "document.classification",
+          "document.invoice",
+          "document.markdown",
+          "document.q-and-a",
+          "document.receipt",
+          "document.resume",
+          "document.us-drivers-license",
+          "document.utility-bill"
+        ],
+        "description": "The specific analysis domain for the document."
+      }
+    },
+    "required": [
+      "document",
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vlm_run",
+    "action": "analyzeDocument",
+    "input_map": {
+      "document": "document",
+      "domain": "domain"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

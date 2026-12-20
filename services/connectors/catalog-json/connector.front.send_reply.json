@@ -1,0 +1,123 @@
+{
+  "provider": "front",
+  "display_name": "Front",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "front_api_token",
+          "label": "Front API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "front_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Front is a Customer Support platform. This connector enables you to integrate Front into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.front.send_reply",
+  "version": "1",
+  "action": "send_reply",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a reply to a conversation in Front.",
+  "tags": [
+    "customer_support",
+    "front"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "conversation_id": {
+        "description": "Select the conversation"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the reply message."
+      },
+      "author_id": {
+        "description": "Select the teammate"
+      },
+      "subject": {
+        "type": "string",
+        "description": "The subject of the reply (for email channels)."
+      },
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "List of recipient handles (email addresses, etc.)."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "List of CC recipient handles."
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "List of BCC recipient handles."
+      },
+      "channel_id": {
+        "description": "Select the channel"
+      },
+      "attachments": {
+        "type": "array",
+        "items": {},
+        "description": "List of attachment URLs."
+      }
+    },
+    "required": [
+      "conversation_id",
+      "body",
+      "author_id",
+      "channel_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "front",
+    "action": "sendReply",
+    "input_map": {
+      "conversation_id": "conversation_id",
+      "body": "body",
+      "author_id": "author_id",
+      "subject": "subject",
+      "to": "to",
+      "cc": "cc",
+      "bcc": "bcc",
+      "channel_id": "channel_id",
+      "attachments": "attachments"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

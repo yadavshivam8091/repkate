@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_event_registration",
+  "version": "1.1.0",
+  "name": "WhatsApp Event Registration and Confirmation",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number registrations come to",
+      "description": "Your business number. Replies are sent from the same number."
+    },
+    {
+      "name": "event_name",
+      "type": "string",
+      "required": true,
+      "label": "Event",
+      "description": "The name people are signing up for, as it should read in the confirmation."
+    },
+    {
+      "name": "list_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Attendee spreadsheet",
+      "description": "Where the attendee list is kept. This is the list the door works from."
+    },
+    {
+      "name": "list_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab attendees are added to."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "asked",
+      "capabilityRef": "connector.whatsapp.new_message",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_intent",
+      "capabilityRef": "agent.triage.classify_intent",
+      "name": "Work out whether this is someone signing up",
+      "purpose": "The same number carries price questions, complaints and sign-ups, and only the sign-ups belong on the attendee list.",
+      "input": {
+        "message": "{{$.steps.asked.output.message}}",
+        "intents": [
+          "event_registration",
+          "event_enquiry",
+          "other"
+        ],
+        "context": {
+          "event": "{{$.inputs.event_name}}",
+          "wanted": "whether this person is asking to attend the event, only asking about it, or writing about something else entirely"
+        }
+      },
+      "next": "s_is_registration",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_is_registration",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Is this a sign-up?",
+      "purpose": "Everything that is not a sign-up is left alone, so the attendee list stays a list of attendees.",
+      "input": {
+        "left": "{{$.steps.s_intent.output.intent}}",
+        "operator": "equals",
+        "right": "event_registration"
+      },
+      "then": "s_log",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_log",
+      "capabilityRef": "connector.google_sheets.insert_row",
+      "name": "Google Sheets · Add them to the attendee list",
+      "purpose": "The registration is written down the moment it arrives, instead of being copied off a chat screen the night before.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.list_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.list_sheet_id}}",
+        "values": {
+          "event": "{{$.inputs.event_name}}",
+          "name": "{{$.steps.asked.output.sender_name}}",
+          "phone": "{{$.steps.asked.output.sender_phone}}",
+          "registered_at": "{{$.steps.asked.output.timestamp}}",
+          "their_message": "{{$.steps.asked.output.message}}",
+          "attended": ""
+        }
+      },
+      "next": "s_confirm",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_confirm",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Confirm their place",
+      "purpose": "They know they are on the list within seconds, which stops the second message asking whether their name was noted.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.steps.asked.output.sender_phone}}",
+        "text": "Namaste {{$.steps.asked.output.sender_name}}, your place at {{$.inputs.event_name}} is confirmed. Your name is on our attendee list. We will send you the venue and timing details before the day. Reply here if you need to cancel or bring someone along."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "registered_name": "{{$.steps.asked.output.sender_name}}",
+    "registered_phone": "{{$.steps.asked.output.sender_phone}}",
+    "kind_of_message": "{{$.steps.s_intent.output.intent}}"
+  }
+}

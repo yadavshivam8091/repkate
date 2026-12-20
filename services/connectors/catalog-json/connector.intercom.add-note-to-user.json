@@ -1,0 +1,101 @@
+{
+  "provider": "intercom",
+  "display_name": "Intercom",
+  "provider_description": "Customer messaging platform for sales, marketing, and support",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.{region}.com/oauth",
+        "token_url": "https://api.{region}.io/auth/eagle/token",
+        "scopes": [],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Intercom is a Customer Support platform. Customer messaging platform for sales, marketing, and support. This connector enables you to integrate Intercom into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.intercom.add-note-to-user",
+  "version": "1",
+  "action": "add-note-to-user",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a note to a user",
+  "tags": [
+    "customer_support",
+    "intercom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Note Text"
+      }
+    },
+    "required": [
+      "email",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "intercom",
+    "action": "add-note-to-user",
+    "input_map": {
+      "email": "email",
+      "body": "body"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

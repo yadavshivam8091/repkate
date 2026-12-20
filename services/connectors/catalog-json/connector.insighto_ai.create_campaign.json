@@ -1,0 +1,150 @@
+{
+  "provider": "insighto_ai",
+  "display_name": "Insighto.ai",
+  "provider_description": "AI-powered platform for capturing forms, conversations, and data sources with automated processing and outbound communications",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Insighto.ai is a Forms & Surveys platform. AI-powered platform for capturing forms, conversations, and data sources with automated processing and outbound communications. This connector enables you to integrate Insighto.ai into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.insighto_ai.create_campaign",
+  "version": "1",
+  "action": "create_campaign",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new outbound call campaign",
+  "tags": [
+    "artificial_intelligence",
+    "communication",
+    "insighto_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Campaign Name"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "outbound_call"
+        ],
+        "description": "Campaign Type"
+      },
+      "start_time": {
+        "type": "string",
+        "description": "When the campaign should start"
+      },
+      "interval": {
+        "type": "number",
+        "description": "Time between executions (e.g., 60 for hourly, 1440 for daily)"
+      },
+      "widget_id": {
+        "description": "Widget to associate with this campaign"
+      },
+      "attributes": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional campaign attributes as key-value pairs"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "not_started",
+          "to_be_run",
+          "in_progress",
+          "paused",
+          "cancelled",
+          "completed"
+        ],
+        "description": "Status"
+      },
+      "execution_weekdays": {
+        "type": "array",
+        "items": {},
+        "description": "Weekdays as numbers (e.g., [1, 2, 3] for Mon, Tue, Wed)"
+      },
+      "time_window_start": {
+        "type": "string",
+        "description": "Start time in HH:MM format"
+      },
+      "time_window_end": {
+        "type": "string",
+        "description": "End time in HH:MM format"
+      },
+      "time_zone": {
+        "type": "string",
+        "description": "Time zone (defaults to UTC)"
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "Enabled"
+      }
+    },
+    "required": [
+      "name",
+      "type",
+      "start_time",
+      "interval"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "insighto_ai",
+    "action": "create_campaign",
+    "input_map": {
+      "name": "name",
+      "type": "type",
+      "start_time": "start_time",
+      "interval": "interval",
+      "widget_id": "widget_id",
+      "attributes": "attributes",
+      "status": "status",
+      "execution_weekdays": "execution_weekdays",
+      "time_window_start": "time_window_start",
+      "time_window_end": "time_window_end",
+      "time_zone": "time_zone",
+      "enabled": "enabled"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

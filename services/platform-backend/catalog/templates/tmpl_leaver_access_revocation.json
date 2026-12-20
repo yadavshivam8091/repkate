@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_leaver_access_revocation",
+  "version": "1.2.0",
+  "name": "Ex-Employee System Access Check",
+  "inputs": [
+    {
+      "name": "access_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Access register spreadsheet",
+      "description": "Needs columns: employee_id, system, status. What each person can still get into."
+    },
+    {
+      "name": "access_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "it_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who closes accounts",
+      "description": "WhatsApp number of the person who can actually revoke access."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_leavers",
+      "capabilityRef": "connector.greythr.list_employees",
+      "name": "greytHR · Read everyone marked as resigned",
+      "purpose": "Takes the leaver list straight from HR, so IT never has to wait to be told somebody has gone.",
+      "input": {
+        "status": "resigned"
+      },
+      "next": "s_access",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_access",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the access register",
+      "purpose": "Which systems each person can still get into, from the register your team already keeps.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.access_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.access_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_orphans",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_orphans",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who has left but can still get in",
+      "purpose": "Closing accounts one tool at a time always lags the exit, and that lag is the hole. Crossing the two lists is the check nobody gets round to running.",
+      "input": {
+        "expression": "(\n  $access := $append([], $map(($type(access) = 'array' ? access : access.rows), function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    {\n      \"employee_id\": $string($exists($v.employee_id) ? $v.employee_id : \"\"),\n      \"system\": $string($exists($v.system) ? $v.system : \"\"),\n      \"state\": $lowercase($string($exists($v.status) ? $v.status : \"active\"))\n    }\n  )}));\n  $append([], $map(($type(leavers) = 'array' ? leavers : leavers.employees), function($e) {(\n    $id := $string($exists($e.employee_id) ? $e.employee_id : \"\");\n    $live := $append([], $map($access[employee_id = $id and state != \"revoked\" and system != \"\"], function($a) { $a.system }));\n    $id != \"\" and $count($live) > 0 ? {\n      \"employee\": $string($exists($e.name) ? $e.name : $id),\n      \"employee_id\": $id,\n      \"department\": $string($exists($e.department) ? $e.department : \"\"),\n      \"still_has\": $join($live, \", \"),\n      \"count\": $count($live)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "leavers": "{{$.steps.s_leavers.output.employees}}",
+          "access": "{{$.steps.s_access.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone still holding access?",
+      "purpose": "Stays silent on the mornings offboarding was clean, so the message only ever means something.",
+      "input": {
+        "left": "{{$.steps.s_orphans.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the list for IT together",
+      "purpose": "The three things that make it a task: who, which systems, and who to start with. Counted straight off the two lists, so nobody is named who has already been closed off.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $txt := function($v) { $exists($v) ? $trim($string($v)) : \"\" };\n  $num := function($v) { $exists($v) ? $number($v) : 0 };\n  $n := $count($rows);\n  $accounts := $sum($append([0], $map($rows, function($r) { $num($r.count) })));\n  $ordered := $sort($rows, function($a, $b) { $num($a.count) < $num($b.count) });\n  $lines := $join($append([], $map($ordered[[0..7]], function($r) {\n    \"- \" & $txt($r.employee) & ($txt($r.department) != \"\" ? \" (\" & $txt($r.department) & \")\" : \"\")\n      & \" — \" & ($num($r.count) = 1 ? \"1 place: \" : $string($num($r.count)) & \" places: \") & $txt($r.still_has)\n  })), \"\\n\") & ($n > 8 ? \"\\n(and \" & $string($n - 8) & \" more)\" : \"\");\n  {\n    \"summary\": $n = 0\n      ? \"Nobody who has left still has access. Offboarding is clean this morning.\"\n      : ($n = 1 ? \"1 person who has left\" : $string($n) & \" people who have left\")\n        & \" can still get in, \"\n        & ($accounts = 1 ? \"1 place\" : $string($accounts) & \" places\") & \" in all\"\n        & ($n = 1 ? \".\" : \", the most to close first:\") & \"\\n\\n\" & $lines,\n    \"flagged_count\": $n,\n    \"total_count\": $accounts\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_orphans.output.result}}"
+        }
+      },
+      "next": "s_it",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_it",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell IT what to close",
+      "purpose": "A named list of accounts to shut today, rather than a discovery made at the next audit or after an incident.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.it_whatsapp}}",
+        "text": "Leaver access check. {{$.steps.s_summary.output.summary}}\n\nPlease close these accounts today and set their row in the access register to revoked, so they drop off tomorrow's check."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "still_have_access": "{{$.steps.s_orphans.output.result}}"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_ai_product_description",
+  "version": "1.2.0",
+  "name": "Flipkart and Meesho Product Listing Writer",
+  "inputs": [
+    {
+      "name": "product_name",
+      "type": "string",
+      "required": true,
+      "label": "Product name",
+      "description": "What you call the product yourself. The written title will be built around it."
+    },
+    {
+      "name": "product_details",
+      "type": "string",
+      "required": true,
+      "label": "What the product is",
+      "description": "Size, colour, material, what it is used for and who buys it. Whatever you would tell a customer standing in front of you."
+    },
+    {
+      "name": "flipkart_sku",
+      "type": "string",
+      "required": true,
+      "label": "Flipkart SKU code",
+      "description": "The code this product already carries in your Flipkart listing."
+    },
+    {
+      "name": "meesho_product_id",
+      "type": "string",
+      "required": true,
+      "label": "Meesho product code",
+      "description": "The code this product already carries in your Meesho catalogue."
+    }
+  ],
+  "triggers": [],
+  "steps": [
+    {
+      "id": "s_copy",
+      "capabilityRef": "agent.listing_writer.describe",
+      "name": "Write the listing title, description and selling points",
+      "purpose": "Marketplace wording is what makes a buyer stop scrolling, and it is the part most sellers never find time to write.",
+      "input": {
+        "product": {
+          "name": "{{$.inputs.product_name}}",
+          "details": "{{$.inputs.product_details}}"
+        },
+        "marketplace": "Flipkart and Meesho",
+        "tone": "Plain, factual and confident. Written for an Indian shopper on a phone, no exaggerated claims."
+      },
+      "next": "s_ok",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ok",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the listing copy",
+      "purpose": "The words go out under your shop name, so nothing reaches a live listing until you have read it.",
+      "input": {
+        "title": "Approve the listing copy for {{$.inputs.product_name}}",
+        "detail": "Here is the copy written for {{$.inputs.product_name}}. Approve it and it goes onto both listings; reject it and nothing changes.\n\nTitle:\n{{$.steps.s_copy.output.title}}\n\nDescription:\n{{$.steps.s_copy.output.description}}\n\nSelling points:\n{{$.steps.s_copy.output.bullets}}",
+        "context": {
+          "flipkart_sku": "{{$.inputs.flipkart_sku}}",
+          "meesho_product_id": "{{$.inputs.meesho_product_id}}"
+        }
+      },
+      "next": "s_flipkart",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_flipkart",
+      "capabilityRef": "connector.flipkart.update_listing",
+      "name": "Flipkart · Put the approved title on the listing",
+      "purpose": "Your Flipkart listing carries the new title without anyone retyping it into the seller panel.",
+      "input": {
+        "sku_id": "{{$.inputs.flipkart_sku}}",
+        "title": "{{$.steps.s_copy.output.title}}"
+      },
+      "when": {
+        "ref": "steps.s_ok.output.approved",
+        "equals": true
+      },
+      "next": "s_meesho",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_meesho",
+      "capabilityRef": "connector.meesho.update_product",
+      "name": "Meesho · Put the approved title and description on the listing",
+      "purpose": "The same approved wording reaches Meesho, so the product reads the same wherever a buyer finds it.",
+      "input": {
+        "product_id": "{{$.inputs.meesho_product_id}}",
+        "title": "{{$.steps.s_copy.output.title}}",
+        "description": "{{$.steps.s_copy.output.description}}"
+      },
+      "when": {
+        "ref": "steps.s_ok.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "listing_title": "{{$.steps.s_copy.output.title}}",
+    "listing_description": "{{$.steps.s_copy.output.description}}",
+    "selling_points": "{{$.steps.s_copy.output.bullets}}"
+  }
+}

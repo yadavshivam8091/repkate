@@ -1,0 +1,154 @@
+{
+  "provider": "baremetrics",
+  "display_name": "Baremetrics",
+  "provider_description": "Analytics and metrics platform for subscription businesses. Create customers, plans, and subscriptions to track your revenue and customer data.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.baremetrics.com/oauth/authorize",
+        "token_url": "https://app.baremetrics.com/oauth/token",
+        "scopes": [
+          "read",
+          "write"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Baremetrics is a Analytics platform. Analytics and metrics platform for subscription businesses. Create customers, plans, and subscriptions to track your revenue and customer data. This connector enables you to integrate Baremetrics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.baremetrics.create_subscription",
+  "version": "1",
+  "action": "create_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new subscription for a customer on a plan",
+  "tags": [
+    "commerce",
+    "baremetrics"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_id": {
+        "description": "Select the data source (Payment Provider or API)"
+      },
+      "oid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your unique ID for this subscription"
+      },
+      "started_at": {
+        "type": "string",
+        "description": "When this subscription started"
+      },
+      "canceled_at": {
+        "type": "string",
+        "description": "When this subscription was or should be canceled (optional)"
+      },
+      "customer_oid": {
+        "description": "Select the customer for this subscription"
+      },
+      "plan_oid": {
+        "description": "Select the plan for this subscription"
+      },
+      "quantity": {
+        "type": "number",
+        "description": "Number of subscriptions"
+      },
+      "discount": {
+        "type": "number",
+        "description": "Discount amount (in the same currency as the plan)"
+      },
+      "addons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "oid": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Your unique ID for this addon"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Addon amount (in cents)"
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Addon quantity"
+            }
+          },
+          "required": [
+            "oid",
+            "amount"
+          ]
+        },
+        "description": "Additional charges to add to the base plan"
+      }
+    },
+    "required": [
+      "source_id",
+      "oid",
+      "started_at",
+      "customer_oid",
+      "plan_oid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "baremetrics",
+    "action": "create_subscription",
+    "input_map": {
+      "source_id": "source_id",
+      "oid": "oid",
+      "started_at": "started_at",
+      "canceled_at": "canceled_at",
+      "customer_oid": "customer_oid",
+      "plan_oid": "plan_oid",
+      "quantity": "quantity",
+      "discount": "discount",
+      "addons": "addons"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

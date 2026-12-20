@@ -1,0 +1,119 @@
+{
+  "provider": "smartlead",
+  "display_name": "SmartLead",
+  "provider_description": "Powerful cold email outreach platform with multi-account rotation, email warmup, unified inbox, and advanced analytics.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "SmartLead is a Marketing platform. Powerful cold email outreach platform with multi-account rotation, email warmup, unified inbox, and advanced analytics. This connector enables you to integrate SmartLead into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.smartlead.update_campaign_settings",
+  "version": "1",
+  "action": "update_campaign_settings",
+  "type": "action",
+  "category": "connector",
+  "description": "Update campaign settings including tracking, stop conditions, and deliverability options.",
+  "tags": [
+    "marketing",
+    "sales_and_crm",
+    "smartlead"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "type": "number",
+        "description": "The ID of the campaign to update"
+      },
+      "track_open": {
+        "type": "boolean",
+        "description": "Enable email open tracking"
+      },
+      "track_click": {
+        "type": "boolean",
+        "description": "Enable link click tracking"
+      },
+      "stop_lead_settings": {
+        "type": "string",
+        "enum": [
+          "REPLY_TO_AN_EMAIL",
+          "OPENED_EMAIL",
+          "CLICKED_LINK"
+        ],
+        "description": "When to stop emailing a lead"
+      },
+      "unsubscribe_text": {
+        "type": "string",
+        "description": "Custom unsubscribe text added to campaign emails"
+      },
+      "enable_ai_esp_matching": {
+        "type": "boolean",
+        "description": "Use AI to intelligently pair leads with optimal email accounts"
+      },
+      "send_as_plain_text": {
+        "type": "boolean",
+        "description": "Send emails as plain text for better deliverability with technical audiences"
+      },
+      "follow_up_percentage": {
+        "type": "number",
+        "description": "Percentage of leads to follow up with (0-100)"
+      }
+    },
+    "required": [
+      "campaign_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "smartlead",
+    "action": "update_campaign_settings",
+    "input_map": {
+      "campaign_id": "campaign_id",
+      "track_open": "track_open",
+      "track_click": "track_click",
+      "stop_lead_settings": "stop_lead_settings",
+      "unsubscribe_text": "unsubscribe_text",
+      "enable_ai_esp_matching": "enable_ai_esp_matching",
+      "send_as_plain_text": "send_as_plain_text",
+      "follow_up_percentage": "follow_up_percentage"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

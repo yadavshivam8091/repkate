@@ -1,0 +1,127 @@
+{
+  "provider": "loops",
+  "display_name": "Loops",
+  "provider_description": "Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Loops is a Email platform. Loops is an email platform for sending beautiful transactional and marketing emails. Manage contacts, trigger automations with events, and send transactional emails from your workflows. This connector enables you to integrate Loops into your workflows for automation of email tasks.",
+  "capability_ref": "connector.loops.create_contact",
+  "version": "1",
+  "action": "create_contact",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new contact in Loops. Returns an error if a contact with the given email already exists.",
+  "tags": [
+    "communication",
+    "marketing",
+    "loops"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email address of the contact."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "The contact's first name."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "The contact's last name."
+      },
+      "user_id": {
+        "type": "string",
+        "description": "Your internal user ID for this contact."
+      },
+      "subscribed": {
+        "type": "string",
+        "enum": [
+          "no_change",
+          "true",
+          "false"
+        ],
+        "description": "Set subscription status. Leave as \"No Change\" to preserve existing status on update."
+      },
+      "user_group": {
+        "type": "string",
+        "description": "A group/segment to assign to this contact."
+      },
+      "source": {
+        "type": "string",
+        "description": "Where this contact came from (e.g. \"signup-form\", \"import\")."
+      },
+      "mailing_lists": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Subscribe or unsubscribe this contact from mailing lists. Provide list IDs as keys with `true` (subscribe) or `false` (unsubscribe) as values."
+      },
+      "custom_properties": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Additional custom contact properties as key-value pairs. Reserved fields (email, firstName, lastName, userId, subscribed, userGroup, source) are ignored here."
+      }
+    },
+    "required": [
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "loops",
+    "action": "create_contact",
+    "input_map": {
+      "email": "email",
+      "first_name": "firstName",
+      "last_name": "lastName",
+      "user_id": "userId",
+      "subscribed": "subscribed",
+      "user_group": "userGroup",
+      "source": "source",
+      "mailing_lists": "mailingLists",
+      "custom_properties": "customProperties"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

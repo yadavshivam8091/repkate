@@ -1,0 +1,119 @@
+{
+  "provider": "google_bigquery",
+  "display_name": "Google BigQuery",
+  "provider_description": "Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/bigquery"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instructions",
+          "label": "Markdown",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "service_account_json",
+          "label": "Service Account JSON",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instructions"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Google BigQuery is a Database platform. Query, analyze, and stream data into Google BigQuery — the fully managed, serverless data warehouse. This connector enables you to integrate Google BigQuery into your workflows for automation of database tasks.",
+  "capability_ref": "connector.google_bigquery.create_rows",
+  "version": "1",
+  "action": "create_rows",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates new rows of data in a BigQuery table (accepts an array of row objects). Rows are available to query within seconds.",
+  "tags": [
+    "business_intelligence",
+    "google_bigquery"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "Select your Google Cloud project"
+      },
+      "dataset_id": {
+        "description": "Select the BigQuery dataset"
+      },
+      "table_id": {
+        "description": "Select the BigQuery table"
+      },
+      "rows": {
+        "description": "An array of row objects to insert. Keys must match the table column names. Example: `[{\"name\": \"Alice\", \"age\": 30}, {\"name\": \"Bob\", \"age\": 25}]`"
+      },
+      "skip_invalid_rows": {
+        "type": "boolean",
+        "description": "If enabled, valid rows are inserted even when some rows in the batch are invalid. If disabled (default), the entire batch fails if any row is invalid."
+      },
+      "ignore_unknown_values": {
+        "type": "boolean",
+        "description": "If enabled, fields not in the table schema are silently discarded. If disabled (default), unknown fields cause the row to fail."
+      }
+    },
+    "required": [
+      "project_id",
+      "dataset_id",
+      "table_id",
+      "rows"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_bigquery",
+    "action": "create_rows",
+    "input_map": {
+      "project_id": "project_id",
+      "dataset_id": "dataset_id",
+      "table_id": "table_id",
+      "rows": "rows",
+      "skip_invalid_rows": "skip_invalid_rows",
+      "ignore_unknown_values": "ignore_unknown_values"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

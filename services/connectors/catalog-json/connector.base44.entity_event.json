@@ -1,0 +1,96 @@
+{
+  "provider": "base44",
+  "display_name": "Base44",
+  "provider_description": "Build and manage custom apps with databases and entities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Base44 is a Database platform. Build and manage custom apps with databases and entities. This connector enables you to integrate Base44 into your workflows for automation of database tasks.",
+  "capability_ref": "connector.base44.entity_event",
+  "version": "1",
+  "action": "entity_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when an entity is created or updated",
+  "tags": [
+    "developer_tools",
+    "productivity",
+    "base44"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the entity type (e.g. \"Product\", \"User\", \"Order\")"
+      },
+      "event_type": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ],
+        "description": "When to trigger"
+      }
+    },
+    "required": [
+      "entity_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "base44",
+    "action": "entity_event",
+    "input_map": {
+      "entity_type": "entityType",
+      "event_type": "eventType"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

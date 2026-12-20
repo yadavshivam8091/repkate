@@ -1,0 +1,122 @@
+{
+  "provider": "fountain",
+  "display_name": "Fountain",
+  "provider_description": "Automate your complete HR hiring and onboarding workflow. Manage applicants, job openings, interview scheduling, and track progress through hiring stages with real-time webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Fountain is a HR & Recruiting platform. Automate your complete HR hiring and onboarding workflow. Manage applicants, job openings, interview scheduling, and track progress through hiring stages with real-time webhooks. This connector enables you to integrate Fountain into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.fountain.list_applicants",
+  "version": "1",
+  "action": "list_applicants",
+  "type": "action",
+  "category": "connector",
+  "description": "List applicants with optional filters",
+  "tags": [
+    "fountain"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "funnel_id": {
+        "description": "Filter applicants by opening"
+      },
+      "location_id": {
+        "description": "Filter applicants by location"
+      },
+      "stage_id": {
+        "description": "Filter applicants by stage"
+      },
+      "stage": {
+        "type": "string",
+        "description": "Filter applicants by stage name"
+      },
+      "labels": {
+        "type": "string",
+        "description": "Filter applicants by labels"
+      },
+      "phone": {
+        "type": "string",
+        "description": "Filter applicants by phone number"
+      },
+      "exclude_temporary": {
+        "type": "boolean",
+        "description": "Whether to exclude temporary/test applicants"
+      },
+      "per_page": {
+        "type": "number",
+        "description": "Number of results per page (default: 25)"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Cursor for pagination"
+      },
+      "include_subaccounts": {
+        "type": "boolean",
+        "description": "Whether to include applicants from sub-accounts"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fountain",
+    "action": "list_applicants",
+    "input_map": {
+      "funnel_id": "funnel_id",
+      "location_id": "location_id",
+      "stage_id": "stage_id",
+      "stage": "stage",
+      "labels": "labels",
+      "phone": "phone",
+      "exclude_temporary": "exclude_temporary",
+      "per_page": "per_page",
+      "cursor": "cursor",
+      "include_subaccounts": "include_subaccounts"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

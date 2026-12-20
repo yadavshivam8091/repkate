@@ -1,0 +1,84 @@
+{
+  "provider": "zoho_bookings",
+  "display_name": "Zoho Bookings",
+  "provider_description": "Zoho Bookings is an appointment scheduling software for managing bookings, services, and customer appointments.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.{location}/oauth/v2/auth",
+        "token_url": "https://accounts.{location}/oauth/v2/token",
+        "scopes": [
+          "zohobookings.data.CREATE",
+          "zohobookings.data.READ"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Zoho Bookings is a Scheduling & Calendar platform. Zoho Bookings is an appointment scheduling software for managing bookings, services, and customer appointments. This connector enables you to integrate Zoho Bookings into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.zoho_bookings.get_appointment_details",
+  "version": "1",
+  "action": "get_appointment_details",
+  "type": "action",
+  "category": "connector",
+  "description": "Get details of an appointment using its booking ID",
+  "tags": [
+    "zoho_bookings"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from_time": {
+        "type": "string",
+        "description": "The start time of the appointment (in ISO 8601 format)"
+      },
+      "to_time": {
+        "type": "string",
+        "description": "The end time of the appointment (in ISO 8601 format)"
+      },
+      "booking_id": {
+        "description": "Select the appointment to get details for"
+      }
+    },
+    "required": [
+      "from_time",
+      "booking_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoho_bookings",
+    "action": "getAppointmentDetails",
+    "input_map": {
+      "from_time": "from_time",
+      "to_time": "to_time",
+      "booking_id": "booking_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

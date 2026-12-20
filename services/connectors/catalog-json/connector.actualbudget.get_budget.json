@@ -1,0 +1,134 @@
+{
+  "provider": "actualbudget",
+  "display_name": "Actual Budget",
+  "provider_description": "Personal finance app",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "sync_id",
+          "label": "Sync ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "encryption_password",
+          "label": "End-to-end encryption password",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Actual Budget is a Finance & Accounting platform. Personal finance app. This connector enables you to integrate Actual Budget into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.actualbudget.get_budget",
+  "version": "1",
+  "action": "get_budget",
+  "type": "action",
+  "category": "connector",
+  "description": "Get your monthly budget",
+  "tags": [
+    "accounting",
+    "actualbudget"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "month": {
+        "type": "string",
+        "enum": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "11",
+          "12"
+        ],
+        "description": "The month of the budget you want to get"
+      },
+      "year": {
+        "type": "string",
+        "enum": [
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2027",
+          "2028",
+          "2029",
+          "2030",
+          "2031"
+        ],
+        "description": "The year of the budget you want to get"
+      }
+    },
+    "required": [
+      "month",
+      "year"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "actualbudget",
+    "action": "get_budget",
+    "input_map": {
+      "month": "month",
+      "year": "year"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,144 @@
+{
+  "provider": "mistral_ai",
+  "display_name": "Mistral AI",
+  "provider_description": "Mistral AI provides state-of-the-art open-weight and hosted language models for text generation, embeddings, and reasoning tasks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Cloudflare Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "gateway_id",
+          "label": "Gateway ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "gateway_auth_token",
+          "label": "Gateway Auth Token",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "mistral_api_key",
+          "label": "Mistral API Key",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "gateway_auth_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Mistral AI is a AI / ML platform. Mistral AI provides state-of-the-art open-weight and hosted language models for text generation, embeddings, and reasoning tasks. This connector enables you to integrate Mistral AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.mistral_ai.run_ocr",
+  "version": "1",
+  "action": "run_ocr",
+  "type": "action",
+  "category": "connector",
+  "description": "Extract text from PDFs and images using mistral-ocr-latest. To OCR a file from a previous step, run Upload File first (with purpose=ocr) and pass the returned id here.",
+  "tags": [
+    "artificial_intelligence",
+    "mistral_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "mistral-ocr-latest",
+          "mistral-ocr-2505"
+        ],
+        "description": "Model"
+      },
+      "document_source": {
+        "type": "string",
+        "enum": [
+          "url",
+          "fileId"
+        ],
+        "description": "Where the document or image to OCR comes from."
+      },
+      "source_fields": {
+        "description": "Document"
+      },
+      "pages": {
+        "type": "array",
+        "items": {},
+        "description": "Optional zero-based page indices to process. Leave empty for all pages."
+      },
+      "include_image_base64": {
+        "type": "boolean",
+        "description": "Return embedded images encoded as base64 alongside the Markdown."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Timeout (ms)"
+      }
+    },
+    "required": [
+      "source_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mistral_ai",
+    "action": "run_ocr",
+    "input_map": {
+      "model": "model",
+      "document_source": "documentSource",
+      "source_fields": "sourceFields",
+      "pages": "pages",
+      "include_image_base64": "includeImageBase64",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

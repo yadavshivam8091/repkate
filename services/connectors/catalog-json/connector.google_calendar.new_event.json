@@ -1,0 +1,202 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.new_event",
+  "version": "1",
+  "action": "new_event",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new event is created in a calendar.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "event_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "default",
+            "birthday",
+            "focusTime",
+            "outOfOffice",
+            "workingLocation",
+            "fromGmail"
+          ]
+        },
+        "description": "Filter by specific event types (leave empty to monitor all event types)"
+      },
+      "search_filter": {
+        "type": "string",
+        "description": "Only trigger for events containing this text in title, description, or location (optional)"
+      },
+      "exclude_all_day": {
+        "type": "boolean",
+        "description": "Skip triggering for all-day events"
+      }
+    },
+    "required": [
+      "calendar_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "description": "Title"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "html_link": {
+        "type": "string",
+        "description": "Event Link"
+      },
+      "id": {
+        "description": "Event ID"
+      },
+      "event_type": {
+        "description": "Event Type"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "Start Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "Start"
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "End Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "End"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Creator"
+      },
+      "organizer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Organizer"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "updated": {
+        "type": "string",
+        "description": "Updated"
+      },
+      "i_cal_uid": {
+        "description": "iCal UID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "new_event",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "event_types": "event_types",
+      "search_filter": "search_filter",
+      "exclude_all_day": "exclude_all_day"
+    },
+    "output_map": {
+      "summary": "summary",
+      "status": "status",
+      "html_link": "htmlLink",
+      "id": "id",
+      "event_type": "eventType",
+      "start": "start",
+      "end": "end",
+      "creator": "creator",
+      "organizer": "organizer",
+      "created": "created",
+      "updated": "updated",
+      "i_cal_uid": "iCalUID"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

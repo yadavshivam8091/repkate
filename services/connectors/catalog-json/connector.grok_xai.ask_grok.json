@@ -1,0 +1,238 @@
+{
+  "provider": "grok_xai",
+  "display_name": "Grok by xAI",
+  "provider_description": "AI chatbot by xAI that answers questions, generates text, extracts data, and provides real-time insights.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Grok by xAI is a AI / ML platform. AI chatbot by xAI that answers questions, generates text, extracts data, and provides real-time insights. This connector enables you to integrate Grok by xAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.grok_xai.ask_grok",
+  "version": "1",
+  "action": "ask_grok",
+  "type": "action",
+  "category": "connector",
+  "description": "Send prompts to Grok with real-time search, tools, and structured outputs.",
+  "tags": [
+    "artificial_intelligence",
+    "grok_xai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "description": "Grok model to use for generating the response."
+      },
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "system",
+                "user",
+                "assistant",
+                "tool"
+              ],
+              "description": "Role"
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Message content (text, image URL, or JSON for multimodal)."
+            },
+            "name": {
+              "type": "string",
+              "description": "Unique identifier for the user."
+            },
+            "tool_call_id": {
+              "type": "string",
+              "description": "Required when role is \"tool\" - ID from the tool call."
+            }
+          },
+          "required": [
+            "role",
+            "content"
+          ]
+        },
+        "description": "Conversation messages for multi-turn conversations."
+      },
+      "quick_prompt": {
+        "type": "string",
+        "description": "Simple text prompt for single-turn conversations. Ignored if Messages is provided."
+      },
+      "system_message": {
+        "type": "string",
+        "description": "System message to set behavior and context."
+      },
+      "image_url": {
+        "type": "string",
+        "description": "Image URL for vision models. Works with quick prompt mode."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness (0-2): 0 = deterministic, 1 = balanced, 2 = creative."
+      },
+      "max_completion_tokens": {
+        "type": "number",
+        "description": "Maximum tokens for the response."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "json_object",
+          "json_schema"
+        ],
+        "description": "Output format for the response."
+      },
+      "json_schema": {
+        "type": "string",
+        "description": "JSON schema for structured output (when response format is json_schema)."
+      },
+      "enable_real_time_search": {
+        "type": "boolean",
+        "description": "Allow Grok to search the web and X for current information."
+      },
+      "search_mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "on",
+          "off"
+        ],
+        "description": "How to handle real-time data search."
+      },
+      "max_search_results": {
+        "type": "number",
+        "description": "Maximum number of search results to use (1-30)."
+      },
+      "search_sources": {
+        "type": "array",
+        "items": {},
+        "description": "Sources to search in."
+      },
+      "tools": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name of the function."
+            },
+            "description": {
+              "type": "string",
+              "description": "What the function does."
+            },
+            "parameters": {
+              "type": "string",
+              "minLength": 1,
+              "description": "JSON schema defining function parameters."
+            }
+          },
+          "required": [
+            "name",
+            "parameters"
+          ]
+        },
+        "description": "Functions the model can call."
+      },
+      "tool_choice": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "none",
+          "required"
+        ],
+        "description": "How the model should use tools."
+      },
+      "parallel_tool_calls": {
+        "type": "boolean",
+        "description": "Allow model to call multiple tools simultaneously."
+      },
+      "reasoning_effort": {
+        "type": "string",
+        "enum": [
+          "",
+          "low",
+          "high"
+        ],
+        "description": "How hard reasoning models should think (not for grok-4)."
+      },
+      "memory_key": {
+        "type": "string",
+        "description": "Keep conversation history across runs."
+      }
+    },
+    "required": [
+      "messages"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "grok_xai",
+    "action": "ask_grok",
+    "input_map": {
+      "model": "model",
+      "messages": "messages",
+      "quick_prompt": "quickPrompt",
+      "system_message": "systemMessage",
+      "image_url": "imageUrl",
+      "temperature": "temperature",
+      "max_completion_tokens": "maxCompletionTokens",
+      "response_format": "responseFormat",
+      "json_schema": "jsonSchema",
+      "enable_real_time_search": "enableRealTimeSearch",
+      "search_mode": "searchMode",
+      "max_search_results": "maxSearchResults",
+      "search_sources": "searchSources",
+      "tools": "tools",
+      "tool_choice": "toolChoice",
+      "parallel_tool_calls": "parallelToolCalls",
+      "reasoning_effort": "reasoningEffort",
+      "memory_key": "memoryKey"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

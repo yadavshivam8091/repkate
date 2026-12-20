@@ -1,0 +1,146 @@
+{
+  "provider": "mycase_piece",
+  "display_name": "MyCase",
+  "provider_description": "Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://auth.mycase.com/login_sessions/new",
+        "token_url": "https://auth.mycase.com/tokens",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "MyCase is a Project Management platform. Automate legal case management workflows with MyCase. Create and manage cases, clients, companies, events, tasks, time entries, documents, and more. Get notified when cases, events, people, companies, or leads are added or updated. This connector enables you to integrate MyCase into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.mycase_piece.create_case",
+  "version": "1",
+  "action": "create_case",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new case in MyCase",
+  "tags": [
+    "mycase_piece"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the case (must be unique)"
+      },
+      "case_number": {
+        "type": "string",
+        "description": "An identifier for this case (recommended to be unique)"
+      },
+      "opened_date": {
+        "type": "string",
+        "description": "The date the case was created/opened (ISO-8601 format: YYYY-MM-DD)"
+      },
+      "case_stage": {
+        "type": "string",
+        "description": "The stage the case is currently in (must match MyCase system)"
+      },
+      "practice_area": {
+        "type": "string",
+        "description": "The practice area for this case (must match MyCase system)"
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the case"
+      },
+      "sol_date": {
+        "type": "string",
+        "description": "The statute of limitations date (ISO-8601 date format: YYYY-MM-DD)"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed"
+        ],
+        "description": "The status of the case"
+      },
+      "outstanding_balance": {
+        "type": "number",
+        "description": "The outstanding balance of this case"
+      },
+      "billing_contact_id": {
+        "type": "number",
+        "description": "The ID of the client or company to assign as the billing contact"
+      },
+      "client_ids": {
+        "type": "string",
+        "description": "Comma-separated list of client IDs to associate with the case"
+      },
+      "company_ids": {
+        "type": "string",
+        "description": "Comma-separated list of company IDs to associate with the case"
+      },
+      "staff_id": {
+        "type": "number",
+        "description": "ID of staff member to associate with the case"
+      },
+      "lead_lawyer": {
+        "type": "boolean",
+        "description": "Is the staff member the lead lawyer for this case?"
+      },
+      "originating_lawyer": {
+        "type": "boolean",
+        "description": "Is the staff member the originating lawyer for this case?"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mycase_piece",
+    "action": "create_case",
+    "input_map": {
+      "name": "name",
+      "case_number": "case_number",
+      "opened_date": "opened_date",
+      "case_stage": "case_stage",
+      "practice_area": "practice_area",
+      "description": "description",
+      "sol_date": "sol_date",
+      "status": "status",
+      "outstanding_balance": "outstanding_balance",
+      "billing_contact_id": "billing_contact_id",
+      "client_ids": "client_ids",
+      "company_ids": "company_ids",
+      "staff_id": "staff_id",
+      "lead_lawyer": "lead_lawyer",
+      "originating_lawyer": "originating_lawyer"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

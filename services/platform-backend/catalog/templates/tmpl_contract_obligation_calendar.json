@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_contract_obligation_calendar",
+  "version": "1.2.0",
+  "name": "Contract Auto-Renewal Watch",
+  "inputs": [
+    {
+      "name": "contract_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Contract register spreadsheet",
+      "description": "Your register of live contracts. Needs columns: title, counterparty, end_date, notice_days, auto_renew, annual_value, owner, owner_phone, status."
+    },
+    {
+      "name": "contract_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "owner_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Message to the contract owner",
+      "description": "The approved WhatsApp message about one contract. It is filled in with: contract, counterparty, ends, notice_days, decide_in."
+    },
+    {
+      "name": "legal_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who looks after contracts",
+      "description": "WhatsApp number of whoever answers for a renewal nobody wanted."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_contracts",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the contract register",
+      "purpose": "Brings up end dates, notice periods and which contracts renew themselves. Nobody re-reads a signed contract, so what is inside one is invisible the day after signature.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.contract_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.contract_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_due",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_due",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out the last date you can still walk away from each contract",
+      "purpose": "The date that matters is the end date minus the notice period. Diarising the end date instead is exactly how a contract renews itself on terms nobody chose.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $warnAhead := 30;\n  $rows := $type(contracts) = 'array' ? contracts : [];\n  $append([], $map($rows, function($x) {(\n    $c := $exists($x.values) ? $x.values : $x;\n    $ed := $exists($c.end_date) ? $trim($string($c.end_date)) : '';\n    $end := $ed = '' ? 9999 : $floor(($toMillis($ed) - $today) / 86400000);\n    $notice := $exists($c.notice_days) ? $number($c.notice_days) : 0;\n    $decideBy := $end - $notice;\n    $st := $lowercase($trim($string($exists($c.status) ? $c.status : 'live')));\n    $st = 'live' and $decideBy <= $warnAhead\n      ? {\n          'to': $string($exists($c.owner_phone) ? $c.owner_phone : ''),\n          'fields': {\n            'contract': $string($exists($c.title) ? $c.title : ''),\n            'counterparty': $string($exists($c.counterparty) ? $c.counterparty : ''),\n            'ends': $ed,\n            'notice_days': $string($notice),\n            'decide_in': $string($decideBy)\n          },\n          'title': $string($exists($c.title) ? $c.title : ''),\n          'counterparty': $string($exists($c.counterparty) ? $c.counterparty : ''),\n          'owner': $string($exists($c.owner) ? $c.owner : 'unassigned'),\n          'days_left_to_decide': $decideBy,\n          'auto_renews': $lowercase($trim($string($exists($c.auto_renew) ? $c.auto_renew : 'no'))) = 'yes',\n          'annual_value': $exists($c.annual_value) ? $number($c.annual_value) : 0\n        }\n      : undefined\n  )}))\n)",
+        "data": {
+          "contracts": "{{$.steps.s_contracts.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Any decision due?",
+      "purpose": "Stays quiet in the weeks nothing is inside its notice window.",
+      "input": {
+        "left": "{{$.steps.s_due.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_owners",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_owners",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Tell each owner about their own contract",
+      "purpose": "One named person per contract, with the date they have to decide by, because a contract everybody owns is one nobody reads.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.owner_template_id}}",
+        "recipients": "{{$.steps.s_due.output.result}}"
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what will renew itself if nobody acts",
+      "purpose": "Puts a rupee figure and a name against the contracts that roll over on their own, which is where the avoidable money goes. The annual values are added up rather than restated, so the figure in the message is the figure in the register.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $worth := $round($sum($append([0], $map($rows, function($r) { $number($exists($r.annual_value) ? $r.annual_value : 0) }))), 0);\n  $money := function($r) {(\n    $v := $round($number($exists($r.annual_value) ? $r.annual_value : 0), 0);\n    $v > 0 ? ' — ₹' & $inr($v) & ' a year' : ''\n  )};\n  $who := function($r) {(\n    $cp := $trim($string($exists($r.counterparty) ? $r.counterparty : ''));\n    $cp = '' ? '' : ' with ' & $cp\n  )};\n  $owner := function($r) {(\n    $o := $trim($string($exists($r.owner) ? $r.owner : ''));\n    $o = '' or $o = 'unassigned' ? '' : ', ' & $o & ' owns it'\n  )};\n  $head := function($r) { $trim($string($exists($r.title) ? $r.title : 'untitled contract')) };\n  $openLine := function($r) {(\n    $d := $number($exists($r.days_left_to_decide) ? $r.days_left_to_decide : 0);\n    '- ' & $head($r) & $who($r) & $money($r) & ', '\n      & ($d = 0 ? 'notice has to go today' : ($d = 1 ? '1 day left to give notice' : $string($d) & ' days left to give notice'))\n      & $owner($r)\n  )};\n  $goneLine := function($r) {(\n    $d := $abs($number($exists($r.days_left_to_decide) ? $r.days_left_to_decide : 0));\n    '- ' & $head($r) & $who($r) & $money($r) & ', notice date passed '\n      & ($d = 1 ? '1 day ago' : $string($d) & ' days ago') & $owner($r)\n  )};\n  $show := function($items, $fmt) {(\n    $arr := $append([], $items);\n    $join($map($arr[[0..4]], $fmt), '\\n')\n      & ($count($arr) > 5 ? '\\n- and ' & $string($count($arr) - 5) & ' more' : '')\n  )};\n  $auto := $append([], $filter($rows, function($r) { $r.auto_renews = true }));\n  $a := $count($auto);\n  $autoWorth := $round($sum($append([0], $map($auto, function($r) { $number($exists($r.annual_value) ? $r.annual_value : 0) }))), 0);\n  $gone := $sort($append([], $filter($rows, function($r) { $number($exists($r.days_left_to_decide) ? $r.days_left_to_decide : 0) < 0 })),\n    function($x, $y) { $x.days_left_to_decide > $y.days_left_to_decide });\n  $b := $count($gone);\n  $openAuto := $sort($append([], $filter($auto, function($r) { $number($exists($r.days_left_to_decide) ? $r.days_left_to_decide : 0) >= 0 })),\n    function($x, $y) { $x.days_left_to_decide > $y.days_left_to_decide });\n  $autoLine := $n = 1\n    ? ($a = 1 ? '\\nIt renews itself if nobody acts.' : '\\nIt does not renew itself automatically.')\n    : ($a = 0\n        ? '\\nNone of them renews itself if nobody acts.'\n        : '\\n' & ($a = 1 ? 'One of them renews itself' : $string($a) & ' of them renew themselves')\n          & ' if nobody acts' & ($autoWorth > 0 ? ', ₹' & $inr($autoWorth) & ' a year' : '') & '.');\n  $autoBlock := $count($openAuto) = 0 ? '' :\n    '\\n\\nStill inside the notice window'\n      & ($count($openAuto) = 1 ? ':\\n' : ', soonest first:\\n') & $show($openAuto, $openLine);\n  $goneBlock := $b = 0 ? '' :\n    '\\n\\nThe notice date has already gone'\n      & ($n = 1 ? ', so it cannot' : ($b = 1 ? ' on one of them, so it cannot' : ' on ' & $string($b) & ' of them, so they cannot'))\n      & ' be exited this term:\\n' & $show($gone, $goneLine);\n  {\n    \"summary\": $n = 0\n      ? 'No contract needs a renew-or-exit decision this week.'\n      : ($n = 1 ? '1 contract needs' : $string($n) & ' contracts need') & ' a renew-or-exit decision'\n        & ($worth = 0 ? '' : ($n = 1 ? ', worth ₹' & $inr($worth) & ' a year' : ', ₹' & $inr($worth) & ' a year between them')) & '.'\n        & $autoLine & $autoBlock & $goneBlock,\n    \"flagged_count\": $a,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_due.output.result}}"
+        }
+      },
+      "next": "s_legal",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_legal",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the week's contract position",
+      "purpose": "One place where somebody sees the whole picture, instead of finding out about a renewal when the invoice arrives.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.legal_whatsapp}}",
+        "text": "Contracts needing a decision this week.\n\n{{$.steps.s_brief.output.summary}}\n\nEach contract's own owner has just been messaged about theirs. The full list is in the contract register."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "due": "{{$.steps.s_due.output.result}}"
+  }
+}

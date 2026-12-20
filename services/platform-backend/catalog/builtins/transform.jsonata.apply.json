@@ -1,0 +1,88 @@
+{
+  "provider": "jsonata",
+  "display_name": "Calculate",
+  "provider_description": "Work out dates, totals and lists between steps.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": false,
+  "featured": "f3",
+  "display_category": "Data",
+  "long_description": "Works something out from what an earlier step returned — a date like the first of last month, a total, a percentage, or a shorter list filtered down to the rows that matter. Runs outside the workflow engine because date functions are not repeatable, which would break a replayed run.",
+  "capability_ref": "transform.jsonata.apply",
+  "version": "1",
+  "action": "apply",
+  "type": "action",
+  "category": "transform",
+  "description": "Work something out from an earlier step's result: a date such as yesterday, last month or the last 7 days; a total, count or percentage; or a filtered list. Use this whenever a step needs a value that has to be computed rather than typed in.",
+  "tags": [
+    "calculate",
+    "compute",
+    "date",
+    "yesterday",
+    "last month",
+    "last week",
+    "total",
+    "sum",
+    "count",
+    "percentage",
+    "filter",
+    "list",
+    "reshape",
+    "format"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "expression": {
+        "type": "string"
+      },
+      "data": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "array",
+          "object",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "expression",
+      "data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "description": "Whatever the expression evaluated to. Deliberately untyped: the value's type is the expression's business, and a declared union would prove nothing to the mapping validator while blocking every typed target."
+      }
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "RepkateRunner",
+    "provider": "jsonata",
+    "action": "apply",
+    "input_map": {
+      "expression": "expression",
+      "data": "data"
+    },
+    "output_map": {
+      "result": "result"
+    }
+  },
+  "is_default": true,
+  "enabled": true,
+  "capability_class": "transform"
+}

@@ -1,0 +1,79 @@
+{
+  "provider": "descript",
+  "display_name": "Descript",
+  "provider_description": "AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Descript is a Video & Media platform. AI-powered video and podcast editor. Import media, run AI edits with Underlord, and publish. This connector enables you to integrate Descript into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.descript.get_job_status",
+  "version": "1",
+  "action": "get_job_status",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves the current status of a Descript background job (import, agent edit, or publish). Use the job_id returned by any job-creation action.",
+  "tags": [
+    "content_and_files",
+    "descript"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The job ID returned when you created the job (e.g. from \"Import Media\", \"Agent Edit\", or \"Publish Project\" actions)."
+      }
+    },
+    "required": [
+      "job_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "descript",
+    "action": "get_job_status",
+    "input_map": {
+      "job_id": "job_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

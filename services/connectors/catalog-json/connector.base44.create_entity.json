@@ -1,0 +1,90 @@
+{
+  "provider": "base44",
+  "display_name": "Base44",
+  "provider_description": "Build and manage custom apps with databases and entities",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "app_id",
+          "label": "App ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Base44 is a Database platform. Build and manage custom apps with databases and entities. This connector enables you to integrate Base44 into your workflows for automation of database tasks.",
+  "capability_ref": "connector.base44.create_entity",
+  "version": "1",
+  "action": "create_entity",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates an entity (record) in your Base44 app",
+  "tags": [
+    "developer_tools",
+    "productivity",
+    "base44"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "entity_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the entity type (e.g. \"Product\", \"User\", \"Order\")"
+      },
+      "entity_data": {
+        "description": "The data to create the entity with"
+      }
+    },
+    "required": [
+      "entity_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "base44",
+    "action": "create_entity",
+    "input_map": {
+      "entity_type": "entityType",
+      "entity_data": "entityData"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

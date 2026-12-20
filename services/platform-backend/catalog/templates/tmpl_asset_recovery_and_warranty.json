@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_asset_recovery_and_warranty",
+  "version": "1.2.0",
+  "name": "IT Asset Recovery and Warranty Expiry Watch",
+  "inputs": [
+    {
+      "name": "asset_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Asset register spreadsheet",
+      "description": "Needs columns: asset_tag, kind, employee_id, status, value, warranty_upto."
+    },
+    {
+      "name": "asset_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the register."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "admin_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who chases assets",
+      "description": "WhatsApp number of the IT or admin person who gets the kit back and raises warranty claims."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_since",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how far back to check for leavers",
+      "purpose": "Six months back. Kit missing longer than that is a write-off conversation with the accountant, not a chase.",
+      "input": {
+        "expression": "$fromMillis($millis() - 15552000000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_exits",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_exits",
+      "capabilityRef": "connector.greythr.list_exits",
+      "name": "greytHR · Read everyone who has left in the last six months",
+      "purpose": "Checks the register against who is actually still on the rolls, instead of against itself.",
+      "input": {
+        "from_date": "{{$.steps.s_since.output.result}}",
+        "to_date": "2099-12-31"
+      },
+      "next": "s_assets",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_assets",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the asset register",
+      "purpose": "What was issued to whom, what it cost, and when each warranty runs out.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.asset_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.asset_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_findings",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_findings",
+      "capabilityRef": "transform.report.compose",
+      "name": "Work out what kit is still out and which warranties are running out",
+      "purpose": "Two losses hide in the same register — a laptop that left with the employee, and a repair paid out of pocket because nobody noticed the cover had lapsed. Both are counted from the register itself, so the value you hold back is the value on record.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $day := 86400000;\n  $leavers := $type(leavers) = 'array' ? leavers : [];\n  $all := $type(assets) = 'array' ? assets : [];\n  $seen := $append([], $map($all, function($x) {(\n    $r := $exists($x.values) ? $x.values : $x;\n    $eid := $exists($r.employee_id) ? $trim($string($r.employee_id)) : '';\n    $lv := $eid = '' ? undefined : $leavers[$trim($string(employee_id)) = $eid];\n    $lwd := $count($lv) = 0 ? '' : $trim($string($lv[0].last_working_day));\n    $cover := $exists($r.warranty_upto) ? $trim($string($r.warranty_upto)) : '';\n    {\n      'tag': $string($exists($r.asset_tag) ? $r.asset_tag : 'untagged'),\n      'kind': $lowercase($string($exists($r.kind) ? $r.kind : 'device')),\n      'status': $lowercase($trim($string($exists($r.status) ? $r.status : ''))),\n      'value': $exists($r.value) ? $number($r.value) : 0,\n      'holder': $count($lv) = 0 ? '' : $string($lv[0].name),\n      'gone_days': $lwd = '' ? -1 : $floor(($today - $toMillis($lwd)) / $day),\n      'cover_upto': $cover,\n      'cover_days': $cover = '' ? 99999 : $floor(($toMillis($cover) - $today) / $day)\n    }\n  )}));\n  $total := $count($seen);\n  $out := $sort($append([], $seen[holder != '' and status != 'returned']), function($a, $b) { $a.gone_days < $b.gone_days });\n  $o := $count($out);\n  $outValue := $sum($append([0], $out.value));\n  $cover := $sort($append([], $seen[status != 'disposed' and cover_days <= 45]), function($a, $b) { $a.cover_days > $b.cover_days });\n  $w := $count($cover);\n  $outLines := $join($map($out[[0..4]], function($a) {\n    \"- \" & $a.tag & \", \" & $a.kind & \" — still with \" & $a.holder\n      & ($a.gone_days < 0 ? \"\" : \", \" & $string($a.gone_days) & ($a.gone_days = 1 ? \" day\" : \" days\") & \" since their last working day\")\n      & \", ₹\" & $inr($a.value)\n  }), \"\\n\");\n  $coverLines := $join($map($cover[[0..4]], function($a) {\n    \"- \" & $a.tag & \", \" & $a.kind & \" — cover \" & ($a.cover_days < 0\n      ? \"lapsed \" & $a.cover_upto\n      : \"ends \" & $a.cover_upto & \", \" & $string($a.cover_days) & ($a.cover_days = 1 ? \" day\" : \" days\") & \" left\")\n  }), \"\\n\");\n  {\n    \"summary\": $o = 0 and $w = 0\n      ? \"Every device in the register is accounted for and no warranty is close to lapsing.\"\n      : ($o = 0\n          ? \"No device is sitting with anyone who has left.\"\n          : ($o = 1 ? \"1 device is still out with someone who has left\" : $string($o) & \" devices are still out with people who have left\") & \", ₹\" & $inr($outValue) & \" of kit. Oldest first:\\n\" & $outLines)\n        & \"\\n\\n\"\n        & ($w = 0\n            ? \"No warranty runs out in the next 45 days.\"\n            : ($w = 1 ? \"1 warranty needs\" : $string($w) & \" warranties need\") & \" a claim raised before the cover goes:\\n\" & $coverLines),\n    \"flagged_count\": $count($append([], $seen[(holder != '' and status != 'returned') or (status != 'disposed' and cover_days <= 45)])),\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "assets": "{{$.steps.s_assets.output.rows}}",
+          "leavers": "{{$.steps.s_exits.output.exits}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything to chase?",
+      "purpose": "No message in a week where every device is accounted for and no cover is close to lapsing.",
+      "input": {
+        "left": "{{$.steps.s_findings.output.flagged_count}}",
+        "operator": "greater_than",
+        "right": 0
+      },
+      "then": "s_admin",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_admin",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send admin the chase list",
+      "purpose": "Reaches the person who can still hold a full and final settlement or raise a claim, while both are still possible.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.admin_whatsapp}}",
+        "text": "Asset register check — this week\n\n{{$.steps.s_findings.output.summary}}\n\nChase the kit that is still out before the full and final is settled — once that money is paid there is nothing left to hold back. And raise the warranty claims while the cover is still live."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "summary": "{{$.steps.s_findings.output.summary}}",
+    "items_to_chase": "{{$.steps.s_findings.output.flagged_count}}"
+  }
+}

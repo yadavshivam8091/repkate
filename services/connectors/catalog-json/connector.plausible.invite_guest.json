@@ -1,0 +1,94 @@
+{
+  "provider": "plausible",
+  "display_name": "Plausible Analytics",
+  "provider_description": "Privacy-friendly website analytics",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Plausible Analytics is a Analytics platform. Privacy-friendly website analytics. This connector enables you to integrate Plausible Analytics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.plausible.invite_guest",
+  "version": "1",
+  "action": "invite_guest",
+  "type": "action",
+  "category": "connector",
+  "description": "Invite a guest to access a site or find an existing invitation",
+  "tags": [
+    "marketing",
+    "plausible"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "site_id": {
+        "description": "Select a site"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Guest's email address"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "viewer",
+          "editor"
+        ],
+        "description": "Role to assign to the guest"
+      }
+    },
+    "required": [
+      "site_id",
+      "email",
+      "role"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "plausible",
+    "action": "invite_guest",
+    "input_map": {
+      "site_id": "site_id",
+      "email": "email",
+      "role": "role"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,107 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.create_document_from_webpage",
+  "version": "1",
+  "action": "create_document_from_webpage",
+  "type": "action",
+  "category": "connector",
+  "description": "Scrape a web page URL into a new Cody knowledge-base document.",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The full URL of the web page to scrape, including protocol, e.g. 'https://example.com/page'."
+      },
+      "folder_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the folder to create the document in. Resolve via List Folders."
+      }
+    },
+    "required": [
+      "url",
+      "folder_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Document ID"
+          },
+          "name": {
+            "description": "Name"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "content_url": {
+            "type": "string",
+            "description": "Content URL"
+          },
+          "folder_id": {
+            "description": "Folder ID"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Created At"
+          }
+        },
+        "description": "Document"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "create_document_from_webpage",
+    "input_map": {
+      "url": "url",
+      "folder_id": "folder_id"
+    },
+    "output_map": {
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

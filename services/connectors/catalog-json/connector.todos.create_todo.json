@@ -1,0 +1,104 @@
+{
+  "provider": "todos",
+  "display_name": "Todos",
+  "provider_description": "Create tasks for project members to take actions, useful for approvals, reviews, and manual actions performed by humans",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todos is a Project Management platform. Create tasks for project members to take actions, useful for approvals, reviews, and manual actions performed by humans. This connector enables you to integrate Todos into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todos.create_todo",
+  "version": "1",
+  "action": "create_todo",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a todo for a user, requiring them to respond or take action.",
+  "tags": [
+    "core",
+    "flow_control",
+    "todos"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title"
+      },
+      "description": {
+        "type": "string",
+        "description": "These details will be displayed for the assignee. Add the full context so they can take proper action, You can also use markdown formatting."
+      },
+      "assignee_id": {
+        "description": "Assignee"
+      },
+      "status_options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Name"
+            },
+            "variant": {
+              "type": "string",
+              "enum": [
+                "Positive (Green)",
+                "Negative (Red)",
+                "Neutral (Gray)"
+              ],
+              "description": "Variant"
+            },
+            "continueFlow": {
+              "type": "boolean",
+              "description": "Continue Flow"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        },
+        "description": "Status Options"
+      }
+    },
+    "required": [
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todos",
+    "action": "createTodo",
+    "input_map": {
+      "title": "title",
+      "description": "description",
+      "assignee_id": "assigneeId",
+      "status_options": "statusOptions"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,91 @@
+{
+  "provider": "supadata",
+  "display_name": "Supadata",
+  "provider_description": "YouTube Transcripts",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Supadata is a Social Media platform. YouTube Transcripts. This connector enables you to integrate Supadata into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.supadata.get_transcript",
+  "version": "1",
+  "action": "get_transcript",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetches transcript of a YouTube video.",
+  "tags": [
+    "artificial_intelligence",
+    "developer_tools",
+    "content_and_files",
+    "supadata"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL of a single YouTube video."
+      },
+      "lang": {
+        "type": "string",
+        "description": "Preferred language of the transcript. If not available, the first available language will be returned."
+      },
+      "text": {
+        "type": "boolean",
+        "description": "If true, the transcript will be merged into a single text instead of timestamped chunks."
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "supadata",
+    "action": "get_transcript",
+    "input_map": {
+      "url": "url",
+      "lang": "lang",
+      "text": "text"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

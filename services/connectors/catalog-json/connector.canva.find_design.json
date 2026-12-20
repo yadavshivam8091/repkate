@@ -1,0 +1,109 @@
+{
+  "provider": "canva",
+  "display_name": "Canva",
+  "provider_description": "Create stunning designs with Canva's powerful design automation tools",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.canva.com/api/oauth/authorize",
+        "token_url": "https://api.canva.com/rest/v1/oauth/token",
+        "scopes": [
+          "design:content:read",
+          "design:content:write",
+          "design:meta:read",
+          "asset:read",
+          "asset:write",
+          "folder:read",
+          "folder:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Canva is a Productivity platform. Create stunning designs with Canva's powerful design automation tools. This connector enables you to integrate Canva into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.canva.find_design",
+  "version": "1",
+  "action": "find_design",
+  "type": "action",
+  "category": "connector",
+  "description": "Search and list designs from your Canva library. Use this to find existing designs before creating new ones.",
+  "tags": [
+    "content_and_files",
+    "canva"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Enter keywords to search designs by title or content (leave empty to get all designs)"
+      },
+      "ownership": {
+        "type": "string",
+        "enum": [
+          "any",
+          "owned",
+          "shared"
+        ],
+        "description": "Filter designs by who owns them"
+      },
+      "sort_by": {
+        "type": "string",
+        "enum": [
+          "modified_descending",
+          "relevance",
+          "modified_ascending",
+          "title_ascending",
+          "title_descending"
+        ],
+        "description": "How to order the search results"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Max designs to return (default: 20, max: 100). Higher numbers may be slower."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "For pagination: token from previous search to get next page of results"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "canva",
+    "action": "find_design",
+    "input_map": {
+      "query": "query",
+      "ownership": "ownership",
+      "sort_by": "sort_by",
+      "limit": "limit",
+      "continuation": "continuation"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

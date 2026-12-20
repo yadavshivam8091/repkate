@@ -1,0 +1,38 @@
+# SOPS creation rules — which age keys can decrypt which bundles.
+#
+# Recipients are PUBLIC keys; they are safe to commit. Private keys live only on
+# the server that needs them and in a password manager. Nothing here is secret.
+#
+# Staging cannot decrypt production: the two rules list different recipients, so
+# the boundary is cryptographic rather than a naming convention. That mirrors the
+# GitHub environment branch policies (production ← prod, staging ← stg).
+#
+# Server recipients are commented out until those hosts exist — see below.
+# `sops updatekeys secrets/<env>/<bundle>.env` re-encrypts after a change here.
+
+creation_rules:
+  # ── production ────────────────────────────────────────────────────────────
+  - path_regex: ^secrets/prod/.*\.env$
+    key_groups:
+      - age:
+          # Whoever edits secrets locally.
+          - age1raevt89qwmas4hgrz09gha4pupljgzzp8evsg6vp5n5y5z7lsucqwnh8v9
+          # The production host — decrypts at deploy time. Commented until the
+          # box exists: SOPS rejects the whole rule on an invalid recipient.
+          # Uncomment, then `sops updatekeys secrets/prod/*.env` to re-encrypt.
+          # - REPLACE_WITH_PROD_SERVER_AGE_PUBLIC_KEY
+          # Offline recovery. Private half in a password manager, never on disk.
+          - age19e32qnhjlcqzggedl346cyt88s7expp8gfm3x3sda8trys6pdc4sj7953n
+
+  # ── staging ───────────────────────────────────────────────────────────────
+  - path_regex: ^secrets/stg/.*\.env$
+    key_groups:
+      - age:
+          - age1raevt89qwmas4hgrz09gha4pupljgzzp8evsg6vp5n5y5z7lsucqwnh8v9
+          # - REPLACE_WITH_STG_SERVER_AGE_PUBLIC_KEY   (same, once Oracle exists)
+          # Same break-glass key: it must open either environment.
+          - age19e32qnhjlcqzggedl346cyt88s7expp8gfm3x3sda8trys6pdc4sj7953n
+
+# dotenv files have no nesting, so every value is encrypted and every key stays
+# readable — which is the point: `git diff` shows WHICH secret rotated without
+# showing what it became.

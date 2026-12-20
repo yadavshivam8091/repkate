@@ -1,0 +1,89 @@
+{
+  "provider": "short_io",
+  "display_name": "Short.io",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Short.io is a Developer Tools platform. This connector enables you to integrate Short.io into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.short_io.new_link_created",
+  "version": "1",
+  "action": "new_link_created",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when a new short link is created on a domain. Useful to sync newly created links to other systems.",
+  "tags": [
+    "short_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "description": "Select the domain to monitor for new links"
+      },
+      "polling_interval": {
+        "type": "string",
+        "enum": [
+          "1",
+          "5",
+          "15",
+          "30",
+          "60"
+        ],
+        "description": "How often to check for new links. More frequent polling may hit rate limits."
+      }
+    },
+    "required": [
+      "domain"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "short_io",
+    "action": "new_link_created",
+    "input_map": {
+      "domain": "domain",
+      "polling_interval": "pollingInterval"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,86 @@
+{
+  "provider": "fountain",
+  "display_name": "Fountain",
+  "provider_description": "Automate your complete HR hiring and onboarding workflow. Manage applicants, job openings, interview scheduling, and track progress through hiring stages with real-time webhooks.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Fountain is a HR & Recruiting platform. Automate your complete HR hiring and onboarding workflow. Manage applicants, job openings, interview scheduling, and track progress through hiring stages with real-time webhooks. This connector enables you to integrate Fountain into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.fountain.worker_webhook",
+  "version": "1",
+  "action": "worker_webhook",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when Fountain sends worker webhook events",
+  "tags": [
+    "fountain"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "verify_auth": {
+        "type": "boolean",
+        "description": "Verify the Authorization header matches the expected key"
+      },
+      "auth_key": {
+        "type": "string",
+        "description": "The authentication key set in Fountain webhook configuration"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fountain",
+    "action": "worker_webhook",
+    "input_map": {
+      "verify_auth": "verify_auth",
+      "auth_key": "auth_key"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

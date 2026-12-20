@@ -1,0 +1,99 @@
+{
+  "provider": "returning_ai",
+  "display_name": "Returning AI",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Returning AI is a AI / ML platform. This connector enables you to integrate Returning AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.returning_ai.send_message",
+  "version": "1",
+  "action": "send_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Posts a message to a specified channel as a chosen user",
+  "tags": [
+    "returning_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user account that will send the message"
+      },
+      "channel": {
+        "description": "The channel where the message will be posted"
+      },
+      "dynamic_fields": {
+        "description": "Additional fields based on channel type"
+      },
+      "message": {
+        "type": "string",
+        "description": "The message to be posted (optional if images are provided)"
+      },
+      "images": {
+        "type": "array",
+        "items": {},
+        "description": "Add one image URL per entry (e.g., https://example.com/image1.png)"
+      }
+    },
+    "required": [
+      "user",
+      "channel",
+      "dynamic_fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "returning_ai",
+    "action": "sendMessage",
+    "input_map": {
+      "user": "user",
+      "channel": "channel",
+      "dynamic_fields": "dynamicFields",
+      "message": "message",
+      "images": "images"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

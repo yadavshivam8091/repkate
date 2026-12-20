@@ -1,0 +1,169 @@
+{
+  "provider": "wedof",
+  "display_name": "Wedof",
+  "provider_description": "Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres)",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "cl_api",
+          "label": "Clé API",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "cl_api"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wedof is a Forms & Surveys platform. Automatisez la gestion de vos dossiers de formations (CPF, EDOF, Kairos, AIF, OPCO et autres). This connector enables you to integrate Wedof into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wedof.list_partner_stats",
+  "version": "1",
+  "action": "list_partner_stats",
+  "type": "action",
+  "category": "connector",
+  "description": "Récupère les statistiques des partenaires de certification",
+  "tags": [
+    "sales_and_crm",
+    "content_and_files",
+    "productivity",
+    "wedof"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "certif_info": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Identifiant de certification"
+      },
+      "certifier_access_state": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "accepted",
+          "refused",
+          "terminated",
+          "none",
+          "all"
+        ],
+        "description": "État de synchronisation du partenariat"
+      },
+      "compliance": {
+        "type": "string",
+        "enum": [
+          "all",
+          "none",
+          "compliant",
+          "partiallyCompliant",
+          "nonCompliant",
+          "inProgress"
+        ],
+        "description": "État de conformité"
+      },
+      "connection_issue": {
+        "type": "string",
+        "enum": [
+          "true",
+          "false"
+        ],
+        "description": "Présence de problème de connexion"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "csv"
+        ],
+        "description": "Format de la réponse"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Nombre de résultats"
+      },
+      "order": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Ordre de tri"
+      },
+      "page": {
+        "type": "number",
+        "description": "Numéro de page"
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "stateLastUpdate",
+          "name",
+          "state"
+        ],
+        "description": "Trier par"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "all",
+          "draft",
+          "processing",
+          "active\t",
+          "aborted",
+          "refused",
+          "revoked",
+          "suspended"
+        ],
+        "description": "État du partenariat"
+      }
+    },
+    "required": [
+      "certif_info"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wedof",
+    "action": "listPartnerStats",
+    "input_map": {
+      "certif_info": "certifInfo",
+      "certifier_access_state": "certifierAccessState",
+      "compliance": "compliance",
+      "connection_issue": "connectionIssue",
+      "format": "format",
+      "limit": "limit",
+      "order": "order",
+      "page": "page",
+      "sort": "sort",
+      "state": "state"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,100 @@
+{
+  "provider": "enrichlayer",
+  "display_name": "Enrich Layer",
+  "provider_description": "Professional network data enrichment API — company profiles, person data, work emails, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Enrich Layer is a Email platform. Professional network data enrichment API — company profiles, person data, work emails, and more. This connector enables you to integrate Enrich Layer into your workflows for automation of email tasks.",
+  "capability_ref": "connector.enrichlayer.get_personal_email",
+  "version": "1",
+  "action": "get_personal_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Find personal email addresses from a social media profile (1 credit per email returned)",
+  "tags": [
+    "sales_and_crm",
+    "enrichlayer"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "profile_url": {
+        "type": "string",
+        "description": "Professional network profile URL. Provide only one of Profile URL, Twitter URL, or Facebook URL."
+      },
+      "twitter_profile_url": {
+        "type": "string",
+        "description": "Twitter/X profile URL (e.g., https://x.com/enrichlayer). Provide only one of Profile URL, Twitter URL, or Facebook URL."
+      },
+      "facebook_profile_url": {
+        "type": "string",
+        "description": "Facebook profile URL (e.g., https://www.facebook.com/zuck). Provide only one of Profile URL, Twitter URL, or Facebook URL."
+      },
+      "email_validation": {
+        "type": "string",
+        "enum": [
+          "none",
+          "fast",
+          "precise"
+        ],
+        "description": "How to validate each email found"
+      },
+      "page_size": {
+        "type": "string",
+        "description": "Maximum emails returned (0 = no limit, default: 0)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "enrichlayer",
+    "action": "get_personal_email",
+    "input_map": {
+      "profile_url": "profile_url",
+      "twitter_profile_url": "twitter_profile_url",
+      "facebook_profile_url": "facebook_profile_url",
+      "email_validation": "email_validation",
+      "page_size": "page_size"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

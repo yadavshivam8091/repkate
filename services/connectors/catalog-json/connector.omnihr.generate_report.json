@@ -1,0 +1,98 @@
+{
+  "provider": "omnihr",
+  "display_name": "Omni HR",
+  "provider_description": "Smart, all-in-one HR platform for managing employees, time tracking, and HR workflows",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "origin",
+          "label": "Origin",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Omni HR is a HR & Recruiting platform. Smart, all-in-one HR platform for managing employees, time tracking, and HR workflows. This connector enables you to integrate Omni HR into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.omnihr.generate_report",
+  "version": "1",
+  "action": "generate_report",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate Custom Report. For Snapshot report templates, optionally generate the report as of a past date",
+  "tags": [
+    "human_resources",
+    "omnihr"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "report_template_id": {
+        "description": "The custom report template to generate a report from"
+      },
+      "snapshot_options": {
+        "description": "Snapshot Options"
+      },
+      "map_field_names": {
+        "type": "boolean",
+        "description": "If enabled, row keys are mapped from field IDs to their human-readable names as defined in the report template. Any field that cannot be mapped keeps its ID. Caveat: if two fields share the same name, only one will appear in the output as the other is overwritten."
+      }
+    },
+    "required": [
+      "report_template_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "omnihr",
+    "action": "generateReport",
+    "input_map": {
+      "report_template_id": "reportTemplateId",
+      "snapshot_options": "snapshotOptions",
+      "map_field_names": "mapFieldNames"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

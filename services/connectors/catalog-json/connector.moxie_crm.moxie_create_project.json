@@ -1,0 +1,148 @@
+{
+  "provider": "moxie_crm",
+  "display_name": "Moxie",
+  "provider_description": "CRM build for the freelancers.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Moxie is a CRM platform. CRM build for the freelancers. This connector enables you to integrate Moxie into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.moxie_crm.moxie_create_project",
+  "version": "1",
+  "action": "moxie_create_project",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new project in moxie CRM.",
+  "tags": [
+    "sales_and_crm",
+    "moxie_crm"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Project Name"
+      },
+      "client_name": {
+        "description": "Client"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Please enter date in YYYY-MM-DD format."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "Please enter date in YYYY-MM-DD format."
+      },
+      "portal_access": {
+        "type": "string",
+        "enum": [
+          "None",
+          "Overview",
+          "Read only",
+          "Full access"
+        ],
+        "description": "One of: None, Overview, Full access, or Read only."
+      },
+      "show_time_worked_in_portal": {
+        "type": "boolean",
+        "description": "Show time worked in portal ?"
+      },
+      "fee_type": {
+        "type": "string",
+        "enum": [
+          "Hourly",
+          "Fixed Price",
+          "Retainer",
+          "Per Item"
+        ],
+        "description": "One of: Hourly, Fixed Price, Retainer, Per Item."
+      },
+      "amount": {
+        "type": "number",
+        "description": "Amount"
+      },
+      "estimate_max": {
+        "type": "number",
+        "description": "Estimate maximum Amount"
+      },
+      "estimate_min": {
+        "type": "number",
+        "description": "Estimate minimum Amount"
+      },
+      "taxable": {
+        "type": "boolean",
+        "description": "Is amount taxable ?"
+      }
+    },
+    "required": [
+      "name",
+      "client_name",
+      "fee_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "moxie_crm",
+    "action": "moxie_create_project",
+    "input_map": {
+      "name": "name",
+      "client_name": "clientName",
+      "start_date": "startDate",
+      "due_date": "dueDate",
+      "portal_access": "portalAccess",
+      "show_time_worked_in_portal": "showTimeWorkedInPortal",
+      "fee_type": "feeType",
+      "amount": "amount",
+      "estimate_max": "estimateMax",
+      "estimate_min": "estimateMin",
+      "taxable": "taxable"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

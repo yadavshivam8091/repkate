@@ -1,0 +1,80 @@
+{
+  "provider": "microsoft_outlook_calendar",
+  "display_name": "Microsoft Outlook Calendar",
+  "provider_description": "Calendar software by Microsoft",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{cloud}/common/oauth2/v2.0/authorize",
+        "token_url": "https://{cloud}/common/oauth2/v2.0/token",
+        "scopes": [
+          "User.Read",
+          "Calendars.ReadWrite",
+          "offline_access"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Microsoft Outlook Calendar is a Scheduling & Calendar platform. Calendar software by Microsoft. This connector enables you to integrate Microsoft Outlook Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.microsoft_outlook_calendar.list_events",
+  "version": "1",
+  "action": "list_events",
+  "type": "action",
+  "category": "connector",
+  "description": "List events in a calendar",
+  "tags": [
+    "productivity",
+    "microsoft_outlook_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "filter": {
+        "type": "string",
+        "description": "Search query filter, see: https://learn.microsoft.com/en-us/graph/filter-query-parameter"
+      }
+    },
+    "required": [
+      "calendar_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "microsoft_outlook_calendar",
+    "action": "list_events",
+    "input_map": {
+      "calendar_id": "calendarId",
+      "filter": "filter"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

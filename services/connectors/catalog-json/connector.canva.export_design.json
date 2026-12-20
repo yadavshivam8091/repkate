@@ -1,0 +1,164 @@
+{
+  "provider": "canva",
+  "display_name": "Canva",
+  "provider_description": "Create stunning designs with Canva's powerful design automation tools",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.canva.com/api/oauth/authorize",
+        "token_url": "https://api.canva.com/rest/v1/oauth/token",
+        "scopes": [
+          "design:content:read",
+          "design:content:write",
+          "design:meta:read",
+          "asset:read",
+          "asset:write",
+          "folder:read",
+          "folder:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Productivity",
+  "long_description": "Canva is a Productivity platform. Create stunning designs with Canva's powerful design automation tools. This connector enables you to integrate Canva into your workflows for automation of productivity tasks.",
+  "capability_ref": "connector.canva.export_design",
+  "version": "1",
+  "action": "export_design",
+  "type": "action",
+  "category": "connector",
+  "description": "Export a Canva design to various formats (PDF, JPG, PNG, GIF, PPTX, MP4). This creates an asynchronous job with download URLs valid for 24 hours.",
+  "tags": [
+    "content_and_files",
+    "canva"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "design_id": {
+        "description": "Select the design to export"
+      },
+      "export_format": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "jpg",
+          "png",
+          "gif",
+          "pptx",
+          "mp4"
+        ],
+        "description": "The format to export the design to"
+      },
+      "export_quality": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "pro"
+        ],
+        "description": "Export quality level (Pro quality may require premium elements license)"
+      },
+      "pages": {
+        "type": "array",
+        "items": {},
+        "description": "Page numbers to export (leave empty to export all pages). First page is 1."
+      },
+      "jpeg_quality": {
+        "type": "number",
+        "description": "🎯 JPEG ONLY: Compression quality (1-100, higher = better quality, larger file)"
+      },
+      "pdf_size": {
+        "type": "string",
+        "enum": [
+          "a4",
+          "a3",
+          "letter",
+          "legal"
+        ],
+        "description": "🎯 PDF ONLY: Paper size for PDF export (only for Canva Docs)"
+      },
+      "mp4_quality": {
+        "type": "string",
+        "enum": [
+          "horizontal_480p",
+          "horizontal_720p",
+          "horizontal_1080p",
+          "horizontal_4k",
+          "vertical_480p",
+          "vertical_720p",
+          "vertical_1080p",
+          "vertical_4k"
+        ],
+        "description": "🎯 MP4 ONLY: Video orientation and resolution for MP4 export"
+      },
+      "custom_width": {
+        "type": "number",
+        "description": "🎯 IMAGES ONLY (JPG/PNG/GIF): Custom width (40-25000px). Leave empty for original size."
+      },
+      "custom_height": {
+        "type": "number",
+        "description": "🎯 IMAGES ONLY (JPG/PNG/GIF): Custom height (40-25000px). Leave empty for original size."
+      },
+      "png_lossless": {
+        "type": "boolean",
+        "description": "🎯 PNG ONLY: Export PNG without compression (default: true). Lossy compression requires Pro plan."
+      },
+      "png_transparent_background": {
+        "type": "boolean",
+        "description": "🎯 PNG ONLY: Export PNG with transparent background (Pro feature)"
+      },
+      "png_single_image": {
+        "type": "boolean",
+        "description": "🎯 PNG ONLY: Merge multi-page designs into a single image (default: separate images per page)"
+      }
+    },
+    "required": [
+      "design_id",
+      "export_format"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "canva",
+    "action": "export_design",
+    "input_map": {
+      "design_id": "designId",
+      "export_format": "exportFormat",
+      "export_quality": "exportQuality",
+      "pages": "pages",
+      "jpeg_quality": "jpegQuality",
+      "pdf_size": "pdfSize",
+      "mp4_quality": "mp4Quality",
+      "custom_width": "customWidth",
+      "custom_height": "customHeight",
+      "png_lossless": "pngLossless",
+      "png_transparent_background": "pngTransparentBackground",
+      "png_single_image": "pngSingleImage"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

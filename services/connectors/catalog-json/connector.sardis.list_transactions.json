@@ -1,0 +1,84 @@
+{
+  "provider": "sardis",
+  "display_name": "Sardis",
+  "provider_description": "Policy-controlled payments for AI agents.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Sardis is a Payments platform. Policy-controlled payments for AI agents. This connector enables you to integrate Sardis into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sardis.list_transactions",
+  "version": "1",
+  "action": "list_transactions",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve transaction history from a Sardis wallet ledger.",
+  "tags": [
+    "payment_processing",
+    "sardis"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "wallet_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your Sardis wallet ID (starts with wal_)"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of transactions to return (default: 50)"
+      }
+    },
+    "required": [
+      "wallet_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sardis",
+    "action": "list_transactions",
+    "input_map": {
+      "wallet_id": "walletId",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

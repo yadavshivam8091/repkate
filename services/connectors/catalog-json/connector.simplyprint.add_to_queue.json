@@ -1,0 +1,184 @@
+{
+  "provider": "simplyprint",
+  "display_name": "SimplyPrint",
+  "provider_description": "3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://simplyprint.io/panel/oauth2/authorize",
+        "token_url": "https://simplyprint.io/api/0/oauth2/Token",
+        "scopes": [
+          "user.read",
+          "printers.read",
+          "printers.write",
+          "printers.actions",
+          "queue.read",
+          "queue.write",
+          "files.read",
+          "files.write",
+          "files.temp_upload",
+          "spools.read",
+          "spools.write",
+          "print_history.read",
+          "print_history.write",
+          "statistics.read",
+          "custom_fields.read",
+          "custom_fields.write",
+          "tags.read",
+          "tags.write",
+          "webhooks.read",
+          "webhooks.write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "SimplyPrint is a HR & Recruiting platform. 3D printer fleet management: monitor printers, manage the print queue, track filament, and automate print jobs. This connector enables you to integrate SimplyPrint into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.simplyprint.add_to_queue",
+  "version": "1",
+  "action": "add_to_queue",
+  "type": "action",
+  "category": "connector",
+  "description": "Add an existing file (API-uploaded or user-file) to the print queue. For uploading a new file at the same time, use \"Upload File & Add to Queue\".",
+  "tags": [
+    "productivity",
+    "simplyprint"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file_source": {
+        "type": "string",
+        "enum": [
+          "apiFile",
+          "userFile"
+        ],
+        "description": "File source"
+      },
+      "api_file_id": {
+        "type": "string",
+        "description": "Hex id returned by Upload File. Required when source is \"API file\"."
+      },
+      "user_file_uid": {
+        "type": "string",
+        "description": "UID of an existing user-file (from \"List Files\"). Required when source is \"User file\". Accepts only the single file UID string."
+      },
+      "group_id": {
+        "description": "Which queue group to add the item to. Required if your account has queue groups configured. Leave empty only if no queue groups exist."
+      },
+      "amount": {
+        "type": "number",
+        "description": "Number of copies to queue (defaults to 1)."
+      },
+      "position": {
+        "type": "string",
+        "enum": [
+          "bottom",
+          "top",
+          "specific"
+        ],
+        "description": "Where in the queue to place the new item."
+      },
+      "position_number": {
+        "type": "number",
+        "description": "Only used when \"Insert at\" is \"Specific position\". 1-based index (1 = very top). Requires queue-reorder permission."
+      },
+      "for_printers": {
+        "type": "array",
+        "items": {},
+        "description": "Restrict this queue item to one or more specific printers. Leave empty to allow any eligible printer."
+      },
+      "for_models": {
+        "type": "array",
+        "items": {},
+        "description": "Restrict to printers of specific models. Leave empty to auto-tag from the gcode file (if applicable). Built from the models your printers are using."
+      },
+      "custom_tags": {
+        "type": "array",
+        "items": {},
+        "description": "Custom tags to apply. Leave empty to auto-tag from the gcode file (if applicable)."
+      },
+      "nozzle_size": {
+        "type": "number",
+        "description": "Target nozzle diameter, e.g. `0.4`. Leave empty to auto-tag from the gcode file."
+      },
+      "nozzle_type": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "plated_brass",
+          "hardened_steel",
+          "stainless_steel",
+          "tungsten_carbide",
+          "ruby_tipped",
+          "hemispherical"
+        ],
+        "description": "Nozzle material. Leave empty to auto-tag from the gcode file."
+      },
+      "nozzle_volume_type": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "high_flow"
+        ],
+        "description": "Nozzle flow category. Leave empty to auto-tag from the gcode file."
+      },
+      "bed_type": {
+        "description": "Printer bed surface. Leave empty to auto-tag from the gcode file."
+      },
+      "custom_fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional. Object keyed by custom-field UUID (fieldId) → value. PRINT_QUEUE category is auto-applied."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplyprint",
+    "action": "add_to_queue",
+    "input_map": {
+      "file_source": "fileSource",
+      "api_file_id": "apiFileId",
+      "user_file_uid": "userFileUid",
+      "group_id": "groupId",
+      "amount": "amount",
+      "position": "position",
+      "position_number": "positionNumber",
+      "for_printers": "forPrinters",
+      "for_models": "forModels",
+      "custom_tags": "customTags",
+      "nozzle_size": "nozzleSize",
+      "nozzle_type": "nozzleType",
+      "nozzle_volume_type": "nozzleVolumeType",
+      "bed_type": "bedType",
+      "custom_fields": "customFields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

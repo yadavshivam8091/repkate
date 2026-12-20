@@ -1,0 +1,173 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.list_balance_transactions",
+  "version": "1",
+  "action": "list_balance_transactions",
+  "type": "action",
+  "category": "connector",
+  "description": "List balance transactions (the reconciliation ledger).",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "Filter by transaction type (e.g., charge, refund, payout)."
+      },
+      "payout": {
+        "type": "string",
+        "description": "Filter to transactions paid out in this payout (po_...)."
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Created After"
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Created Before"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number to return (1-100, default 10)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Balance Transaction ID"
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "net": {
+              "type": "number",
+              "description": "Net"
+            },
+            "fee": {
+              "type": "number",
+              "description": "Fee"
+            },
+            "currency": {
+              "description": "Currency"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "type": {
+              "description": "Type"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "reporting_category": {
+              "description": "Reporting Category"
+            },
+            "source": {
+              "description": "Source"
+            },
+            "available_on": {
+              "type": "string",
+              "description": "Available On"
+            },
+            "created": {
+              "type": "string",
+              "description": "Created"
+            },
+            "fee_details": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "description": "Amount"
+                  },
+                  "currency": {
+                    "description": "Currency"
+                  },
+                  "type": {
+                    "description": "Type"
+                  },
+                  "description": {
+                    "description": "Description"
+                  }
+                }
+              },
+              "description": "Fee Details"
+            }
+          }
+        },
+        "description": "Data"
+      },
+      "has_more": {
+        "type": "boolean",
+        "description": "Has More"
+      },
+      "url": {
+        "description": "URL"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "list_balance_transactions",
+    "input_map": {
+      "type": "type",
+      "payout": "payout",
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "limit": "limit"
+    },
+    "output_map": {
+      "data": "data",
+      "has_more": "has_more",
+      "url": "url"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

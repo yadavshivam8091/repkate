@@ -1,0 +1,128 @@
+{
+  "provider": "parallel",
+  "display_name": "Parallel",
+  "provider_description": "Web research APIs for AI: search, extract, multi-hop research tasks, entity discovery (FindAll), and web monitoring.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Parallel is a Developer Tools platform. Web research APIs for AI: search, extract, multi-hop research tasks, entity discovery (FindAll), and web monitoring. This connector enables you to integrate Parallel into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.parallel.create_task_run",
+  "version": "1",
+  "action": "create_task_run",
+  "type": "action",
+  "category": "connector",
+  "description": "Initiate a Parallel research task. Returns immediately with a queued run; use Get Task Run Result to wait for completion.",
+  "tags": [
+    "artificial_intelligence",
+    "parallel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Input to the task (free text or a JSON string). Example: \"What was the GDP of France in 2023?\""
+      },
+      "processor": {
+        "type": "string",
+        "enum": [
+          "lite",
+          "base",
+          "core",
+          "pro",
+          "ultra"
+        ],
+        "description": "Speed/depth tier for the task."
+      },
+      "output_schema_type": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "text",
+          "json"
+        ],
+        "description": "How the task should structure its output."
+      },
+      "output_text_description": {
+        "type": "string",
+        "description": "Used when Output Schema Type is \"Text\". Plain-language description of the desired output."
+      },
+      "output_json_schema": {
+        "description": "Used when Output Schema Type is \"JSON Schema\". A JSON Schema object describing the desired structured output."
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Optional source policy: only return results from these domains."
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Optional source policy: exclude results from these domains."
+      },
+      "metadata": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional key/value metadata stored with the run (keys ≤16 chars, values ≤512 chars)."
+      }
+    },
+    "required": [
+      "input"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "parallel",
+    "action": "create_task_run",
+    "input_map": {
+      "input": "input",
+      "processor": "processor",
+      "output_schema_type": "output_schema_type",
+      "output_text_description": "output_text_description",
+      "output_json_schema": "output_json_schema",
+      "include_domains": "include_domains",
+      "exclude_domains": "exclude_domains",
+      "metadata": "metadata"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

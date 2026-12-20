@@ -1,0 +1,32 @@
+# Local development: everything on the host, one process, nothing exported.
+# Compose overrides these with container DNS names via env vars.
+repkate:
+  role: ${REPKATE_ROLE:both}
+  connector-service:
+    base-url: ${CONNECTOR_SERVICE_URL:http://localhost:8081}
+  agent-service:
+    base-url: ${AGENT_SERVICE_URL:http://localhost:8082}
+  backend:
+    base-url: ${BACKEND_URL:http://localhost:8000}
+
+  step-report-queue:
+    url: ${QUEUE_URL:redis://localhost:6379/0}
+
+temporal:
+  address: ${TEMPORAL_ADDRESS:localhost:7233}
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/repkate}
+    username: ${DATABASE_USER:repkate}
+    password: ${DATABASE_PASSWORD:repkate_dev}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+
+management:
+  otlp.metrics.export:
+    enabled: ${METRICS_ENABLED:false}
+
+logging:
+  level:
+    com.repkate: ${LOG_LEVEL:DEBUG}

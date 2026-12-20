@@ -1,0 +1,131 @@
+{
+  "provider": "google_tasks",
+  "display_name": "Google Tasks",
+  "provider_description": "Task list management application",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/tasks"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Google Tasks is a Project Management platform. Task list management application. This connector enables you to integrate Google Tasks into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.google_tasks.add_task",
+  "version": "1",
+  "action": "add_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new task to a specified task list",
+  "tags": [
+    "productivity",
+    "google_tasks"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "tasks_list": {
+        "description": "Tasks List"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Notes"
+      },
+      "due": {
+        "type": "string",
+        "description": "Due date of the task (YYYY-MM-DD)"
+      },
+      "completed": {
+        "type": "boolean",
+        "description": "Mark task as completed"
+      }
+    },
+    "required": [
+      "tasks_list",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "body": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Title"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "id": {
+            "description": "Task ID"
+          },
+          "notes": {
+            "description": "Notes"
+          },
+          "due": {
+            "type": "string",
+            "description": "Due Date"
+          },
+          "completed": {
+            "type": "string",
+            "description": "Completed At"
+          },
+          "updated": {
+            "type": "string",
+            "description": "Updated At"
+          },
+          "parent": {
+            "description": "Parent Task ID"
+          },
+          "position": {
+            "description": "Position"
+          },
+          "webViewLink": {
+            "type": "string",
+            "description": "Task Link"
+          }
+        },
+        "description": "Task"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_tasks",
+    "action": "add_task",
+    "input_map": {
+      "tasks_list": "tasks_list",
+      "title": "title",
+      "notes": "notes",
+      "due": "due",
+      "completed": "completed"
+    },
+    "output_map": {
+      "body": "body"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,104 @@
+{
+  "provider": "dataforb2b",
+  "display_name": "DataForB2B",
+  "provider_description": "Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "DataForB2B is a Developer Tools platform. Power your sales or recruiting AI agent with live B2B data. DataForB2B is a people and company search API with 70+ filters including job title, skills, company size, LinkedIn URL, funding stage, investor, past employers, certifications, years of experience, GitHub repositories, languages and more. This connector enables you to integrate DataForB2B into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.dataforb2b.enrich_profile",
+  "version": "1",
+  "action": "enrich_profile",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve detailed professional data, work/personal email and phone for a person.",
+  "tags": [
+    "sales_and_crm",
+    "dataforb2b"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "profile_identifier": {
+        "type": "string",
+        "minLength": 1,
+        "description": "LinkedIn URL, public ID, or encoded ID"
+      },
+      "include_profile": {
+        "type": "boolean",
+        "description": "Retrieve full profile data"
+      },
+      "enrich_work_email": {
+        "type": "boolean",
+        "description": "Retrieve professional email"
+      },
+      "enrich_personal_email": {
+        "type": "boolean",
+        "description": "Retrieve personal email"
+      },
+      "enrich_phone": {
+        "type": "boolean",
+        "description": "Retrieve phone number"
+      },
+      "enrich_github": {
+        "type": "boolean",
+        "description": "Retrieve GitHub profile and repositories"
+      }
+    },
+    "required": [
+      "profile_identifier"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dataforb2b",
+    "action": "enrich_profile",
+    "input_map": {
+      "profile_identifier": "profileIdentifier",
+      "include_profile": "includeProfile",
+      "enrich_work_email": "enrichWorkEmail",
+      "enrich_personal_email": "enrichPersonalEmail",
+      "enrich_phone": "enrichPhone",
+      "enrich_github": "enrichGithub"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,907 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "tw-shimmer";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * RepKate theme — ONE token source, two consumers:
+ *   1. shadcn semantic tokens (--primary, --card, --border, ...) so every shadcn
+ *      component themes automatically.
+ *   2. Material-3 surface/role tokens (--surface-container*, --on-surface-variant,
+ *      --outline-variant, --primary-container, ...) for richer custom UI.
+ * Both are registered as Tailwind utilities below (bg-surface-container,
+ * text-on-surface-variant, border-outline-variant, ...). Change a value in :root
+ * / .dark and it propagates everywhere — keep new colors here, never hardcode hex.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --font-serif: var(--font-serif);
+
+  /* shadcn semantic tokens */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-credit-browser: var(--credit-browser);
+  --color-credit-connector: var(--credit-connector);
+  --color-credit-ai: var(--credit-ai);
+  --color-credit-assistant: var(--credit-assistant);
+  --color-credit-other: var(--credit-other);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Material-3 role tokens (RepKate brand) — custom surface/elevation system */
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary: var(--on-primary);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  /* The brand hue, deliberately OUT of the neutral chrome — see :root. */
+  --color-brand: var(--brand);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  @keyframes collapsible-down {
+  from {
+    height: 0;
+    }
+  to {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  }
+  @keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  to {
+    height: 0;
+    }
+  }
+}
+
+/*
+ * Typography scale (Material-3) — globally managed. Prefer these semantic utilities
+ * (text-headline-lg / text-headline-md / text-title-lg / text-body-base /
+ * text-body-sm / text-label-md / text-label-sm) over ad-hoc text-* sizes so size,
+ * weight, and tracking stay consistent and tunable in one place. Colors are theme
+ * tokens (text-on-surface, text-on-surface-variant, text-primary, …); fonts are
+ * --font-sans (Inter) and --font-serif (hero). i18n-ready: keep these line-heights
+ * generous so Devanagari/Indic scripts don't clip.
+ */
+@theme {
+  /*
+   * TAILWIND'S OWN SCALE, overridden — this is the lever that actually moves
+   * the app. The semantic scale below covers ~40 call sites; raw `text-sm` /
+   * `text-xs` / `text-2xl` cover ~530, so tightening only the semantic names
+   * (as a first pass did) changed almost nothing on screen.
+   *
+   * Each step drops roughly one notch off Tailwind's default. `text-sm` — by
+   * far the most-used class — sits at 14px.
+   */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 19px;
+  --text-base: 15px;
+  --text-base--line-height: 21px;
+  --text-lg: 17px;
+  --text-lg--line-height: 23px;
+  --text-xl: 19px;
+  --text-xl--line-height: 25px;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 29px;
+  --text-3xl: 26px;
+  --text-3xl--line-height: 32px;
+  --text-4xl: 31px;
+  --text-4xl--line-height: 37px;
+
+  /* Tightened 2026-08-15 for a denser, more product-like surface. Headings moved
+     the most (they carried the "everything is large" feeling); body sizes moved
+     least, because 13px is the floor where dense tables stay comfortably legible
+     (body-sm sits just above it)
+     and Indic scripts keep their counters. Line-heights stay generous relative to
+     size for the same i18n reason. */
+  --text-headline-lg: 25px;
+  --text-headline-lg--line-height: 31px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 27px;
+  --text-headline-md--letter-spacing: -0.015em;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 16px;
+  --text-title-lg--line-height: 23px;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-title-lg--font-weight: 600;
+
+  --text-body-base: 14px;
+  --text-body-base--line-height: 21px;
+  --text-body-base--font-weight: 400;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 19px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.02em;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 15px;
+  --text-label-sm--font-weight: 500;
+
+  /* One headline size that stays big ON PURPOSE: a KPI number is the thing you
+     came to read, so it keeps its presence while its label shrinks. */
+  --text-metric: 28px;
+  --text-metric--line-height: 33px;
+  --text-metric--letter-spacing: -0.02em;
+  --text-metric--font-weight: 700;
+}
+
+:root {
+  /* --font-inter is the REAL webfont, loaded by next/font in app/layout.tsx.
+     Naming "Inter" alone (as this did until 2026-08-16) only matched a locally
+     installed copy, so the app rendered in SF Pro on Macs and system-ui
+     elsewhere. "Noto Sans Devanagari" covers Hindi glyphs Inter lacks
+     (per-glyph fallback); add more Noto Indic families as locales are added. */
+  --font-sans:
+    var(--font-inter), "Inter", "Noto Sans Devanagari", "SF Pro Text",
+    "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", ui-serif, serif;
+  --font-geist-mono:
+    "SFMono-Regular", "SF Mono", ui-monospace, "Cascadia Code", monospace;
+  /* 10px → 8px: with the tighter type scale, the old radius made small
+     controls read as pills and cards as bubbles. */
+  --radius: 0.5rem;
+
+  /* ════ THEME 1 — Light (default) ═══════════════════════════════════════
+   * Neutral, near-monochrome: white cards floating on a light grey page,
+   * hairline borders, near-black primary. Colour is reserved for MEANING
+   * (success / warning / error), never for decoration — so a green number or
+   * an amber dot reads as information the moment it appears.
+   *
+   * Replaced the teal-seeded palette 2026-08-15: teal on every button, chip
+   * and active state spent the user's attention on brand instead of state.
+   * The brand hue survives as --brand for the few places that want it. */
+
+  /* Values SAMPLED from the reference (ui references/dashbaord.png), not
+     eyeballed. The ramp is PURE NEUTRAL — r=g=b at every step. An earlier
+     pass used a cool blue-grey (#f6f7f8 / #e7e9ec) and read visibly colder
+     than the reference; grey with a hue is the thing the eye catches. */
+
+  /* shadcn semantic
+   *
+   * Greys here are PURE NEUTRAL (R=G=B) on purpose. They started as Apple's
+   * system greys, which are cool — the blue channel sits ~5 points above red
+   * and green (#dcdce1, #f2f2f7, #e5e5ea). On their own that reads as "clean",
+   * but the sidebar was sampled from macOS Finder and IS neutral (#ededed,
+   * #d7d7d7, #dedede), so every card hairline and inset panel looked faintly
+   * blue beside the chrome. Zeroing the hue is what makes cards and sidebar
+   * read as one family. Keep new greys neutral. */
+  --background: #ffffff;          /* main content area — WHITE */
+  --foreground: #1d1d1f;
+  --card: #ffffff;                /* cards + sidebar sit ABOVE the page */
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --primary: #1d1d1f;             /* near-black CTA, as sampled */
+  --primary-foreground: #ffffff;
+  --secondary: #f7f7f7;
+  --secondary-foreground: #424245;
+  --muted: #f7f7f7;
+  --muted-foreground: #6e6e73;
+  --accent: #f7f7f7;
+  --accent-foreground: #1d1d1f;
+  --destructive: #dc2626;
+  --border: #d2d2d2;
+  --input: #d2d2d2;
+  --ring: #1d1d1f;
+  --chart-1: #0f766e;
+  --chart-2: #4c5bc4;
+  --chart-3: #d99a2b;
+  --chart-4: #7c3aed;
+  --chart-5: #dc2626;
+
+  /*
+   * Credit-spend categories. A SEPARATE ramp from --chart-*, not a reuse:
+   * --chart-1 (#0f766e) fails the chroma floor at 0.086 (it reads gray in a
+   * stacked column) and --chart-3 falls under 3:1 against the card. These five
+   * were snapped to the nearest passing steps and validated — lightness band,
+   * chroma floor, CVD separation, normal-vision floor and contrast all pass.
+   * Fixed order: a category keeps its hue however many appear.
+   */
+  --credit-browser: #12a094;
+  --credit-connector: #4c5bc4;
+  --credit-ai: #a8761a;
+  --credit-assistant: #7c3aed;
+  --credit-other: #dc2626;
+
+  /* sidebar — near-white panel, active item = page-grey pill */
+  --sidebar: #f1f1f1;
+  --sidebar-foreground: #1d1d1f;
+  --sidebar-primary: #1d1d1f;
+  --sidebar-primary-foreground: #ffffff;
+  /* Nav hover + active fill. LITERAL here, derived only in the coloured
+     themes (see the [data-theme] blocks). Deriving it from --primary globally
+     broke the neutral theme: neutral's primary is a near-WHITE in dark mode,
+     so the mix produced a pale slab far lighter than the grey it replaced. */
+  --sidebar-accent: #dedede;
+  --sidebar-accent-foreground: #1d1d1f;
+  --sidebar-border: #e3e3e3;
+  --sidebar-ring: #1d1d1f;
+
+  /* Material-3 role tokens — a 4-step neutral ramp, brightest = most forward:
+     #f1f1f1 backdrop · #f5f5f5 page & inset panels · #fdfdfd cards & sidebar
+     · #ffffff icon chips. The reference's KPI card is a WHITE card holding a
+     GREY inset panel, which is why both greys are needed. */
+  --surface: #ffffff;
+  --surface-dim: #ededed;              /* the backdrop behind everything */
+  --surface-bright: #ffffff;           /* icon chips — the brightest step */
+  --surface-container-lowest: #ffffff; /* cards */
+  --surface-container-low: #fcfcfc;
+  --surface-container: #f7f7f7;        /* inset panels inside a card */
+  --surface-container-high: #ededed;
+  --surface-container-highest: #d1d1d1;
+  --surface-variant: #ededed;
+  --on-surface: #1d1d1f;
+  --on-surface-variant: #6e6e73;
+  --outline: #8e8e8e;
+  --outline-variant: #dcdcdc;
+  --primary-container: #1d1d1f;
+  --on-primary: #ffffff;
+  --on-primary-container: #ffffff;
+  --secondary-container: #f1f1f1;
+  --on-secondary-container: #424245;
+  --tertiary: #0f766e;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #e7f4ec;
+  --on-tertiary-container: #10603c;
+  --error: #dc2626;
+  --on-error: #ffffff;
+  --error-container: #fdeaea;
+  --on-error-container: #991b1b;
+  --success: #1a9d5f;
+  --warning: #d99a2b;
+
+  /* The brand hue, kept out of the neutral chrome and available where it is
+     genuinely wanted (marketing surfaces, the logo mark, a chart series). */
+  --brand: #1d1d1f;
+}
+
+/*
+ * COLOUR THEMES — accent only, never chrome.
+ *
+ * These blocks used to be full Material-3 tonal palettes: every surface,
+ * border, sidebar and text token re-derived from the source hue, so picking
+ * Teal turned the entire product green-grey (#eff2f1 panels, #181c1c text) and
+ * dark mode became a green-black. That is the tonal-palette model, and it is
+ * why the app looked "tinted" rather than themed.
+ *
+ * What shipped products actually do — macOS accent colour, iOS tintColor,
+ * GitHub Primer, Linear, Notion — is keep every neutral hue-free and let the
+ * theme drive ONLY the accent: buttons, links, focus rings, selection, charts.
+ * Slack's old whole-sidebar tinting is the counter-example, and it was retired.
+ *
+ * So each block below overrides accents and nothing else. Backgrounds, cards,
+ * borders, sidebar and text all inherit from :root (light) and .dark — which
+ * means the two axes stay genuinely independent: light/dark changes the
+ * chrome, the theme changes the accent, and neither touches the other.
+ *
+ * ADDING A THEME: copy one pair (light + .dark) and change only these tokens.
+ * If you find yourself setting --background or --card here, stop — that is the
+ * bug this comment exists to prevent.
+ */
+[data-theme="teal"] {
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --ring: #0f766e;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #0f766e;
+  --primary-container: #0f766e;
+  --on-primary: #ffffff;
+  --on-primary-container: #a3faef;
+  --tertiary: #7f4025;
+  --brand: #0f766e;
+  --chart-1: #0f766e;
+  --chart-2: #7f4025;
+  --chart-3: #4b635f;
+  --chart-4: #5eb3a8;
+  --chart-5: #9c573a;
+  /* Nav hover/active picks up the theme — the one place chrome carries hue,
+     the same rule Finder follows when the macOS accent paints sidebar
+     selection while the window stays grey. */
+  --sidebar-accent: color-mix(in oklch, var(--primary) 13%, var(--sidebar));
+  --sidebar-accent-foreground: var(--primary);
+}
+
+[data-theme="teal"].dark {
+  --primary: #5eead4;
+  --primary-foreground: #00302b;
+  --ring: #5eead4;
+  --sidebar-primary: #5eead4;
+  --sidebar-primary-foreground: #00302b;
+  --sidebar-ring: #5eead4;
+  --primary-container: #005049;
+  --on-primary: #00302b;
+  --on-primary-container: #9cf2e8;
+  --tertiary: #ffb598;
+  --brand: #5eead4;
+  --chart-1: #5eead4;
+  --chart-2: #ffb598;
+  --chart-3: #b1ccc8;
+  --chart-4: #4b635f;
+  --chart-5: #ffb598;
+  /* Mixed harder than light: 13% of an accent vanishes against #1c1c1e. */
+  --sidebar-accent: color-mix(in oklch, var(--primary) 26%, var(--sidebar));
+  --sidebar-accent-foreground: var(--primary);
+}
+
+[data-theme="purple"] {
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --ring: #7c3aed;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #7c3aed;
+  --primary-container: #7c3aed;
+  --on-primary: #ffffff;
+  --on-primary-container: #ede9fe;
+  --tertiary: #0f766e;
+  --brand: #7c3aed;
+  --chart-1: #7c3aed;
+  --chart-2: #2563eb;
+  --chart-3: #d97706;
+  --chart-4: #0f766e;
+  --chart-5: #dc2626;
+  /* Nav hover/active picks up the theme — the one place chrome carries hue,
+     the same rule Finder follows when the macOS accent paints sidebar
+     selection while the window stays grey. */
+  --sidebar-accent: color-mix(in oklch, var(--primary) 13%, var(--sidebar));
+  --sidebar-accent-foreground: var(--primary);
+}
+
+[data-theme="purple"].dark {
+  --primary: #a78bfa;
+  --primary-foreground: #2e1065;
+  --ring: #a78bfa;
+  --sidebar-primary: #a78bfa;
+  --sidebar-primary-foreground: #2e1065;
+  --sidebar-ring: #a78bfa;
+  --primary-container: #5b21b6;
+  --on-primary: #2e1065;
+  --on-primary-container: #ddd0fe;
+  --tertiary: #2dd4bf;
+  --brand: #a78bfa;
+  --chart-1: #a78bfa;
+  --chart-2: #60a5fa;
+  --chart-3: #fbbf24;
+  --chart-4: #2dd4bf;
+  --chart-5: #f87171;
+  /* Mixed harder than light: 13% of an accent vanishes against #1c1c1e. */
+  --sidebar-accent: color-mix(in oklch, var(--primary) 26%, var(--sidebar));
+  --sidebar-accent-foreground: var(--primary);
+}
+
+
+/* ════ APPEARANCE — Dark (Gray & White theme) ══════════════════════════════
+ * Near-black on Apple's grey scale. Pure #000 was tried and pulled back: it
+ * is right for a marketing page, but on an app surface it strains the eye and
+ * smears on OLED while scrolling. #121212 is Material's researched floor —
+ * dark enough to read as black, lifted just enough to stop both problems.
+ *
+ * Greys are Apple's own dark-mode system scale, which is tuned so each step is
+ * distinguishable on an OLED panel without any step looking lifted:
+ *   #000000 page · #1c1c1e · #2c2c2e · #3a3a3c · #48484a · #636366 · #8e8e93
+ * Text is #f5f5f7 (Apple's off-white) rather than pure #fff, which glares
+ * against black.
+ *
+ * The layout rule from light mode still holds — chrome sits LIGHTER than the
+ * page: black page, #1c1c1e sidebar/topbar, #1c1c1e cards floating on it.
+ * Status colours are Apple's dark variants; the light theme's #16a34a green
+ * and #dc2626 red both go muddy on black. */
+.dark {
+  /* shadcn semantic */
+  --background: #121212;
+  --foreground: #f5f5f7;
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+  --popover: #2c2c2e;
+  --popover-foreground: #f5f5f7;
+  --primary: #f5f5f7;
+  --primary-foreground: #1c1c1e;
+  --secondary: #2c2c2e;
+  --secondary-foreground: #f5f5f7;
+  --muted: #2c2c2e;
+  --muted-foreground: #8e8e93;
+  --accent: #3a3a3c;
+  --accent-foreground: #f5f5f7;
+  --destructive: #ff453a;
+  --border: #2c2c2e;
+  --input: #3a3a3c;
+  --ring: #8e8e93;
+  --chart-1: #0a84ff;
+  --chart-2: #bf5af2;
+  --chart-3: #ff9f0a;
+  --chart-4: #30d158;
+  --chart-5: #ff453a;
+
+  /* Dark steps are SELECTED, not derived: the light values sit outside the
+     dark lightness band (0.48–0.67). Validated against the dark card surface. */
+  --credit-browser: #0d9488;
+  --credit-connector: #6366f1;
+  --credit-ai: #b17d0a;
+  --credit-assistant: #9333ea;
+  --credit-other: #e11d48;
+
+  --sidebar: #1c1c1e;
+  --sidebar-foreground: #aeaeb2;
+  --sidebar-primary: #f5f5f7;
+  --sidebar-primary-foreground: #1c1c1e;
+  --sidebar-accent: #2c2c2e;
+  --sidebar-accent-foreground: #f5f5f7;
+  --sidebar-border: #2c2c2e;
+  --sidebar-ring: #8e8e93;
+
+  /* Material-3 role tokens */
+  --surface: #121212;
+  --surface-dim: #0d0d0d;
+  --surface-bright: #3a3a3c;
+  --surface-container-lowest: #1c1c1e;
+  --surface-container-low: #171717;
+  --surface-container: #2c2c2e;
+  --surface-container-high: #3a3a3c;
+  --surface-container-highest: #48484a;
+  --surface-variant: #3a3a3c;
+  --on-surface: #f5f5f7;
+  --on-surface-variant: #aeaeb2;
+  --outline: #636366;
+  --outline-variant: #2c2c2e;
+  --primary-container: #f5f5f7;
+  --on-primary: #1c1c1e;
+  --on-primary-container: #1c1c1e;
+  --secondary-container: #2c2c2e;
+  --on-secondary-container: #f5f5f7;
+  --tertiary: #40c8e0;
+  --on-tertiary: #003640;
+  --tertiary-container: #0d3f49;
+  --on-tertiary-container: #a7e9f3;
+  --error: #ff453a;
+  --on-error: #4a0d09;
+  --error-container: #3a1512;
+  --on-error-container: #ffd4d1;
+  --success: #30d158;
+  --warning: #ff9f0a;
+  --brand: #f5f5f7;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer components {
+  /*
+   * Card elevation — the macOS-popover lift Codex uses: a half-pixel hairline,
+   * a tight contact shadow, and one wide diffuse one. Kept as ONE utility so
+   * every card shares the same physics instead of each component inventing its
+   * own shadow.
+   *
+   * NO negative spread, deliberately. Spread pulls the blur inward and leaves
+   * a downward drop shadow with flat sides; the popover look needs the blur to
+   * WRAP — visible along the left and right edges and faintly above the card.
+   * That wrap is what reads as "floating" rather than "stuck on with a shadow".
+   */
+  /*
+   * UI TEXT ROLES — one definition each, reused everywhere.
+   *
+   * These existed as three ad-hoc recipes before: panel titles were
+   * `text-title-lg text-on-surface` in some files and `text-base font-semibold
+   * text-on-surface` in others, and the KPI card label was plain `text-sm
+   * text-on-surface-variant` — which is why it read faint next to the
+   * automations table's header row. Same colour, but no weight and no caps, so
+   * it had nothing making it legible as a LABEL.
+   *
+   * Change a value here and every header/label in the app follows. Prefer these
+   * over spelling out size + weight + tracking at a call site.
+   */
+
+  /* Column headers, KPI captions, eyebrow labels — anything naming a value.
+     SENTENCE case, not caps: the reference designs all use it, and uppercase
+     at 12px with wide tracking reads shouty and cramped in a dense table.
+     Weight 500 + the muted colour carry it instead. */
+  .ui-label {
+    font-size: var(--text-label-md);
+    line-height: var(--text-label-md--line-height);
+    letter-spacing: 0;
+    font-weight: 500;
+    color: var(--on-surface-variant);
+  }
+
+  /* The heading on a panel, card or section. */
+  /*
+   * The tick rule that separates groups inside a settings/detail card — a row
+   * of 1px marks rather than a solid hairline. It reads as a seam between
+   * sections instead of a border around them, which is why the reference uses
+   * it where a plain rule would box the content in.
+   *
+   * A gradient, not 60 elements: one background paints any width, and the tick
+   * spacing stays put when the card resizes.
+   */
+  .rule-ticks {
+    height: 6px;
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--outline-variant) 0 1px,
+      transparent 1px 7px
+    );
+  }
+
+  .ui-panel-title {
+    font-size: var(--text-title-lg);
+    line-height: var(--text-title-lg--line-height);
+    letter-spacing: var(--text-title-lg--letter-spacing);
+    font-weight: 600;
+    color: var(--on-surface);
+  }
+
+  .card-raised {
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.03),
+      0 2px 5px -2px rgb(0 0 0 / 0.04);
+    transition: box-shadow 160ms ease, transform 160ms ease;
+  }
+  .card-raised-hover:hover {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 4px 10px -3px rgb(0 0 0 / 0.06);
+    transform: translateY(-1px);
+  }
+  /*
+   * Dark does NOT get a darker shadow — it gets a light EDGE.
+   *
+   * A black shadow on a near-black page has almost nothing to darken, so
+   * raising its opacity (this was at 0.5/0.55) just smears a grey halo around
+   * the card and reads as grime. Depth on dark comes from the surface being
+   * lighter than the page, which it already is (#1c1c1e on #121212).
+   *
+   * So: a 1px inset highlight along the top edge — the card catching light
+   * from above, which is how macOS, Linear and Material dark all fake
+   * elevation — plus a whisper of shadow to seat it. The highlight does the
+   * lifting; the shadow only stops it floating.
+   */
+  .dark .card-raised {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.045),
+      0 1px 2px rgb(0 0 0 / 0.22),
+      0 4px 10px -4px rgb(0 0 0 / 0.25);
+  }
+  .dark .card-raised-hover:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 1px 2px rgb(0 0 0 / 0.26),
+      0 8px 18px -6px rgb(0 0 0 / 0.3);
+  }
+
+  /*
+   * Magnify spotlight — reusable across any card grid (template catalog on the
+   * home + /templates pages). Put `.spotlight-grid` on the grid container and
+   * `.spotlight-card` on each card: hovering one card lifts + sharpens it while
+   * its siblings dim and blur, as if seen through glass.
+   */
+  .spotlight-card {
+    position: relative;
+    z-index: 10;
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease,
+      filter 0.3s ease,
+      box-shadow 0.3s ease,
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+  .spotlight-card:hover {
+    transform: scale(1.15);
+    z-index: 20;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent),
+      0 24px 50px -12px color-mix(in oklab, var(--primary) 40%, transparent),
+      0 10px 24px rgb(0 0 0 / 0.12);
+  }
+  /* Only dim siblings when an actual card is hovered (not the grid gaps), so the
+     whole grid doesn't gray out when the cursor is between cards. */
+  .spotlight-grid:has(.spotlight-card:hover) .spotlight-card:not(:hover) {
+    opacity: 0.5;
+    filter: blur(2px);
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight-card,
+    .spotlight-card:hover,
+    .spotlight-grid:has(.spotlight-card:hover) .spotlight-card:not(:hover) {
+      transform: none;
+      filter: none;
+      opacity: 1;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+  }
+
+  /* Tiptap rich composer */
+  .ProseMirror {
+    outline: none;
+  }
+  .ProseMirror p {
+    margin: 0;
+  }
+  .ProseMirror ul,
+  .ProseMirror ol {
+    margin: 0.25rem 0;
+    padding-left: 1.25rem;
+  }
+  .ProseMirror ul {
+    list-style: disc;
+  }
+  .ProseMirror ol {
+    list-style: decimal;
+  }
+  /* @-mention chip */
+  .mention {
+    border-radius: 0.375rem;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+    color: var(--primary);
+    padding: 0.05rem 0.3rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Rendered markdown (chat bubbles + composer preview) */
+  .chat-md p {
+    margin: 0 0 0.5rem;
+  }
+  .chat-md > :last-child {
+    margin-bottom: 0;
+  }
+  .chat-md ul,
+  .chat-md ol {
+    margin: 0.25rem 0 0.5rem;
+    padding-left: 1.25rem;
+  }
+  .chat-md ul {
+    list-style: disc;
+  }
+  .chat-md ol {
+    list-style: decimal;
+  }
+  .chat-md strong {
+    font-weight: 600;
+  }
+  .chat-md a {
+    text-decoration: underline;
+  }
+  .chat-md code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+}
+
+/* Thinking-block shimmer: gradient sweep across the "Thinking" label. */
+@keyframes thinking-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+/*
+ ---break---
+ */
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+/*
+ ---break---
+ */
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));/*
+ ---break---
+ */
+
+/* KPI counts — the headline number on a dashboard/runs card. Larger than the
+ * shared `text-metric` (28px) without resizing every other metric that token
+ * drives (billing balance, app overview). Same weight and tracking so it reads
+ * as the same family, just promoted. */
+.text-kpi {
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Dashboard entrance — a staggered rise as cards replace their skeletons.
+ *
+ * transform + opacity only (GPU, no layout); `both` fill-mode so the card sits
+ * hidden through its stagger delay, then holds the resting state — which is the
+ * SAME resting state it had before, so nothing about the look changes once it
+ * has landed. Strong ease-out (entrances start fast where the eye is looking);
+ * 8px is a nudge, not a slide, so it reads as assembling rather than flying in.
+ *
+ * The delay is set per element with an inline `animation-delay`. */
+@keyframes dashboard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dash-rise {
+  animation: dashboard-rise 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the fade so the swap from skeleton is not a hard cut; drop the motion
+   * and any stagger delay so nothing travels or waits. */
+  .dash-rise {
+    animation: dashboard-rise 200ms ease both;
+    animation-delay: 0ms !important;
+    transform: none;
+  }
+  @keyframes dashboard-rise {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+/*
+ ---break---
+ */
+
+/* Trend line draw-on — the app-dashboard graph draws itself once on load.
+ *
+ * `pathLength: 1` normalises every polyline to a length of 1 whatever its real
+ * geometry, so one dash pair works for any series: start fully offset (hidden),
+ * animate the offset to 0 (drawn). Stroke only — GPU-cheap, off the main thread,
+ * and it leaves the final rendered line identical to the static one.
+ *
+ * The area fill and the today dot are held back and faded in as the line lands,
+ * so the shape reveals in the order a person reads it: line, then fill, then the
+ * point they were looking for. */
+@keyframes trend-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes trend-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.trend-line {
+  stroke-dasharray: 1;
+  animation: trend-draw 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.trend-area {
+  animation: trend-fade 700ms ease 250ms both;
+}
+
+.trend-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trend-fade 300ms ease 750ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No drawing, no reveal order — show the finished chart. */
+  .trend-line,
+  .trend-area,
+  .trend-dot {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* React Flow zoom/fit controls — themed so they are visible in dark mode.
+   The library's default is a near-white button with a dark glyph, which on the
+   dark canvas rendered as a white block with an invisible icon. */
+.react-flow__controls {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+/* Scoped under `.react-flow` so these beat the library's own single-class rules
+   regardless of stylesheet import order (its dist/style.css loads after this). */
+.react-flow .react-flow__controls-button {
+  background: var(--surface-container);
+  border-bottom: 1px solid var(--outline-variant);
+  color: var(--on-surface);
+  width: 28px;
+  height: 28px;
+}
+.react-flow .react-flow__controls-button:hover {
+  background: var(--surface-container-high);
+}
+.react-flow .react-flow__controls-button svg {
+  fill: var(--on-surface);
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_client_reporting_pack",
+  "version": "1.1.0",
+  "name": "Monthly Client Report on Ad Spend and Revenue",
+  "inputs": [
+    {
+      "name": "won_stage",
+      "type": "string",
+      "required": true,
+      "label": "Which HubSpot stage counts as revenue",
+      "description": "The stage a deal reaches when the money is real, usually closedwon."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "am_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Account manager",
+      "description": "WhatsApp number of whoever sends the report on to the client."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_from",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which month is being reported on",
+      "purpose": "A client report always covers the month that has finished, never the one still running.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $pm := $m = 1 ? 12 : $m - 1; $py := $m = 1 ? $y - 1 : $y;\n  $string($py) & \"-\" & ($pm < 10 ? \"0\" & $string($pm) : $string($pm)) & \"-01\"\n)",
+        "data": {}
+      },
+      "next": "s_to",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_to",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out where that month ended",
+      "purpose": "Closes the reporting window on the last day of the month, so nothing from the new month leaks into the client's figures.",
+      "input": {
+        "expression": "(\n  $y := $number($fromMillis($millis(), '[Y0001]'));\n  $m := $number($fromMillis($millis(), '[M01]'));\n  $first := $toMillis($string($y) & \"-\" & ($m < 10 ? \"0\" & $string($m) : $string($m)) & \"-01\");\n  $fromMillis($first - 86400000, '[Y0001]-[M01]-[D01]')\n)",
+        "data": {}
+      },
+      "next": "s_spend",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_spend",
+      "capabilityRef": "connector.google_ads.get_campaign_performance",
+      "name": "Google Ads · Read last month's campaign spend",
+      "purpose": "What the client's money bought last month, campaign by campaign, with clicks and conversions beside the cost.",
+      "input": {
+        "from_date": "{{$.steps.s_from.output.result}}",
+        "to_date": "{{$.steps.s_to.output.result}}"
+      },
+      "next": "s_deals",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_deals",
+      "capabilityRef": "connector.hubspot.list_deals",
+      "name": "HubSpot · Read the deals that closed last month",
+      "purpose": "The revenue half of a client report, which is the half normally copied across from a second system by hand.",
+      "input": {
+        "from_date": "{{$.steps.s_from.output.result}}",
+        "to_date": "{{$.steps.s_to.output.result}}",
+        "stage": "{{$.inputs.won_stage}}"
+      },
+      "next": "s_commentary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_commentary",
+      "capabilityRef": "agent.briefing.morning",
+      "name": "Work out what moved last month and write it up",
+      "purpose": "Turns spend and closed revenue into the paragraphs the client actually reads, so the account manager starts from a draft instead of a blank page.",
+      "input": {
+        "sources": [
+          {
+            "kind": "ad_spend_last_month",
+            "data": "{{$.steps.s_spend.output.campaigns}}"
+          },
+          {
+            "kind": "total_ad_spend_last_month",
+            "data": "{{$.steps.s_spend.output.total_cost}}"
+          },
+          {
+            "kind": "deals_closed_last_month",
+            "data": "{{$.steps.s_deals.output.deals}}"
+          },
+          {
+            "kind": "total_revenue_closed_last_month",
+            "data": "{{$.steps.s_deals.output.total_amount}}"
+          }
+        ],
+        "audience": "the client, at a monthly performance review. Open with total spend, total revenue closed and the return on spend in rupees. Then say which campaigns carried the month and which did not, and what you would change next month. Plain language, no marketing jargon.",
+        "max_length": 700
+      },
+      "next": "s_am",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_am",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the pack to the account manager",
+      "purpose": "The account manager gets a report to check and send on, instead of a morning spent pulling numbers out of two systems.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.am_whatsapp}}",
+        "text": "Last month's client report is ready.\n\n{{$.steps.s_commentary.output.brief}}\n\nCheck the figures and the closing line, then send it on to the client."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "report": "{{$.steps.s_commentary.output.brief}}",
+    "ad_spend": "{{$.steps.s_spend.output.total_cost}}",
+    "revenue_closed": "{{$.steps.s_deals.output.total_amount}}"
+  }
+}

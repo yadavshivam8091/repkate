@@ -1,0 +1,223 @@
+{
+  "provider": "supabase",
+  "display_name": "Supabase",
+  "provider_description": "The open-source Firebase alternative",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Project URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Supabase is a Developer Tools platform. The open-source Firebase alternative. This connector enables you to integrate Supabase into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.supabase.search_rows",
+  "version": "1",
+  "action": "search_rows",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for rows in a table with filters and pagination",
+  "tags": [
+    "developer_tools",
+    "supabase"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table_name": {
+        "description": "Select a table from your database"
+      },
+      "columns": {
+        "type": "string",
+        "description": "Columns to return (comma-separated). Leave empty to return all columns."
+      },
+      "filters": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Field name to filter on (use -> for JSON fields, e.g. address->postcode)"
+            },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "eq",
+                "neq",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "like",
+                "ilike",
+                "is",
+                "in",
+                "contains",
+                "containedBy"
+              ],
+              "description": "Comparison operator"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Value to compare against"
+            }
+          },
+          "required": [
+            "field",
+            "operator",
+            "value"
+          ]
+        },
+        "description": "List of filters to apply"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for pagination (starts from 1)"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of records per page (max 1000)"
+      },
+      "count_option": {
+        "type": "string",
+        "enum": [
+          "exact",
+          "planned",
+          "estimated"
+        ],
+        "description": "Algorithm to use for counting rows"
+      }
+    },
+    "required": [
+      "table_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "description": "Title"
+            },
+            "status": {
+              "description": "Status"
+            },
+            "id": {
+              "description": "ID"
+            },
+            "priority": {
+              "type": "number",
+              "description": "Priority"
+            },
+            "is_done": {
+              "type": "boolean",
+              "description": "Is Done"
+            },
+            "tags": {
+              "description": "Tags"
+            },
+            "due_date": {
+              "type": "string",
+              "description": "Due Date"
+            },
+            "created_at": {
+              "type": "string",
+              "description": "Created At"
+            }
+          }
+        },
+        "description": "Rows"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Page Size"
+      },
+      "total_pages": {
+        "type": "number",
+        "description": "Total Pages"
+      },
+      "range": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "number",
+            "description": "From"
+          },
+          "to": {
+            "type": "number",
+            "description": "To"
+          },
+          "returned": {
+            "type": "number",
+            "description": "Returned"
+          }
+        },
+        "description": "Range"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "supabase",
+    "action": "search_rows",
+    "input_map": {
+      "table_name": "table_name",
+      "columns": "columns",
+      "filters": "filters",
+      "page": "page",
+      "page_size": "pageSize",
+      "count_option": "countOption"
+    },
+    "output_map": {
+      "data": "data",
+      "count": "count",
+      "page": "page",
+      "page_size": "pageSize",
+      "total_pages": "total_pages",
+      "range": "range"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

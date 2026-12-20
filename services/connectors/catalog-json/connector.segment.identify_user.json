@@ -1,0 +1,85 @@
+{
+  "provider": "segment",
+  "display_name": "Segment",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "analytics_key",
+          "label": "Analytics Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "analytics_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "Segment is a Analytics platform. This connector enables you to integrate Segment into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.segment.identify_user",
+  "version": "1",
+  "action": "identify_user",
+  "type": "action",
+  "category": "connector",
+  "description": "",
+  "tags": [
+    "segment"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User ID"
+      },
+      "traits": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The traits to associate with the user"
+      }
+    },
+    "required": [
+      "user_id",
+      "traits"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "segment",
+    "action": "identifyUser",
+    "input_map": {
+      "user_id": "userId",
+      "traits": "traits"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

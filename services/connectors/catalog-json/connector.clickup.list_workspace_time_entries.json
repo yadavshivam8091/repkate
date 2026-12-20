@@ -1,0 +1,176 @@
+{
+  "provider": "clickup",
+  "display_name": "ClickUp",
+  "provider_description": "All-in-one productivity platform",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://app.clickup.com/api",
+        "token_url": "https://api.clickup.com/api/v2/oauth/token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ClickUp is a Forms & Surveys platform. All-in-one productivity platform. This connector enables you to integrate ClickUp into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.clickup.list_workspace_time_entries",
+  "version": "1",
+  "action": "list_workspace_time_entries",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves time entries filtered by start and end date.",
+  "tags": [
+    "productivity",
+    "clickup"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The ID of the ClickUp workspace"
+      },
+      "start_date": {
+        "type": "string"
+      },
+      "end_date": {
+        "type": "string",
+        "description": "End date"
+      },
+      "space_id": {
+        "description": "The ID of the ClickUp space to create the task in"
+      },
+      "folder_id": {
+        "description": "The ID of the ClickUp folder"
+      },
+      "list_id": {
+        "description": "The ID of the ClickUp space to create the task in"
+      },
+      "task_id": {
+        "description": "The ID of the ClickUp task"
+      },
+      "assignee": {
+        "type": "array",
+        "items": {},
+        "description": "ID of assignee for Clickup Task"
+      },
+      "include_task_tags": {
+        "type": "boolean",
+        "description": "Include task tags in the response for time entries associated with tasks."
+      },
+      "include_location_names": {
+        "type": "boolean",
+        "description": "Include the names of the List, Folder, and Space along with the list_id, folder_id, and space_id."
+      }
+    },
+    "required": [
+      "workspace_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "ID"
+            },
+            "task": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "Task ID"
+                },
+                "name": {
+                  "description": "Task Name"
+                }
+              },
+              "description": "Task"
+            },
+            "wid": {
+              "description": "Workspace ID"
+            },
+            "user": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "User ID"
+                },
+                "username": {
+                  "description": "Username"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                },
+                "color": {
+                  "description": "Color"
+                },
+                "initials": {
+                  "description": "Initials"
+                },
+                "profilePicture": {
+                  "description": "Profile Picture"
+                }
+              },
+              "description": "User"
+            },
+            "billable": {
+              "type": "boolean",
+              "description": "Billable"
+            },
+            "start": {
+              "description": "Start"
+            },
+            "end": {
+              "description": "End"
+            },
+            "duration": {
+              "description": "Duration"
+            },
+            "description": {
+              "description": "Description"
+            }
+          }
+        },
+        "description": "Time Entries"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "clickup",
+    "action": "list_workspace_time_entries",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "space_id": "space_id",
+      "folder_id": "folder_id",
+      "list_id": "list_id",
+      "task_id": "task_id",
+      "assignee": "assignee",
+      "include_task_tags": "include_task_tags",
+      "include_location_names": "include_location_names"
+    },
+    "output_map": {
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

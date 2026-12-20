@@ -1,0 +1,220 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.send_audio",
+  "version": "1",
+  "action": "send_audio",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an audio file to a Telegram chat (.MP3/.M4A — shown in the music player)",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "message_thread_id": {
+        "type": "string",
+        "description": "Unique identifier for the target message thread of the forum; supergroup forums only."
+      },
+      "audio": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The audio file to send (.MP3 or .M4A)."
+      },
+      "audio_id": {
+        "type": "string",
+        "description": "Reuse an audio file previously uploaded to Telegram by passing its file_id."
+      },
+      "caption": {
+        "type": "string",
+        "description": "Optional caption (0–1024 chars)."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "MarkdownV2",
+          "HTML",
+          "None"
+        ],
+        "description": "How the message text should be parsed by Telegram."
+      },
+      "duration": {
+        "type": "number",
+        "description": "Duration of the audio in seconds."
+      },
+      "performer": {
+        "type": "string",
+        "description": "Performer / artist name."
+      },
+      "title": {
+        "type": "string",
+        "description": "Track title."
+      },
+      "disable_notification": {
+        "type": "boolean",
+        "description": "Send the message silently. Users will receive a notification with no sound."
+      },
+      "protect_content": {
+        "type": "boolean",
+        "description": "Protects the contents of the sent message from forwarding and saving."
+      },
+      "reply_to_message_id": {
+        "type": "number",
+        "description": "If the message is a reply, ID of the original message."
+      },
+      "reply_markup": {
+        "description": "Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user."
+      }
+    },
+    "required": [
+      "chat_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "OK"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "date": {
+        "type": "string",
+        "description": "Sent Date"
+      },
+      "audio": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "description": "File Name"
+          },
+          "duration": {
+            "description": "Duration"
+          },
+          "mime_type": {
+            "description": "MIME Type"
+          },
+          "file_size": {
+            "description": "File Size"
+          },
+          "file_id": {
+            "description": "File ID"
+          },
+          "file_unique_id": {
+            "description": "File Unique ID"
+          }
+        },
+        "description": "Audio"
+      },
+      "chat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Chat ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "last_name": {
+            "description": "Last Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "type": {
+            "description": "Type"
+          }
+        },
+        "description": "Chat"
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Bot ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Is Bot"
+          }
+        },
+        "description": "From"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "send_audio",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message_thread_id": "message_thread_id",
+      "audio": "audio",
+      "audio_id": "audio_id",
+      "caption": "caption",
+      "format": "format",
+      "duration": "duration",
+      "performer": "performer",
+      "title": "title",
+      "disable_notification": "disable_notification",
+      "protect_content": "protect_content",
+      "reply_to_message_id": "reply_to_message_id",
+      "reply_markup": "reply_markup"
+    },
+    "output_map": {
+      "ok": "ok",
+      "message_id": "message_id",
+      "date": "date",
+      "audio": "audio",
+      "chat": "chat",
+      "from": "from"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

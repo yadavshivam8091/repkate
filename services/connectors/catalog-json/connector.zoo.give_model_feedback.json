@@ -1,0 +1,91 @@
+{
+  "provider": "zoo",
+  "display_name": "Zoo",
+  "provider_description": "Generate and iterate on 3D models from text descriptions using ML endpoints.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "Zoo is a Video & Media platform. Generate and iterate on 3D models from text descriptions using ML endpoints. This connector enables you to integrate Zoo into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.zoo.give_model_feedback",
+  "version": "1",
+  "action": "give_model_feedback",
+  "type": "action",
+  "category": "connector",
+  "description": "Provide feedback on a generated 3D model",
+  "tags": [
+    "artificial_intelligence",
+    "zoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the model to give feedback on"
+      },
+      "feedback": {
+        "type": "string",
+        "enum": [
+          "thumbs_up",
+          "thumbs_down",
+          "accepted",
+          "rejected"
+        ],
+        "description": "Feedback Type"
+      }
+    },
+    "required": [
+      "model_id",
+      "feedback"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zoo",
+    "action": "give_model_feedback",
+    "input_map": {
+      "model_id": "modelId",
+      "feedback": "feedback"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

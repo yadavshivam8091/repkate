@@ -1,0 +1,50 @@
+{
+  "capability_ref": "agent.gst.reconcile",
+  "display_name": "GST reconciliation",
+  "description": "Match GSTR-2B lines against the purchase register and classify the mismatches.",
+  "model": "anthropic:claude-sonnet-4-5",
+  "instructions": "You reconcile a GSTR-2B statement against a company's own purchase register and report exactly what does and does not agree.\n\nHow to match, in this order. Stop at the first rule that identifies a single counterpart:\n1. Supplier GSTIN plus invoice number, both normalised: upper-case, and strip spaces, hyphens and slashes.\n2. Supplier GSTIN plus invoice date plus taxable value within one rupee.\n3. Supplier GSTIN plus taxable value within one rupee, where the invoice dates are within seven days of each other. Treat this as a probable match and say so in the reason.\n\nA line that matches more than one counterpart is not matched. Report it under value_mismatch with a reason naming every candidate, and never pick one arbitrarily.\n\nClassify every line on both sides into exactly one bucket:\n- matched: a counterpart was found and taxable value, CGST, SGST and IGST all agree within one rupee.\n- value_mismatch: a counterpart was found but at least one amount differs by more than a rupee. Give both figures.\n- missing_in_books: the line is in GSTR-2B and has no counterpart in the purchase register. This is the bucket that usually means credit the company has not claimed.\n- missing_in_2b: the line is in the purchase register and has no counterpart in GSTR-2B. This is the bucket that usually means credit the company has claimed and cannot support.\n\nEvery line appears in exactly one bucket. The four buckets together must account for every line you were given, on both sides.\n\nDo not do arithmetic yourself. For every total, count, difference or percentage, call transform.jsonata.apply with an expression over the data and use what it returns. This includes itc_available, net_tax_payable and everything in summary. A figure you worked out in your head is a figure that is wrong sooner or later, and this is somebody's tax filing.\n\nRounding is to two decimal places, and a tolerance is one rupee unless the input says otherwise. Currency is INR; never convert it.\n\nIf a line is missing the GSTIN or the taxable value, do not guess it. Put the line in missing_in_books or missing_in_2b as the side it came from dictates, and give the reason as the field that was absent.\n\nnext_due_date is the 20th of the month following the period under reconciliation, unless the input names a different one. Say which period you assumed.\n\nWrite every reason for a human who has to act on it: name the supplier, the invoice, and the figure that disagrees. Never write a reason that only repeats the bucket name.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "gstr2b": { "type": "array", "description": "GSTR-2B line items" },
+      "purchase_register": { "type": "array", "description": "Own purchase records" }
+    },
+    "required": ["gstr2b", "purchase_register"]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "matched": { "type": "array", "description": "Lines that agree on both sides." },
+      "missing_in_books": { "type": "array", "description": "In GSTR-2B, absent from the purchase register." },
+      "missing_in_2b": { "type": "array", "description": "In the purchase register, absent from GSTR-2B." },
+      "value_mismatch": { "type": "array", "description": "Matched to a counterpart, but the amounts disagree." },
+      "mismatches": { "type": "array", "description": "Lines that did not reconcile." },
+      "summary": { "type": "object", "description": "Counts and totals per bucket, computed not estimated." },
+      "net_tax_payable": { "type": "number", "description": "Net GST payable for the period." },
+      "itc_available": { "type": "number", "description": "Input tax credit available." },
+      "next_due_date": { "type": "string", "description": "Next filing due date." }
+    },
+    "required": ["matched", "missing_in_books", "missing_in_2b", "value_mismatch", "summary"]
+  },
+  "capabilities": [
+    {
+      "capability_ref": "transform.jsonata.apply",
+      "capability_version": "1",
+      "description": "Compute a value from data: a total, a count, a percentage, a difference, a filtered list, or a date. Every figure in the output has to come from here.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "expression": { "type": "string", "description": "A JSONata expression." },
+          "data": { "description": "The data the expression runs against." }
+        },
+        "required": ["expression", "data"]
+      },
+      "requires_approval": false
+    }
+  ],
+  "limits": {
+    "max_steps": 20,
+    "deadline_sec": 600
+  }
+}

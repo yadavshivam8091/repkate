@@ -1,0 +1,228 @@
+{
+  "provider": "deepl",
+  "display_name": "DeepL",
+  "provider_description": "AI-powered language translation",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "key",
+          "label": "Api key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "type",
+          "label": "Api url",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "DeepL is a AI / ML platform. AI-powered language translation. This connector enables you to integrate DeepL into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.deepl.translate_text",
+  "version": "1",
+  "action": "translate_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Translate a text to the target language",
+  "tags": [
+    "deepl"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text to be translated. Only UTF-8-encoded plain text is supported."
+      },
+      "target_lang": {
+        "type": "string",
+        "enum": [
+          "BG",
+          "CS",
+          "DA",
+          "DE",
+          "EL",
+          "EN-GB",
+          "EN-US",
+          "ES",
+          "ET",
+          "FI",
+          "FR",
+          "HU",
+          "ID",
+          "IT",
+          "JA",
+          "KO",
+          "LT",
+          "LV",
+          "NB",
+          "NL",
+          "PL",
+          "PT-BR",
+          "PT-PT",
+          "RO",
+          "RU",
+          "SK",
+          "SL",
+          "SV",
+          "TR",
+          "UK",
+          "ZH"
+        ],
+        "description": "The language into which the text should be translated."
+      },
+      "source_lang": {
+        "type": "string",
+        "enum": [
+          "BG",
+          "CS",
+          "DA",
+          "DE",
+          "EL",
+          "EN",
+          "ES",
+          "ET",
+          "FI",
+          "FR",
+          "HU",
+          "ID",
+          "IT",
+          "JA",
+          "KO",
+          "LT",
+          "LV",
+          "NB",
+          "NL",
+          "PL",
+          "PT",
+          "RO",
+          "RU",
+          "SK",
+          "SL",
+          "SV",
+          "TR",
+          "UK",
+          "ZH"
+        ],
+        "description": "Language of the text to be translated"
+      },
+      "split_sentences": {
+        "type": "string",
+        "enum": [
+          "0",
+          "1",
+          "nonewlines"
+        ],
+        "description": "Sets whether the translation engine should first split the input into sentences. For text translations where tag_handling is not set to html, the default value is 1, meaning the engine splits on punctuation and on newlines."
+      },
+      "preserve_formatting": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects."
+      },
+      "formality": {
+        "type": "string",
+        "enum": [
+          "default",
+          "more",
+          "less",
+          "prefer_more",
+          "prefer_less"
+        ],
+        "description": "Sets whether the translated text should lean towards formal or informal language."
+      },
+      "glossary_id": {
+        "type": "string",
+        "description": "Specify the glossary to use for the translation."
+      },
+      "tag_handling": {
+        "type": "string",
+        "enum": [
+          "xml",
+          "html"
+        ],
+        "description": "Sets which kind of tags should be handled."
+      },
+      "outline_detection": {
+        "type": "boolean",
+        "enum": [
+          true,
+          false
+        ],
+        "description": "The automatic detection of the XML structure won't yield best results in all XML files."
+      },
+      "non_splitting_tags": {
+        "type": "string",
+        "description": "Comma-separated list of XML or HTML tags."
+      },
+      "splitting_tags": {
+        "type": "string",
+        "description": "Comma-separated list of XML or HTML tags."
+      },
+      "ignore_tags": {
+        "type": "string",
+        "description": "Comma-separated list of XML or HTML tags."
+      }
+    },
+    "required": [
+      "text",
+      "target_lang"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "deepl",
+    "action": "translate_text",
+    "input_map": {
+      "text": "text",
+      "target_lang": "target_lang",
+      "source_lang": "source_lang",
+      "split_sentences": "split_sentences",
+      "preserve_formatting": "preserve_formatting",
+      "formality": "formality",
+      "glossary_id": "glossary_id",
+      "tag_handling": "tag_handling",
+      "outline_detection": "outline_detection",
+      "non_splitting_tags": "non_splitting_tags",
+      "splitting_tags": "splitting_tags",
+      "ignore_tags": "ignore_tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,170 @@
+{
+  "provider": "teamleader",
+  "display_name": "Teamleader",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://focus.teamleader.eu/oauth2/authorize",
+        "token_url": "https://focus.teamleader.eu/oauth2/access_token",
+        "scopes": [],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Teamleader is a CRM platform. This connector enables you to integrate Teamleader into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.teamleader.create_deal",
+  "version": "1",
+  "action": "create_deal",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new deal/opportunity",
+  "tags": [
+    "sales_and_crm",
+    "business_intelligence",
+    "teamleader"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Title of the deal"
+      },
+      "customer_type": {
+        "type": "string",
+        "enum": [
+          "company",
+          "contact"
+        ],
+        "description": "Type of customer for this deal"
+      },
+      "customer_id": {
+        "description": "Select the customer (company or contact)"
+      },
+      "contact_person_id": {
+        "description": "Contact person for this deal (for company customers)"
+      },
+      "summary": {
+        "type": "string",
+        "description": "Additional information about the deal"
+      },
+      "source_id": {
+        "description": "How the lead was acquired"
+      },
+      "department_id": {
+        "description": "Department responsible for this deal"
+      },
+      "responsible_user_id": {
+        "description": "User responsible for this deal"
+      },
+      "phase_id": {
+        "description": "Deal phase or stage"
+      },
+      "estimated_value_amount": {
+        "type": "number",
+        "description": "Deal value amount"
+      },
+      "estimated_value_currency": {
+        "type": "string",
+        "enum": [
+          "EUR",
+          "USD",
+          "GBP",
+          "CAD",
+          "CHF",
+          "DKK",
+          "NOK",
+          "SEK",
+          "JPY",
+          "CNY"
+        ],
+        "description": "Currency for the estimated value"
+      },
+      "estimated_probability": {
+        "type": "number",
+        "description": "Win probability (0-1, e.g., 0.75 for 75%)"
+      },
+      "estimated_closing_date": {
+        "type": "string",
+        "description": "Expected deal closing date"
+      },
+      "custom_fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Custom field identifier"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Field value"
+            }
+          },
+          "required": [
+            "id",
+            "value"
+          ]
+        },
+        "description": "Custom field values"
+      }
+    },
+    "required": [
+      "title",
+      "customer_type",
+      "customer_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "teamleader",
+    "action": "create_deal",
+    "input_map": {
+      "title": "title",
+      "customer_type": "customer_type",
+      "customer_id": "customer_id",
+      "contact_person_id": "contact_person_id",
+      "summary": "summary",
+      "source_id": "source_id",
+      "department_id": "department_id",
+      "responsible_user_id": "responsible_user_id",
+      "phase_id": "phase_id",
+      "estimated_value_amount": "estimated_value_amount",
+      "estimated_value_currency": "estimated_value_currency",
+      "estimated_probability": "estimated_probability",
+      "estimated_closing_date": "estimated_closing_date",
+      "custom_fields": "custom_fields"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

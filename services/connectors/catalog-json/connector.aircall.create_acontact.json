@@ -1,0 +1,149 @@
+{
+  "provider": "aircall",
+  "display_name": "Aircall",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Aircall is a SMS & Telephony platform. This connector enables you to integrate Aircall into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.aircall.create_acontact",
+  "version": "1",
+  "action": "create_acontact",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new contact.",
+  "tags": [
+    "business_intelligence",
+    "communication",
+    "aircall"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "phone_numbers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label for the phone number (e.g., Work, Mobile, Home)."
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Phone number with country code (e.g., +19001112222)."
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ]
+        },
+        "description": "Phone Numbers"
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First Name"
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Last Name"
+      },
+      "company_name": {
+        "type": "string",
+        "description": "Company Name"
+      },
+      "information": {
+        "type": "string",
+        "description": "Additional information about the contact."
+      },
+      "emails": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label for the email (e.g., Office, Personal)"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Email address"
+            }
+          },
+          "required": [
+            "label",
+            "value"
+          ]
+        },
+        "description": "Array of email addresses (optional, max 20)"
+      }
+    },
+    "required": [
+      "phone_numbers"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "aircall",
+    "action": "createAContact",
+    "input_map": {
+      "phone_numbers": "phone_numbers",
+      "first_name": "first_name",
+      "last_name": "last_name",
+      "company_name": "company_name",
+      "information": "information",
+      "emails": "emails"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

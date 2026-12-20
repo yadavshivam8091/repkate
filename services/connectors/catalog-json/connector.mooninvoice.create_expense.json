@@ -1,0 +1,182 @@
+{
+  "provider": "mooninvoice",
+  "display_name": "Moon Invoice",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "secret_text",
+          "label": "Secret Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "email"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Moon Invoice is a Payments platform. This connector enables you to integrate Moon Invoice into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.mooninvoice.create_expense",
+  "version": "1",
+  "action": "create_expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new expense in MoonInvoice",
+  "tags": [
+    "mooninvoice"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "company_id": {
+        "description": "Select the company"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date of Expense (e.g., \"2025-02-20\")"
+      },
+      "expense_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Expense Number"
+      },
+      "contact_id": {
+        "description": "Select the contact"
+      },
+      "expense_cost": {
+        "type": "number",
+        "description": "Cost of Expense"
+      },
+      "expense_notes": {
+        "type": "string",
+        "description": "Expense Notes"
+      },
+      "total_amount": {
+        "type": "number",
+        "description": "Total Amount of Expense"
+      },
+      "category_name": {
+        "type": "string",
+        "description": "Category Name of Expense (e.g., Wages, Supplies, etc.)"
+      },
+      "payment_type": {
+        "type": "string",
+        "description": "Type of Payment (e.g., Visa, Cash, UPI, etc.)"
+      },
+      "selected_currency": {
+        "type": "string",
+        "description": "Currency code like en_IN, en_US etc."
+      },
+      "is_recurring": {
+        "type": "boolean",
+        "description": "If Expense is recurring"
+      },
+      "recurring_end_date": {
+        "type": "string",
+        "description": "End Date of Expense recurring (e.g., \"2025-12-31\")"
+      },
+      "recurring_interval_in_day": {
+        "type": "number",
+        "description": "No of Days for Expense recurring"
+      },
+      "recurring_interval_in_string": {
+        "type": "string",
+        "enum": [
+          "Daily",
+          "Weekly",
+          "Fortnightly",
+          "Monthly",
+          "BiMonthly",
+          "Quarterly",
+          "6-Months",
+          "Annually",
+          "2-Years"
+        ],
+        "description": "Expense recurring period"
+      },
+      "is_round_off": {
+        "type": "boolean",
+        "description": "Total Amount Round off or not"
+      },
+      "rounded_amount": {
+        "type": "number",
+        "description": "Total Amount Rounded"
+      },
+      "tax_id_json": {
+        "type": "string",
+        "description": "TaxID is an array of Tax IDs. Example: [\"1C34BE89-2FC6-48A4-9808-99490F40D3E1\", \"95A1956E-E60A-4FAC-8EC4-C88EE7431280\"]"
+      },
+      "tax_type": {
+        "type": "boolean",
+        "description": "If Tax is Inclusive then true otherwise false"
+      }
+    },
+    "required": [
+      "company_id",
+      "date",
+      "expense_number",
+      "contact_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mooninvoice",
+    "action": "createExpense",
+    "input_map": {
+      "company_id": "companyId",
+      "date": "date",
+      "expense_number": "expenseNumber",
+      "contact_id": "contactId",
+      "expense_cost": "expenseCost",
+      "expense_notes": "expenseNotes",
+      "total_amount": "totalAmount",
+      "category_name": "categoryName",
+      "payment_type": "paymentType",
+      "selected_currency": "selectedCurrency",
+      "is_recurring": "isRecurring",
+      "recurring_end_date": "recurringEndDate",
+      "recurring_interval_in_day": "recurringIntervalInDay",
+      "recurring_interval_in_string": "recurringIntervalInString",
+      "is_round_off": "isRoundOff",
+      "rounded_amount": "roundedAmount",
+      "tax_id_json": "taxIdJson",
+      "tax_type": "taxType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

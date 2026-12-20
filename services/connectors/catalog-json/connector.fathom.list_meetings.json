@@ -1,0 +1,150 @@
+{
+  "provider": "fathom",
+  "display_name": "Fathom",
+  "provider_description": "Fathom is an AI meeting assistant that automatically records, transcribes, highlights, and generates AI summaries and action items from your meetings. Integrate with workflows to react to meeting events and retrieve meeting data.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://fathom.video/external/v1/oauth2/authorize",
+        "token_url": "https://fathom.video/external/v1/oauth2/token",
+        "scopes": [
+          "public_api"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Fathom is a Project Management platform. Fathom is an AI meeting assistant that automatically records, transcribes, highlights, and generates AI summaries and action items from your meetings. Integrate with workflows to react to meeting events and retrieve meeting data. This connector enables you to integrate Fathom into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.fathom.list_meetings",
+  "version": "1",
+  "action": "list_meetings",
+  "type": "action",
+  "category": "connector",
+  "description": "List meetings with optional filtering and pagination",
+  "tags": [
+    "productivity",
+    "fathom"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_invitees": {
+        "type": "array",
+        "items": {},
+        "description": "Email addresses of calendar invitees to filter by"
+      },
+      "calendar_invitees_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Domains of the companies to filter by (e.g., acme.com)"
+      },
+      "calendar_invitees_domains_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "only_internal",
+          "one_or_more_external"
+        ],
+        "description": "Filter by whether calendar invitee list includes external email domains"
+      },
+      "recorded_by": {
+        "type": "array",
+        "items": {},
+        "description": "Email addresses of users who recorded meetings"
+      },
+      "teams": {
+        "type": "array",
+        "items": {},
+        "description": "Team names to filter by (e.g., Sales, Engineering)"
+      },
+      "created_after": {
+        "type": "string",
+        "description": "Filter to meetings created after this timestamp (e.g., 2025-01-01T00:00:00Z)"
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Filter to meetings created before this timestamp (e.g., 2025-01-01T00:00:00Z)"
+      },
+      "include_transcript": {
+        "type": "boolean",
+        "description": "Include the transcript for each meeting"
+      },
+      "include_summary": {
+        "type": "boolean",
+        "description": "Include the summary for each meeting"
+      },
+      "include_action_items": {
+        "type": "boolean",
+        "description": "Include the action items for each meeting"
+      },
+      "include_crm_matches": {
+        "type": "boolean",
+        "description": "Include CRM matches for each meeting"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Cursor for pagination (from previous response)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "fathom",
+    "action": "listMeetings",
+    "input_map": {
+      "calendar_invitees": "calendar_invitees",
+      "calendar_invitees_domains": "calendar_invitees_domains",
+      "calendar_invitees_domains_type": "calendar_invitees_domains_type",
+      "recorded_by": "recorded_by",
+      "teams": "teams",
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "include_transcript": "include_transcript",
+      "include_summary": "include_summary",
+      "include_action_items": "include_action_items",
+      "include_crm_matches": "include_crm_matches",
+      "cursor": "cursor"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

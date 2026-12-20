@@ -1,0 +1,149 @@
+{
+  "provider": "service_now",
+  "display_name": "ServiceNow",
+  "provider_description": "Enterprise IT service management platform for incident, change, and service request management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "instance_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "ServiceNow is a Forms & Surveys platform. Enterprise IT service management platform for incident, change, and service request management. This connector enables you to integrate ServiceNow into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.service_now.attach_file_to_record",
+  "version": "1",
+  "action": "attach_file_to_record",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload and attach a file to a record",
+  "tags": [
+    "productivity",
+    "service_now"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "table": {
+        "description": "ServiceNow table to work with"
+      },
+      "record": {
+        "description": "Select a record from the table"
+      },
+      "manual_sys_id": {
+        "type": "string",
+        "description": "Enter the sys_id directly if not found in dropdown"
+      },
+      "file_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name for the attachment"
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "application/pdf",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/vnd.ms-excel",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.ms-powerpoint",
+          "text/plain",
+          "text/csv",
+          "application/json",
+          "application/xml",
+          "application/zip",
+          "image/png",
+          "image/jpeg",
+          "image/gif",
+          "image/svg+xml",
+          "image/bmp",
+          "image/tiff",
+          "*/*",
+          "application/octet-stream"
+        ],
+        "description": "File content type"
+      },
+      "file_base64": {
+        "type": "string",
+        "description": "Base64 encoded file content (use this OR file path)"
+      },
+      "file_path": {
+        "type": "string",
+        "description": "Path to file on local system (use this OR base64)"
+      },
+      "encryption_context": {
+        "type": "string",
+        "description": "Encryption context sys_id to restrict file access"
+      }
+    },
+    "required": [
+      "table",
+      "record",
+      "file_name",
+      "content_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "service_now",
+    "action": "attach_file_to_record",
+    "input_map": {
+      "table": "table",
+      "record": "record",
+      "manual_sys_id": "manual_sys_id",
+      "file_name": "file_name",
+      "content_type": "content_type",
+      "file_base64": "fileBase64",
+      "file_path": "filePath",
+      "encryption_context": "encryption_context"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,153 @@
+{
+  "provider": "sap_ariba",
+  "display_name": "SAP Ariba",
+  "provider_description": "Automate procurement, contracts, and invoices with SAP Ariba.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Application Key (APIKey)",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "OAuth Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "OAuth Client Secret",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "oauth_server_url",
+          "label": "OAuth Server URL Prefix",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "SAP Ariba is a Payments platform. Automate procurement, contracts, and invoices with SAP Ariba. This connector enables you to integrate SAP Ariba into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sap_ariba.list_purchase_order_items",
+  "version": "1",
+  "action": "list_purchase_order_items",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves line item information from purchase orders for a specified buyer.",
+  "tags": [
+    "business_intelligence",
+    "commerce",
+    "sap_ariba"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "buyer_anid": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The buyer's Ariba Network ID."
+      },
+      "document_number": {
+        "type": "string",
+        "description": "Filter by order ID / purchase order number."
+      },
+      "order_status": {
+        "type": "string",
+        "enum": [
+          "New",
+          "Changed",
+          "Confirmed",
+          "Shipped",
+          "Invoiced",
+          "Canceled"
+        ],
+        "description": "Filter by order processing state."
+      },
+      "routing_status": {
+        "type": "string",
+        "enum": [
+          "Queued",
+          "Sent",
+          "Acknowledged",
+          "Failed"
+        ],
+        "description": "Filter by routing status."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Filter orders received on or after this date. Max range: 31 days."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Filter orders received on or before this date. Max range: 31 days."
+      },
+      "top": {
+        "type": "number",
+        "description": "Number of items to return."
+      },
+      "skip": {
+        "type": "number",
+        "description": "Number of items to skip."
+      }
+    },
+    "required": [
+      "buyer_anid"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sap_ariba",
+    "action": "list_purchase_order_items",
+    "input_map": {
+      "buyer_anid": "buyerANID",
+      "document_number": "documentNumber",
+      "order_status": "orderStatus",
+      "routing_status": "routingStatus",
+      "start_date": "startDate",
+      "end_date": "endDate",
+      "top": "top",
+      "skip": "skip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

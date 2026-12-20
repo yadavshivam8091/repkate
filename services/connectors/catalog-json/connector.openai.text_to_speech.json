@@ -1,0 +1,117 @@
+{
+  "provider": "openai",
+  "display_name": "OpenAI",
+  "provider_description": "Use the many tools ChatGPT has to offer.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "OpenAI is a AI / ML platform. Use the many tools ChatGPT has to offer. This connector enables you to integrate OpenAI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.openai.text_to_speech",
+  "version": "1",
+  "action": "text_to_speech",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate an audio recording from text",
+  "tags": [
+    "artificial_intelligence",
+    "openai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text you want to hear."
+      },
+      "model": {
+        "description": "The model which will generate the audio."
+      },
+      "speed": {
+        "type": "number",
+        "description": "The speed of the audio. Minimum is 0.25 and maximum is 4.00."
+      },
+      "voice": {
+        "type": "string",
+        "enum": [
+          "alloy",
+          "echo",
+          "fable",
+          "onyx",
+          "nova",
+          "shimmer"
+        ],
+        "description": "The voice to generate the audio in."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "mp3",
+          "opus",
+          "aac",
+          "flac"
+        ],
+        "description": "The format you want the audio file in."
+      },
+      "file_name": {
+        "type": "string",
+        "description": "The name of the output audio file (without extension)."
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "openai",
+    "action": "text_to_speech",
+    "input_map": {
+      "text": "text",
+      "model": "model",
+      "speed": "speed",
+      "voice": "voice",
+      "format": "format",
+      "file_name": "fileName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

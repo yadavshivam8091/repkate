@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_buyer_sample_approval_watch",
+  "version": "1.1.0",
+  "name": "Export Buyer Sample Approval Chase",
+  "inputs": [
+    {
+      "name": "sample_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sample tracker spreadsheet",
+      "description": "Needs columns: sample_id, buyer, buyer_phone, style, stage, sent_on, ship_date, round. The tracker your merchandisers already keep."
+    },
+    {
+      "name": "sample_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the tracker."
+    },
+    {
+      "name": "stale_days",
+      "type": "number",
+      "required": true,
+      "label": "Chase after this many days of silence",
+      "description": "Buyers are slow by nature; this is the point where slow starts costing you.",
+      "default": 5
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "buyer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Buyer chase template",
+      "description": "The approved WhatsApp template sent to buyers. Placeholders: style, stage, waiting_days, round."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_samples",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the sample tracker",
+      "purpose": "Brings up every sample with its stage, the day it went out and the ship date it has to protect.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.sample_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.sample_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which samples the buyer has gone quiet on",
+      "purpose": "Picks out the samples past your chase window and marks the ones already inside 45 days of the ship date, because that is where a delay stops being slow and starts being air freight.",
+      "input": {
+        "expression": "(\n  $pick := function($a, $b) { $exists($a) ? $a : $b };\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysTo := function($d) { $exists($d) and $d != \"\" ? $floor(($toMillis($d) - $todayMs) / 86400000) : 9999 };\n  $daysSince := function($d) { $exists($d) and $d != \"\" ? $floor(($todayMs - $toMillis($d)) / 86400000) : -1 };\n  $warn := stale_days;\n\n  $append([], $map(($type(samples) = 'array' ? samples : samples.rows), function($row) {(\n    $s := $exists($row.values) ? $row.values : $row;\n    $st := $lowercase($string($pick($s.stage, \"\")));\n    $waiting := $daysSince($pick($s.sent_on, $s.updated_on));\n    $ship := $daysTo($s.ship_date);\n    $st != \"approved\" and $st != \"cancelled\" and $waiting >= $warn and $exists($s.buyer_phone) ? {\n      \"to\": $string($s.buyer_phone),\n      \"fields\": {\n        \"style\": $string($pick($s.style, \"\")),\n        \"stage\": $string($pick($s.stage, \"\")),\n        \"waiting_days\": $string($waiting),\n        \"round\": $string($pick($s.round, \"1\"))\n      },\n      \"sample\": $string($pick($s.sample_id, \"\")),\n      \"buyer\": $string($pick($s.buyer, \"\")),\n      \"days_to_ship\": $ship,\n      \"at_risk\": $ship < 45\n    } : undefined\n  )}))\n)",
+        "data": {
+          "samples": "{{$.steps.s_samples.output.rows}}",
+          "stale_days": "{{$.inputs.stale_days}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything waiting on a buyer?",
+      "purpose": "On a morning where every buyer has come back on time, nothing is asked of you.",
+      "input": {
+        "left": "{{$.steps.s_open.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's buyer chase",
+      "purpose": "These messages go to your buyers, so the merchandiser who owns the relationship decides whether today is the day to send them.",
+      "input": {
+        "title": "Chase these buyers about their samples?",
+        "detail": "These samples have been sitting with the buyer longer than your chase window. The full list is below, with how long each has been waiting and how many days are left to the ship date — anything inside 45 days is already eating into production.\n\nApprove and each buyer gets one WhatsApp naming their own style, the stage it is at and the round it is on. Reject if you would rather ring them yourself, or if you already chased them. This check runs every morning, so say yes only on the mornings you actually want the buyers messaged.",
+        "context": {
+          "waiting": "{{$.steps.s_open.output.result}}"
+        }
+      },
+      "next": "s_approved",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_approved",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Approved to chase?",
+      "purpose": "No buyer hears from you unless you said yes this morning.",
+      "input": {
+        "left": "{{$.steps.s_approve.output.approved}}",
+        "operator": "is_true"
+      },
+      "then": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Chase each buyer about their own style and round",
+      "purpose": "Naming the style, the stage and the round is what gets a comment back; a general nudge gets ignored.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.buyer_template_id}}",
+        "recipients": "{{$.steps.s_open.output.result}}"
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "waiting": "{{$.steps.s_open.output.result}}"
+  }
+}

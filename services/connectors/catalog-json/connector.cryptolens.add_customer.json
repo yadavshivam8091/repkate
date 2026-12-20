@@ -1,0 +1,113 @@
+{
+  "provider": "cryptolens",
+  "display_name": "Cryptolens",
+  "provider_description": "Cryptolens is a Software Licensing as a Service (SLaaS) platform that provides developers with tools to manage software licenses, protect against piracy, and analyze usage data.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Cryptolens is a Developer Tools platform. Cryptolens is a Software Licensing as a Service (SLaaS) platform that provides developers with tools to manage software licenses, protect against piracy, and analyze usage data. This connector enables you to integrate Cryptolens into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.cryptolens.add_customer",
+  "version": "1",
+  "action": "add_customer",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a new customer to your Cryptolens account",
+  "tags": [
+    "developer_tools",
+    "cryptolens"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the customer (max 100 characters)"
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The email of the customer (max 100 characters)"
+      },
+      "company_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The company name the customer belongs to (max 100 characters)"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Optional notes field (max 1000 characters)"
+      },
+      "enable_customer_association": {
+        "type": "boolean",
+        "description": "If enabled, a portal link will be returned where the customer can view their licenses"
+      },
+      "allow_activation_management": {
+        "type": "boolean",
+        "description": "If enabled, the customer can activate and deactivate devices through the customer portal"
+      },
+      "allow_multiple_user_association": {
+        "type": "boolean",
+        "description": "If enabled, multiple user accounts can be associated with this customer"
+      }
+    },
+    "required": [
+      "name",
+      "email",
+      "company_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cryptolens",
+    "action": "addCustomer",
+    "input_map": {
+      "name": "name",
+      "email": "email",
+      "company_name": "companyName",
+      "notes": "notes",
+      "enable_customer_association": "enableCustomerAssociation",
+      "allow_activation_management": "allowActivationManagement",
+      "allow_multiple_user_association": "allowMultipleUserAssociation"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

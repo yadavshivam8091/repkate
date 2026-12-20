@@ -1,0 +1,99 @@
+{
+  "provider": "vercel",
+  "display_name": "Vercel",
+  "provider_description": "Deploy projects and manage environment variables on Vercel.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "token",
+          "label": "Vercel Access Token",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "team_id",
+          "label": "Team ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "slug",
+          "label": "Team Slug",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Vercel is a Developer Tools platform. Deploy projects and manage environment variables on Vercel. This connector enables you to integrate Vercel into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.vercel.list_environment_variables",
+  "version": "1",
+  "action": "list_environment_variables",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve environment variables for a Vercel project.",
+  "tags": [
+    "developer_tools",
+    "vercel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "description": "Select a Vercel project."
+      },
+      "decrypt": {
+        "type": "boolean",
+        "description": "Deprecated by Vercel. If enabled, Vercel will attempt to return decrypted values when allowed."
+      },
+      "git_branch": {
+        "type": "string",
+        "description": "Optional branch filter. Only valid for preview-scoped variables."
+      }
+    },
+    "required": [
+      "project"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "vercel",
+    "action": "list_environment_variables",
+    "input_map": {
+      "project": "project",
+      "decrypt": "decrypt",
+      "git_branch": "git_branch"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

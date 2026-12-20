@@ -1,0 +1,200 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.create_order",
+  "version": "1",
+  "action": "create_order",
+  "type": "action",
+  "category": "connector",
+  "description": "Sync a completed (fulfilled) order into Qawafel. Use this to import historical or externally-completed orders from another storefront, ERP, or B2B portal — the order is created directly in **Fulfilled** state and skips the normal fulfilment workflow. Do **not** use this for new orders that still need to be confirmed, picked, and delivered.",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "merchant_id": {
+        "description": "The customer placing the order. Pick from your existing customer merchants — use \"Create Merchant\" first if they are new."
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qawafel product ID (starts with `prod_`). Must be a `sale` type product. Use the \"List Products\" action to find IDs."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "How many units of this product. Whole numbers only."
+            },
+            "unit_price": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Price per single unit in Saudi Riyals. Use a decimal string with two places, e.g. `99.00` or `1234.56`."
+            },
+            "discount_percentage": {
+              "type": "string",
+              "description": "Optional. Per-line discount as a percentage, e.g. `10.00` for 10% off. Leave blank for no discount."
+            },
+            "external_ref": {
+              "type": "string",
+              "description": "Optional. Your own ID for this line item (e.g. an order-line ID from your ERP)."
+            }
+          },
+          "required": [
+            "product_id",
+            "unit_price"
+          ]
+        },
+        "description": "One row per product on this order. Each row needs a product, quantity, and unit price."
+      },
+      "address_line": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Street address line for delivery."
+      },
+      "city": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Delivery Address — City"
+      },
+      "postal_code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Postal code (5 digits in Saudi Arabia)."
+      },
+      "country": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ISO 3166-1 alpha-2 country code, e.g. `SA` for Saudi Arabia, `AE` for the UAE."
+      },
+      "district": {
+        "type": "string",
+        "description": "Optional. Neighborhood or district name."
+      },
+      "region": {
+        "type": "string",
+        "description": "Optional. Province or region name."
+      },
+      "short_address": {
+        "type": "string",
+        "description": "Optional. The Saudi National Address short code (4 uppercase letters + 4 digits, e.g. `RHRA1234`)."
+      },
+      "delivery_option": {
+        "type": "string",
+        "enum": [
+          "vendor",
+          "courier"
+        ],
+        "description": "Pick **Vendor** if you (the seller) deliver yourself, or **Courier** to use a delivery service."
+      },
+      "delivery_fees": {
+        "type": "string",
+        "description": "Optional. Delivery fees as a decimal string, e.g. `15.00`. Required if you set a delivery method."
+      },
+      "delivery_fees_payer": {
+        "type": "string",
+        "enum": [
+          "customer",
+          "vendor"
+        ],
+        "description": "Required if you set a delivery method. Pick **Customer** to bill the buyer, or **Vendor** to absorb the fee."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Optional. Internal notes attached to the order."
+      },
+      "external_ref": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. your ERP record ID) to link records across systems. Must be unique within Qawafel."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. A UUID v4 — if the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "merchant_id",
+      "line_items",
+      "address_line",
+      "city",
+      "postal_code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "create_order",
+    "input_map": {
+      "merchant_id": "merchant_id",
+      "line_items": "line_items",
+      "address_line": "address_line",
+      "city": "city",
+      "postal_code": "postal_code",
+      "country": "country",
+      "district": "district",
+      "region": "region",
+      "short_address": "short_address",
+      "delivery_option": "delivery_option",
+      "delivery_fees": "delivery_fees",
+      "delivery_fees_payer": "delivery_fees_payer",
+      "notes": "notes",
+      "external_ref": "external_ref",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

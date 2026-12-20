@@ -1,0 +1,112 @@
+{
+  "provider": "todoist",
+  "display_name": "Todoist",
+  "provider_description": "To-do list and task manager",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://todoist.com/oauth/authorize",
+        "token_url": "https://todoist.com/oauth/access_token",
+        "scopes": [
+          "data:read_write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Todoist is a Project Management platform. To-do list and task manager. This connector enables you to integrate Todoist into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.todoist.todoist_list_comments",
+  "version": "1",
+  "action": "todoist_list_comments",
+  "type": "action",
+  "category": "connector",
+  "description": "Lists all comments on a Todoist task or project.",
+  "tags": [
+    "productivity",
+    "todoist"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "task_id": {
+        "type": "string",
+        "description": "The task whose comments to list (e.g. \"6X4Vv2hfXjqWf3wj\"). Provide this OR Project ID, not both."
+      },
+      "project_id": {
+        "type": "string",
+        "description": "The project whose comments to list (e.g. \"6X4Vv2hfXjqWf3wj\"). Provide this OR Task ID, not both."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Comment ID"
+            },
+            "content": {
+              "description": "Content"
+            },
+            "item_id": {
+              "description": "Task ID"
+            },
+            "project_id": {
+              "description": "Project ID"
+            },
+            "posted_uid": {
+              "description": "Posted By User ID"
+            },
+            "posted_at": {
+              "type": "string",
+              "description": "Posted At"
+            },
+            "is_deleted": {
+              "type": "boolean",
+              "description": "Is Deleted"
+            },
+            "file_attachment": {
+              "description": "File Attachment"
+            }
+          }
+        },
+        "description": "Comments"
+      },
+      "count": {
+        "type": "number",
+        "description": "Count"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "todoist",
+    "action": "todoist_list_comments",
+    "input_map": {
+      "task_id": "task_id",
+      "project_id": "project_id"
+    },
+    "output_map": {
+      "comments": "comments",
+      "count": "count"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

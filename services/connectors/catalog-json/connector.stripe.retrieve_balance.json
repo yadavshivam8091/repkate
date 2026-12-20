@@ -1,0 +1,103 @@
+{
+  "provider": "stripe",
+  "display_name": "Stripe",
+  "provider_description": "Online payment processing for internet businesses",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_api_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Stripe is a Payments platform. Online payment processing for internet businesses. This connector enables you to integrate Stripe into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.stripe.retrieve_balance",
+  "version": "1",
+  "action": "retrieve_balance",
+  "type": "action",
+  "category": "connector",
+  "description": "Get the current Stripe account balance.",
+  "tags": [
+    "commerce",
+    "payment_processing",
+    "stripe"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "available": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "currency": {
+              "description": "Currency"
+            }
+          }
+        },
+        "description": "Available"
+      },
+      "pending": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "Amount"
+            },
+            "currency": {
+              "description": "Currency"
+            }
+          }
+        },
+        "description": "Pending"
+      },
+      "livemode": {
+        "type": "boolean",
+        "description": "Live Mode"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "stripe",
+    "action": "retrieve_balance",
+    "input_map": {},
+    "output_map": {
+      "available": "available",
+      "pending": "pending",
+      "livemode": "livemode"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,104 @@
+{
+  "provider": "slashed",
+  "display_name": "SlashedCloud",
+  "provider_description": "AV1 video encoding and transcoding via slashed.cloud.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "SlashedCloud is a Developer Tools platform. AV1 video encoding and transcoding via slashed.cloud. This connector enables you to integrate SlashedCloud into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.slashed.encode_video",
+  "version": "1",
+  "action": "encode_video",
+  "type": "action",
+  "category": "connector",
+  "description": "Requests a video encoding job on slashed.cloud.",
+  "tags": [
+    "developer_tools",
+    "slashed"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "service_id": {
+        "type": "number",
+        "description": "Your service ID from the slashed.cloud dashboard. Found under your service settings."
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Path or URL of the source video file in the storage you have configured for your service."
+      },
+      "jobs": {
+        "description": "Array of encoding job objects to apply to the source file. Each object must include a `type` field specifying the job type (e.g. `{ \"type\": \"encode\", \"output\": \"output.mp4\" }`)."
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high"
+        ],
+        "description": "Processing priority for this encoding request."
+      },
+      "callback": {
+        "type": "string",
+        "description": "Optional URL to receive a POST request when encoding completes. Slashed will send the result to this endpoint."
+      }
+    },
+    "required": [
+      "service_id",
+      "source",
+      "jobs"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "slashed",
+    "action": "encode_video",
+    "input_map": {
+      "service_id": "service_id",
+      "source": "source",
+      "jobs": "jobs",
+      "priority": "priority",
+      "callback": "callback"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

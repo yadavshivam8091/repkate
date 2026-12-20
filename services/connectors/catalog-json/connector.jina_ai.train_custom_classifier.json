@@ -1,0 +1,129 @@
+{
+  "provider": "jina_ai",
+  "display_name": "Jina AI",
+  "provider_description": "AI-powered web content extraction, search, and classification",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Jina AI is a AI / ML platform. AI-powered web content extraction, search, and classification. This connector enables you to integrate Jina AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.jina_ai.train_custom_classifier",
+  "version": "1",
+  "action": "train_custom_classifier",
+  "type": "action",
+  "category": "connector",
+  "description": "Fine-tune a classifier with labeled examples for domain-specific tasks.",
+  "tags": [
+    "artificial_intelligence",
+    "jina_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "jina-clip-v2",
+          "jina-embeddings-v3",
+          "jina-clip-v1"
+        ],
+        "description": "The base model to use for training."
+      },
+      "access": {
+        "type": "string",
+        "enum": [
+          "private",
+          "public"
+        ],
+        "description": "Visibility of the trained model."
+      },
+      "num_iters": {
+        "type": "number",
+        "description": "Number of training iterations to perform."
+      },
+      "training_data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "text",
+                "image"
+              ],
+              "description": "Type of input either text or image URL."
+            },
+            "input": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Input"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Label to associate with input."
+            }
+          },
+          "required": [
+            "input",
+            "label"
+          ]
+        },
+        "description": "Training Data"
+      }
+    },
+    "required": [
+      "training_data"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jina_ai",
+    "action": "train_custom_classifier",
+    "input_map": {
+      "model": "model",
+      "access": "access",
+      "num_iters": "num_iters",
+      "training_data": "training_data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

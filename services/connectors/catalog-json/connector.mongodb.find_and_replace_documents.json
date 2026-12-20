@@ -1,0 +1,136 @@
+{
+  "provider": "mongodb",
+  "display_name": "MongoDB",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "use_atlas_url",
+          "label": "Use MongoDB Atlas URL Format",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "auth_source",
+          "label": "Auth Source",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "MongoDB is a Database platform. This connector enables you to integrate MongoDB into your workflows for automation of database tasks.",
+  "capability_ref": "connector.mongodb.find_and_replace_documents",
+  "version": "1",
+  "action": "find_and_replace_documents",
+  "type": "action",
+  "category": "connector",
+  "description": "Replace documents that match a filter with a new document",
+  "tags": [
+    "developer_tools",
+    "mongodb"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "database": {
+        "type": "string",
+        "description": "The MongoDB database to connect to (from your authentication)"
+      },
+      "collection": {
+        "description": "Collection"
+      },
+      "filter": {
+        "description": "MongoDB query to select documents to replace (e.g., {\"_id\": \"123\"})"
+      },
+      "replacement": {
+        "description": "New document that will replace the matched documents"
+      },
+      "upsert": {
+        "type": "boolean",
+        "description": "Insert the document if no documents match the filter"
+      },
+      "return_document": {
+        "type": "string",
+        "enum": [
+          "before",
+          "after"
+        ],
+        "description": "Which version of the document to return"
+      }
+    },
+    "required": [
+      "collection",
+      "filter",
+      "replacement"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mongodb",
+    "action": "find_and_replace_documents",
+    "input_map": {
+      "database": "database",
+      "collection": "collection",
+      "filter": "filter",
+      "replacement": "replacement",
+      "upsert": "upsert",
+      "return_document": "returnDocument"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

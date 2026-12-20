@@ -1,0 +1,175 @@
+{
+  "provider": "trello",
+  "display_name": "Trello",
+  "provider_description": "Project management tool for teams",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Trello is a Project Management platform. Project management tool for teams. This connector enables you to integrate Trello into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.trello.search_cards",
+  "version": "1",
+  "action": "search_cards",
+  "type": "action",
+  "category": "connector",
+  "description": "Full-text search for Trello cards.",
+  "tags": [
+    "productivity",
+    "trello"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The search text to match against cards."
+      },
+      "board_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Restrict the search to these board ids (obtain from List Boards). Leave empty to search all boards you can access."
+      },
+      "list_id": {
+        "type": "string",
+        "description": "Restrict the search to a single list id."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of cards to return (1-1000, default 50)."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Count"
+      },
+      "cards": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Card ID"
+            },
+            "name": {
+              "description": "Name"
+            },
+            "desc": {
+              "description": "Description"
+            },
+            "url": {
+              "type": "string",
+              "description": "URL"
+            },
+            "shortUrl": {
+              "type": "string",
+              "description": "Short URL"
+            },
+            "closed": {
+              "type": "boolean",
+              "description": "Archived"
+            },
+            "due": {
+              "type": "string",
+              "description": "Due Date"
+            },
+            "dueComplete": {
+              "type": "boolean",
+              "description": "Due Complete"
+            },
+            "dateLastActivity": {
+              "type": "string",
+              "description": "Last Activity"
+            },
+            "idBoard": {
+              "description": "Board ID"
+            },
+            "idList": {
+              "description": "List ID"
+            },
+            "idMembers": {
+              "description": "Member IDs"
+            },
+            "idChecklists": {
+              "description": "Checklist IDs"
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Label ID"
+                  },
+                  "name": {
+                    "description": "Name"
+                  },
+                  "color": {
+                    "description": "Color"
+                  }
+                }
+              },
+              "description": "Labels"
+            }
+          }
+        },
+        "description": "Cards"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "trello",
+    "action": "search_cards",
+    "input_map": {
+      "query": "query",
+      "board_ids": "board_ids",
+      "list_id": "list_id",
+      "limit": "limit"
+    },
+    "output_map": {
+      "count": "count",
+      "cards": "cards"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

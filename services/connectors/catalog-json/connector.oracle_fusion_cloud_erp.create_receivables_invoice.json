@@ -1,0 +1,189 @@
+{
+  "provider": "oracle_fusion_cloud_erp",
+  "display_name": "Oracle Fusion Cloud ERP",
+  "provider_description": "Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Oracle Fusion Cloud ERP is a Developer Tools platform. Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more. This connector enables you to integrate Oracle Fusion Cloud ERP into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.oracle_fusion_cloud_erp.create_receivables_invoice",
+  "version": "1",
+  "action": "create_receivables_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new receivables (AR) invoice in Oracle Fusion Cloud ERP.",
+  "tags": [
+    "accounting",
+    "oracle_fusion_cloud_erp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "business_unit": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The business unit under which the invoice is created."
+      },
+      "transaction_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The transaction type assigned to the invoice."
+      },
+      "transaction_source": {
+        "type": "string",
+        "description": "The transaction source assigned to the invoice."
+      },
+      "transaction_number": {
+        "type": "string",
+        "description": "The transaction number assigned to the invoice. If not provided, it will be auto-generated."
+      },
+      "transaction_date": {
+        "type": "string",
+        "description": "The date when the invoice was created (YYYY-MM-DD)."
+      },
+      "accounting_date": {
+        "type": "string",
+        "description": "The accounting date assigned to the invoice (YYYY-MM-DD)."
+      },
+      "bill_to_customer_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The account number of the bill-to customer."
+      },
+      "bill_to_customer_name": {
+        "type": "string",
+        "description": "The name of the bill-to customer."
+      },
+      "bill_to_site": {
+        "type": "string",
+        "description": "The number that identifies the bill-to customer site."
+      },
+      "invoice_currency_code": {
+        "type": "string",
+        "description": "The currency code of the invoice (e.g., USD, EUR)."
+      },
+      "payment_terms": {
+        "type": "string",
+        "description": "The payment terms assigned to the invoice."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "The date when the invoice is due (YYYY-MM-DD)."
+      },
+      "purchase_order": {
+        "type": "string",
+        "description": "The purchase order number on the invoice."
+      },
+      "comments": {
+        "type": "string",
+        "description": "Comments that accompany the invoice."
+      },
+      "invoice_status": {
+        "type": "string",
+        "enum": [
+          "Complete",
+          "Incomplete"
+        ],
+        "description": "The completion status of the invoice. Must be Complete when creating."
+      },
+      "ship_to_customer_number": {
+        "type": "string",
+        "description": "The registry identifier of the ship-to customer."
+      },
+      "ship_to_customer_name": {
+        "type": "string",
+        "description": "The name of the customer who receives the goods or services."
+      },
+      "legal_entity_identifier": {
+        "type": "string",
+        "description": "The unique identifier of the legal entity."
+      },
+      "cross_reference": {
+        "type": "string",
+        "description": "The reference field default value from the transaction source."
+      }
+    },
+    "required": [
+      "business_unit",
+      "transaction_type",
+      "bill_to_customer_number"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "oracle_fusion_cloud_erp",
+    "action": "create_receivables_invoice",
+    "input_map": {
+      "business_unit": "businessUnit",
+      "transaction_type": "transactionType",
+      "transaction_source": "transactionSource",
+      "transaction_number": "transactionNumber",
+      "transaction_date": "transactionDate",
+      "accounting_date": "accountingDate",
+      "bill_to_customer_number": "billToCustomerNumber",
+      "bill_to_customer_name": "billToCustomerName",
+      "bill_to_site": "billToSite",
+      "invoice_currency_code": "invoiceCurrencyCode",
+      "payment_terms": "paymentTerms",
+      "due_date": "dueDate",
+      "purchase_order": "purchaseOrder",
+      "comments": "comments",
+      "invoice_status": "invoiceStatus",
+      "ship_to_customer_number": "shipToCustomerNumber",
+      "ship_to_customer_name": "shipToCustomerName",
+      "legal_entity_identifier": "legalEntityIdentifier",
+      "cross_reference": "crossReference"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

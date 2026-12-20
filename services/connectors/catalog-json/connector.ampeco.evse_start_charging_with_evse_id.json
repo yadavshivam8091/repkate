@@ -1,0 +1,199 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.evse_start_charging_with_evse_id",
+  "version": "1",
+  "action": "evse_start_charging_with_evse_id",
+  "type": "action",
+  "category": "connector",
+  "description": "Start a charging session.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "evse": {
+        "type": "number",
+        "description": "EVSE"
+      },
+      "user_id": {
+        "type": "number",
+        "description": "User Id"
+      },
+      "payment_method_id": {
+        "type": "string",
+        "description": "The ID of the payment method, as returned by the payment method listing (User / Payment Method / Listing). When left empty or null, it would be determined by the system - either \"balance\" or \"subscription\" (in case the the user has an active post-paid subscription for home charging sessions and the charge point is a home charger). When it is NOT empty or null, userId is required."
+      },
+      "external_session_id": {
+        "type": "string"
+      },
+      "connector_id": {
+        "type": "number"
+      },
+      "booking_id": {
+        "type": "number",
+        "description": "The ID of the booking to link the session to. Returns a 422 error if the booking does not exist or if its status is not Accepted or Reserved."
+      },
+      "charging_profile_transaction_id": {
+        "type": "number"
+      },
+      "charging_profile_stack_level": {
+        "type": "number"
+      },
+      "charging_profile_charging_profile_purpose": {
+        "type": "string",
+        "enum": [
+          "ChargePointMaxProfile",
+          "TxDefaultProfile",
+          "TxProfile"
+        ]
+      },
+      "charging_profile_charging_profile_kind": {
+        "type": "string",
+        "enum": [
+          "Absolute",
+          "Recurring",
+          "Relative"
+        ]
+      },
+      "charging_profile_recurrency_kind": {
+        "type": "string",
+        "enum": [
+          "Daily",
+          "Weekly"
+        ]
+      },
+      "charging_profile_valid_from": {
+        "type": "string"
+      },
+      "charging_profile_valid_to": {
+        "type": "string"
+      },
+      "charging_profile_charging_schedule_id": {
+        "type": "number"
+      },
+      "charging_profile_charging_schedule_duration": {
+        "type": "number"
+      },
+      "charging_profile_charging_schedule_start_schedule": {
+        "type": "string"
+      },
+      "charging_profile_charging_schedule_charging_rate_unit": {
+        "type": "string",
+        "enum": [
+          "A",
+          "W"
+        ]
+      },
+      "charging_profile_charging_schedule_charging_schedule_period": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "startPeriod": {
+              "type": "number"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "numberPhases": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "startPeriod",
+            "limit"
+          ]
+        }
+      },
+      "charging_profile_charging_schedule_min_charging_rate": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "evse",
+      "charging_profile_stack_level",
+      "charging_profile_charging_profile_purpose",
+      "charging_profile_charging_profile_kind",
+      "charging_profile_charging_schedule_charging_rate_unit",
+      "charging_profile_charging_schedule_charging_schedule_period"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "evseStartChargingWithEvseId",
+    "input_map": {
+      "evse": "evse",
+      "user_id": "userId",
+      "payment_method_id": "paymentMethodId",
+      "external_session_id": "externalSessionId",
+      "connector_id": "connectorId",
+      "booking_id": "bookingId",
+      "charging_profile_transaction_id": "chargingProfile__transactionId",
+      "charging_profile_stack_level": "chargingProfile__stackLevel",
+      "charging_profile_charging_profile_purpose": "chargingProfile__chargingProfilePurpose",
+      "charging_profile_charging_profile_kind": "chargingProfile__chargingProfileKind",
+      "charging_profile_recurrency_kind": "chargingProfile__recurrencyKind",
+      "charging_profile_valid_from": "chargingProfile__validFrom",
+      "charging_profile_valid_to": "chargingProfile__validTo",
+      "charging_profile_charging_schedule_id": "chargingProfile__chargingSchedule__id",
+      "charging_profile_charging_schedule_duration": "chargingProfile__chargingSchedule__duration",
+      "charging_profile_charging_schedule_start_schedule": "chargingProfile__chargingSchedule__startSchedule",
+      "charging_profile_charging_schedule_charging_rate_unit": "chargingProfile__chargingSchedule__chargingRateUnit",
+      "charging_profile_charging_schedule_charging_schedule_period": "chargingProfile__chargingSchedule__chargingSchedulePeriod",
+      "charging_profile_charging_schedule_min_charging_rate": "chargingProfile__chargingSchedule__minChargingRate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

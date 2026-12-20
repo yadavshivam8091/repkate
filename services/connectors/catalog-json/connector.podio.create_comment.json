@@ -1,0 +1,136 @@
+{
+  "provider": "podio",
+  "display_name": "Podio",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://podio.com/oauth/authorize",
+        "token_url": "https://podio.com/oauth/token",
+        "scopes": [
+          "global:read",
+          "global:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Podio is a Project Management platform. This connector enables you to integrate Podio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.podio.create_comment",
+  "version": "1",
+  "action": "create_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Post a comment on an item or task.",
+  "tags": [
+    "podio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "org_id": {
+        "description": "Select a Podio organization"
+      },
+      "space_id": {
+        "description": "Select a Podio workspace"
+      },
+      "app_id": {
+        "description": "Select a Podio app"
+      },
+      "type": {
+        "description": "What type of object to comment on"
+      },
+      "id": {
+        "description": "Select the specific object to comment on"
+      },
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of your comment"
+      },
+      "external_id": {
+        "type": "string",
+        "description": "Optional external identifier for the comment"
+      },
+      "file_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Select files from the space to attach to this comment (enter file IDs from the space)"
+      },
+      "embed_id": {
+        "type": "number",
+        "description": "ID of a previously created embedded link"
+      },
+      "embed_url": {
+        "type": "string",
+        "description": "URL to embed in the comment"
+      },
+      "alert_invite": {
+        "type": "boolean",
+        "description": "Automatically invite mentioned users to the workspace if they lack access"
+      },
+      "silent": {
+        "type": "boolean",
+        "description": "If true, notifications will not be triggered and the object will not appear in activity streams"
+      },
+      "hook": {
+        "type": "boolean",
+        "description": "If false, webhooks and integrations will not be triggered for this operation"
+      }
+    },
+    "required": [
+      "org_id",
+      "space_id",
+      "app_id",
+      "type",
+      "id",
+      "value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "podio",
+    "action": "create_comment",
+    "input_map": {
+      "org_id": "orgId",
+      "space_id": "spaceId",
+      "app_id": "appId",
+      "type": "type",
+      "id": "id",
+      "value": "value",
+      "external_id": "externalId",
+      "file_ids": "fileIds",
+      "embed_id": "embedId",
+      "embed_url": "embedUrl",
+      "alert_invite": "alertInvite",
+      "silent": "silent",
+      "hook": "hook"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,130 @@
+{
+  "provider": "postmark",
+  "display_name": "Postmark",
+  "provider_description": "Transactional email platform for sending email, templates, and retrieving delivery and bounce insights.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_api_token",
+          "label": "Server API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "server_api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Postmark is a Email platform. Transactional email platform for sending email, templates, and retrieving delivery and bounce insights. This connector enables you to integrate Postmark into your workflows for automation of email tasks.",
+  "capability_ref": "connector.postmark.send_email_with_template",
+  "version": "1",
+  "action": "send_email_with_template",
+  "type": "action",
+  "category": "connector",
+  "description": "Send an email using a Postmark template ID and template model.",
+  "tags": [
+    "communication",
+    "marketing",
+    "postmark"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender email address configured in Postmark."
+      },
+      "to": {
+        "type": "array",
+        "items": {},
+        "description": "Recipient email addresses."
+      },
+      "cc": {
+        "type": "array",
+        "items": {},
+        "description": "CC"
+      },
+      "bcc": {
+        "type": "array",
+        "items": {},
+        "description": "BCC"
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Reply To"
+      },
+      "template_id": {
+        "type": "number",
+        "description": "Numeric Postmark template ID."
+      },
+      "template_model": {
+        "description": "JSON object used to populate the Postmark template."
+      },
+      "tag": {
+        "type": "string",
+        "description": "Tag"
+      },
+      "track_opens": {
+        "type": "boolean",
+        "description": "Track Opens"
+      },
+      "message_stream": {
+        "type": "string",
+        "description": "Defaults to outbound if omitted."
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "template_id",
+      "template_model"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "postmark",
+    "action": "send_email_with_template",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "cc": "cc",
+      "bcc": "bcc",
+      "reply_to": "replyTo",
+      "template_id": "templateId",
+      "template_model": "templateModel",
+      "tag": "tag",
+      "track_opens": "trackOpens",
+      "message_stream": "messageStream"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

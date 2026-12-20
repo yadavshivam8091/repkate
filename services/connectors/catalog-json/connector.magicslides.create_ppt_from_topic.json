@@ -1,0 +1,173 @@
+{
+  "provider": "magicslides",
+  "display_name": "MagicSlides",
+  "provider_description": "Create PowerPoint presentations from topics, summaries, or YouTube videos using AI.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_id",
+          "label": "Access ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "MagicSlides is a Video & Media platform. Create PowerPoint presentations from topics, summaries, or YouTube videos using AI. This connector enables you to integrate MagicSlides into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.magicslides.create_ppt_from_topic",
+  "version": "1",
+  "action": "create_ppt_from_topic",
+  "type": "action",
+  "category": "connector",
+  "description": "Generates a PPT presentation from a given topic.",
+  "tags": [
+    "magicslides"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Topic"
+      },
+      "slide_count": {
+        "type": "number",
+        "description": "Number of slides"
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "hi",
+          "es",
+          "fr",
+          "de",
+          "zh"
+        ],
+        "description": "Language"
+      },
+      "template": {
+        "type": "string",
+        "enum": [
+          "bullet-point1",
+          "bullet-point2",
+          "bullet-point4",
+          "bullet-point5",
+          "bullet-point6",
+          "bullet-point7",
+          "bullet-point8",
+          "bullet-point9",
+          "bullet-point10",
+          "pitchdeckorignal",
+          "pitch-deck-2",
+          "pitch-deck-3",
+          "custom2",
+          "custom3",
+          "verticalBulletPoint1",
+          "verticalCustom1"
+        ],
+        "description": "Template"
+      },
+      "model": {
+        "type": "string",
+        "enum": [
+          "gpt-4",
+          "gpt-3.5"
+        ],
+        "description": "AI Model"
+      },
+      "extra_info_source": {
+        "type": "string",
+        "description": "Provide a URL or text to give additional context for the presentation."
+      },
+      "ai_images": {
+        "type": "boolean",
+        "description": "Use AI Images"
+      },
+      "image_for_each_slide": {
+        "type": "boolean",
+        "description": "Image for Each Slide"
+      },
+      "google_image": {
+        "type": "boolean",
+        "description": "Use Google Images"
+      },
+      "google_text": {
+        "type": "boolean",
+        "description": "Use Google Text"
+      },
+      "include_images": {
+        "type": "boolean",
+        "description": "Include images"
+      },
+      "presentation_for": {
+        "type": "string",
+        "description": "Presentation For (Audience)"
+      },
+      "watermark": {
+        "description": "Add a watermark to the presentation. e.g., {\"width\": \"48\", \"height\": \"48\", \"brandURL\": \"https://...png\", \"position\": \"BottomRight\"}"
+      }
+    },
+    "required": [
+      "topic"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "magicslides",
+    "action": "createPptFromTopic",
+    "input_map": {
+      "topic": "topic",
+      "slide_count": "slideCount",
+      "language": "language",
+      "template": "template",
+      "model": "model",
+      "extra_info_source": "extraInfoSource",
+      "ai_images": "aiImages",
+      "image_for_each_slide": "imageForEachSlide",
+      "google_image": "googleImage",
+      "google_text": "googleText",
+      "include_images": "include_images",
+      "presentation_for": "presentationFor",
+      "watermark": "watermark"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

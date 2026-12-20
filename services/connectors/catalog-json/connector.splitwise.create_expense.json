@@ -1,0 +1,171 @@
+{
+  "provider": "splitwise",
+  "display_name": "Splitwise",
+  "provider_description": "Splitwise is a expense splitting app that helps you track and settle bills with friends, family, and roommates.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Splitwise is a Finance & Accounting platform. Splitwise is a expense splitting app that helps you track and settle bills with friends, family, and roommates. This connector enables you to integrate Splitwise into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.splitwise.create_expense",
+  "version": "1",
+  "action": "create_expense",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new expense, optionally in a group or with specific friends",
+  "tags": [
+    "accounting",
+    "splitwise"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "split_type": {
+        "type": "string",
+        "enum": [
+          "equal_group_split",
+          "by_shares"
+        ],
+        "description": "How to split the expense"
+      },
+      "cost": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Amount (e.g., \"25.50\")"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Short description of the expense"
+      },
+      "details": {
+        "type": "string",
+        "description": "Additional notes about the expense"
+      },
+      "date": {
+        "type": "string",
+        "description": "Date and time the expense took place"
+      },
+      "repeat_interval": {
+        "type": "string",
+        "enum": [
+          "never",
+          "weekly",
+          "fortnightly",
+          "monthly",
+          "yearly"
+        ],
+        "description": "How often to repeat this expense"
+      },
+      "currency_code": {
+        "type": "string",
+        "description": "Currency code (e.g., USD, EUR)"
+      },
+      "category_id": {
+        "description": "Expense category"
+      },
+      "group_id": {
+        "description": "Group to put this expense in (required for equal split)"
+      },
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "number",
+              "description": "Splitwise user ID"
+            },
+            "first_name": {
+              "type": "string",
+              "description": "User first name (if no user ID)"
+            },
+            "last_name": {
+              "type": "string",
+              "description": "User last name (if no user ID)"
+            },
+            "email": {
+              "type": "string",
+              "description": "User email (if no user ID)"
+            },
+            "paid_share": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Amount this user paid (e.g., \"25.50\")"
+            },
+            "owed_share": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Amount this user owes (e.g., \"12.75\")"
+            }
+          },
+          "required": [
+            "paid_share",
+            "owed_share"
+          ]
+        },
+        "description": "Users and their shares for custom split (only used when Split Type is \"by_shares\")"
+      }
+    },
+    "required": [
+      "cost",
+      "description",
+      "group_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "splitwise",
+    "action": "create_expense",
+    "input_map": {
+      "split_type": "split_type",
+      "cost": "cost",
+      "description": "description",
+      "details": "details",
+      "date": "date",
+      "repeat_interval": "repeat_interval",
+      "currency_code": "currency_code",
+      "category_id": "category_id",
+      "group_id": "group_id",
+      "users": "users"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

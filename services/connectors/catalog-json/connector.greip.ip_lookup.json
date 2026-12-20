@@ -1,0 +1,129 @@
+{
+  "provider": "greip",
+  "display_name": "Greip",
+  "provider_description": "Detect and prevent fraud in your website or app with Greip's Fraud Prevention API. Protect your business from financial losses and gain better insights into your users.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Website & CMS",
+  "long_description": "Greip is a Website & CMS platform. Detect and prevent fraud in your website or app with Greip's Fraud Prevention API. Protect your business from financial losses and gain better insights into your users. This connector enables you to integrate Greip into your workflows for automation of website & cms tasks.",
+  "capability_ref": "connector.greip.ip_lookup",
+  "version": "1",
+  "action": "ip_lookup",
+  "type": "action",
+  "category": "connector",
+  "description": "Look up comprehensive information about an IP address including location, ISP, security, and risk factors",
+  "tags": [
+    "developer_tools",
+    "greip"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "ip": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The IP address to lookup (IPv4 or IPv6)"
+      },
+      "params": {
+        "type": "string",
+        "description": "Comma-separated list of modules to include: security, currency, timezone, location (e.g., \"security,timezone,currency\")"
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "JSON",
+          "XML",
+          "CSV",
+          "Newline"
+        ],
+        "description": "Format of the response"
+      },
+      "lang": {
+        "type": "string",
+        "enum": [
+          "EN",
+          "AR",
+          "DE",
+          "FR",
+          "ES",
+          "JA",
+          "ZH",
+          "RU"
+        ],
+        "description": "Language for the response"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "live",
+          "test"
+        ],
+        "description": "Environment mode for testing or production"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "Identify requests from specific users for monitoring (e.g., email, phone, user ID)"
+      },
+      "callback": {
+        "type": "string",
+        "description": "Function name for JSONP response format"
+      }
+    },
+    "required": [
+      "ip"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "greip",
+    "action": "ip_lookup",
+    "input_map": {
+      "ip": "ip",
+      "params": "params",
+      "format": "format",
+      "lang": "lang",
+      "mode": "mode",
+      "user_id": "userID",
+      "callback": "callback"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,109 @@
+{
+  "provider": "jira_cloud",
+  "display_name": "Jira Cloud",
+  "provider_description": "Issue tracking and project management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "instance_url",
+          "label": "Instance URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Jira Cloud is a Project Management platform. Issue tracking and project management. This connector enables you to integrate Jira Cloud into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.jira_cloud.search_issues",
+  "version": "1",
+  "action": "search_issues",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for issues with JQL",
+  "tags": [
+    "productivity",
+    "jira_cloud"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "jql": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The JQL query to use in search (Tip: Use single quotes for strings/dates)"
+      },
+      "fields": {
+        "type": "array",
+        "items": {},
+        "description": "List of exact Jira Field IDs to return (e.g., 'summary', 'customfield_10016').\nSpecial commands:\n- Use *all for every field.\n- Use *navigable for standard fields (default).\n- Prefix with a minus to exclude (e.g., -description).\nExample: *all and -comment returns everything except comments."
+      },
+      "map_names": {
+        "type": "boolean",
+        "description": "Map human readable names to Fields in the output.\nNotes:\n- If there are fields with the same name, they may be overridden."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Max Results"
+      },
+      "sanitize_jql": {
+        "type": "boolean",
+        "description": "Sanitize JQL"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "jira_cloud",
+    "action": "search_issues",
+    "input_map": {
+      "jql": "jql",
+      "fields": "fields",
+      "map_names": "mapNames",
+      "max_results": "maxResults",
+      "sanitize_jql": "sanitizeJql"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,106 @@
+{
+  "provider": "tarvent",
+  "display_name": "Tarvent",
+  "provider_description": "Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Account ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "account_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Tarvent is a Forms & Surveys platform. Tarvent is an email marketing, automation, and email API platform that allows to you to send campaigns, manage contacts, automate your marketing, and more. This connector enables you to integrate Tarvent into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.tarvent.tarvent_update_contact_tag",
+  "version": "1",
+  "action": "tarvent_update_contact_tag",
+  "type": "action",
+  "category": "connector",
+  "description": "Adds or removes a tag from contact.",
+  "tags": [
+    "marketing",
+    "forms_and_surveys",
+    "tarvent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "audience_id": {
+        "description": "If specified, the trigger will only fire if contact is in the selected audience."
+      },
+      "contact_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Find this in the edit contact dialog on the details page."
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "Add",
+          "remove"
+        ],
+        "description": "Select whether to add or remove tags."
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {},
+        "description": "Enter which tags you would like to add or remove."
+      }
+    },
+    "required": [
+      "audience_id",
+      "tag_ids"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "tarvent",
+    "action": "tarvent_update_contact_tag",
+    "input_map": {
+      "audience_id": "audienceId",
+      "contact_id": "contactId",
+      "action": "action",
+      "tag_ids": "tagIds"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,124 @@
+{
+  "provider": "eden_ai",
+  "display_name": "Eden AI",
+  "provider_description": "Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "eden_ai_api_key",
+          "label": "Eden AI API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "eden_ai_api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Eden AI is a AI / ML platform. Eden AI is a platform that provides a range of AI services, including text generation, summarization, translation, and more. This connector enables you to integrate Eden AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.eden_ai.generate_text",
+  "version": "1",
+  "action": "generate_text",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate text completions using various AI providers through Eden AI chat endpoint.",
+  "tags": [
+    "artificial_intelligence",
+    "eden_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "description": "The AI provider to use for text generation."
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The main prompt or question you want the AI to respond to."
+      },
+      "system_prompt": {
+        "type": "string",
+        "description": "System message to set the behavior and context for the AI assistant (e.g., \"You are a helpful coding assistant\")."
+      },
+      "model": {
+        "type": "string",
+        "description": "Specific model to use (e.g., gpt-4o, claude-3-sonnet-latest, gemini-2.0-flash). Leave empty for provider-specific defaults."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "Controls randomness (0.0-2.0). Higher values make output more creative."
+      },
+      "max_completion_tokens": {
+        "type": "number",
+        "description": "Maximum number of tokens to generate in the response."
+      },
+      "reasoning_effort": {
+        "description": "Level of reasoning depth for the response."
+      },
+      "fallback_providers": {
+        "type": "array",
+        "items": {},
+        "description": "Alternative providers to try if the main provider fails."
+      },
+      "include_image": {
+        "type": "boolean",
+        "description": "Include an image in your prompt (for vision-capable models)."
+      },
+      "image_url": {
+        "type": "string",
+        "description": "URL of the image to include in the prompt (only used if \"Include Image\" is enabled)."
+      }
+    },
+    "required": [
+      "provider",
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "eden_ai",
+    "action": "generate_text",
+    "input_map": {
+      "provider": "provider",
+      "prompt": "prompt",
+      "system_prompt": "system_prompt",
+      "model": "model",
+      "temperature": "temperature",
+      "max_completion_tokens": "max_completion_tokens",
+      "reasoning_effort": "reasoning_effort",
+      "fallback_providers": "fallback_providers",
+      "include_image": "include_image",
+      "image_url": "image_url"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

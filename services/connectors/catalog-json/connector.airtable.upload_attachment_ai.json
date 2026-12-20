@@ -1,0 +1,122 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.upload_attachment_ai",
+  "version": "1",
+  "action": "upload_attachment_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a file into an attachment field on a record.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "record_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The record ID (e.g. \"recXXXXXXXXXXXXXX\") to attach the file to."
+      },
+      "attachment_field_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The field ID (e.g. \"fldXXXXXXXXXXXXXX\") of a multiple-attachments column. Resolve it with Get Base Schema (Agent) (pick a field whose type is multipleAttachments)."
+      },
+      "file": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The file content encoded as a base64 string (no data: prefix)."
+      },
+      "content_type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The MIME type of the file, e.g. 'image/png' or 'application/pdf'."
+      },
+      "filename": {
+        "type": "string",
+        "description": "Optional name for the file as it should appear after upload."
+      }
+    },
+    "required": [
+      "base_id",
+      "record_id",
+      "attachment_field_id",
+      "file",
+      "content_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Record ID"
+      },
+      "created_time": {
+        "type": "string",
+        "description": "Created Time"
+      },
+      "fields": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Fields"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "upload_attachment_ai",
+    "input_map": {
+      "base_id": "base_id",
+      "record_id": "record_id",
+      "attachment_field_id": "attachment_field_id",
+      "file": "file",
+      "content_type": "content_type",
+      "filename": "filename"
+    },
+    "output_map": {
+      "id": "id",
+      "created_time": "createdTime",
+      "fields": "fields"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

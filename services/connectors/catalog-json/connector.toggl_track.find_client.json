@@ -1,0 +1,92 @@
+{
+  "provider": "toggl_track",
+  "display_name": "Toggl Track",
+  "provider_description": "Toggl Track is a time tracking application that allows users to track their daily activities across different platforms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Toggl Track is a Forms & Surveys platform. Toggl Track is a time tracking application that allows users to track their daily activities across different platforms. This connector enables you to integrate Toggl Track into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.toggl_track.find_client",
+  "version": "1",
+  "action": "find_client",
+  "type": "action",
+  "category": "connector",
+  "description": "Find a client by name or status in a workspace.",
+  "tags": [
+    "productivity",
+    "toggl_track"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "description": "The workspace to operate in."
+      },
+      "name": {
+        "type": "string",
+        "description": "The name of the client to find (case-insensitive)."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "active",
+          "archived",
+          "both"
+        ],
+        "description": "Filter clients by their status."
+      }
+    },
+    "required": [
+      "workspace_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "toggl_track",
+    "action": "find_client",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "name": "name",
+      "status": "status"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

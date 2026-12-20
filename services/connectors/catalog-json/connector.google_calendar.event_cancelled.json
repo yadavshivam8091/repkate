@@ -1,0 +1,199 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.event_cancelled",
+  "version": "1",
+  "action": "event_cancelled",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Fires when an event is canceled or deleted.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "specific_event": {
+        "type": "boolean",
+        "description": "Enable to monitor a specific event instead of all events in the calendar."
+      },
+      "event_id": {
+        "description": "Event"
+      },
+      "cancellation_reason": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "deleted",
+            "declined",
+            "rescheduled",
+            "other"
+          ]
+        },
+        "description": "Filter by specific types of cancellations (optional)"
+      }
+    },
+    "required": [
+      "calendar_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "description": "Title"
+      },
+      "status": {
+        "description": "Status"
+      },
+      "html_link": {
+        "type": "string",
+        "description": "Event Link"
+      },
+      "id": {
+        "description": "Event ID"
+      },
+      "event_type": {
+        "description": "Event Type"
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "Start Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "Start"
+      },
+      "end": {
+        "type": "object",
+        "properties": {
+          "dateTime": {
+            "type": "string",
+            "description": "End Time"
+          },
+          "timeZone": {
+            "description": "Time Zone"
+          }
+        },
+        "description": "End"
+      },
+      "creator": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Creator"
+      },
+      "organizer": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        },
+        "description": "Organizer"
+      },
+      "created": {
+        "type": "string",
+        "description": "Created"
+      },
+      "updated": {
+        "type": "string",
+        "description": "Updated"
+      },
+      "i_cal_uid": {
+        "description": "iCal UID"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "event_cancelled",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "specific_event": "specific_event",
+      "event_id": "event_id",
+      "cancellation_reason": "cancellation_reason"
+    },
+    "output_map": {
+      "summary": "summary",
+      "status": "status",
+      "html_link": "htmlLink",
+      "id": "id",
+      "event_type": "eventType",
+      "start": "start",
+      "end": "end",
+      "creator": "creator",
+      "organizer": "organizer",
+      "created": "created",
+      "updated": "updated",
+      "i_cal_uid": "iCalUID"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

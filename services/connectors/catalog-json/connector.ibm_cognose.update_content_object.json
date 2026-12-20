@@ -1,0 +1,117 @@
+{
+  "provider": "ibm_cognose",
+  "display_name": "IBM Cognos Analytics",
+  "provider_description": "Business intelligence and performance management suite for data analysis and reporting",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "baseurl",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "camnamespace",
+          "label": "CAM Namespace",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Analytics",
+  "long_description": "IBM Cognos Analytics is a Analytics platform. Business intelligence and performance management suite for data analysis and reporting. This connector enables you to integrate IBM Cognos Analytics into your workflows for automation of analytics tasks.",
+  "capability_ref": "connector.ibm_cognose.update_content_object",
+  "version": "1",
+  "action": "update_content_object",
+  "type": "action",
+  "category": "connector",
+  "description": "Update an existing content object",
+  "tags": [
+    "business_intelligence",
+    "ibm_cognose"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "object_id": {
+        "description": "Select a content object"
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Object type (e.g., report, dashboard, folder)"
+      },
+      "default_name": {
+        "type": "string",
+        "description": "New name for the object"
+      },
+      "default_descriptions": {
+        "type": "string",
+        "description": "New description for the object"
+      },
+      "version": {
+        "type": "number",
+        "description": "Current version for optimistic concurrency"
+      }
+    },
+    "required": [
+      "object_id",
+      "type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ibm_cognose",
+    "action": "update_content_object",
+    "input_map": {
+      "object_id": "objectId",
+      "type": "type",
+      "default_name": "defaultName",
+      "default_descriptions": "defaultDescriptions",
+      "version": "version"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

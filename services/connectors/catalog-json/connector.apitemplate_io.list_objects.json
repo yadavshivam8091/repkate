@@ -1,0 +1,112 @@
+{
+  "provider": "apitemplate_io",
+  "display_name": "APITemplate.io",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "region"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "APITemplate.io is a Developer Tools platform. This connector enables you to integrate APITemplate.io into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.apitemplate_io.list_objects",
+  "version": "1",
+  "action": "list_objects",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves a list of generated PDFs and images with optional filtering",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "apitemplate_io"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of objects to return (default: 300, max: 300)"
+      },
+      "offset": {
+        "type": "number",
+        "description": "Number of objects to skip for pagination (default: 0)"
+      },
+      "template_id": {
+        "type": "string",
+        "description": "Filter objects by template ID (optional)"
+      },
+      "transaction_ref": {
+        "type": "string",
+        "description": "Filter by specific transaction reference (optional)"
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Start date for filtering (YYYY-MM-DD format, optional)"
+      },
+      "date_to": {
+        "type": "string",
+        "description": "End date for filtering (YYYY-MM-DD format, optional)"
+      },
+      "meta": {
+        "type": "string",
+        "description": "Filter by external reference ID (meta field)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "apitemplate_io",
+    "action": "listObjects",
+    "input_map": {
+      "limit": "limit",
+      "offset": "offset",
+      "template_id": "templateId",
+      "transaction_ref": "transactionRef",
+      "date_from": "dateFrom",
+      "date_to": "dateTo",
+      "meta": "meta"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

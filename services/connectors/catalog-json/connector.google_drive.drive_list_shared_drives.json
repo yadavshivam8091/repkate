@@ -1,0 +1,118 @@
+{
+  "provider": "google_drive",
+  "display_name": "Google Drive",
+  "provider_description": "Cloud storage and file backup",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Google Drive is a Storage & File Management platform. Cloud storage and file backup. This connector enables you to integrate Google Drive into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.google_drive.drive_list_shared_drives",
+  "version": "1",
+  "action": "drive_list_shared_drives",
+  "type": "action",
+  "category": "connector",
+  "description": "List the shared drives the account can access.",
+  "tags": [
+    "content_and_files",
+    "google_drive"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Optional search query to filter shared drives, e.g. name contains 'marketing'. See https://developers.google.com/drive/api/guides/search-shareddrives"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Maximum number of shared drives to return (1-100). Defaults to 100."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "drives": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Drive ID"
+            },
+            "name": {
+              "description": "Drive Name"
+            },
+            "kind": {
+              "description": "Kind"
+            },
+            "colorRgb": {
+              "description": "Color"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            }
+          }
+        },
+        "description": "Shared Drives"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_drive",
+    "action": "drive_list_shared_drives",
+    "input_map": {
+      "query": "query",
+      "page_size": "page_size"
+    },
+    "output_map": {
+      "drives": "drives"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

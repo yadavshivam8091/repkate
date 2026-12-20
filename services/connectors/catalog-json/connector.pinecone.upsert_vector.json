@@ -1,0 +1,149 @@
+{
+  "provider": "pinecone",
+  "display_name": "Pinecone",
+  "provider_description": "Manage vector databases, store embeddings, and perform similarity searches",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Pinecone is a Forms & Surveys platform. Manage vector databases, store embeddings, and perform similarity searches. This connector enables you to integrate Pinecone into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.pinecone.upsert_vector",
+  "version": "1",
+  "action": "upsert_vector",
+  "type": "action",
+  "category": "connector",
+  "description": "Upsert vectors into a namespace. Overwrites existing vectors with the same ID.",
+  "tags": [
+    "artificial_intelligence",
+    "pinecone"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "index_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name of the index to upsert vectors into"
+      },
+      "index_host": {
+        "type": "string",
+        "description": "The unique host for the index (optional, see Pinecone docs for targeting an index)"
+      },
+      "namespace": {
+        "type": "string",
+        "description": "The namespace where you upsert vectors (e.g., \"example-namespace\")"
+      },
+      "vectors_input": {
+        "type": "string",
+        "enum": [
+          "single",
+          "multiple"
+        ],
+        "description": "Choose how to provide vector data"
+      },
+      "id": {
+        "type": "string",
+        "description": "The unique identifier for the vector (e.g., \"vec1\")"
+      },
+      "values": {
+        "type": "array",
+        "items": {},
+        "description": "Array of numbers representing the vector (e.g., [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])"
+      },
+      "vectors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique identifier for this vector"
+            },
+            "values": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Comma-separated numbers (e.g., 0.1,0.2,0.3,0.4)"
+            },
+            "metadataKeys": {
+              "type": "string",
+              "description": "Comma-separated metadata field names (e.g., genre,year,rating)"
+            },
+            "metadataValues": {
+              "type": "string",
+              "description": "Comma-separated metadata values (e.g., comedy,2020,8.5)"
+            },
+            "sparseIndices": {
+              "type": "string",
+              "description": "Comma-separated indices for sparse vector (e.g., 1,312,822)"
+            },
+            "sparseValues": {
+              "type": "string",
+              "description": "Comma-separated values for sparse vector (e.g., 0.1,0.2,0.3)"
+            }
+          },
+          "required": [
+            "id",
+            "values"
+          ]
+        },
+        "description": "Array of vectors to upsert (for multiple vectors input)"
+      }
+    },
+    "required": [
+      "index_name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinecone",
+    "action": "upsert_vector",
+    "input_map": {
+      "index_name": "indexName",
+      "index_host": "indexHost",
+      "namespace": "namespace",
+      "vectors_input": "vectorsInput",
+      "id": "id",
+      "values": "values",
+      "vectors": "vectors"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

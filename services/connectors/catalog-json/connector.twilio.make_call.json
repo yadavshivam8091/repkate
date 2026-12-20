@@ -1,0 +1,130 @@
+{
+  "provider": "twilio",
+  "display_name": "Twilio",
+  "provider_description": "Cloud communications platform for building SMS, Voice & Messaging applications",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "basic",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "basic",
+        "username_field": "username",
+        "password_field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "SMS & Telephony",
+  "long_description": "Twilio is a SMS & Telephony platform. Cloud communications platform for building SMS, Voice & Messaging applications. This connector enables you to integrate Twilio into your workflows for automation of sms & telephony tasks.",
+  "capability_ref": "connector.twilio.make_call",
+  "version": "1",
+  "action": "make_call",
+  "type": "action",
+  "category": "connector",
+  "description": "Call a number and say a message.",
+  "tags": [
+    "communication",
+    "twilio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "description": "The phone number to send the message from"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The phone number to call. Must be in E.164 format (e.g., +15558675310)."
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text message to be converted to speech and spoken to the recipient."
+      },
+      "voice": {
+        "type": "string",
+        "enum": [
+          "alice",
+          "man",
+          "woman"
+        ],
+        "description": "The voice to use for the text-to-speech message."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en-US",
+          "en-GB",
+          "es-ES",
+          "fr-FR",
+          "de-DE"
+        ],
+        "description": "The language to use for the text-to-speech message."
+      },
+      "send_digits": {
+        "type": "string",
+        "description": "A string of keys to dial after the call is connected. Use 'w' for a half-second pause."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "The number of seconds to let the phone ring before assuming no answer. Default is 60."
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "message"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "twilio",
+    "action": "make_call",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "message": "message",
+      "voice": "voice",
+      "language": "language",
+      "send_digits": "sendDigits",
+      "timeout": "timeout"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

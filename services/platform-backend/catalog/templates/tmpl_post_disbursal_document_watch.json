@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_post_disbursal_document_watch",
+  "version": "1.2.0",
+  "name": "Post-Disbursal Loan Document Chase",
+  "inputs": [
+    {
+      "name": "deficiency_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Outstanding document list",
+      "description": "Needs columns: loan_id, borrower, branch, branch_phone, document, due_date, received."
+    },
+    {
+      "name": "deficiency_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab operations already keeps."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "branch_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Branch reminder template",
+      "description": "Approved template with placeholders for loan, pending and oldest."
+    },
+    {
+      "name": "ops_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who answers for perfection",
+      "description": "WhatsApp number of whoever an auditor asks about unperfected security."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_def",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the outstanding document list",
+      "purpose": "Which documents are still to come in per loan, from the list operations already maintains.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.deficiency_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.deficiency_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_open",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_open",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what each branch still owes",
+      "purpose": "A loan whose documents never arrived is an unsecured loan wearing a secured label, and one message per branch with its whole list is the only version anyone answers.",
+      "input": {
+        "expression": "(\n  $todayMs := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $daysSince := function($d) { $exists($d) and $d != \"\" ? $floor(($todayMs - $toMillis($d)) / 86400000) : 0 };\n  $rows := $append([], $map(($type(deficiencies) = 'array' ? deficiencies : deficiencies.rows), function($r) {(\n    $v := $exists($r.values) ? $r.values : $r;\n    $lowercase($string($exists($v.received) ? $v.received : \"no\")) != \"yes\" ? {\n      \"branch\": $string($exists($v.branch) ? $v.branch : \"\"),\n      \"phone\": $string($exists($v.branch_phone) ? $v.branch_phone : \"\"),\n      \"loan\": $string($exists($v.loan_id) ? $v.loan_id : \"\"),\n      \"borrower\": $string($exists($v.borrower) ? $v.borrower : \"\"),\n      \"document\": $string($exists($v.document) ? $v.document : \"\"),\n      \"days_over\": $daysSince($v.due_date)\n    } : undefined\n  )}));\n  $append([], $map($distinct($rows.branch), function($b) {(\n    $mine := $rows[branch = $b];\n    $mine[0].phone != \"\" ? {\n      \"to\": $mine[0].phone,\n      \"fields\": {\n        \"loan\": $join($distinct($mine.loan), \", \"),\n        \"pending\": $join($mine.document, \"; \"),\n        \"oldest\": $string($max($mine.days_over))\n      },\n      \"branch\": $b,\n      \"count\": $count($mine),\n      \"oldest_days\": $max($mine.days_over)\n    } : undefined\n  )}))\n)",
+        "data": {
+          "deficiencies": "{{$.steps.s_def.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything still outstanding?",
+      "purpose": "Stays silent on the weeks the portfolio is clean, so nobody learns to ignore it.",
+      "input": {
+        "left": "{{$.steps.s_open.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_chase",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_chase",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Chase each branch once",
+      "purpose": "One message per branch listing everything it owes, instead of an email per document that nobody replies to.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.branch_template_id}}",
+        "recipients": "{{$.steps.s_open.output.result}}"
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put the portfolio picture together",
+      "purpose": "Turns branch-by-branch detail into the one number and the two or three worst branches that operations can act on, counted rather than written, because this is the number internal audit will produce anyway.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $docs := $sum($append([0], $rows.count));\n  $oldest := $max($append([0], $rows.oldest_days));\n  $ordered := $sort($rows, function($a, $b) { $a.oldest_days < $b.oldest_days });\n  $lines := $join($map($ordered[[0..2]], function($b) {\n    \"- \" & ($b.branch != \"\" ? $b.branch : \"branch not named\") & \" — \"\n      & ($b.count = 1 ? \"1 document\" : $string($b.count) & \" documents\")\n      & \", oldest \" & $string($b.oldest_days) & \" days past due\"\n  }), \"\\n\");\n  {\n    \"summary\": $n = 0\n      ? \"Every post-disbursal document has come in. Nothing outstanding this week.\"\n      : ($docs = 1 ? \"1 document is\" : $string($docs) & \" documents are\")\n        & \" still to come in, at \" & ($n = 1 ? \"1 branch\" : $string($n) & \" branches\")\n        & \". The oldest is \" & $string($oldest) & \" days past due.\"\n        & \"\\n\\n\" & ($n = 1 ? \"The branch:\" : \"Worst branches first:\") & \"\\n\" & $lines\n        & \"\\n\\n\" & ($docs = 1\n            ? \"Until it arrives the security on that loan is not perfected.\"\n            : \"Until these arrive the security on those loans is not perfected.\"),\n    \"flagged_count\": $n,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_open.output.result}}"
+        }
+      },
+      "next": "s_ops",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ops",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Tell operations where the portfolio stands",
+      "purpose": "This is the number an internal audit produces anyway; getting it every Monday is the difference between fixing it and explaining it.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.ops_whatsapp}}",
+        "text": "Post-disbursal documents, this week's position. {{$.steps.s_summary.output.summary}}\n\nEvery branch on the list has already been sent its own pending items this morning."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "outstanding_by_branch": "{{$.steps.s_open.output.result}}"
+  }
+}

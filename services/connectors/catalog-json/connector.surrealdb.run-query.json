@@ -1,0 +1,119 @@
+{
+  "provider": "surrealdb",
+  "display_name": "SurrealDB",
+  "provider_description": "Multi Model Database",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "url",
+          "label": "Connection URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "database",
+          "label": "Database",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "label": "Namespace",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "SurrealDB is a Database platform. Multi Model Database. This connector enables you to integrate SurrealDB into your workflows for automation of database tasks.",
+  "capability_ref": "connector.surrealdb.run-query",
+  "version": "1",
+  "action": "run-query",
+  "type": "action",
+  "category": "connector",
+  "description": "Run a query in SurrealDB.",
+  "tags": [
+    "developer_tools",
+    "surrealdb"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Provide a SurrealDB query string to execute."
+      },
+      "args": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Add all arguments as names here, don't add the $ sign."
+      },
+      "query_timeout": {
+        "type": "number",
+        "description": "The maximum time to wait for a query to complete before timing out."
+      },
+      "application_name": {
+        "type": "string",
+        "description": "An identifier for the client application executing the query."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "surrealdb",
+    "action": "run-query",
+    "input_map": {
+      "query": "query",
+      "args": "args",
+      "query_timeout": "query_timeout",
+      "application_name": "application_name"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

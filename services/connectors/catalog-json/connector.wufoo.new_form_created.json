@@ -1,0 +1,107 @@
+{
+  "provider": "wufoo",
+  "display_name": "Wufoo",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "subdomain",
+          "label": "Subdomain",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Wufoo is a Forms & Surveys platform. This connector enables you to integrate Wufoo into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.wufoo.new_form_created",
+  "version": "1",
+  "action": "new_form_created",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a new form is created in your Wufoo account.",
+  "tags": [
+    "wufoo"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "polling_interval": {
+        "type": "string",
+        "enum": [
+          "1",
+          "5",
+          "15",
+          "30",
+          "60"
+        ],
+        "description": "How frequently to check for new forms. More frequent checking provides faster detection but uses more API calls."
+      },
+      "name_filter": {
+        "type": "string",
+        "description": "Only trigger for forms containing this text in their name. Leave empty to monitor all forms."
+      },
+      "include_inactive": {
+        "type": "boolean",
+        "description": "Include forms that are not currently active/published. Useful for monitoring all form creation activity."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "xml"
+        ],
+        "description": "Choose the format for form data. JSON is recommended for most workflows."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "wufoo",
+    "action": "new_form_created",
+    "input_map": {
+      "polling_interval": "pollingInterval",
+      "name_filter": "nameFilter",
+      "include_inactive": "includeInactive",
+      "response_format": "responseFormat"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

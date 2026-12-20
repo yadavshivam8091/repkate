@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_shoot_call_sheet_confirmations",
+  "version": "1.1.0",
+  "name": "Shoot Day Crew Call Sheet Confirmations",
+  "inputs": [
+    {
+      "name": "crew_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Call sheet spreadsheet",
+      "description": "Needs columns: shoot_date, role, name, phone, call_time, location, confirmed."
+    },
+    {
+      "name": "crew_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab the production manager keeps the crew list on."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The production house's own business number."
+    },
+    {
+      "name": "crew_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Crew confirmation message",
+      "description": "Your approved WhatsApp message with blanks for role, call_time, location and shoot_date. Suggested wording: 'Call for {shoot_date}: {role}, report at {call_time} at {location}. Reply YES to confirm.'"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 16 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_crew",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the crew call sheet",
+      "purpose": "Takes the roles, call times and locations from the sheet the production manager already keeps, so nothing has to be typed twice on the evening before a shoot.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.crew_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.crew_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_unconfirmed",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_unconfirmed",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out who has not confirmed for tomorrow",
+      "purpose": "Names the exact people still to confirm for tomorrow's shoot, each with their own call time and location, so the reminder that goes out is theirs and not a group message everyone ignores.",
+      "input": {
+        "expression": "(\n  $tomorrow := $fromMillis($millis() + 86400000, '[Y0001]-[M01]-[D01]');\n  $rows := $type(crew) = 'array' ? crew : crew.rows;\n  $append([], $map($rows, function($c) {(\n    $v := $exists($c.values) ? $c.values : $c;\n    $ok := $lowercase($string($exists($v.confirmed) ? $v.confirmed : \"no\"));\n    $on := $substring($string($exists($v.shoot_date) ? $v.shoot_date : \"\"), 0, 10);\n    $on = $tomorrow and $ok != \"yes\" and $exists($v.phone) ? {\n      \"to\": $string($v.phone),\n      \"fields\": {\n        \"role\": $string($exists($v.role) ? $v.role : \"\"),\n        \"call_time\": $string($exists($v.call_time) ? $v.call_time : \"\"),\n        \"location\": $string($exists($v.location) ? $v.location : \"\"),\n        \"shoot_date\": $tomorrow\n      },\n      \"name\": $string($exists($v.name) ? $v.name : \"\"),\n      \"role\": $string($exists($v.role) ? $v.role : \"\"),\n      \"call_time\": $string($exists($v.call_time) ? $v.call_time : \"\")\n    } : undefined\n  )}))\n)",
+        "data": {
+          "crew": "{{$.steps.s_crew.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anyone still unconfirmed for tomorrow?",
+      "purpose": "When the whole unit has already confirmed, nothing goes out and nobody is asked to approve an empty list.",
+      "input": {
+        "left": "{{$.steps.s_unconfirmed.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve tomorrow's call messages",
+      "purpose": "You see which roles are still open the evening before, while there is time to find a replacement, and only then does anything go out to the crew.",
+      "input": {
+        "title": "Send tomorrow's call times to these crew?",
+        "detail": "These people are on tomorrow's call sheet and have not confirmed. Approve and each one gets their own role, call time and location to confirm in a single reply. Anyone still unconfirmed after this is a role you need to fill tonight.",
+        "context": {
+          "unconfirmed": "{{$.steps.s_unconfirmed.output.result}}"
+        }
+      },
+      "next": "s_ask",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_ask",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each of them their own call time",
+      "purpose": "Each person gets their own role, call time and location as a message they can answer, instead of a call sheet sent round as a file that nobody opens.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.crew_template_id}}",
+        "recipients": "{{$.steps.s_unconfirmed.output.result}}",
+        "stop_on_error": false
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "unconfirmed_crew": "{{$.steps.s_unconfirmed.output.result}}"
+  }
+}

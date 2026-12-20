@@ -1,0 +1,147 @@
+{
+  "provider": "flowlu",
+  "display_name": "Flowlu",
+  "provider_description": "Business management software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "domain",
+          "label": "Domain",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Flowlu is a CRM platform. Business management software. This connector enables you to integrate Flowlu into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.flowlu.flowlu_create_task",
+  "version": "1",
+  "action": "flowlu_create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new task.",
+  "tags": [
+    "sales_and_crm",
+    "flowlu"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name"
+      },
+      "description": {
+        "type": "string",
+        "description": "Description"
+      },
+      "priority": {
+        "type": "number",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "description": "Priority"
+      },
+      "plan_start_date": {
+        "type": "string",
+        "description": "Please use YYYY-MM-DD HH:mm:ss format."
+      },
+      "deadline": {
+        "type": "string",
+        "description": "Please use YYYY-MM-DD HH:mm:ss format."
+      },
+      "deadline_allowchange": {
+        "type": "boolean",
+        "description": "The assignee can change the end date for this task?"
+      },
+      "task_checkbyowner": {
+        "type": "boolean",
+        "description": "This task needs approval from the owner?"
+      },
+      "responsible_id": {
+        "description": "Assignee ID"
+      },
+      "owner_id": {
+        "description": "Owner ID"
+      },
+      "type": {
+        "type": "number",
+        "enum": [
+          0,
+          1,
+          20,
+          30
+        ],
+        "description": "Task Type"
+      },
+      "workflow_id": {
+        "description": "Task Workflow ID"
+      },
+      "workflow_stage_id": {
+        "description": "Task Workflow Status ID"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "flowlu",
+    "action": "flowlu_create_task",
+    "input_map": {
+      "name": "name",
+      "description": "description",
+      "priority": "priority",
+      "plan_start_date": "plan_start_date",
+      "deadline": "deadline",
+      "deadline_allowchange": "deadline_allowchange",
+      "task_checkbyowner": "task_checkbyowner",
+      "responsible_id": "responsible_id",
+      "owner_id": "owner_id",
+      "type": "type",
+      "workflow_id": "workflow_id",
+      "workflow_stage_id": "workflow_stage_id"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

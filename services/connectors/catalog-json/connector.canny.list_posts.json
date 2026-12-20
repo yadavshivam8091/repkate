@@ -1,0 +1,106 @@
+{
+  "provider": "canny",
+  "display_name": "Canny",
+  "provider_description": "Product feedback management platform. Collect, organize, and prioritize feature requests from your users.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Customer Support",
+  "long_description": "Canny is a Customer Support platform. Product feedback management platform. Collect, organize, and prioritize feature requests from your users. This connector enables you to integrate Canny into your workflows for automation of customer support tasks.",
+  "capability_ref": "connector.canny.list_posts",
+  "version": "1",
+  "action": "list_posts",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns a list of posts for a board, with optional filtering and sorting.",
+  "tags": [
+    "productivity",
+    "canny"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "board_id": {
+        "description": "The board to list posts for (optional — omit to list across all boards)."
+      },
+      "search": {
+        "type": "string",
+        "description": "A search query to filter posts."
+      },
+      "sort": {
+        "type": "string",
+        "enum": [
+          "newest",
+          "oldest",
+          "score",
+          "trending",
+          "statusChanged"
+        ],
+        "description": "The order of returned posts."
+      },
+      "status": {
+        "type": "string",
+        "description": "Comma-separated list of statuses to filter by (e.g. \"open,planned\")."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Number of posts to fetch (default 10)."
+      },
+      "skip": {
+        "type": "number",
+        "description": "Number of posts to skip (for pagination)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "canny",
+    "action": "list_posts",
+    "input_map": {
+      "board_id": "boardID",
+      "search": "search",
+      "sort": "sort",
+      "status": "status",
+      "limit": "limit",
+      "skip": "skip"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

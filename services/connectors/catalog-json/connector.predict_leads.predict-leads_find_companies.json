@@ -1,0 +1,104 @@
+{
+  "provider": "predict_leads",
+  "display_name": "PredictLeads",
+  "provider_description": "Company Intelligence Data Source",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "PredictLeads is a CRM platform. Company Intelligence Data Source. This connector enables you to integrate PredictLeads into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.predict_leads.predict-leads_find_companies",
+  "version": "1",
+  "action": "predict-leads_find_companies",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieves all companies.",
+  "tags": [
+    "business_intelligence",
+    "sales_and_crm",
+    "marketing",
+    "predict_leads"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Location"
+      },
+      "min_max_sizes": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A min-max size range. Examples: \"11-50\"\". For now, only single range is supported."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number of shown items"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Limit the number of shown items per page. Max 1000."
+      }
+    },
+    "required": [
+      "location",
+      "min_max_sizes"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "predict_leads",
+    "action": "predict-leads_find_companies",
+    "input_map": {
+      "location": "location",
+      "min_max_sizes": "minMaxSizes",
+      "page": "page",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

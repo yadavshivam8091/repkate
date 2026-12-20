@@ -1,0 +1,101 @@
+{
+  "provider": "harvest",
+  "display_name": "Harvest",
+  "provider_description": "Time Tracking Software with Invoicing",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://id.getharvest.com/oauth2/authorize",
+        "token_url": "https://id.getharvest.com/api/v2/oauth2/token",
+        "scopes": [
+          "harvest:all"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "HR & Recruiting",
+  "long_description": "Harvest is a HR & Recruiting platform. Time Tracking Software with Invoicing. This connector enables you to integrate Harvest into your workflows for automation of hr & recruiting tasks.",
+  "capability_ref": "connector.harvest.get_estimates",
+  "version": "1",
+  "action": "get_estimates",
+  "type": "action",
+  "category": "connector",
+  "description": "Fetches Estimates",
+  "tags": [
+    "productivity",
+    "harvest"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "description": "Only return estimates with an issue_date on or after the given date. (YYYY-MM-DD)"
+      },
+      "to": {
+        "type": "string",
+        "description": "Only return estimates with an issue_date on or before the given date. (YYYY-MM-DD)"
+      },
+      "state": {
+        "type": "string",
+        "description": "Only return estimates with a state matching the value provided. Options: draft, open, accepted, or declined."
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "Only return estimates that have been updated since the given date and time."
+      },
+      "client_id": {
+        "type": "string",
+        "description": "Only return estimates belonging to the client with the given ID."
+      },
+      "page": {
+        "type": "string",
+        "description": "The page number to use in pagination."
+      },
+      "per_page": {
+        "type": "string",
+        "description": "The number of records to return per page. (1-2000)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "harvest",
+    "action": "get_estimates",
+    "input_map": {
+      "from": "from",
+      "to": "to",
+      "state": "state",
+      "updated_since": "updated_since",
+      "client_id": "client_id",
+      "page": "page",
+      "per_page": "per_page"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

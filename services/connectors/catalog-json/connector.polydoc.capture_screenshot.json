@@ -1,0 +1,187 @@
+{
+  "provider": "polydoc",
+  "display_name": "PolyDoc",
+  "provider_description": "Convert HTML or a URL to PDF, capture screenshots, and generate EU e-invoices (Factur-X / ZUGFeRD).",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "sandbox",
+          "label": "Sandbox",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Documents & E-Sign",
+  "long_description": "PolyDoc is a Documents & E-Sign platform. Convert HTML or a URL to PDF, capture screenshots, and generate EU e-invoices (Factur-X / ZUGFeRD). This connector enables you to integrate PolyDoc into your workflows for automation of documents & e-sign tasks.",
+  "capability_ref": "connector.polydoc.capture_screenshot",
+  "version": "1",
+  "action": "capture_screenshot",
+  "type": "action",
+  "category": "connector",
+  "description": "Capture a screenshot of a URL, inline HTML, or a saved template.",
+  "tags": [
+    "content_and_files",
+    "productivity",
+    "polydoc"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "source_type": {
+        "type": "string",
+        "enum": [
+          "url",
+          "html",
+          "template"
+        ],
+        "description": "Where the content comes from"
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The URL, inline HTML, or saved template ID, matching the Source Type above."
+      },
+      "template_data": {
+        "description": "Data passed to the Liquid template renderer (used only when Source Type is Template)."
+      },
+      "image_type": {
+        "type": "string",
+        "enum": [
+          "png",
+          "jpeg",
+          "webp"
+        ],
+        "description": "Image Type"
+      },
+      "full_page": {
+        "type": "boolean",
+        "description": "Capture the entire scrollable page."
+      },
+      "quality": {
+        "type": "number",
+        "description": "Compression quality for JPEG/WebP (0 to 100)."
+      },
+      "viewport_width": {
+        "type": "number",
+        "description": "Viewport width in CSS pixels."
+      },
+      "viewport_height": {
+        "type": "number",
+        "description": "Viewport height in CSS pixels."
+      },
+      "device_pixel_ratio": {
+        "type": "number",
+        "description": "Device pixel ratio, e.g. 2 for retina (0 to 10)."
+      },
+      "output_encoding": {
+        "type": "string",
+        "enum": [
+          "binaryFile",
+          "base64"
+        ],
+        "description": "Return the image as a file (default) or as a base64 string."
+      },
+      "delivery_mode": {
+        "type": "string",
+        "enum": [
+          "download",
+          "cloudStorage",
+          "webhook"
+        ],
+        "description": "How the generated file is returned"
+      },
+      "presigned_url": {
+        "type": "string",
+        "description": "HTTP PUT presigned URL from your storage provider (required for Cloud Storage delivery)."
+      },
+      "webhook_url": {
+        "type": "string",
+        "description": "URL the generated file is delivered to (required for Webhook delivery)."
+      },
+      "webhook_options": {
+        "description": "Extra webhook settings merged with the URL: async, method, headers, retries, retryDelay, timeout."
+      },
+      "filename": {
+        "type": "string",
+        "description": "Output filename (overrides the default)."
+      },
+      "tag": {
+        "type": "string",
+        "description": "Label for logging and analytics (max 30 characters)."
+      },
+      "timeout": {
+        "type": "number",
+        "description": "Conversion timeout in milliseconds."
+      },
+      "advanced": {
+        "description": "Raw fields deep-merged into the request body for any API option not exposed above (e.g. pdf.watermark, pdf.pdfa, render, request)."
+      }
+    },
+    "required": [
+      "source"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "polydoc",
+    "action": "capture_screenshot",
+    "input_map": {
+      "source_type": "sourceType",
+      "source": "source",
+      "template_data": "templateData",
+      "image_type": "imageType",
+      "full_page": "fullPage",
+      "quality": "quality",
+      "viewport_width": "viewportWidth",
+      "viewport_height": "viewportHeight",
+      "device_pixel_ratio": "devicePixelRatio",
+      "output_encoding": "outputEncoding",
+      "delivery_mode": "deliveryMode",
+      "presigned_url": "presignedUrl",
+      "webhook_url": "webhookUrl",
+      "webhook_options": "webhookOptions",
+      "filename": "filename",
+      "tag": "tag",
+      "timeout": "timeout",
+      "advanced": "advanced"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

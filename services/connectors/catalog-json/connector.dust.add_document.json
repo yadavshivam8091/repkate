@@ -1,0 +1,120 @@
+{
+  "provider": "dust",
+  "display_name": "Dust",
+  "provider_description": "Secure messaging and collaboration",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "workspace_id",
+          "label": "Dust workspace ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Dust is a Communication platform. Secure messaging and collaboration. This connector enables you to integrate Dust into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.dust.add_document",
+  "version": "1",
+  "action": "add_document",
+  "type": "action",
+  "category": "connector",
+  "description": "Insert a new document to a Data Source (or update an existing one)",
+  "tags": [
+    "dust"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "datasource": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Data Source name"
+      },
+      "document_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the document you want to insert or replace"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text content of the document"
+      },
+      "source_url": {
+        "type": "string",
+        "description": "The source URL of the document (when cited)"
+      },
+      "title": {
+        "type": "string",
+        "description": "User-friendly title of the document"
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "Tags"
+      }
+    },
+    "required": [
+      "datasource",
+      "document_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dust",
+    "action": "addDocument",
+    "input_map": {
+      "datasource": "datasource",
+      "document_id": "documentId",
+      "content": "content",
+      "source_url": "sourceUrl",
+      "title": "title",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

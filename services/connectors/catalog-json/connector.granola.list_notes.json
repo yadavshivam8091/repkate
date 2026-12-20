@@ -1,0 +1,90 @@
+{
+  "provider": "granola",
+  "display_name": "Granola",
+  "provider_description": "AI-powered meeting notes — automatically captures and summarizes your meetings.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Granola is a AI / ML platform. AI-powered meeting notes — automatically captures and summarizes your meetings. This connector enables you to integrate Granola into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.granola.list_notes",
+  "version": "1",
+  "action": "list_notes",
+  "type": "action",
+  "category": "connector",
+  "description": "List your meeting notes with optional date filters.",
+  "tags": [
+    "productivity",
+    "granola"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "created_after": {
+        "type": "string",
+        "description": "Only return notes created after this date. Leave empty to return all notes."
+      },
+      "created_before": {
+        "type": "string",
+        "description": "Only return notes created before this date. Leave empty for no upper limit."
+      },
+      "updated_after": {
+        "type": "string",
+        "description": "Only return notes updated after this date. Useful to find recently modified notes."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Number of notes to return per page (1–30)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "granola",
+    "action": "list_notes",
+    "input_map": {
+      "created_after": "created_after",
+      "created_before": "created_before",
+      "updated_after": "updated_after",
+      "page_size": "page_size"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

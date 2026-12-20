@@ -1,0 +1,126 @@
+{
+  "provider": "mailgun",
+  "display_name": "Mailgun",
+  "provider_description": "Email delivery service for sending, receiving, and tracking emails",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "region",
+          "label": "Region",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Mailgun is a Email platform. Email delivery service for sending, receiving, and tracking emails. This connector enables you to integrate Mailgun into your workflows for automation of email tasks.",
+  "capability_ref": "connector.mailgun.get_events",
+  "version": "1",
+  "action": "get_events",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve email events from your Mailgun domain (deliveries, failures, opens, clicks, etc.). Useful for monitoring and alerting.",
+  "tags": [
+    "marketing",
+    "communication",
+    "mailgun"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "description": "Select the Mailgun domain to use"
+      },
+      "event": {
+        "type": "string",
+        "enum": [
+          "failed",
+          "delivered",
+          "accepted",
+          "rejected",
+          "opened",
+          "clicked",
+          "complained",
+          "unsubscribed",
+          "stored"
+        ],
+        "description": "Filter events by type."
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "",
+          "permanent",
+          "temporary"
+        ],
+        "description": "Only applies to \"failed\" events. Filter by permanent (hard bounce) or temporary (soft bounce)."
+      },
+      "begin": {
+        "type": "string",
+        "description": "Start of the time range. RFC 2822 date (e.g. \"Fri, 28 Mar 2026 10:00:00 -0000\") or Unix timestamp (e.g. \"1711620000\"). Leave empty for Mailgun default (about 30 days ago)."
+      },
+      "end": {
+        "type": "string",
+        "description": "End of the time range. Same format as Begin Date. Leave empty for now."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of events to return. Default is 100, max is 1000. Mailgun returns up to 300 per page — pagination is handled automatically."
+      }
+    },
+    "required": [
+      "domain",
+      "event"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mailgun",
+    "action": "get_events",
+    "input_map": {
+      "domain": "domain",
+      "event": "event",
+      "severity": "severity",
+      "begin": "begin",
+      "end": "end",
+      "limit": "limit"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

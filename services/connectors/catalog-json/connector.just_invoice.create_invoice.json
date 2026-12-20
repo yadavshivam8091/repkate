@@ -1,0 +1,170 @@
+{
+  "provider": "just_invoice",
+  "display_name": "JustInvoice",
+  "provider_description": "Create and manage invoices with JustInvoice API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "JustInvoice is a Payments platform. Create and manage invoices with JustInvoice API. This connector enables you to integrate JustInvoice into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.just_invoice.create_invoice",
+  "version": "1",
+  "action": "create_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new invoice in JustInvoice",
+  "tags": [
+    "just_invoice"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the customer"
+      },
+      "customer_first_name": {
+        "type": "string",
+        "description": "First name of the customer"
+      },
+      "customer_last_name": {
+        "type": "string",
+        "description": "Last name of the customer"
+      },
+      "customer_company_name": {
+        "type": "string",
+        "description": "Company name of the customer"
+      },
+      "customer_address": {
+        "type": "string",
+        "description": "Street address of the customer"
+      },
+      "customer_city": {
+        "type": "string",
+        "description": "City of the customer"
+      },
+      "customer_province_state": {
+        "type": "string",
+        "description": "Province or state of the customer"
+      },
+      "customer_postal_code": {
+        "type": "string",
+        "description": "Postal code of the customer"
+      },
+      "customer_country": {
+        "type": "string",
+        "description": "Country code of the customer (e.g., US, CA)"
+      },
+      "invoice_date": {
+        "type": "string",
+        "description": "Date of the invoice"
+      },
+      "invoice_status": {
+        "type": "number",
+        "enum": [
+          0,
+          5
+        ],
+        "description": "Initial status of the invoice"
+      },
+      "currency_code": {
+        "type": "string",
+        "description": "Currency code (e.g., USD, EUR)"
+      },
+      "note_to_customer": {
+        "type": "string",
+        "description": "Additional notes for the customer"
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Description of the item"
+            },
+            "quantity": {
+              "type": "number",
+              "description": "Number of items"
+            },
+            "unitPrice": {
+              "type": "number",
+              "description": "Price per item"
+            }
+          },
+          "required": [
+            "description",
+            "unitPrice"
+          ]
+        },
+        "description": "Products or services being billed"
+      }
+    },
+    "required": [
+      "customer_email",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "just_invoice",
+    "action": "create_invoice",
+    "input_map": {
+      "customer_email": "customerEmail",
+      "customer_first_name": "customerFirstName",
+      "customer_last_name": "customerLastName",
+      "customer_company_name": "customerCompanyName",
+      "customer_address": "customerAddress",
+      "customer_city": "customerCity",
+      "customer_province_state": "customerProvinceState",
+      "customer_postal_code": "customerPostalCode",
+      "customer_country": "customerCountry",
+      "invoice_date": "invoiceDate",
+      "invoice_status": "invoiceStatus",
+      "currency_code": "currencyCode",
+      "note_to_customer": "noteToCustomer",
+      "line_items": "lineItems"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

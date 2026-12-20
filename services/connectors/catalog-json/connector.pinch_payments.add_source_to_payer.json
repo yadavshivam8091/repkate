@@ -1,0 +1,129 @@
+{
+  "provider": "pinch_payments",
+  "display_name": "Pinch Payments",
+  "provider_description": "Australian payment processing platform for direct debits, credit cards, and recurring payments. Create payers, process payments, manage subscriptions, and handle payment sources with comprehensive webhook support.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Application ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Secret Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "username"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Pinch Payments is a Payments platform. Australian payment processing platform for direct debits, credit cards, and recurring payments. Create payers, process payments, manage subscriptions, and handle payment sources with comprehensive webhook support. This connector enables you to integrate Pinch Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.pinch_payments.add_source_to_payer",
+  "version": "1",
+  "action": "add_source_to_payer",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a payment source (bank account or credit card) to an existing payer",
+  "tags": [
+    "payment_processing",
+    "pinch_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "payer_id": {
+        "description": "Select the payer to add a payment source to"
+      },
+      "source_type": {
+        "type": "string",
+        "enum": [
+          "bank-account",
+          "credit-card"
+        ],
+        "description": "Type of payment source to add"
+      },
+      "use_token": {
+        "type": "boolean",
+        "description": "Use a token from the capture script instead of manual bank account details"
+      },
+      "token": {
+        "type": "string",
+        "description": "The token created by the Pinch capture script (for both bank accounts and credit cards)"
+      },
+      "ip_address": {
+        "type": "string",
+        "description": "IP address of the payer (required for token-based sources)"
+      },
+      "bank_account_number": {
+        "type": "string",
+        "description": "The bank account number (only for manual bank account entry)"
+      },
+      "bank_account_bsb": {
+        "type": "string",
+        "description": "The BSB (Bank-State-Branch) number (only for manual bank account entry)"
+      },
+      "bank_account_name": {
+        "type": "string",
+        "description": "The name on the bank account (only for manual bank account entry)"
+      }
+    },
+    "required": [
+      "payer_id",
+      "source_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinch_payments",
+    "action": "add_source_to_payer",
+    "input_map": {
+      "payer_id": "payerId",
+      "source_type": "sourceType",
+      "use_token": "useToken",
+      "token": "token",
+      "ip_address": "ipAddress",
+      "bank_account_number": "bankAccountNumber",
+      "bank_account_bsb": "bankAccountBsb",
+      "bank_account_name": "bankAccountName"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

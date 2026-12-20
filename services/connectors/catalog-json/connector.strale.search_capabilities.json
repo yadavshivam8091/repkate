@@ -1,0 +1,96 @@
+{
+  "provider": "strale",
+  "display_name": "Strale",
+  "provider_description": "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Strale is a Developer Tools platform. Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail. This connector enables you to integrate Strale into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.strale.search_capabilities",
+  "version": "1",
+  "action": "search_capabilities",
+  "type": "action",
+  "category": "connector",
+  "description": "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.",
+  "tags": [
+    "artificial_intelligence",
+    "strale"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Keyword or natural language description (e.g. \"validate IBAN\", \"company data Sweden\", \"sanctions check\")"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "",
+          "compliance",
+          "company-data",
+          "financial",
+          "validation",
+          "web-intelligence",
+          "developer-tools",
+          "security",
+          "web3",
+          "data-processing"
+        ],
+        "description": "Filter results by category"
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "strale",
+    "action": "search_capabilities",
+    "input_map": {
+      "query": "query",
+      "category": "category"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

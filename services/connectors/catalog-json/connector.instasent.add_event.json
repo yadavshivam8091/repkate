@@ -1,0 +1,113 @@
+{
+  "provider": "instasent",
+  "display_name": "Instasent",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "project_id",
+          "label": "Project ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "datasource_id",
+          "label": "Datasource ID",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "project_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Instasent is a Marketing platform. This connector enables you to integrate Instasent into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.instasent.add_event",
+  "version": "1",
+  "action": "add_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a contact event",
+  "tags": [
+    "marketing",
+    "instasent"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "user_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier of the user"
+      },
+      "event_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for this event. Used for deduplication."
+      },
+      "event_date": {
+        "type": "string",
+        "description": "Date and time when the event occurred, will default to now (ISO 8601 format YYYY-MM-DDTHH:MM:SS.SSSZ)"
+      },
+      "event_type": {
+        "description": "Select the type of event to create"
+      },
+      "event_parameters": {
+        "description": "Parameters for the selected event type"
+      }
+    },
+    "required": [
+      "user_id",
+      "event_id",
+      "event_type",
+      "event_parameters"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "instasent",
+    "action": "add_event",
+    "input_map": {
+      "user_id": "user_id",
+      "event_id": "event_id",
+      "event_date": "event_date",
+      "event_type": "event_type",
+      "event_parameters": "event_parameters"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

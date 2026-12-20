@@ -1,0 +1,117 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.create_job_requisition",
+  "version": "1",
+  "action": "create_job_requisition",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new job requisition in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "supervisory_organization_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The supervisory organization for the requisition."
+      },
+      "reason_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The reason for creating the requisition."
+      },
+      "job_posting_title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The title for the job posting."
+      },
+      "number_of_openings": {
+        "type": "number",
+        "description": "Number of openings (default: 1)."
+      },
+      "job_profile_id": {
+        "type": "string",
+        "description": "Job profile reference ID."
+      },
+      "primary_location_id": {
+        "type": "string",
+        "description": "Primary location reference ID."
+      },
+      "recruiting_start_date": {
+        "type": "string",
+        "description": "Date to start recruiting (YYYY-MM-DD)."
+      },
+      "target_hire_date": {
+        "type": "string",
+        "description": "Target date for hiring (YYYY-MM-DD)."
+      }
+    },
+    "required": [
+      "supervisory_organization_id",
+      "reason_id",
+      "job_posting_title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "create_job_requisition",
+    "input_map": {
+      "supervisory_organization_id": "supervisoryOrganizationId",
+      "reason_id": "reasonId",
+      "job_posting_title": "jobPostingTitle",
+      "number_of_openings": "numberOfOpenings",
+      "job_profile_id": "jobProfileId",
+      "primary_location_id": "primaryLocationId",
+      "recruiting_start_date": "recruitingStartDate",
+      "target_hire_date": "targetHireDate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

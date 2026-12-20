@@ -1,0 +1,138 @@
+{
+  "provider": "dumpling_ai",
+  "display_name": "Dumpling AI",
+  "provider_description": "Transform unstructured website content into clean, AI-ready data",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Dumpling AI is a AI / ML platform. Transform unstructured website content into clean, AI-ready data. This connector enables you to integrate Dumpling AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.dumpling_ai.web_search",
+  "version": "1",
+  "action": "web_search",
+  "type": "action",
+  "category": "connector",
+  "description": "Search the web and optionally retrieve content from top results.",
+  "tags": [
+    "artificial_intelligence",
+    "productivity",
+    "dumpling_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Search Query"
+      },
+      "country": {
+        "type": "string",
+        "description": "Two-letter country code for location bias (e.g., \"US\" for United States)."
+      },
+      "location": {
+        "type": "string",
+        "description": "Specific location to focus the search (e.g., \"New York, NY\")."
+      },
+      "language": {
+        "type": "string",
+        "description": "Language code for the search results (e.g., \"en\" for English)."
+      },
+      "date_range": {
+        "type": "string",
+        "enum": [
+          "anyTime",
+          "pastHour",
+          "pastDay",
+          "pastWeek",
+          "pastMonth",
+          "pastYear"
+        ],
+        "description": "Filter results by date."
+      },
+      "page": {
+        "type": "number",
+        "description": "Page number for paginated results."
+      },
+      "scrape_results": {
+        "type": "boolean",
+        "description": "Whether to scrape top search results."
+      },
+      "num_results_to_scrape": {
+        "type": "number",
+        "description": "Number of top results to scrape (max: 10)."
+      },
+      "scrape_format": {
+        "type": "string",
+        "enum": [
+          "markdown",
+          "html",
+          "screenshot"
+        ],
+        "description": "Format of scraped content"
+      },
+      "cleaned_output": {
+        "type": "boolean",
+        "description": "Whether the scraped output should be cleaned."
+      }
+    },
+    "required": [
+      "query"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "dumpling_ai",
+    "action": "web_search",
+    "input_map": {
+      "query": "query",
+      "country": "country",
+      "location": "location",
+      "language": "language",
+      "date_range": "dateRange",
+      "page": "page",
+      "scrape_results": "scrapeResults",
+      "num_results_to_scrape": "numResultsToScrape",
+      "scrape_format": "scrapeFormat",
+      "cleaned_output": "cleanedOutput"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

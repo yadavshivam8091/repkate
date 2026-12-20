@@ -1,0 +1,98 @@
+{
+  "provider": "ampeco",
+  "display_name": "AMPECO",
+  "provider_description": "AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_api_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "AMPECO is a Developer Tools platform. AMPECO piece provides integrations of APIs and webhook notifications of the AMPECO platform for managing EV charging infrastructure and operations. This connector enables you to integrate AMPECO into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.ampeco.charge_point_delete_certificate",
+  "version": "1",
+  "action": "charge_point_delete_certificate",
+  "type": "action",
+  "category": "connector",
+  "description": "Delete certificate.",
+  "tags": [
+    "ampeco"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "charge_point": {
+        "type": "number",
+        "description": "Charge Point"
+      },
+      "certificate_type": {
+        "type": "string",
+        "enum": [
+          "ChargingStationCertificate",
+          "V2GCertificate",
+          "V2GRootCertificate",
+          "MORootCertificate",
+          "CSMSRootCertificate",
+          "ManufacturerRootCertificate",
+          "V2GCertificateChain"
+        ],
+        "description": "Indicates the type of certificate that is to be installed on the CP."
+      }
+    },
+    "required": [
+      "charge_point",
+      "certificate_type"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ampeco",
+    "action": "chargePointDeleteCertificate",
+    "input_map": {
+      "charge_point": "chargePoint",
+      "certificate_type": "certificateType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

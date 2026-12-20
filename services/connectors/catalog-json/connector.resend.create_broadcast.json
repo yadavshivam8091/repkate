@@ -1,0 +1,123 @@
+{
+  "provider": "resend",
+  "display_name": "Resend",
+  "provider_description": "The email API for developers",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Resend is a Email platform. The email API for developers. This connector enables you to integrate Resend into your workflows for automation of email tasks.",
+  "capability_ref": "connector.resend.create_broadcast",
+  "version": "1",
+  "action": "create_broadcast",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new broadcast email to send to an audience",
+  "tags": [
+    "communication",
+    "resend"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "audience_id": {
+        "description": "Audience"
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender address. Must be from a verified domain. Use \"Name <email@yourdomain.com>\" for a friendly name."
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject"
+      },
+      "name": {
+        "type": "string",
+        "description": "Internal label for this broadcast. Not visible to recipients."
+      },
+      "reply_to": {
+        "type": "string",
+        "description": "Email address recipients will reply to."
+      },
+      "preview_text": {
+        "type": "string",
+        "description": "Short summary shown in email clients below the subject line."
+      },
+      "content_type": {
+        "type": "string",
+        "enum": [
+          "html",
+          "text"
+        ],
+        "description": "Content Type"
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email body. Use HTML markup if Content Type is HTML."
+      }
+    },
+    "required": [
+      "audience_id",
+      "from",
+      "subject",
+      "content_type",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "resend",
+    "action": "create_broadcast",
+    "input_map": {
+      "audience_id": "audience_id",
+      "from": "from",
+      "subject": "subject",
+      "name": "name",
+      "reply_to": "reply_to",
+      "preview_text": "preview_text",
+      "content_type": "content_type",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

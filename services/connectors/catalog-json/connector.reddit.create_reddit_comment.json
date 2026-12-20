@@ -1,0 +1,87 @@
+{
+  "provider": "reddit",
+  "display_name": "Reddit",
+  "provider_description": "Interact with Reddit - fetch and submit posts.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://www.reddit.com/api/v1/authorize",
+        "token_url": "https://www.reddit.com/api/v1/access_token",
+        "scopes": [
+          "identity",
+          "read",
+          "submit",
+          "edit",
+          "history",
+          "flair"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Reddit is a Social Media platform. Interact with Reddit - fetch and submit posts. This connector enables you to integrate Reddit into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.reddit.create_reddit_comment",
+  "version": "1",
+  "action": "create_reddit_comment",
+  "type": "action",
+  "category": "connector",
+  "description": "Comment on a Reddit post or reply to a comment.",
+  "tags": [
+    "communication",
+    "reddit"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "parent_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the post (t3_*) or comment (t1_*) to reply to."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text of the comment."
+      }
+    },
+    "required": [
+      "parent_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "reddit",
+    "action": "createRedditComment",
+    "input_map": {
+      "parent_id": "parent_id",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

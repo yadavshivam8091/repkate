@@ -1,0 +1,125 @@
+{
+  "provider": "sap_ariba",
+  "display_name": "SAP Ariba",
+  "provider_description": "Automate procurement, contracts, and invoices with SAP Ariba.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "Application Key (APIKey)",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "base_url",
+          "label": "API Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "client_id",
+          "label": "OAuth Client ID",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "client_secret",
+          "label": "OAuth Client Secret",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "oauth_server_url",
+          "label": "OAuth Server URL Prefix",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "SAP Ariba is a Payments platform. Automate procurement, contracts, and invoices with SAP Ariba. This connector enables you to integrate SAP Ariba into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.sap_ariba.delete_contract_workspace",
+  "version": "1",
+  "action": "delete_contract_workspace",
+  "type": "action",
+  "category": "connector",
+  "description": "Delete a contract workspace in SAP Ariba Contracts.",
+  "tags": [
+    "business_intelligence",
+    "commerce",
+    "sap_ariba"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "realm": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Name of the SAP Ariba Contract site (e.g., testrealm)."
+      },
+      "user": {
+        "type": "string",
+        "minLength": 1,
+        "description": "User ID to perform the action on behalf of (e.g., testUser)."
+      },
+      "password_adapter": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Password adapter to authenticate the user (e.g., PasswordAdapter1)."
+      },
+      "contract_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the contract workspace to delete (e.g., CW0001)."
+      }
+    },
+    "required": [
+      "realm",
+      "user",
+      "password_adapter",
+      "contract_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sap_ariba",
+    "action": "delete_contract_workspace",
+    "input_map": {
+      "realm": "realm",
+      "user": "user",
+      "password_adapter": "passwordAdapter",
+      "contract_id": "contractId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

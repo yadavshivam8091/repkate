@@ -1,0 +1,89 @@
+{
+  "provider": "ticktick",
+  "display_name": "TickTick",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://ticktick.com/oauth/authorize",
+        "token_url": "https://ticktick.com/oauth/token",
+        "scopes": [
+          "tasks:read",
+          "tasks:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "TickTick is a Project Management platform. This connector enables you to integrate TickTick into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.ticktick.find_task",
+  "version": "1",
+  "action": "find_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Finds tasks in a specific project by their title.",
+  "tags": [
+    "ticktick"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "project_id": {
+        "description": "The list to search within."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Task Title"
+      },
+      "match_type": {
+        "type": "string",
+        "enum": [
+          "contains",
+          "exact"
+        ],
+        "description": "Select how the title should be matched."
+      }
+    },
+    "required": [
+      "project_id",
+      "title"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "ticktick",
+    "action": "find_task",
+    "input_map": {
+      "project_id": "projectId",
+      "title": "title",
+      "match_type": "matchType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

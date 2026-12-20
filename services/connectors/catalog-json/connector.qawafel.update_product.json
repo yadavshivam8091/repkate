@@ -1,0 +1,108 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.update_product",
+  "version": "1",
+  "action": "update_product",
+  "type": "action",
+  "category": "connector",
+  "description": "Edit a product's price, description, or active state. Only the fields you fill in are updated — leave the rest blank to keep them unchanged.",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "product_id": {
+        "description": "Pick the product you want to change. Only the 100 most recent products are listed — use \"List Products\" if you need to find an older one."
+      },
+      "unit_price": {
+        "type": "string",
+        "description": "Optional. New price per unit as a decimal string, e.g. `129.00`. Leave blank to keep the current price."
+      },
+      "description_en": {
+        "type": "string",
+        "description": "Optional. New English description. Leave blank to keep the current one."
+      },
+      "description_ar": {
+        "type": "string",
+        "description": "Optional. New Arabic description. Leave blank to keep the current one."
+      },
+      "is_active": {
+        "type": "boolean",
+        "description": "Optional. Tick to keep the product active, untick to soft-disable. Leave blank to keep the current value."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. A UUID v4 — if the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "product_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "update_product",
+    "input_map": {
+      "product_id": "product_id",
+      "unit_price": "unit_price",
+      "description_en": "description_en",
+      "description_ar": "description_ar",
+      "is_active": "is_active",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

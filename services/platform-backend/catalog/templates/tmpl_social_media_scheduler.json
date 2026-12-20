@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_social_media_scheduler",
+  "version": "1.1.0",
+  "name": "Facebook & Instagram Post Scheduler with Approval",
+  "inputs": [
+    {
+      "name": "ideas_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Post ideas spreadsheet",
+      "description": "The sheet where you jot down offers, new stock and anything worth telling customers. Needs a column for the idea."
+    },
+    {
+      "name": "ideas_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding the ideas."
+    },
+    {
+      "name": "business_name",
+      "type": "string",
+      "required": true,
+      "label": "What your business is called",
+      "description": "Used to sign the post and to keep the wording sounding like you."
+    },
+    {
+      "name": "post_image_url",
+      "type": "string",
+      "required": true,
+      "label": "Picture to post on Instagram",
+      "description": "Instagram will not take a post without a picture. Point this at your shop or product photo and change it whenever you want a new one."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 2,5",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_ideas",
+      "capabilityRef": "connector.google_sheets.read-data-range",
+      "name": "Google Sheets · Read your post ideas list",
+      "purpose": "The offers and news you have already written down, so the post is about your shop this week and not about nothing.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.ideas_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.ideas_sheet_id}}"
+      },
+      "next": "s_draft",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_draft",
+      "capabilityRef": "agent.marketing.campaign",
+      "name": "Write today's post from your ideas list",
+      "purpose": "Writing the caption is the part that gets skipped, and a page that goes quiet stops being shown to anyone.",
+      "input": {
+        "brief": {
+          "business": "{{$.inputs.business_name}}",
+          "ideas": "{{$.steps.s_ideas.output.values}}",
+          "rules": "Pick the one idea most worth posting today. Write it as a short post a local customer would read on their phone: a few lines, plain language, no hashtag spam, and say what to do next — call, visit or order."
+        },
+        "channel": "A single post for a Facebook page and an Instagram business account",
+        "audience": "Local customers who already know the shop, and neighbours who do not yet"
+      },
+      "next": "s_gate",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gate",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve the post",
+      "purpose": "Nothing goes onto your page in your name until you have read it.",
+      "input": {
+        "title": "Post this to Facebook and Instagram?",
+        "detail": "Here is today's post. Approve it and it goes out on both pages straight away. Reject it and nothing is posted.",
+        "context": {
+          "post": "{{$.steps.s_draft.output.body}}",
+          "call_to_action": "{{$.steps.s_draft.output.cta}}",
+          "other_wordings": "{{$.steps.s_draft.output.variants}}"
+        }
+      },
+      "next": "s_facebook",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_facebook",
+      "capabilityRef": "connector.facebook_pages.create_post",
+      "name": "Facebook · Publish the post",
+      "purpose": "Straight onto the page while the offer is still on, instead of sitting in someone's drafts.",
+      "input": {
+        "message": "{{$.steps.s_draft.output.body}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "next": "s_instagram",
+      "on_failure": {
+        "strategy": "skip",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_instagram",
+      "capabilityRef": "connector.instagram_business.upload_photo",
+      "name": "Instagram · Publish the post with your picture",
+      "purpose": "The same words on the other page, so you write once and appear in both places.",
+      "input": {
+        "photo": "{{$.inputs.post_image_url}}",
+        "caption": "{{$.steps.s_draft.output.body}}"
+      },
+      "when": {
+        "ref": "steps.s_gate.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "post": "{{$.steps.s_draft.output.body}}",
+    "call_to_action": "{{$.steps.s_draft.output.cta}}"
+  }
+}

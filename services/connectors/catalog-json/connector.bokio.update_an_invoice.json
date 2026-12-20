@@ -1,0 +1,131 @@
+{
+  "provider": "bokio",
+  "display_name": "Bokio",
+  "provider_description": "Bokio is an accounting software platform which offers digital bookkeeping, invoicing, and financial management tools to help simplify accounting processes.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "company_id",
+          "label": "Company ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "company_id"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Finance & Accounting",
+  "long_description": "Bokio is a Finance & Accounting platform. Bokio is an accounting software platform which offers digital bookkeeping, invoicing, and financial management tools to help simplify accounting processes. This connector enables you to integrate Bokio into your workflows for automation of finance & accounting tasks.",
+  "capability_ref": "connector.bokio.update_an_invoice",
+  "version": "1",
+  "action": "update_an_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing draft invoice in Bokio",
+  "tags": [
+    "accounting",
+    "bokio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_id": {
+        "description": "Select the invoice"
+      },
+      "invoice_type": {
+        "type": "string",
+        "enum": [
+          "invoice",
+          "cashInvoice"
+        ],
+        "description": "Type of invoice"
+      },
+      "customer_ref": {
+        "type": "string",
+        "description": "UUID of the customer"
+      },
+      "invoice_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Invoice date (YYYY-MM-DD)"
+      },
+      "due_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Due date (YYYY-MM-DD)"
+      },
+      "order_number_reference": {
+        "type": "string",
+        "description": "The order number associated with the invoice"
+      },
+      "currency": {
+        "type": "string",
+        "description": "ISO 4217 currency code (e.g., SEK, EUR, USD)"
+      },
+      "currency_rate": {
+        "type": "number",
+        "description": "Currency rate"
+      },
+      "line_items_json": {
+        "type": "string",
+        "description": "Line items as JSON array. Each item should have: itemRef (object with id), description, quantity, unitPrice, unit, itemType (PRODUCT or SERVICE), vat"
+      }
+    },
+    "required": [
+      "invoice_id",
+      "invoice_date",
+      "due_date"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bokio",
+    "action": "updateAnInvoice",
+    "input_map": {
+      "invoice_id": "invoiceId",
+      "invoice_type": "invoiceType",
+      "customer_ref": "customerRef",
+      "invoice_date": "invoiceDate",
+      "due_date": "dueDate",
+      "order_number_reference": "orderNumberReference",
+      "currency": "currency",
+      "currency_rate": "currencyRate",
+      "line_items_json": "lineItemsJson"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

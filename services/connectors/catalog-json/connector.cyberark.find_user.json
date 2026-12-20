@@ -1,0 +1,132 @@
+{
+  "provider": "cyberark",
+  "display_name": "CyberArk",
+  "provider_description": "Manage users, groups, and access controls in CyberArk Privileged Access Management",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "PVWA Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "server_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Security & Identity",
+  "long_description": "CyberArk is a Security & Identity platform. Manage users, groups, and access controls in CyberArk Privileged Access Management. This connector enables you to integrate CyberArk into your workflows for automation of security & identity tasks.",
+  "capability_ref": "connector.cyberark.find_user",
+  "version": "1",
+  "action": "find_user",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns a list of existing users in the Vault based on filter criteria (requires Audit users permissions)",
+  "tags": [
+    "productivity",
+    "cyberark"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "filter": {
+        "type": "string",
+        "description": "Filter users by userType, componentUser, or userName"
+      },
+      "search": {
+        "type": "string",
+        "description": "Search by username, firstname, or lastname"
+      },
+      "sort": {
+        "type": "string",
+        "description": "Sort by property (username, source, userType, location, lastname, firstname, middlename) followed by asc/desc"
+      },
+      "extended_details": {
+        "type": "boolean",
+        "description": "Returns additional user details including groups and userDN for LDAP users"
+      },
+      "page_offset": {
+        "type": "number",
+        "description": "Offset the first user returned in results"
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Maximum number of users to return (used with offset)"
+      },
+      "component_user": {
+        "type": "boolean",
+        "description": "Filter to show only component users"
+      },
+      "user_type": {
+        "type": "string",
+        "enum": [
+          "EPVUser",
+          "Built-InAdmins",
+          "LDAP",
+          "CPM",
+          "PVWA",
+          "PSM",
+          "AppProvider",
+          ""
+        ],
+        "description": "Filter by specific user type"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cyberark",
+    "action": "find_user",
+    "input_map": {
+      "filter": "filter",
+      "search": "search",
+      "sort": "sort",
+      "extended_details": "extendedDetails",
+      "page_offset": "pageOffset",
+      "page_size": "pageSize",
+      "component_user": "componentUser",
+      "user_type": "userType"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

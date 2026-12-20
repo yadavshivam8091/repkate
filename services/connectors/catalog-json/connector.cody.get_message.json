@@ -1,0 +1,133 @@
+{
+  "provider": "cody",
+  "display_name": "Cody",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Other",
+  "long_description": "Cody is a Other platform. This connector enables you to integrate Cody into your workflows for automation of other tasks.",
+  "capability_ref": "connector.cody.get_message",
+  "version": "1",
+  "action": "get_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Retrieve a single Cody message by its ID.",
+  "tags": [
+    "cody"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the message to retrieve. Resolve via List Messages."
+      },
+      "includes": {
+        "type": "string",
+        "description": "Optional comma-separated related data to embed in the response."
+      }
+    },
+    "required": [
+      "message_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Message ID"
+          },
+          "content": {
+            "description": "Content"
+          },
+          "conversation_id": {
+            "description": "Conversation ID"
+          },
+          "machine": {
+            "type": "boolean",
+            "description": "Machine (Bot Reply)"
+          },
+          "failed_responding": {
+            "type": "boolean",
+            "description": "Failed Responding"
+          },
+          "flagged": {
+            "type": "boolean",
+            "description": "Flagged"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Created At"
+          },
+          "sources": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "description": "Source Documents"
+              }
+            },
+            "description": "Sources"
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "tokens": {
+                "type": "number",
+                "description": "Tokens"
+              },
+              "credits": {
+                "type": "number",
+                "description": "Credits"
+              }
+            },
+            "description": "Usage"
+          }
+        },
+        "description": "Message"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "cody",
+    "action": "get_message",
+    "input_map": {
+      "message_id": "message_id",
+      "includes": "includes"
+    },
+    "output_map": {
+      "data": "data"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

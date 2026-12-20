@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_it_asset_management",
+  "version": "1.2.0",
+  "name": "Monthly IT Device Register Audit",
+  "inputs": [
+    {
+      "name": "register_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Device register spreadsheet",
+      "description": "Your list of laptops, phones and other kit. Needs columns for the tag or serial number, what it is, who holds it and the purchase invoice number."
+    },
+    {
+      "name": "register_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Tab within it",
+      "description": "The tab holding the devices."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "admin_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who keeps the device register",
+      "description": "WhatsApp number of the admin or office manager who issues and collects kit."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 9 1 * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_since",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out how far back to check the purchases",
+      "purpose": "A year of buying covers everything still in service; kit older than that was reconciled long ago.",
+      "input": {
+        "expression": "$fromMillis($millis() - 31536000000, '[Y0001]-[M01]-[D01]')",
+        "data": {}
+      },
+      "next": "s_purchases",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_purchases",
+      "capabilityRef": "connector.tally.purchase_register",
+      "name": "Tally · Read the last year's purchase invoices",
+      "purpose": "What you actually paid for, taken from the books rather than from memory.",
+      "input": {
+        "from_date": "{{$.steps.s_since.output.result}}",
+        "to_date": "2099-12-31"
+      },
+      "next": "s_register",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_register",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read the device register",
+      "purpose": "What you believe you own and who is holding each piece of it.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.register_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.register_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_gaps",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_gaps",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out which devices nobody has signed for or paid for",
+      "purpose": "Checks each device both ways: somebody is holding it, and there is a bill in the books to prove you bought it.",
+      "input": {
+        "expression": "(\n  $vouchers := $type(books) = 'array' ? books : [];\n  $bills := $append([], $map($vouchers, function($v) {\n    $lowercase($trim($string($exists($v.invoice_number) ? $v.invoice_number : ($exists($v.invoice_no) ? $v.invoice_no : \"\"))))\n  }));\n  $rows := $type(register) = 'array' ? register : [];\n  $append([], $map($rows, function($r) {(\n    $d := $exists($r.values) ? $r.values : $r;\n    $id := $trim($string(\n      $exists($d.asset_tag) and $d.asset_tag != \"\" ? $d.asset_tag\n      : $exists($d.device_id) and $d.device_id != \"\" ? $d.device_id\n      : $exists($d.serial_no) ? $d.serial_no : \"\"\n    ));\n    $holder := $trim($string($exists($d.assigned_to) and $d.assigned_to != \"\" ? $d.assigned_to : ($exists($d.holder) ? $d.holder : \"\")));\n    $inv := $trim($string($exists($d.invoice_no) and $d.invoice_no != \"\" ? $d.invoice_no : ($exists($d.invoice_number) ? $d.invoice_number : \"\")));\n    $traced := $inv != \"\" and $count($bills[$ = $lowercase($inv)]) > 0;\n    $trouble := ($holder = \"\" and $traced = false) ? \"nobody has signed for it and there is no matching bill in the books\"\n      : $holder = \"\" ? \"nobody has signed for it\"\n      : $inv = \"\" ? \"no purchase invoice number written against it\"\n      : $traced = false ? \"invoice \" & $inv & \" is not in the books\"\n      : \"\";\n    ($id != \"\" and $trouble != \"\") ? {\n      \"device\": $id,\n      \"what_it_is\": $string($exists($d.description) ? $d.description : \"\"),\n      \"held_by\": $holder = \"\" ? \"nobody\" : $holder,\n      \"invoice_no\": $inv,\n      \"problem\": $trouble\n    } : undefined\n  )}))\n)",
+        "data": {
+          "register": "{{$.steps.s_register.output.rows}}",
+          "books": "{{$.steps.s_purchases.output.vouchers}}"
+        }
+      },
+      "next": "s_brief",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_brief",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put this month's chase list together",
+      "purpose": "Turns the gaps into a short list somebody can work through, grouped by what is missing. Counted from the register itself, so the number of devices in the message is the number of devices you hold.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $held := $type(register) = 'array' ? register : [];\n  $txt := function($v) { $exists($v) ? $trim($string($v)) : \"\" };\n  $n := $count($rows);\n  $total := $count($held);\n  $unsigned := $append([], $map($rows, function($r) {\n    $txt($r.held_by) = \"nobody\" or $txt($r.held_by) = \"\" ? $r : undefined\n  }));\n  $unbilled := $append([], $map($rows, function($r) {\n    $contains($txt($r.problem), \"bill\") or $contains($txt($r.problem), \"invoice\") ? $r : undefined\n  }));\n  $u := $count($unsigned);\n  $b := $count($unbilled);\n  $what := function($r) { $txt($r.what_it_is) != \"\" ? \" — \" & $txt($r.what_it_is) : \"\" };\n  $more := function($c) { $c > 5 ? \"\\n(and \" & $string($c - 5) & \" more)\" : \"\" };\n  $listA := $join($append([], $map($unsigned[[0..4]], function($r) {\n    \"- \" & $txt($r.device) & $what($r)\n  })), \"\\n\") & $more($u);\n  $listB := $join($append([], $map($unbilled[[0..4]], function($r) {\n    \"- \" & $txt($r.device) & $what($r) & \", with \" & ($txt($r.held_by) = \"\" ? \"nobody\" : $txt($r.held_by))\n      & \": \" & ($txt($r.invoice_no) = \"\"\n        ? \"no purchase invoice number written against it\"\n        : \"invoice \" & $txt($r.invoice_no) & \" is not in the books\")\n  })), \"\\n\") & $more($b);\n  {\n    \"summary\": $total = 0 and $n = 0\n      ? \"The device register came back empty this morning, so there was nothing to check.\"\n      : \"The register holds \" & ($total = 1 ? \"1 device\" : $string($total) & \" devices\") & \".\"\n      & \"\\n\" & ($n = 0\n        ? \"Every one of them has somebody's name against it and a bill in the books.\"\n        : ($n = 1 ? \"1 needs chasing.\" : $string($n) & \" of them need chasing.\")\n          & ($u = 0 ? \"\" : \"\\n\\n\" & ($u = 1 ? \"1 device is sitting with nobody:\" : $string($u) & \" devices are sitting with nobody:\") & \"\\n\" & $listA)\n          & ($b = 0 ? \"\" : \"\\n\\n\" & ($b = 1 ? \"1 device has no bill behind it:\" : $string($b) & \" devices have no bill behind them:\") & \"\\n\" & $listB)),\n    \"flagged_count\": $n,\n    \"total_count\": $total\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_gaps.output.result}}",
+          "register": "{{$.steps.s_register.output.rows}}"
+        }
+      },
+      "next": "s_tell",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_tell",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the admin this month's device check",
+      "purpose": "A device with no holder and no bill behind it is the one that walks out, and it is only ever found in an audit unless somebody looks monthly.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.admin_whatsapp}}",
+        "text": "This month's device register check:\n\n{{$.steps.s_brief.output.summary}}\n\nPut a name against anything held by nobody, and write the purchase invoice number on any device missing one, so next month's check comes back clean."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "unaccounted": "{{$.steps.s_gaps.output.result}}",
+    "audit_note": "{{$.steps.s_brief.output.summary}}",
+    "how_many": "{{$.steps.s_brief.output.flagged_count}}"
+  }
+}

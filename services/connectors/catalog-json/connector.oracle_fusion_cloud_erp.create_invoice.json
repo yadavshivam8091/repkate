@@ -1,0 +1,189 @@
+{
+  "provider": "oracle_fusion_cloud_erp",
+  "display_name": "Oracle Fusion Cloud ERP",
+  "provider_description": "Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "server_url",
+          "label": "Server URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Developer Tools",
+  "long_description": "Oracle Fusion Cloud ERP is a Developer Tools platform. Enterprise resource planning suite covering financials, procurement, project accounting, supply chain, and more. This connector enables you to integrate Oracle Fusion Cloud ERP into your workflows for automation of developer tools tasks.",
+  "capability_ref": "connector.oracle_fusion_cloud_erp.create_invoice",
+  "version": "1",
+  "action": "create_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new payables invoice in Oracle Fusion Cloud ERP.",
+  "tags": [
+    "accounting",
+    "oracle_fusion_cloud_erp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "invoice_number": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique invoice number from the supplier."
+      },
+      "business_unit": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The business unit name for the invoice."
+      },
+      "supplier": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The supplier name on the invoice."
+      },
+      "supplier_site": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The supplier site from where goods/services are rendered."
+      },
+      "invoice_amount": {
+        "type": "number",
+        "description": "The total invoice amount."
+      },
+      "invoice_currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Currency code (e.g., USD, EUR)."
+      },
+      "payment_currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Currency used for payment."
+      },
+      "invoice_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Invoice date in YYYY-MM-DD format."
+      },
+      "accounting_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Accounting date in YYYY-MM-DD format."
+      },
+      "terms_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Date used with payment terms to calculate due dates (YYYY-MM-DD)."
+      },
+      "payment_method_code": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Payment method code (e.g., CHECK, EFT)."
+      },
+      "payment_terms": {
+        "type": "string",
+        "description": "Payment terms used to calculate due dates."
+      },
+      "description": {
+        "type": "string",
+        "description": "Description of the invoice."
+      },
+      "invoice_group": {
+        "type": "string",
+        "description": "Group name for reporting and payment purposes."
+      },
+      "invoice_type": {
+        "type": "string",
+        "enum": [
+          "Standard",
+          "Prepayment",
+          "Credit Memo",
+          "Debit Memo"
+        ],
+        "description": "Type of invoice."
+      },
+      "requester": {
+        "type": "string",
+        "description": "Name of the person who requested the goods or services."
+      }
+    },
+    "required": [
+      "invoice_number",
+      "business_unit",
+      "supplier",
+      "supplier_site",
+      "invoice_amount",
+      "invoice_date",
+      "accounting_date",
+      "terms_date",
+      "payment_method_code"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "oracle_fusion_cloud_erp",
+    "action": "create_invoice",
+    "input_map": {
+      "invoice_number": "invoiceNumber",
+      "business_unit": "businessUnit",
+      "supplier": "supplier",
+      "supplier_site": "supplierSite",
+      "invoice_amount": "invoiceAmount",
+      "invoice_currency": "invoiceCurrency",
+      "payment_currency": "paymentCurrency",
+      "invoice_date": "invoiceDate",
+      "accounting_date": "accountingDate",
+      "terms_date": "termsDate",
+      "payment_method_code": "paymentMethodCode",
+      "payment_terms": "paymentTerms",
+      "description": "description",
+      "invoice_group": "invoiceGroup",
+      "invoice_type": "invoiceType",
+      "requester": "requester"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

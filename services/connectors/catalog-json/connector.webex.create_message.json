@@ -1,0 +1,119 @@
+{
+  "provider": "webex",
+  "display_name": "Cisco Webex Meetings",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://webexapis.com/v1/authorize",
+        "token_url": "https://webexapis.com/v1/access_token",
+        "scopes": [
+          "spark:all",
+          "meeting:schedules_read"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Cisco Webex Meetings is a Communication platform. This connector enables you to integrate Cisco Webex Meetings into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.webex.create_message",
+  "version": "1",
+  "action": "create_message",
+  "type": "action",
+  "category": "connector",
+  "description": "Post a plain text or rich text message to a Webex room or send a direct message",
+  "tags": [
+    "communication",
+    "webex"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "message_type": {
+        "type": "string",
+        "enum": [
+          "room",
+          "direct"
+        ],
+        "description": "Choose between sending to a room or a direct message to a person"
+      },
+      "destination": {
+        "description": "Destination"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message to send"
+      },
+      "markdown": {
+        "type": "string",
+        "description": "The message in Markdown format for rich text. If provided, text will be used as alternate text"
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "The parent message ID to reply to (optional)"
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Public URL to the file"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "description": "Public URLs to files to attach (only one file per message)"
+      }
+    },
+    "required": [
+      "message_type",
+      "destination",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "webex",
+    "action": "createMessage",
+    "input_map": {
+      "message_type": "messageType",
+      "destination": "destination",
+      "text": "text",
+      "markdown": "markdown",
+      "parent_id": "parentId",
+      "files": "files"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

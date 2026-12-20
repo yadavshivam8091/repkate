@@ -1,0 +1,99 @@
+{
+  "provider": "mautic",
+  "display_name": "Mautic",
+  "provider_description": "Open-source marketing automation software",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Marketing",
+  "long_description": "Mautic is a Marketing platform. Open-source marketing automation software. This connector enables you to integrate Mautic into your workflows for automation of marketing tasks.",
+  "capability_ref": "connector.mautic.mautic_lead_post_save_update_trigger",
+  "version": "1",
+  "action": "mautic_lead_post_save_update_trigger",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a contact is updated.",
+  "tags": [
+    "marketing",
+    "mautic"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name the webhook will be searchable by in mautic the webhooks page."
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A short description of the webhook"
+      }
+    },
+    "required": [
+      "name",
+      "description"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mautic",
+    "action": "mautic_lead_post_save_update_trigger",
+    "input_map": {
+      "name": "name",
+      "description": "description"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}

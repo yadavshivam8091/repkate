@@ -1,0 +1,202 @@
+{
+  "provider": "google_calendar",
+  "display_name": "Google Calendar",
+  "provider_description": "Get organized and stay on schedule",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/calendar.events",
+          "https://www.googleapis.com/auth/calendar.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "Google Calendar is a Scheduling & Calendar platform. Get organized and stay on schedule. This connector enables you to integrate Google Calendar into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.google_calendar.google_calendar_move_event",
+  "version": "1",
+  "action": "google_calendar_move_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Moves an existing event from one calendar to another, preserving its event ID and metadata.",
+  "tags": [
+    "productivity",
+    "google_calendar"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "calendar_id": {
+        "description": "Calendar"
+      },
+      "event_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the event to move, e.g. \"abc123def456\". Obtain it from Search Events Across Calendars or Get all Events."
+      },
+      "destination_calendar_id": {
+        "description": "The calendar to move the event to."
+      },
+      "send_updates": {
+        "type": "string",
+        "enum": [
+          "all",
+          "externalOnly",
+          "none"
+        ],
+        "description": "Who should receive notifications about the change of the event's organizer."
+      }
+    },
+    "required": [
+      "calendar_id",
+      "event_id",
+      "destination_calendar_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "moved": {
+        "type": "boolean",
+        "description": "Moved"
+      },
+      "already_in_destination": {
+        "type": "boolean",
+        "description": "Already in Destination"
+      },
+      "event": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "description": "Title"
+          },
+          "status": {
+            "description": "Status"
+          },
+          "htmlLink": {
+            "type": "string",
+            "description": "Event Link"
+          },
+          "id": {
+            "description": "Event ID"
+          },
+          "eventType": {
+            "description": "Event Type"
+          },
+          "start": {
+            "type": "object",
+            "properties": {
+              "dateTime": {
+                "type": "string",
+                "description": "Start Time"
+              },
+              "timeZone": {
+                "description": "Time Zone"
+              }
+            },
+            "description": "Start"
+          },
+          "end": {
+            "type": "object",
+            "properties": {
+              "dateTime": {
+                "type": "string",
+                "description": "End Time"
+              },
+              "timeZone": {
+                "description": "Time Zone"
+              }
+            },
+            "description": "End"
+          },
+          "creator": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email"
+              }
+            },
+            "description": "Creator"
+          },
+          "organizer": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email"
+              }
+            },
+            "description": "Organizer"
+          },
+          "created": {
+            "type": "string",
+            "description": "Created"
+          },
+          "updated": {
+            "type": "string",
+            "description": "Updated"
+          },
+          "iCalUID": {
+            "description": "iCal UID"
+          }
+        },
+        "description": "Event"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_calendar",
+    "action": "google_calendar_move_event",
+    "input_map": {
+      "calendar_id": "calendar_id",
+      "event_id": "event_id",
+      "destination_calendar_id": "destination_calendar_id",
+      "send_updates": "send_updates"
+    },
+    "output_map": {
+      "moved": "moved",
+      "already_in_destination": "already_in_destination",
+      "event": "event"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,203 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.list_record_comments",
+  "version": "1",
+  "action": "list_record_comments",
+  "type": "action",
+  "category": "connector",
+  "description": "Read a record's comment thread.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "base_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The Airtable base ID (e.g. \"appXXXXXXXXXXXXXX\"). Resolve it with List Bases (Agent)."
+      },
+      "table_id_or_name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The table ID (e.g. \"tblXXXXXXXXXXXXXX\") or its exact name. Resolve it with Get Base Schema (Agent)."
+      },
+      "record_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The record ID (e.g. \"recXXXXXXXXXXXXXX\") whose comments to list."
+      },
+      "page_size": {
+        "type": "number",
+        "description": "Optional number of comments per page (max 100)."
+      },
+      "offset": {
+        "type": "string",
+        "description": "Optional pagination offset returned by a previous call to fetch the next page."
+      }
+    },
+    "required": [
+      "base_id",
+      "table_id_or_name",
+      "record_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "count": {
+        "type": "number",
+        "description": "Comment Count"
+      },
+      "offset": {
+        "description": "Next Page Offset"
+      },
+      "comments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Comment ID"
+            },
+            "createdTime": {
+              "type": "string",
+              "description": "Created Time"
+            },
+            "lastUpdatedTime": {
+              "type": "string",
+              "description": "Last Updated Time"
+            },
+            "text": {
+              "description": "Comment Text"
+            },
+            "parentCommentId": {
+              "description": "Parent Comment ID"
+            },
+            "author": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "User ID"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                },
+                "name": {
+                  "description": "Name"
+                }
+              },
+              "description": "Author"
+            },
+            "mentioned": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "ID"
+                },
+                "type": {
+                  "description": "Type"
+                },
+                "displayName": {
+                  "description": "Display Name"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "Email"
+                }
+              },
+              "description": "Mentioned Users"
+            },
+            "reactions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "emoji": {
+                    "type": "object",
+                    "properties": {
+                      "unicodeCharacter": {
+                        "description": "Character"
+                      }
+                    },
+                    "description": "Emoji"
+                  },
+                  "reactingUser": {
+                    "type": "object",
+                    "properties": {
+                      "userId": {
+                        "description": "User ID"
+                      },
+                      "email": {
+                        "type": "string",
+                        "description": "Email"
+                      },
+                      "name": {
+                        "description": "Name"
+                      }
+                    },
+                    "description": "Reacting User"
+                  }
+                }
+              },
+              "description": "Reactions"
+            }
+          }
+        },
+        "description": "Comments"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "list_record_comments",
+    "input_map": {
+      "base_id": "base_id",
+      "table_id_or_name": "table_id_or_name",
+      "record_id": "record_id",
+      "page_size": "page_size",
+      "offset": "offset"
+    },
+    "output_map": {
+      "count": "count",
+      "offset": "offset",
+      "comments": "comments"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,100 @@
+{
+  "provider": "streak",
+  "display_name": "Streak",
+  "provider_description": "CRM built into Gmail. Manage pipelines, boxes, tasks, comments, contacts and organizations from your flows.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Streak is a CRM platform. CRM built into Gmail. Manage pipelines, boxes, tasks, comments, contacts and organizations from your flows. This connector enables you to integrate Streak into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.streak.create_task",
+  "version": "1",
+  "action": "create_task",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new task on a box.",
+  "tags": [
+    "sales_and_crm",
+    "streak"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "pipeline_key": {
+        "description": "The pipeline to use. Pipelines are your workflows in Streak (e.g. Sales CRM, Hiring, Project Tracker)."
+      },
+      "box_key": {
+        "description": "The box (record) inside the selected pipeline to operate on."
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The task description, shown in Streak (e.g. \"Send follow-up email\")."
+      },
+      "due_date": {
+        "type": "string",
+        "description": "When the task is due. Leave empty for no due date."
+      },
+      "assigned_to_emails": {
+        "type": "array",
+        "items": {},
+        "description": "Email addresses of Streak users to assign this task to. Leave empty to leave unassigned."
+      }
+    },
+    "required": [
+      "pipeline_key",
+      "box_key",
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "streak",
+    "action": "create_task",
+    "input_map": {
+      "pipeline_key": "pipelineKey",
+      "box_key": "boxKey",
+      "text": "text",
+      "due_date": "dueDate",
+      "assigned_to_emails": "assignedToEmails"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,105 @@
+{
+  "provider": "gst",
+  "display_name": "GST Agent",
+  "provider_description": "Reconciles GST returns against your own books.",
+  "icon_url": null,
+  "connection": "none",
+  "connection_specs": [],
+  "show_on_ui": true,
+  "featured": "f2",
+  "display_category": "AI Agents",
+  "long_description": "Reconciles GST returns against your own books.",
+  "capability_ref": "agent.gst.reconcile",
+  "version": "1",
+  "action": "reconcile",
+  "type": "action",
+  "category": "agent",
+  "description": "Match GSTR-2B lines against the purchase register and classify the mismatches.",
+  "tags": [
+    "agent",
+    "gst",
+    "reconcile"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "gstr2b": {
+        "type": "array",
+        "description": "GSTR-2B line items"
+      },
+      "purchase_register": {
+        "type": "array",
+        "description": "Own purchase records"
+      }
+    },
+    "required": [
+      "gstr2b",
+      "purchase_register"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "matched": {
+        "type": "array",
+        "description": ""
+      },
+      "missing_in_books": {
+        "type": "array",
+        "description": ""
+      },
+      "missing_in_2b": {
+        "type": "array",
+        "description": ""
+      },
+      "value_mismatch": {
+        "type": "array",
+        "description": ""
+      },
+      "summary": {
+        "type": "object",
+        "description": ""
+      },
+      "mismatches": {
+        "type": "array",
+        "description": "Lines that did not reconcile."
+      },
+      "net_tax_payable": {
+        "type": "number",
+        "description": "Net GST payable for the period."
+      },
+      "itc_available": {
+        "type": "number",
+        "description": "Input tax credit available."
+      },
+      "next_due_date": {
+        "type": "string",
+        "description": "Next filing due date."
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": true
+  },
+  "executor": {
+    "runner": "AgentRunner",
+    "provider": "gst",
+    "action": "reconcile",
+    "input_map": {
+      "gstr2b": "gstr2b",
+      "purchase_register": "purchase_register"
+    },
+    "output_map": {
+      "matched": "matched",
+      "missing_in_books": "missing_in_books",
+      "missing_in_2b": "missing_in_2b",
+      "value_mismatch": "value_mismatch",
+      "summary": "summary"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,91 @@
+{
+  "provider": "mastodon",
+  "display_name": "Mastodon",
+  "provider_description": "Open-source decentralized social network",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "base_url",
+          "label": "Base URL",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "base_url"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Mastodon is a Social Media platform. Open-source decentralized social network. This connector enables you to integrate Mastodon into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.mastodon.post_status",
+  "version": "1",
+  "action": "post_status",
+  "type": "action",
+  "category": "connector",
+  "description": "Post a status to Mastodon",
+  "tags": [
+    "communication",
+    "mastodon"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The text of your status"
+      },
+      "media": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The media attachment for your status"
+      }
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "mastodon",
+    "action": "post_status",
+    "input_map": {
+      "status": "status",
+      "media": "media"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

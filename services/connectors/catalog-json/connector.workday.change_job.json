@@ -1,0 +1,107 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.change_job",
+  "version": "1",
+  "action": "change_job",
+  "type": "action",
+  "category": "connector",
+  "description": "Changes the job for a worker in Workday.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "worker_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the worker whose job to change."
+      },
+      "effective_date": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Effective date of the job change (YYYY-MM-DD)."
+      },
+      "reason_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The reason for the job change."
+      },
+      "job_profile_id": {
+        "type": "string",
+        "description": "New job profile reference ID."
+      },
+      "supervisory_organization_id": {
+        "type": "string",
+        "description": "New supervisory organization reference ID."
+      },
+      "position_id": {
+        "type": "string",
+        "description": "New position reference ID."
+      }
+    },
+    "required": [
+      "worker_id",
+      "effective_date",
+      "reason_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "change_job",
+    "input_map": {
+      "worker_id": "workerId",
+      "effective_date": "effectiveDate",
+      "reason_id": "reasonId",
+      "job_profile_id": "jobProfileId",
+      "supervisory_organization_id": "supervisoryOrganizationId",
+      "position_id": "positionId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

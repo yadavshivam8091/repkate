@@ -1,0 +1,94 @@
+{
+  "provider": "youtube",
+  "display_name": "YouTube",
+  "provider_description": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/youtube",
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.force-ssl"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Video & Media",
+  "long_description": "YouTube is a Video & Media platform. Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube. This connector enables you to integrate YouTube into your workflows for automation of video & media tasks.",
+  "capability_ref": "connector.youtube.list_playlist_items",
+  "version": "1",
+  "action": "list_playlist_items",
+  "type": "action",
+  "category": "connector",
+  "description": "Returns videos in a YouTube playlist. You can filter by playlist ID or by specific item IDs.",
+  "tags": [
+    "content_and_files",
+    "youtube"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "playlist_id": {
+        "type": "string",
+        "description": "The ID of the playlist whose items you want to list. You can find this in the playlist URL — it is the value of the `list` parameter (e.g. `PLbpi6ZahtOH6Ar_3GPy3workLYfGa7mGm`). Either this or Item IDs is required."
+      },
+      "item_ids": {
+        "type": "string",
+        "description": "A comma-separated list of specific playlist item IDs to retrieve (e.g. `id1,id2,id3`). Use this instead of Playlist ID if you already know the exact item IDs you want."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of items to return. Acceptable values are 0–50. Defaults to 50."
+      },
+      "page_token": {
+        "type": "string",
+        "description": "Use this to retrieve a specific page of results. The previous response includes a `nextPageToken` value — paste it here to get the next page."
+      },
+      "video_id": {
+        "type": "string",
+        "description": "Only return playlist items that contain this video. Leave blank to return all items. The video ID is the `v` parameter in a YouTube URL (e.g. `dQw4w9WgXcQ`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "youtube",
+    "action": "list_playlist_items",
+    "input_map": {
+      "playlist_id": "playlistId",
+      "item_ids": "itemIds",
+      "max_results": "maxResults",
+      "page_token": "pageToken",
+      "video_id": "videoId"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

@@ -1,0 +1,104 @@
+{
+  "provider": "plunk",
+  "display_name": "Plunk",
+  "provider_description": "Open-source email platform for transactional emails, marketing campaigns, and contact management.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "secret_key",
+          "label": "Secret API Key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "public_key",
+          "label": "Public API Key",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "secret_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Plunk is a Email platform. Open-source email platform for transactional emails, marketing campaigns, and contact management. This connector enables you to integrate Plunk into your workflows for automation of email tasks.",
+  "capability_ref": "connector.plunk.track_event",
+  "version": "1",
+  "action": "track_event",
+  "type": "action",
+  "category": "connector",
+  "description": "Track a Plunk event for a contact. Plunk auto-creates the contact if they do not exist. Requires the public API key.",
+  "tags": [
+    "marketing",
+    "communication",
+    "plunk"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Identifier of the event being tracked, e.g. `order.completed`."
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Email address of the contact the event belongs to."
+      },
+      "subscribed": {
+        "type": "boolean",
+        "description": "When enabled, contacts auto-created by this event will be marked as subscribed."
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional metadata stored alongside the event."
+      }
+    },
+    "required": [
+      "event",
+      "email"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "plunk",
+    "action": "track_event",
+    "input_map": {
+      "event": "event",
+      "email": "email",
+      "subscribed": "subscribed",
+      "data": "data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

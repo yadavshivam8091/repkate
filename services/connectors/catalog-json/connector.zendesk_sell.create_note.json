@@ -1,0 +1,121 @@
+{
+  "provider": "zendesk_sell",
+  "display_name": "Zendesk-sell",
+  "provider_description": "Sales CRM for pipeline management, lead tracking, and contact organization.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "email",
+          "label": "Email Address",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Zendesk-sell is a CRM platform. Sales CRM for pipeline management, lead tracking, and contact organization. This connector enables you to integrate Zendesk-sell into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.zendesk_sell.create_note",
+  "version": "1",
+  "action": "create_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a note to a deal, lead, or contact.",
+  "tags": [
+    "sales_and_crm",
+    "zendesk_sell"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "resource_type": {
+        "type": "string",
+        "enum": [
+          "lead",
+          "contact",
+          "deal"
+        ],
+        "description": "The type of resource to attach the note to."
+      },
+      "dynamic_resource_id": {
+        "description": "Select the specific resource to attach the note to."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The content of the note."
+      },
+      "is_important": {
+        "type": "boolean",
+        "description": "Mark the note as important (starred)."
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "restricted"
+        ],
+        "description": "Define the note's visibility."
+      },
+      "tags": {
+        "type": "array",
+        "items": {},
+        "description": "An array of tags to add to the note (e.g., [\"premium\", \"follow-up\"])."
+      }
+    },
+    "required": [
+      "resource_type",
+      "dynamic_resource_id",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "zendesk_sell",
+    "action": "create_note",
+    "input_map": {
+      "resource_type": "resource_type",
+      "dynamic_resource_id": "dynamic_resource_id",
+      "content": "content",
+      "is_important": "is_important",
+      "type": "type",
+      "tags": "tags"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

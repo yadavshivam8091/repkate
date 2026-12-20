@@ -1,0 +1,129 @@
+{
+  "provider": "village",
+  "display_name": "Village",
+  "provider_description": "The Social Capital API",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Village is a CRM platform. The Social Capital API. This connector enables you to integrate Village into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.village.search_people",
+  "version": "1",
+  "action": "search_people",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for people using natural language queries. Pass your search text in \"prompt\" (e.g. \"engineers at Google\"). Supports cursor-based pagination and structured filters.",
+  "tags": [
+    "productivity",
+    "sales_and_crm",
+    "village"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Natural language search query (e.g. \"Find CTOs at SaaS companies in San Francisco\")"
+      },
+      "filters": {
+        "description": "Structured search filters as JSON (alternative or complement to prompt). Either prompt or filters must be provided."
+      },
+      "limit": {
+        "type": "number",
+        "description": "Maximum number of results per page (1-100, default 25)"
+      },
+      "mode": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "lookup",
+          "simple",
+          "complex"
+        ],
+        "description": "Search execution mode. \"auto\" classifies the query. Use \"lookup\" for direct matches, \"simple\" for firmographic queries, and \"complex\" for multi-step queries."
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "network",
+          "global",
+          "specific_list"
+        ],
+        "description": "\"network\" searches your connections first, \"global\" searches everyone, \"specific_list\" restricts to caller-provided identifiers (requires specific_list_data)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Pagination cursor (encoded string from a previous response)"
+      },
+      "network_filters": {
+        "description": "Network filtering options as JSON"
+      },
+      "include_counts": {
+        "type": "string",
+        "enum": [
+          "global",
+          "network",
+          "all"
+        ],
+        "description": "Inline count scopes to compute on the first page only. Ignored when cursor is provided and adds latency."
+      },
+      "specific_list_data": {
+        "description": "Required when scope=\"specific_list\". Caller-supplied candidate set (1..50,000 entries). Each entry is a bare LinkedIn identifier or { id, score? }."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "village",
+    "action": "search_people",
+    "input_map": {
+      "prompt": "prompt",
+      "filters": "filters",
+      "limit": "limit",
+      "mode": "mode",
+      "scope": "scope",
+      "cursor": "cursor",
+      "network_filters": "network_filters",
+      "include_counts": "include_counts",
+      "specific_list_data": "specific_list_data"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

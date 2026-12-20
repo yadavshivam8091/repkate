@@ -1,0 +1,201 @@
+{
+  "provider": "telegram_bot",
+  "display_name": "Telegram Bot",
+  "provider_description": "Build chatbots for Telegram",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "bot_token",
+          "label": "Bot Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "bot_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Communication",
+  "long_description": "Telegram Bot is a Communication platform. Build chatbots for Telegram. This connector enables you to integrate Telegram Bot into your workflows for automation of communication tasks.",
+  "capability_ref": "connector.telegram_bot.send_location",
+  "version": "1",
+  "action": "send_location",
+  "type": "action",
+  "category": "connector",
+  "description": "Send a geographic location (latitude/longitude) to a Telegram chat",
+  "tags": [
+    "communication",
+    "telegram_bot"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "chat_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unique identifier for the target chat or username of the target channel (e.g. @channelusername)."
+      },
+      "message_thread_id": {
+        "type": "string",
+        "description": "Unique identifier for the target message thread of the forum; supergroup forums only."
+      },
+      "latitude": {
+        "type": "number",
+        "description": "Latitude of the location."
+      },
+      "longitude": {
+        "type": "number",
+        "description": "Longitude of the location."
+      },
+      "horizontal_accuracy": {
+        "type": "number",
+        "description": "Radius of uncertainty for the location, in meters (0–1500)."
+      },
+      "live_period": {
+        "type": "number",
+        "description": "Number of seconds the location will be updated (60–86400). Use for live locations."
+      },
+      "heading": {
+        "type": "number",
+        "description": "For live locations, direction the user is moving in degrees (1–360)."
+      },
+      "proximity_alert_radius": {
+        "type": "number",
+        "description": "For live locations, the max distance (1–100000 m) for proximity alerts about approaching another chat member."
+      },
+      "disable_notification": {
+        "type": "boolean",
+        "description": "Send the message silently. Users will receive a notification with no sound."
+      },
+      "protect_content": {
+        "type": "boolean",
+        "description": "Protects the contents of the sent message from forwarding and saving."
+      },
+      "reply_to_message_id": {
+        "type": "number",
+        "description": "If the message is a reply, ID of the original message."
+      },
+      "reply_markup": {
+        "description": "Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove reply keyboard or to force a reply from the user."
+      }
+    },
+    "required": [
+      "chat_id",
+      "latitude",
+      "longitude"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean",
+        "description": "Success"
+      },
+      "message_id": {
+        "description": "Message ID"
+      },
+      "date": {
+        "type": "string",
+        "description": "Sent Date"
+      },
+      "location": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude"
+          }
+        },
+        "description": "Location"
+      },
+      "chat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Chat ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "last_name": {
+            "description": "Last Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "type": {
+            "description": "Type"
+          }
+        },
+        "description": "Chat"
+      },
+      "from": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Bot ID"
+          },
+          "first_name": {
+            "description": "First Name"
+          },
+          "username": {
+            "description": "Username"
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Is Bot"
+          }
+        },
+        "description": "From"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "telegram_bot",
+    "action": "send_location",
+    "input_map": {
+      "chat_id": "chat_id",
+      "message_thread_id": "message_thread_id",
+      "latitude": "latitude",
+      "longitude": "longitude",
+      "horizontal_accuracy": "horizontal_accuracy",
+      "live_period": "live_period",
+      "heading": "heading",
+      "proximity_alert_radius": "proximity_alert_radius",
+      "disable_notification": "disable_notification",
+      "protect_content": "protect_content",
+      "reply_to_message_id": "reply_to_message_id",
+      "reply_markup": "reply_markup"
+    },
+    "output_map": {
+      "ok": "ok",
+      "message_id": "message_id",
+      "date": "date",
+      "location": "location",
+      "chat": "chat",
+      "from": "from"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

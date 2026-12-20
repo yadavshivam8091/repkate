@@ -1,0 +1,100 @@
+{
+  "provider": "captain_data",
+  "display_name": "Captain-data",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API key",
+          "secret": true,
+          "required": true
+        },
+        {
+          "name": "project_id",
+          "label": "Project ID",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Captain-data is a AI / ML platform. This connector enables you to integrate Captain-data into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.captain_data.launch_workflow",
+  "version": "1",
+  "action": "launch_workflow",
+  "type": "action",
+  "category": "connector",
+  "description": "",
+  "tags": [
+    "captain_data"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workflow": {
+        "description": "Workflow"
+      },
+      "job_name": {
+        "type": "string",
+        "description": "Job name"
+      },
+      "inputs": {
+        "description": "Inputs are the starting point of your workflow."
+      },
+      "steps": {
+        "description": "You need to configure each steps with:\n- accounts : The identifiers of the accounts you want to use for this step. The accounts indicated must match the integration used in the step (e.g A Linkedin account for a Search Linkedin People Profile step). You can find the UIDs in the \"Integrations' tab on the platform by clicking on a specific account \"Action\" button (copy account UID).\n- accounts_rotation_enabled: (Optional) Whether or not you want to enable the Accounts Rotation feature for this step (only certain Linkedin & Outlook automations are applicable for this feature).\n- parameters: The specific parameters for this given step - (Can be empty but is required)\n- step_uid: The UID of the step to configure. You can find it in the API Playground, on Captain Data's platform by clicking on \"view body to schedule\".\n.See https://docs.captaindata.co/#36e905b6-3a31-4bcd-8c6f-0eb6093b5a8a for details"
+      },
+      "delay": {
+        "type": "number",
+        "description": "Delay (seconds)"
+      }
+    },
+    "required": [
+      "workflow"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "captain_data",
+    "action": "launchWorkflow",
+    "input_map": {
+      "workflow": "workflow",
+      "job_name": "jobName",
+      "inputs": "inputs",
+      "steps": "steps",
+      "delay": "delay"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

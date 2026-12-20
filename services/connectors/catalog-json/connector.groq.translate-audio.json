@@ -1,0 +1,102 @@
+{
+  "provider": "groq",
+  "display_name": "Groq",
+  "provider_description": "Use Groq's fast language models and audio processing capabilities.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Groq is a AI / ML platform. Use Groq's fast language models and audio processing capabilities. This connector enables you to integrate Groq into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.groq.translate-audio",
+  "version": "1",
+  "action": "translate-audio",
+  "type": "action",
+  "category": "connector",
+  "description": "Translates audio into English text.",
+  "tags": [
+    "artificial_intelligence",
+    "groq"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The audio file to translate. Supported formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm."
+      },
+      "model": {
+        "description": "The model to use for translation."
+      },
+      "prompt": {
+        "type": "string",
+        "description": "An optional text in English to guide the model's style or continue a previous audio segment."
+      },
+      "temperature": {
+        "type": "number",
+        "description": "The sampling temperature, between 0 and 1. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic."
+      },
+      "response_format": {
+        "type": "string",
+        "enum": [
+          "json",
+          "text",
+          "verbose_json"
+        ],
+        "description": "The format of the translation output."
+      }
+    },
+    "required": [
+      "file"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "description": "Translated Text"
+      }
+    }
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "groq",
+    "action": "translate-audio",
+    "input_map": {
+      "file": "file",
+      "model": "model",
+      "prompt": "prompt",
+      "temperature": "temperature",
+      "response_format": "responseFormat"
+    },
+    "output_map": {
+      "text": "text"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

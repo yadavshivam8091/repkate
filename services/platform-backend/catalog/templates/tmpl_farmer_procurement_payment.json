@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_farmer_procurement_payment",
+  "version": "1.1.0",
+  "name": "Farmer Payment Statements at Day Close",
+  "inputs": [
+    {
+      "name": "intake_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Procurement register",
+      "description": "Needs columns: date, farmer, farmer_phone, lot_id, crop, gross_weight, tare, grade. Only rows dated today are priced; leave the date blank if you start a fresh sheet each day."
+    },
+    {
+      "name": "intake_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab the collection centre fills as lots come in."
+    },
+    {
+      "name": "price_spreadsheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Grade rate spreadsheet",
+      "description": "Needs columns: crop, grade, rate_per_kg, deduction_pct. Your own rates — nothing is priced off any outside number."
+    },
+    {
+      "name": "price_sheet_id",
+      "type": "string",
+      "required": true,
+      "label": "Sheet within it",
+      "description": "The tab holding your rates."
+    },
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "Your business number."
+    },
+    {
+      "name": "farmer_template_id",
+      "type": "string",
+      "required": true,
+      "label": "Farmer statement message",
+      "description": "Your approved WhatsApp message with six blanks in it: lot, crop, weight, grade, rate, amount. Showing the full working is the whole point of it."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 18 * * *",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_intake",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read today's procurement register",
+      "purpose": "Picks up the lots your collection centre recorded today — the weight and the grade as they were written down at the weighbridge.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.intake_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.intake_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_rates",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_rates",
+      "capabilityRef": "connector.google_sheets.get-many-rows",
+      "name": "Google Sheets · Read your grade rate table",
+      "purpose": "Reads your rate for each crop and grade and the deduction you apply, so every lot that came in today is priced by the same published rule.",
+      "input": {
+        "spreadsheet_id": "{{$.inputs.price_spreadsheet_id}}",
+        "sheet_id": "{{$.inputs.price_sheet_id}}",
+        "first_row_headers": true
+      },
+      "next": "s_price",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_price",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what each farmer is owed for today's lots",
+      "purpose": "Takes the tare off the gross weight, finds your rate for that crop and grade, applies your deduction and arrives at the exact amount payable on each lot.",
+      "input": {
+        "expression": "(\n  $todayStr := $fromMillis($millis(), '[Y0001]-[M01]-[D01]');\n  $flat := function($rows) {\n    $append([], $map($type($rows) = 'array' ? $rows : [], function($row) {\n      $exists($row.values) ? $row.values : $row\n    }))\n  };\n  $rates := $flat(prices);\n  $todays := $filter($flat(intake), function($l) {(\n    $d := $exists($l.date) ? $substring($trim($string($l.date)), 0, 10) : '';\n    $d = '' or $d = $todayStr\n  )});\n  $priced := $append([], $map($todays, function($l) {(\n    $crop := $lowercase($trim($string($exists($l.crop) ? $l.crop : '')));\n    $grade := $lowercase($trim($string($exists($l.grade) ? $l.grade : '')));\n    $match := $filter($rates, function($r) {\n      $lowercase($trim($string($exists($r.crop) ? $r.crop : ''))) = $crop\n        and $lowercase($trim($string($exists($r.grade) ? $r.grade : ''))) = $grade\n    })[0];\n    $net := $round(($exists($l.gross_weight) ? $number($l.gross_weight) : 0) - ($exists($l.tare) ? $number($l.tare) : 0), 2);\n    $rate := $exists($match.rate_per_kg) ? $number($match.rate_per_kg) : 0;\n    $ded := $exists($match.deduction_pct) ? $number($match.deduction_pct) : 0;\n    $amount := $round($net * $rate * (1 - $ded / 100), 0);\n    $phone := $trim($string($exists($l.farmer_phone) ? $l.farmer_phone : ''));\n    $net > 0 and $rate > 0 and $phone != ''\n      ? {\n          'to': $phone,\n          'fields': {\n            'lot': $string($exists($l.lot_id) ? $l.lot_id : ''),\n            'crop': $string($exists($l.crop) ? $l.crop : ''),\n            'weight': $string($net),\n            'grade': $string($exists($l.grade) ? $l.grade : ''),\n            'rate': $string($rate),\n            'amount': $string($amount)\n          },\n          'farmer': $string($exists($l.farmer) ? $l.farmer : ''),\n          'lot': $string($exists($l.lot_id) ? $l.lot_id : ''),\n          'crop': $string($exists($l.crop) ? $l.crop : ''),\n          'grade': $string($exists($l.grade) ? $l.grade : ''),\n          'net_weight': $net,\n          'rate_per_kg': $rate,\n          'amount_payable': $amount\n        }\n      : undefined\n  )}));\n  $sort($priced, function($a, $b) { $a.amount_payable < $b.amount_payable })\n)",
+        "data": {
+          "intake": "{{$.steps.s_intake.output.rows}}",
+          "prices": "{{$.steps.s_rates.output.rows}}"
+        }
+      },
+      "next": "s_any",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_any",
+      "capabilityRef": "logic.condition.evaluate",
+      "name": "Anything procured today?",
+      "purpose": "Stays quiet out of season and on the days nothing came in, so being asked to approve always means there is money to pay out tonight.",
+      "input": {
+        "left": "{{$.steps.s_price.output.result}}",
+        "operator": "is_not_empty"
+      },
+      "then": "s_approve",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": false
+      }
+    },
+    {
+      "id": "s_approve",
+      "capabilityRef": "human.gate.approve",
+      "name": "Ask you to approve today's farmer payment statements",
+      "purpose": "A statement is a promise to pay, so whoever runs the centre sees every lot and the amount against it before a single farmer is given a number.",
+      "input": {
+        "title": "Send today's farmer payment statements?",
+        "detail": "Every lot taken in today has been priced from its net weight and grade against your own rate table, with your deduction applied. Check the lots and amounts below. Approve and each farmer gets a WhatsApp statement showing their weight, grade, rate and amount payable. Hold it and nothing is sent — fix the register and it will come round again tomorrow evening.",
+        "context": {
+          "todays_statements": "{{$.steps.s_price.output.result}}"
+        }
+      },
+      "next": "s_send",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_send",
+      "capabilityRef": "connector.whatsapp.send_bulk_template",
+      "name": "WhatsApp · Send each farmer their payment statement",
+      "purpose": "The farmer gets their weight, grade, rate and amount in writing the same evening, which settles the argument about grading before it starts and is why they bring the next load to you.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "message_template_id": "{{$.inputs.farmer_template_id}}",
+        "recipients": "{{$.steps.s_price.output.result}}"
+      },
+      "when": {
+        "ref": "steps.s_approve.output.approved",
+        "equals": true
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "todays_statements": "{{$.steps.s_price.output.result}}"
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "provider": "airtable",
+  "display_name": "Airtable",
+  "provider_description": "Low‒code platform to build apps.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "personal_access_token",
+          "label": "Personal Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "personal_access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Database",
+  "long_description": "Airtable is a Database platform. Low‒code platform to build apps. This connector enables you to integrate Airtable into your workflows for automation of database tasks.",
+  "capability_ref": "connector.airtable.create_base_ai",
+  "version": "1",
+  "action": "create_base_ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new base in a workspace.",
+  "tags": [
+    "productivity",
+    "airtable"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "workspace_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The workspace ID (e.g. \"wspXXXXXXXXXXXXXX\") to create the base in. Airtable has no list-workspaces API; get it from a base's metadata or the Airtable UI URL."
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The name for the new base."
+      },
+      "tables": {
+        "description": "A JSON array of tables for the new base. Each table is {\"name\": \"...\", \"fields\": [{\"name\": \"Name\", \"type\": \"singleLineText\"}, ...]}. The first field of each table becomes its primary field."
+      }
+    },
+    "required": [
+      "workspace_id",
+      "name"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Base ID"
+      },
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Table ID"
+            },
+            "name": {
+              "description": "Table Name"
+            },
+            "description": {
+              "description": "Description"
+            },
+            "primaryFieldId": {
+              "description": "Primary Field ID"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "Field ID"
+                  },
+                  "name": {
+                    "description": "Field Name"
+                  },
+                  "type": {
+                    "description": "Field Type"
+                  },
+                  "description": {
+                    "description": "Description"
+                  },
+                  "options": {
+                    "description": "Options"
+                  }
+                }
+              },
+              "description": "Fields"
+            },
+            "views": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "description": "View ID"
+                  },
+                  "name": {
+                    "description": "View Name"
+                  },
+                  "type": {
+                    "description": "View Type"
+                  }
+                }
+              },
+              "description": "Views"
+            }
+          }
+        },
+        "description": "Tables"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "airtable",
+    "action": "create_base_ai",
+    "input_map": {
+      "workspace_id": "workspace_id",
+      "name": "name",
+      "tables": "tables"
+    },
+    "output_map": {
+      "id": "id",
+      "tables": "tables"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

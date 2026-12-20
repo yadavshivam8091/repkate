@@ -1,0 +1,121 @@
+{
+  "provider": "pinch_payments",
+  "display_name": "Pinch Payments",
+  "provider_description": "Australian payment processing platform for direct debits, credit cards, and recurring payments. Create payers, process payments, manage subscriptions, and handle payment sources with comprehensive webhook support.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "username",
+          "label": "Application ID",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Secret Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "username"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Payments",
+  "long_description": "Pinch Payments is a Payments platform. Australian payment processing platform for direct debits, credit cards, and recurring payments. Create payers, process payments, manage subscriptions, and handle payment sources with comprehensive webhook support. This connector enables you to integrate Pinch Payments into your workflows for automation of payments tasks.",
+  "capability_ref": "connector.pinch_payments.add_subscription",
+  "version": "1",
+  "action": "add_subscription",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a subscription between a payer and a plan",
+  "tags": [
+    "payment_processing",
+    "pinch_payments"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "plan_id": {
+        "description": "Select the plan for this subscription"
+      },
+      "payer_id": {
+        "description": "Select the payer for this subscription"
+      },
+      "total_amount": {
+        "type": "number",
+        "description": "Required for percentage-based plans: total amount in cents (e.g., $100.00 = 10000)"
+      },
+      "start_date": {
+        "type": "string",
+        "description": "When the subscription should start. Leave blank for immediate start"
+      },
+      "source_id": {
+        "type": "string",
+        "description": "Optional: Specific payment source ID to use. If omitted, a source will be automatically selected"
+      },
+      "surcharge": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "bank-account",
+            "credit-card"
+          ]
+        },
+        "description": "Select source types to surcharge (pass fees to customer)"
+      }
+    },
+    "required": [
+      "plan_id",
+      "payer_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "pinch_payments",
+    "action": "add_subscription",
+    "input_map": {
+      "plan_id": "planId",
+      "payer_id": "payerId",
+      "total_amount": "totalAmount",
+      "start_date": "startDate",
+      "source_id": "sourceId",
+      "surcharge": "surcharge"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

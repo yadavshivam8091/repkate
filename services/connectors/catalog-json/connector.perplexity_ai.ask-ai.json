@@ -1,0 +1,119 @@
+{
+  "provider": "perplexity_ai",
+  "display_name": "Perplexity AI",
+  "provider_description": "AI powered search engine",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Perplexity AI is a AI / ML platform. AI powered search engine. This connector enables you to integrate Perplexity AI into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.perplexity_ai.ask-ai",
+  "version": "1",
+  "action": "ask-ai",
+  "type": "action",
+  "category": "connector",
+  "description": "Enables users to generate prompt completion based on a specified model.",
+  "tags": [
+    "artificial_intelligence",
+    "perplexity_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "enum": [
+          "sonar-reasoning-pro",
+          "sonar-reasoning",
+          "sonar-pro",
+          "sonar"
+        ],
+        "description": "Model"
+      },
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Question"
+      },
+      "temperature": {
+        "type": "number",
+        "description": "The amount of randomness in the response.Higher values are more random, and lower values are more deterministic."
+      },
+      "max_tokens": {
+        "type": "number",
+        "description": "Please refer [guide](https://docs.perplexity.ai/guides/model-cards) for each model token limit."
+      },
+      "top_p": {
+        "type": "number",
+        "description": "The nucleus sampling threshold, valued between 0 and 1 inclusive. For each subsequent token, the model considers the results of the tokens with top_p probability mass."
+      },
+      "presence_penalty": {
+        "type": "number",
+        "description": "Number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the mode's likelihood to talk about new topics."
+      },
+      "frequency_penalty": {
+        "type": "number",
+        "description": "A multiplicative penalty greater than 0. Values greater than 1.0 penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim."
+      },
+      "roles": {
+        "description": "Array of roles to specify more accurate response.After the (optional) system message, user and assistant roles should alternate with user then assistant, ending in user."
+      }
+    },
+    "required": [
+      "prompt"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "perplexity_ai",
+    "action": "ask-ai",
+    "input_map": {
+      "model": "model",
+      "prompt": "prompt",
+      "temperature": "temperature",
+      "max_tokens": "max_tokens",
+      "top_p": "top_p",
+      "presence_penalty": "presence_penalty",
+      "frequency_penalty": "frequency_penalty",
+      "roles": "roles"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

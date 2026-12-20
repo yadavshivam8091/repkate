@@ -1,0 +1,107 @@
+{
+  "provider": "attio",
+  "display_name": "Attio",
+  "provider_description": "Modern, collaborative CRM platform built to be fully customizable and real-time.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "access_token",
+          "label": "Access Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "access_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "CRM",
+  "long_description": "Attio is a CRM platform. Modern, collaborative CRM platform built to be fully customizable and real-time. This connector enables you to integrate Attio into your workflows for automation of crm tasks.",
+  "capability_ref": "connector.attio.create_note",
+  "version": "1",
+  "action": "create_note",
+  "type": "action",
+  "category": "connector",
+  "description": "Creates a new note on a record.",
+  "tags": [
+    "sales_and_crm",
+    "attio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "parent_object": {
+        "description": "The object type the record belongs to (e.g. person, company)."
+      },
+      "parent_record_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The ID of the record to attach this note to."
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The plaintext title of the note."
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "plaintext",
+          "markdown"
+        ],
+        "description": "How the note content should be interpreted."
+      },
+      "content": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The body of the note."
+      }
+    },
+    "required": [
+      "parent_object",
+      "parent_record_id",
+      "title",
+      "content"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "attio",
+    "action": "create_note",
+    "input_map": {
+      "parent_object": "parentObject",
+      "parent_record_id": "parentRecordId",
+      "title": "title",
+      "format": "format",
+      "content": "content"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

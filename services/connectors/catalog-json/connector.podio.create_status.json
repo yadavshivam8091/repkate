@@ -1,0 +1,112 @@
+{
+  "provider": "podio",
+  "display_name": "Podio",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://podio.com/oauth/authorize",
+        "token_url": "https://podio.com/oauth/token",
+        "scopes": [
+          "global:read",
+          "global:write"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Project Management",
+  "long_description": "Podio is a Project Management platform. This connector enables you to integrate Podio into your workflows for automation of project management tasks.",
+  "capability_ref": "connector.podio.create_status",
+  "version": "1",
+  "action": "create_status",
+  "type": "action",
+  "category": "connector",
+  "description": "Add a status to an item or workspace stream.",
+  "tags": [
+    "podio"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "org_id": {
+        "description": "Select a Podio organization"
+      },
+      "space_id": {
+        "description": "Select a Podio workspace"
+      },
+      "value": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What would you like to share?"
+      },
+      "file_ids": {
+        "type": "array",
+        "items": {},
+        "description": "File IDs to attach to this status update (enter file IDs from the space)"
+      },
+      "embed_id": {
+        "type": "number",
+        "description": "ID of a previously created embedded link"
+      },
+      "embed_url": {
+        "type": "string",
+        "description": "URL to embed in the status update"
+      },
+      "question": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Create a poll with your status. Format: {\"text\": \"Question?\", \"options\": [\"Option 1\", \"Option 2\"]}"
+      },
+      "alert_invite": {
+        "type": "boolean",
+        "description": "Automatically invite mentioned users to the workspace if they lack access"
+      }
+    },
+    "required": [
+      "org_id",
+      "space_id",
+      "value"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "podio",
+    "action": "create_status",
+    "input_map": {
+      "org_id": "orgId",
+      "space_id": "spaceId",
+      "value": "value",
+      "file_ids": "fileIds",
+      "embed_id": "embedId",
+      "embed_url": "embedUrl",
+      "question": "question",
+      "alert_invite": "alertInvite"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

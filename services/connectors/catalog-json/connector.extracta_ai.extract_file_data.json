@@ -1,0 +1,212 @@
+{
+  "provider": "extracta_ai",
+  "display_name": "Extracta.ai",
+  "provider_description": "An AI document extraction & content analysis platform that transforms unstructured files (PDFs, images, URLs, etc.) into structured data.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Extracta.ai is a Forms & Surveys platform. An AI document extraction & content analysis platform that transforms unstructured files (PDFs, images, URLs, etc.) into structured data. This connector enables you to integrate Extracta.ai into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.extracta_ai.extract_file_data",
+  "version": "1",
+  "action": "extract_file_data",
+  "type": "action",
+  "category": "connector",
+  "description": "Upload a file and immediately receive extracted content",
+  "tags": [
+    "artificial_intelligence",
+    "extracta_ai"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The file to upload for extraction. Supported: PDF, images (JPEG, PNG, TIFF, BMP), Word docs (DOC, DOCX), text files (TXT)"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A descriptive name for the extraction"
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "Multi-Lingual",
+          "Arabic",
+          "Bangla",
+          "Bulgarian",
+          "Croatian",
+          "Czech",
+          "English",
+          "Filipino",
+          "French",
+          "German",
+          "Hindi",
+          "Hungarian",
+          "Italian",
+          "Nepali",
+          "Polish",
+          "Portuguese",
+          "Romanian",
+          "Russian",
+          "Serbian",
+          "Spanish",
+          "Turkish",
+          "Ukrainian",
+          "Urdu",
+          "Vietnamese"
+        ],
+        "description": "Document's language for accurate extraction. Extracta.ai supports multiple languages with advanced AI algorithms designed to parse linguistic nuances."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique identifier for this field (e.g., \"name\", \"email\")"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "string",
+                "object",
+                "array_string",
+                "array_object"
+              ],
+              "description": "Type of data to extract"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Describe what this field represents"
+            },
+            "example": {
+              "type": "string",
+              "description": "Sample value to help the AI understand the expected format"
+            },
+            "objectProperties": {
+              "description": "For object types: Define nested fields as an array. Example: [{\"key\":\"name\",\"type\":\"string\",\"description\":\"Full name\",\"example\":\"John Doe\"}]"
+            },
+            "arrayItemProperties": {
+              "description": "For array of objects: Define the structure of each array item as an array. Example: [{\"key\":\"company\",\"type\":\"string\",\"description\":\"Company name\",\"example\":\"Tech Corp\"}]"
+            }
+          },
+          "required": [
+            "key",
+            "description"
+          ]
+        },
+        "description": "Define the data fields you want to extract from documents"
+      },
+      "description": {
+        "type": "string",
+        "description": "A description for the extraction"
+      },
+      "has_table": {
+        "type": "boolean",
+        "description": "Whether the document contains tables"
+      },
+      "has_visuals": {
+        "type": "boolean",
+        "description": "Whether the document contains charts, graphs, or diagrams"
+      },
+      "handwritten_text_recognition": {
+        "type": "boolean",
+        "description": "Whether to recognize handwritten text"
+      },
+      "checkbox_recognition": {
+        "type": "boolean",
+        "description": "Whether to recognize checkboxes and their states"
+      },
+      "long_document": {
+        "type": "boolean",
+        "description": "Enable for very large or complex documents"
+      },
+      "split_pdf_pages": {
+        "type": "boolean",
+        "description": "Treat each PDF page as a separate extraction unit"
+      },
+      "specific_page_processing": {
+        "type": "boolean",
+        "description": "Extract only a specified range of pages"
+      },
+      "page_from": {
+        "type": "number",
+        "description": "Starting page number (required if Specific Page Processing is enabled)"
+      },
+      "page_to": {
+        "type": "number",
+        "description": "Ending page number (required if Specific Page Processing is enabled)"
+      }
+    },
+    "required": [
+      "file",
+      "name",
+      "fields"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "extracta_ai",
+    "action": "extract_file_data",
+    "input_map": {
+      "file": "file",
+      "name": "name",
+      "language": "language",
+      "fields": "fields",
+      "description": "description",
+      "has_table": "hasTable",
+      "has_visuals": "hasVisuals",
+      "handwritten_text_recognition": "handwrittenTextRecognition",
+      "checkbox_recognition": "checkboxRecognition",
+      "long_document": "longDocument",
+      "split_pdf_pages": "splitPdfPages",
+      "specific_page_processing": "specificPageProcessing",
+      "page_from": "pageFrom",
+      "page_to": "pageTo"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

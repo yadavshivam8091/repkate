@@ -1,0 +1,118 @@
+{
+  "provider": "waitwhile",
+  "display_name": "WaitWhile",
+  "provider_description": "WaitWhile is an appointment scheduling and queue management platform.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "WaitWhile is a Forms & Surveys platform. WaitWhile is an appointment scheduling and queue management platform. This connector enables you to integrate WaitWhile into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.waitwhile.search_customers",
+  "version": "1",
+  "action": "search_customers",
+  "type": "action",
+  "category": "connector",
+  "description": "Search for customers by name, phone, email, or identifier",
+  "tags": [
+    "commerce",
+    "waitwhile"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Search query for name, phone, email, or customer identifier (prefix match)"
+      },
+      "location_id": {
+        "type": "string",
+        "description": "Filter by location identifier"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "DRAFT",
+          "WAITING",
+          "BOOKED",
+          "SERVING",
+          "COMPLETE"
+        ],
+        "description": "Filter by visit state"
+      },
+      "tag": {
+        "type": "string",
+        "description": "Filter by tag associated with visit"
+      },
+      "limit": {
+        "type": "number",
+        "description": "Max number of results (1-100, defaults to 20)"
+      },
+      "page": {
+        "type": "number",
+        "description": "Page in results (defaults to 1)"
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Start date in ISO-8601 format (e.g., 2024-01-01T00:00:00Z)"
+      },
+      "to_date": {
+        "type": "string",
+        "description": "End date in ISO-8601 format (e.g., 2024-12-31T23:59:59Z)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "waitwhile",
+    "action": "searchCustomers",
+    "input_map": {
+      "q": "q",
+      "location_id": "locationId",
+      "state": "state",
+      "tag": "tag",
+      "limit": "limit",
+      "page": "page",
+      "from_date": "fromDate",
+      "to_date": "toDate"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

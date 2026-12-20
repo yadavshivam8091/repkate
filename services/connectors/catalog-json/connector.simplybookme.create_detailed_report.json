@@ -1,0 +1,148 @@
+{
+  "provider": "simplybookme",
+  "display_name": "SimplyBook.me",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "company_login",
+          "label": "Company Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_login",
+          "label": "User Login",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_password",
+          "label": "User Password",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "company_login"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Scheduling & Calendar",
+  "long_description": "SimplyBook.me is a Scheduling & Calendar platform. This connector enables you to integrate SimplyBook.me into your workflows for automation of scheduling & calendar tasks.",
+  "capability_ref": "connector.simplybookme.create_detailed_report",
+  "version": "1",
+  "action": "create_detailed_report",
+  "type": "action",
+  "category": "connector",
+  "description": "Generate a detailed report (metrics, bookings, revenue)",
+  "tags": [
+    "simplybookme"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "created_date_from": {
+        "type": "string",
+        "description": "Filter by booking creation date from (format: YYYY-MM-DD)"
+      },
+      "created_date_to": {
+        "type": "string",
+        "description": "Filter by booking creation date to (format: YYYY-MM-DD)"
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Filter by booking date from (format: YYYY-MM-DD)"
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Filter by booking date to (format: YYYY-MM-DD)"
+      },
+      "code": {
+        "type": "string",
+        "description": "Filter by booking code"
+      },
+      "event_id": {
+        "type": "number",
+        "description": "Filter by service ID"
+      },
+      "unit_group_id": {
+        "type": "number",
+        "description": "Filter by service provider ID"
+      },
+      "client_id": {
+        "type": "number",
+        "description": "Filter by client ID"
+      },
+      "booking_type": {
+        "type": "string",
+        "enum": [
+          "non_cancelled",
+          "cancelled"
+        ],
+        "description": "Filter by booking type"
+      },
+      "order_field": {
+        "type": "string",
+        "description": "Field to order results by (e.g., record_date)"
+      },
+      "order_direction": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ],
+        "description": "Sort order direction"
+      },
+      "export_columns": {
+        "description": "Array of columns to export (leave empty for all columns)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "simplybookme",
+    "action": "create_detailed_report",
+    "input_map": {
+      "created_date_from": "createdDateFrom",
+      "created_date_to": "createdDateTo",
+      "date_from": "dateFrom",
+      "date_to": "dateTo",
+      "code": "code",
+      "event_id": "eventId",
+      "unit_group_id": "unitGroupId",
+      "client_id": "clientId",
+      "booking_type": "bookingType",
+      "order_field": "orderField",
+      "order_direction": "orderDirection",
+      "export_columns": "exportColumns"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

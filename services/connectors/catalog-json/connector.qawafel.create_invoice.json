@@ -1,0 +1,172 @@
+{
+  "provider": "qawafel",
+  "display_name": "Qawafel",
+  "provider_description": "B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "environment",
+          "label": "Environment",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "Qawafel is a Storage & File Management platform. B2B marketplace and ZATCA-compliant document platform — sync products, orders, merchants and invoices with Saudi Arabia's leading wholesale network. This connector enables you to integrate Qawafel into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.qawafel.create_invoice",
+  "version": "1",
+  "action": "create_invoice",
+  "type": "action",
+  "category": "connector",
+  "description": "Create an invoice in Qawafel for a customer. The invoice starts in `draft` state — use the **Generate Invoice** action (or call it from your dashboard) to finalize and issue a ZATCA-compliant copy.",
+  "tags": [
+    "commerce",
+    "qawafel"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "merchant_id": {
+        "description": "The customer being invoiced."
+      },
+      "issue_date": {
+        "type": "string",
+        "description": "The date the invoice is issued. Use today for most cases. (YYY-MM-DD format)"
+      },
+      "due_date": {
+        "type": "string",
+        "description": "When payment is due. (YYY-MM-DD format)"
+      },
+      "line_items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Qawafel product ID (starts with `prod_`). Must be a `sale` type product."
+            },
+            "quantity": {
+              "type": "number",
+              "description": "How many units. Whole numbers only."
+            },
+            "unit_price": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Price per unit in Saudi Riyals as a decimal string, e.g. `99.00`."
+            },
+            "vat_percentage": {
+              "type": "string",
+              "minLength": 1,
+              "description": "VAT rate to apply, e.g. `15.00` for the standard Saudi VAT, or `0.00` for VAT-exempt items."
+            },
+            "discount_percentage": {
+              "type": "string",
+              "description": "Optional. Per-line discount as a percentage, e.g. `5.00` for 5% off."
+            },
+            "external_ref": {
+              "type": "string",
+              "description": "Optional. Your own ID for this line item."
+            }
+          },
+          "required": [
+            "product_id",
+            "unit_price"
+          ]
+        },
+        "description": "One row per product on this invoice. Each row needs a product, quantity, unit price, and VAT %."
+      },
+      "order_id": {
+        "type": "string",
+        "description": "Optional. The Qawafel order ID (`ord_…`) this invoice is for. Linking helps track fulfilment-to-billing."
+      },
+      "shipping_fees": {
+        "type": "string",
+        "description": "Optional. Delivery / shipping fees as a decimal string excluding VAT, e.g. `25.00`. Defaults to `0.00`."
+      },
+      "payment_start_date": {
+        "type": "string",
+        "description": "Optional. When the payment terms begin. (YYY-MM-DD format)"
+      },
+      "payment_due_date": {
+        "type": "string",
+        "description": "Optional. The absolute final date payment is due (used for late-payment workflows). (YYY-MM-DD format)"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Optional. Notes printed on the invoice or kept internal."
+      },
+      "external_ref": {
+        "type": "string",
+        "description": "Optional. Store an ID from another system here (e.g. your ERP record ID) to link records across systems. Must be unique within Qawafel."
+      },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Advanced. A UUID v4 — if the flow retries this step, sending the same key prevents creating a duplicate. Most users can leave this blank."
+      }
+    },
+    "required": [
+      "merchant_id",
+      "issue_date",
+      "due_date",
+      "line_items"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "qawafel",
+    "action": "create_invoice",
+    "input_map": {
+      "merchant_id": "merchant_id",
+      "issue_date": "issue_date",
+      "due_date": "due_date",
+      "line_items": "line_items",
+      "order_id": "order_id",
+      "shipping_fees": "shipping_fees",
+      "payment_start_date": "payment_start_date",
+      "payment_due_date": "payment_due_date",
+      "notes": "notes",
+      "external_ref": "external_ref",
+      "idempotency_key": "idempotency_key"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

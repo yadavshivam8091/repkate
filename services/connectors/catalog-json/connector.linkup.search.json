@@ -1,0 +1,145 @@
+{
+  "provider": "linkup",
+  "display_name": "Linkup",
+  "provider_description": "Linkup is a web search engine for AI apps. Connect your AI application to the internet and get grounding data to enrich your AI's output.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "AI / ML",
+  "long_description": "Linkup is a AI / ML platform. Linkup is a web search engine for AI apps. Connect your AI application to the internet and get grounding data to enrich your AI's output. This connector enables you to integrate Linkup into your workflows for automation of ai / ml tasks.",
+  "capability_ref": "connector.linkup.search",
+  "version": "1",
+  "action": "search",
+  "type": "action",
+  "category": "connector",
+  "description": "Search the web for relevant content based on a natural language query. Perfect for grounding LLM responses with factual data.",
+  "tags": [
+    "developer_tools",
+    "linkup"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The natural language question or query to search for"
+      },
+      "depth": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "deep"
+        ],
+        "description": "Standard returns results faster; deep takes longer but yields more comprehensive results"
+      },
+      "output_type": {
+        "type": "string",
+        "enum": [
+          "searchResults",
+          "sourcedAnswer",
+          "structured"
+        ],
+        "description": "Format of the response. Use structured for custom JSON format."
+      },
+      "structured_output_schema": {
+        "type": "string",
+        "description": "JSON schema (as a string) for the desired response format. Required only when Output Type is \"structured\"."
+      },
+      "include_sources": {
+        "type": "boolean",
+        "description": "Include sources in the response. Only relevant when Output Type is \"structured\"."
+      },
+      "include_images": {
+        "type": "boolean",
+        "description": "Include images in search results"
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Start date for search results in ISO 8601 format (YYYY-MM-DD), e.g., 2025-01-01"
+      },
+      "to_date": {
+        "type": "string",
+        "description": "End date for search results in ISO 8601 format (YYYY-MM-DD), e.g., 2025-01-01"
+      },
+      "include_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Domains to search within (up to 100 domains). Leave empty to search all domains."
+      },
+      "exclude_domains": {
+        "type": "array",
+        "items": {},
+        "description": "Domains to exclude from search results"
+      },
+      "include_inline_citations": {
+        "type": "boolean",
+        "description": "Include inline citations in the answer. Only relevant when Output Type is \"sourcedAnswer\"."
+      },
+      "max_results": {
+        "type": "number",
+        "description": "Maximum number of results to return"
+      }
+    },
+    "required": [
+      "q"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "linkup",
+    "action": "search",
+    "input_map": {
+      "q": "q",
+      "depth": "depth",
+      "output_type": "outputType",
+      "structured_output_schema": "structuredOutputSchema",
+      "include_sources": "includeSources",
+      "include_images": "includeImages",
+      "from_date": "fromDate",
+      "to_date": "toDate",
+      "include_domains": "includeDomains",
+      "exclude_domains": "excludeDomains",
+      "include_inline_citations": "includeInlineCitations",
+      "max_results": "maxResults"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

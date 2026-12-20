@@ -1,0 +1,155 @@
+{
+  "provider": "gmail",
+  "display_name": "Gmail",
+  "provider_description": "Email service by Google",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/gmail.send",
+          "https://www.googleapis.com/auth/gmail.readonly",
+          "https://www.googleapis.com/auth/gmail.compose",
+          "email"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Gmail is a Email platform. Email service by Google. This connector enables you to integrate Gmail into your workflows for automation of email tasks.",
+  "capability_ref": "connector.gmail.reply_to_email",
+  "version": "1",
+  "action": "reply_to_email",
+  "type": "action",
+  "category": "connector",
+  "description": "Reply to an existing email.",
+  "tags": [
+    "communication",
+    "business_intelligence",
+    "gmail"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "message_id": {
+        "description": "Select a message from the list or enter a message ID manually."
+      },
+      "reply_type": {
+        "type": "string",
+        "enum": [
+          "reply",
+          "reply_all"
+        ],
+        "description": "Choose whether to reply to sender only or to all recipients"
+      },
+      "body_type": {
+        "type": "string",
+        "enum": [
+          "plain_text",
+          "html"
+        ],
+        "description": "Body Type"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your reply message content"
+      },
+      "sender_name": {
+        "type": "string",
+        "description": "Optional sender name to display"
+      },
+      "attachment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Optional file to attach to your reply"
+      },
+      "attachment_name": {
+        "type": "string",
+        "description": "Custom name for the attachment"
+      }
+    },
+    "required": [
+      "message_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "description": "Message ID"
+      },
+      "thread_id": {
+        "description": "Thread ID"
+      },
+      "label_ids": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "description": "Label"
+            }
+          }
+        },
+        "description": "Labels"
+      }
+    }
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "gmail",
+    "action": "reply_to_email",
+    "input_map": {
+      "message_id": "message_id",
+      "reply_type": "reply_type",
+      "body_type": "body_type",
+      "body": "body",
+      "sender_name": "sender_name",
+      "attachment": "attachment",
+      "attachment_name": "attachment_name"
+    },
+    "output_map": {
+      "id": "id",
+      "thread_id": "threadId",
+      "label_ids": "labelIds"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

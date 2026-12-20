@@ -1,0 +1,101 @@
+{
+  "provider": "google_forms",
+  "display_name": "Google Forms",
+  "provider_description": "Receive form responses from Google Forms",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://accounts.google.com/o/oauth2/auth",
+        "token_url": "https://oauth2.googleapis.com/token",
+        "scopes": [
+          "https://www.googleapis.com/auth/forms.responses.readonly",
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        "refresh": true
+      }
+    },
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "service_account",
+          "label": "Service Account JSON Key",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "user_email",
+          "label": "User Email",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "service_account"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Google Forms is a Forms & Surveys platform. Receive form responses from Google Forms. This connector enables you to integrate Google Forms into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.google_forms.new_response",
+  "version": "1",
+  "action": "new_response",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when there is new response",
+  "tags": [
+    "forms_and_surveys",
+    "google_forms"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "form_id": {
+        "description": "Form"
+      },
+      "include_team_drives": {
+        "type": "boolean",
+        "description": "Determines if forms from Team Drives should be included in the results."
+      }
+    },
+    "required": [
+      "form_id"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "google_forms",
+    "action": "new_response",
+    "input_map": {
+      "form_id": "form_id",
+      "include_team_drives": "include_team_drives"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "POLLING"
+  },
+  "is_default": true,
+  "enabled": true
+}

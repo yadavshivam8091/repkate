@@ -1,0 +1,105 @@
+{
+  "provider": "toggl_track",
+  "display_name": "Toggl Track",
+  "provider_description": "Toggl Track is a time tracking application that allows users to track their daily activities across different platforms.",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_token",
+          "label": "API Token",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_token"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Toggl Track is a Forms & Surveys platform. Toggl Track is a time tracking application that allows users to track their daily activities across different platforms. This connector enables you to integrate Toggl Track into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.toggl_track.find_time_entry",
+  "version": "1",
+  "action": "find_time_entry",
+  "type": "action",
+  "category": "connector",
+  "description": "Find time entries by description.",
+  "tags": [
+    "productivity",
+    "toggl_track"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "description": {
+        "type": "string",
+        "description": "Search for time entries containing this text in description."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Get entries from start_date (YYYY-MM-DD or RFC3339 format)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Get entries until end_date (YYYY-MM-DD or RFC3339 format)."
+      },
+      "before": {
+        "type": "string",
+        "description": "Get entries before given date (YYYY-MM-DD or RFC3339 format)."
+      },
+      "since": {
+        "type": "number",
+        "description": "Get entries modified since this UNIX timestamp."
+      },
+      "meta": {
+        "type": "boolean",
+        "description": "Should the response contain data for meta entities."
+      },
+      "include_sharing": {
+        "type": "boolean",
+        "description": "Include sharing details in the response."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "toggl_track",
+    "action": "find_time_entry",
+    "input_map": {
+      "description": "description",
+      "start_date": "start_date",
+      "end_date": "end_date",
+      "before": "before",
+      "since": "since",
+      "meta": "meta",
+      "include_sharing": "include_sharing"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

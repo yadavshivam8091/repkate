@@ -1,0 +1,199 @@
+{
+  "provider": "bluesky",
+  "display_name": "Bluesky",
+  "provider_description": "",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "pds_host",
+          "label": "PDS Host",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "identifier",
+          "label": "Identifier",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Social Media",
+  "long_description": "Bluesky is a Social Media platform. This connector enables you to integrate Bluesky into your workflows for automation of social media tasks.",
+  "capability_ref": "connector.bluesky.create_post",
+  "version": "1",
+  "action": "create_post",
+  "type": "action",
+  "category": "connector",
+  "description": "Create a new post on Bluesky",
+  "tags": [
+    "communication",
+    "bluesky"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "post_type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "photo",
+          "link",
+          "reply",
+          "quote"
+        ],
+        "description": "Type of content you're sharing"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What do you want to post? (Max 300 characters)"
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "es",
+          "fr",
+          "de",
+          "it",
+          "pt",
+          "ja",
+          "ko",
+          "zh",
+          "ru",
+          "ar",
+          "hi",
+          "nl",
+          "sv",
+          "other"
+        ],
+        "description": "Language of your post"
+      },
+      "image_urls": {
+        "type": "array",
+        "items": {},
+        "description": "Add up to 4 images by URL"
+      },
+      "image_descriptions": {
+        "type": "array",
+        "items": {},
+        "description": "Describe each image for accessibility"
+      },
+      "video_url": {
+        "type": "string",
+        "description": "Link to video file (MP4, max 100MB)"
+      },
+      "video_alt_text": {
+        "type": "string",
+        "description": "Describe the video for accessibility"
+      },
+      "video_captions": {
+        "type": "array",
+        "items": {},
+        "description": "Caption file URLs (optional)"
+      },
+      "link_url": {
+        "type": "string",
+        "description": "URL to share with your post"
+      },
+      "reply_to_post": {
+        "type": "string",
+        "description": "URL of post to reply to"
+      },
+      "thread_content": {
+        "type": "array",
+        "items": {},
+        "description": "Create additional connected posts"
+      },
+      "additional_hashtags": {
+        "type": "string",
+        "description": "Add hashtags (e.g., tech,bluesky)"
+      },
+      "content_warnings": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "adult",
+            "graphic-media",
+            "sensitive",
+            "violence",
+            "spam"
+          ]
+        },
+        "description": "Add warnings for sensitive content"
+      },
+      "audience": {
+        "type": "string",
+        "enum": [
+          "public",
+          "followers",
+          "unlisted"
+        ],
+        "description": "Who can see this post"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "bluesky",
+    "action": "createPost",
+    "input_map": {
+      "post_type": "postType",
+      "text": "text",
+      "language": "language",
+      "image_urls": "imageUrls",
+      "image_descriptions": "imageDescriptions",
+      "video_url": "videoUrl",
+      "video_alt_text": "videoAltText",
+      "video_captions": "videoCaptions",
+      "link_url": "linkUrl",
+      "reply_to_post": "replyToPost",
+      "thread_content": "threadContent",
+      "additional_hashtags": "additionalHashtags",
+      "content_warnings": "contentWarnings",
+      "audience": "audience"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

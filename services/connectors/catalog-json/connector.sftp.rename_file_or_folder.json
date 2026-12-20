@@ -1,0 +1,135 @@
+{
+  "provider": "sftp",
+  "display_name": "FTP/SFTP",
+  "provider_description": "Connect to FTP, FTPS or SFTP servers",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "protocol",
+          "label": "Protocol",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "allow_unauthorized_certificates",
+          "label": "Allow Unauthorized Certificates",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "allow_anonymous_login",
+          "label": "Allow Anonymous Login",
+          "secret": false,
+          "required": false
+        },
+        {
+          "name": "host",
+          "label": "Host",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "port",
+          "label": "Port",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "username",
+          "label": "Username",
+          "secret": false,
+          "required": true
+        },
+        {
+          "name": "password",
+          "label": "Password",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "private_key",
+          "label": "Private Key",
+          "secret": true,
+          "required": false
+        },
+        {
+          "name": "algorithm",
+          "label": "Host Key Algorithm",
+          "secret": false,
+          "required": false
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "password"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Storage & File Management",
+  "long_description": "FTP/SFTP is a Storage & File Management platform. Connect to FTP, FTPS or SFTP servers. This connector enables you to integrate FTP/SFTP into your workflows for automation of storage & file management tasks.",
+  "capability_ref": "connector.sftp.rename_file_or_folder",
+  "version": "1",
+  "action": "rename_file_or_folder",
+  "type": "action",
+  "category": "connector",
+  "description": "Renames a file or folder at given path.",
+  "tags": [
+    "core",
+    "developer_tools",
+    "sftp"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "old_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The path of the file or folder to rename e.g. `./myfolder/test.mp3`"
+      },
+      "new_path": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The new path of the file or folder e.g. `./myfolder/new-name.mp3`"
+      }
+    },
+    "required": [
+      "old_path",
+      "new_path"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "sftp",
+    "action": "renameFileOrFolder",
+    "input_map": {
+      "old_path": "oldPath",
+      "new_path": "newPath"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

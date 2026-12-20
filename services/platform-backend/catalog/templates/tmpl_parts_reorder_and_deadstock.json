@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "workflow.v1",
+  "workflowId": "tmpl_parts_reorder_and_deadstock",
+  "version": "1.2.0",
+  "name": "Spare Parts Reorder and Dead Stock Alert",
+  "inputs": [
+    {
+      "name": "whatsapp_phone_number_id",
+      "type": "string",
+      "required": true,
+      "label": "WhatsApp number to send from",
+      "description": "The business number."
+    },
+    {
+      "name": "parts_whatsapp",
+      "type": "string",
+      "required": true,
+      "label": "Who orders parts",
+      "description": "WhatsApp number of the spare parts manager."
+    }
+  ],
+  "triggers": [
+    {
+      "id": "schedule",
+      "capabilityRef": "logic.schedule.cron",
+      "input": {
+        "cron_expression": "0 10 * * 1",
+        "timezone": "Asia/Kolkata"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "s_parts",
+      "capabilityRef": "connector.dealer_dms.list_parts_stock",
+      "name": "Dealer DMS · Get parts stock and how fast each part moves",
+      "purpose": "Reads what is on hand, what is already on order and how much of each part actually gets issued, which is the only way a stockout can be seen coming.",
+      "input": {
+        "fast_moving_only": false
+      },
+      "next": "s_plan",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_plan",
+      "capabilityRef": "transform.jsonata.apply",
+      "name": "Work out what to order for two months' cover and what has stopped moving",
+      "purpose": "Names the parts that will run out and the parts that have not been issued in six months, because both are the same money and only one of them is ever noticed.",
+      "input": {
+        "expression": "(\n  $today := $toMillis($fromMillis($millis(), '[Y0001]-[M01]-[D01]'));\n  $rows := $type(parts) = 'array' ? parts : [];\n  $append([], $map($rows, function($p) {(\n    $use := $exists($p.monthly_consumption) ? $number($p.monthly_consumption) : 0;\n    $have := $exists($p.on_hand) ? $number($p.on_hand) : 0;\n    $onOrder := $exists($p.on_order) ? $number($p.on_order) : 0;\n    $cost := $exists($p.unit_cost) ? $number($p.unit_cost) : 0;\n    $part := $string($exists($p.part_number) ? $p.part_number : \"\");\n    $desc := $string($exists($p.description) ? $p.description : \"\");\n    $gap := ($use * 2) - $have - $onOrder;\n    $idle := $exists($p.last_issued_on) and $p.last_issued_on != \"\"\n      ? $floor(($today - $toMillis($string($p.last_issued_on))) / 86400000) : -1;\n    $use > 0 and $gap > 0\n      ? {\n          \"part\": $part, \"description\": $desc, \"action\": \"order\",\n          \"order_qty\": $ceil($gap),\n          \"months_cover_now\": $round(($have + $onOrder) / $use, 1),\n          \"idle_days\": 0,\n          \"value\": $round($ceil($gap) * $cost, 0)\n        }\n      : ($use = 0 and $have > 0 and $idle > 180\n          ? {\n              \"part\": $part, \"description\": $desc, \"action\": \"dead stock\",\n              \"order_qty\": 0, \"months_cover_now\": 0, \"idle_days\": $idle,\n              \"value\": $round($have * $cost, 0)\n            }\n          : undefined)\n  )}))\n)",
+        "data": {
+          "parts": "{{$.steps.s_parts.output.parts}}"
+        }
+      },
+      "next": "s_summary",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_summary",
+      "capabilityRef": "transform.report.compose",
+      "name": "Put this week's parts plan together",
+      "purpose": "Turns a long parts list into the short order the manager can place today and the money already stuck on the shelf, both added up rather than written.",
+      "input": {
+        "expression": "(\n  $rows := $type(rows) = 'array' ? rows : [];\n  $n := $count($rows);\n  $order := $append([], $rows[action = \"order\"]);\n  $dead := $append([], $rows[action = \"dead stock\"]);\n  $o := $count($order);\n  $dd := $count($dead);\n  $thin := $append([], $order[months_cover_now < 1]);\n  $t := $count($thin);\n  $byCover := $sort($order, function($a, $b) { $a.months_cover_now > $b.months_cover_now });\n  $byValue := $sort($dead, function($a, $b) { $a.value < $b.value });\n  $orderLines := $join($map($byCover[[0..9]], function($r) {\n    \"- \" & $r.part & ($r.description != \"\" ? \" \" & $r.description : \"\")\n      & \" — order \" & $string($r.order_qty) & \", \"\n      & $string($r.months_cover_now) & \" months of cover left, ₹\" & $inr($r.value)\n  }), \"\\n\");\n  $deadLines := $join($map($byValue[[0..4]], function($r) {\n    \"- \" & $r.part & ($r.description != \"\" ? \" \" & $r.description : \"\")\n      & \" — ₹\" & $inr($r.value) & \" on the shelf, last issued \" & $string($r.idle_days) & \" days ago\"\n  }), \"\\n\");\n  $orderPart := $o = 0\n    ? \"Nothing needs ordering this week.\"\n    : ($o = 1 ? \"1 part needs ordering\" : $string($o) & \" parts need ordering\")\n      & \", ₹\" & $inr($sum($append([0], $order.value))) & \" in all.\"\n      & \"\\n\" & ($t = 0\n          ? ($o = 1\n              ? \"It still has more than a month of cover.\"\n              : \"All of them still have more than a month of cover.\")\n          : ($o = 1\n              ? \"It has under a month of cover left.\"\n              : ($t = 1 ? \"1 of them has\" : $string($t) & \" of them have\") & \" under a month of cover left.\"))\n      & \"\\n\\nLeast cover first:\\n\" & $orderLines;\n  $deadPart := $dd = 0\n    ? \"No part has stopped moving.\"\n    : ($dd = 1 ? \"1 part has\" : $string($dd) & \" parts have\")\n      & \" not been issued in over six months, ₹\" & $inr($sum($append([0], $dead.value))) & \" sitting on the shelf.\"\n      & \"\\n\\nBiggest first:\\n\" & $deadLines;\n  {\n    \"summary\": $n = 0\n      ? \"Nothing needs ordering this week and no part has stopped moving.\"\n      : $orderPart & \"\\n\\n\" & $deadPart,\n    \"flagged_count\": $o,\n    \"total_count\": $n\n  }\n)",
+        "data": {
+          "rows": "{{$.steps.s_plan.output.result}}"
+        }
+      },
+      "next": "s_notify",
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    },
+    {
+      "id": "s_notify",
+      "capabilityRef": "connector.whatsapp.send_message",
+      "name": "WhatsApp · Send the parts manager the week's plan",
+      "purpose": "Parts is the biggest working-capital line in a dealership and it is usually managed only when a job is already stuck; this puts it on one screen every Monday.",
+      "input": {
+        "phone_number_id": "{{$.inputs.whatsapp_phone_number_id}}",
+        "to": "{{$.inputs.parts_whatsapp}}",
+        "text": "Spare parts — Monday check\n\n{{$.steps.s_summary.output.summary}}\n\nPlace the short-cover order today. For the dead stock, ask the supplier about return or exchange before it becomes a year-end write-off."
+      },
+      "on_failure": {
+        "strategy": "fail",
+        "notify": true
+      }
+    }
+  ],
+  "output": {
+    "parts_plan": "{{$.steps.s_plan.output.result}}",
+    "summary": "{{$.steps.s_summary.output.summary}}",
+    "parts_to_order": "{{$.steps.s_summary.output.flagged_count}}"
+  }
+}

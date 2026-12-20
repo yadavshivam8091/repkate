@@ -1,0 +1,99 @@
+{
+  "provider": "workday",
+  "display_name": "Workday",
+  "provider_description": "Cloud-based enterprise platform for human resources, finance, and planning.",
+  "icon_url": null,
+  "connection": "oauth",
+  "connection_specs": [
+    {
+      "kind": "oauth2",
+      "oauth": {
+        "auth_url": "https://{authHost}/{tenant}/authorize",
+        "token_url": "https://{apiHost}/ccx/oauth2/{tenant}/token",
+        "scopes": [
+          "staffing",
+          "expenses",
+          "timeTracking",
+          "resourceManagement"
+        ],
+        "refresh": true
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Forms & Surveys",
+  "long_description": "Workday is a Forms & Surveys platform. Cloud-based enterprise platform for human resources, finance, and planning. This connector enables you to integrate Workday into your workflows for automation of forms & surveys tasks.",
+  "capability_ref": "connector.workday.update_business_object",
+  "version": "1",
+  "action": "update_business_object",
+  "type": "action",
+  "category": "connector",
+  "description": "Updates an existing business object by ID using the REST API.",
+  "tags": [
+    "human_resources",
+    "workday"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "module": {
+        "type": "string",
+        "enum": [
+          "recruiting",
+          "onboarding",
+          "hr_services_time_tracking"
+        ],
+        "description": "Workday functional area: Recruiting, Onboarding, or HR Services & Time Tracking."
+      },
+      "business_object": {
+        "description": "Business Object"
+      },
+      "object_id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Workday ID of the record to update."
+      },
+      "body": {
+        "description": "JSON payload for create or update operations."
+      }
+    },
+    "required": [
+      "module",
+      "business_object",
+      "object_id",
+      "body"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "write",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "workday",
+    "action": "update_business_object",
+    "input_map": {
+      "module": "module",
+      "business_object": "businessObject",
+      "object_id": "objectId",
+      "body": "body"
+    },
+    "output_map": {
+      "result": "$"
+    }
+  },
+  "is_default": true,
+  "enabled": true
+}

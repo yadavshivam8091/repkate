@@ -1,0 +1,101 @@
+{
+  "provider": "resend",
+  "display_name": "Resend",
+  "provider_description": "The email API for developers",
+  "icon_url": null,
+  "connection": "credential",
+  "connection_specs": [
+    {
+      "kind": "api_key",
+      "fields": [
+        {
+          "name": "api_key",
+          "label": "API Key",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "authenticate": {
+        "kind": "bearer",
+        "field": "api_key"
+      }
+    }
+  ],
+  "show_on_ui": true,
+  "featured": "f3",
+  "display_category": "Email",
+  "long_description": "Resend is a Email platform. The email API for developers. This connector enables you to integrate Resend into your workflows for automation of email tasks.",
+  "capability_ref": "connector.resend.email_bounced",
+  "version": "1",
+  "action": "email_bounced",
+  "type": "trigger",
+  "category": "connector",
+  "description": "Triggers when a selected email or contact event occurs in Resend",
+  "tags": [
+    "communication",
+    "resend"
+  ],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "email.sent",
+            "email.delivered",
+            "email.delivery_delayed",
+            "email.complained",
+            "email.bounced",
+            "email.opened",
+            "email.clicked",
+            "email.failed",
+            "email.received",
+            "email.scheduled",
+            "email.suppressed",
+            "domain.created",
+            "domain.updated",
+            "domain.deleted",
+            "contact.created",
+            "contact.updated",
+            "contact.deleted"
+          ]
+        },
+        "description": "Select one or more event types to subscribe to"
+      }
+    },
+    "required": [
+      "events"
+    ]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "result": {}
+    },
+    "required": [
+      "result"
+    ]
+  },
+  "safety": {
+    "effect": "read",
+    "risk": "low",
+    "requires_approval": false,
+    "supports_idempotency": false
+  },
+  "executor": {
+    "runner": "ActivepieceRunner",
+    "provider": "resend",
+    "action": "email_bounced",
+    "input_map": {
+      "events": "events"
+    },
+    "output_map": {
+      "result": "$"
+    },
+    "trigger_type": "WEBHOOK"
+  },
+  "is_default": true,
+  "enabled": true
+}
