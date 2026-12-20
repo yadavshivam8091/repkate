@@ -19,6 +19,10 @@
 
 </div>
 
+[![RepKate demo: describe an app, review the plan, and your team gets one place to work](docs/demo/repkate-demo.gif)](https://yadavshivam8091.github.io/repkate/demo/)
+
+<div align="center"><sub>Describe an app → review the plan → your team's app. <b><a href="https://yadavshivam8091.github.io/repkate/demo/">Watch the 2-minute demo</a></b>. Recorded from a local build with a simulated engine and sample data.</sub></div>
+
 ---
 
 ## The problem
@@ -122,13 +126,19 @@ scripts/dev-up.sh             # Temporal UI → http://localhost:8233
 
 # 2. Backend
 cd ../services/platform-backend
-uv sync && uv run alembic upgrade head
+uv sync --extra composer && uv run alembic upgrade head
 uv run uvicorn repkate_backend.main:create_app --factory --reload --port 8000
 
 # 3. Web
 cd ../../apps/web
 pnpm install && pnpm dev      # → http://localhost:3000
 ```
+
+> **Notes from a fresh run of this snapshot**
+> - The backend imports `pydantic-ai` at startup, so install with `uv sync --extra composer` and use `pydantic-ai-slim` 2.35 or newer.
+> - Set `SECRETS_ENCRYPTION_KEY` (a Fernet key) and override the default LLM settings (`AUTHORING_LLM__*`, `CONVERSATION_LLM__*`, `COMPOSER_LLM__*`). A placeholder key is enough to boot; chat and the composer need a real one.
+> - Seed the catalog before first use: `scripts/sync_capabilities.py --input "../connectors/catalog-json/*.json"`, then `seed_capability_classes.py`, `seed_capability_store.py`, `seed_provider_visibility.py` and `seed_templates.py --dir catalog/templates`.
+> - `scripts/seed_mock_connections.py` defaults to a database on port 5432, so always pass `--database-url`.
 
 Each component's README covers it in depth. The engine's README is the best place to start: [`services/workflow-engine/README.md`](services/workflow-engine/README.md).
 
