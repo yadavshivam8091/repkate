@@ -46,7 +46,7 @@ RepKate sits in between. **You describe the outcome, and RepKate builds an inspe
 | 🧠 **Plan-then-execute agents** | An LLM composer emits a **typed, schema-validated plan**, not free-form tool calls. Bad plans fail at parse time, not at 3 a.m. |
 | ✋ **Human-in-the-loop by design** | Approval gates and "ask a person" steps are first-class. They are Temporal signal waits that hold **zero worker slots** while waiting. |
 | ♻️ **Durable execution** | A Java 21 Temporal engine. Every side effect is an activity with an idempotency key (`runId:opId`), so retries never double-send. |
-| 🔌 **~770 apps, 7,600+ actions** | One `POST /v1/execute` contract over the open-source [Activepieces](https://github.com/activepieces/activepieces) piece catalog, plus hand-written custom connectors for India-specific depth (GST, Tally). |
+| 🔌 **750+ apps, 7,600+ actions** | One `POST /v1/execute` contract in front of the open-source [Activepieces](https://github.com/activepieces/activepieces) piece catalog (754 MIT-licensed `@activepieces/piece-*` packages), plus hand-written custom connectors for India-specific depth (GST, Tally). See [Built on open source](#built-on-open-source). |
 | 🤖 **Agents as data** | An agent is a JSON definition (instructions, tools, output schema), run by one generic agent loop with spend, step and deadline ceilings. A prebuilt agent and one written this morning take the same code path. |
 | 🌐 **Browser automation** | A Playwright/Chromium kernel with recipe authoring and selector healing, for portals that have no API. |
 | 📦 **165+ templates** | Ready-made workflows, for example TDS/26AS reconciliation and order sync, that users start from instead of a blank page. |
@@ -159,6 +159,38 @@ Integration breadth is a commodity; the hard part is making actions **safe for a
 `ai-agents/workflow.py` contains only the loop, awaits and dispatch. Model calls and I/O live in activities that are referenced **by name**, so importing the workflow can never pull an LLM SDK into Temporal's sandbox. A test enforces this rule on the file itself.
 </details>
 
+## Built on open source
+
+RepKate stands on a lot of excellent open-source work, and the connector catalog in particular is **not** something built from scratch.
+
+**Connectors: [Activepieces](https://github.com/activepieces/activepieces).** The connector service installs **754 `@activepieces/piece-*` packages** (MIT-licensed community pieces) and executes their actions. The `pieces-framework` is also the base for RepKate's own custom connectors in `packages/custom-connectors`, and `packages/core/tools/piece-importer` generates RepKate capability definitions from the pieces. Full credit to the Activepieces community for the breadth of integrations.
+
+**What RepKate adds on top** (the original work in this repository):
+
+| Area | What was built here |
+|---|---|
+| **Execution contract** | A single `POST /v1/execute` API with typed inputs and outputs, classified errors (retryable vs. terminal, `retry_after_sec`), credential adaptation and idempotent execution, in front of every connector and agent |
+| **Plan compiler and contracts** | The `plan.v1` and `map.v1` grammar, the ref/template resolver and the shared validator that runs identically at compose time and run time |
+| **Workflow engine** | The Java 21 Temporal interpreter and the poll-source poller with per-record dedupe and tenant fairness caps |
+| **Agent runtime** | The definition-driven agent loop with approvals and spend, step and deadline ceilings |
+| **Composer and product** | The LLM composer, human approval flow, run timeline, workflow-as-app UI, templates and bilingual (English/Hindi) experience |
+| **Custom connectors** | India-specific depth that the upstream catalog lacks |
+
+**Other open-source projects used:**
+
+| Project | Used for | License |
+|---|---|---|
+| [Temporal](https://temporal.io) (Java and Python SDKs) | Durable workflow execution | MIT |
+| [Spring Boot](https://spring.io/projects/spring-boot) | Workflow engine service | Apache-2.0 |
+| [FastAPI](https://fastapi.tiangolo.com), [SQLAlchemy](https://www.sqlalchemy.org), [Alembic](https://alembic.sqlalchemy.org) | Platform backend | MIT |
+| [Pydantic AI](https://ai.pydantic.dev) | LLM composer and agent turns | MIT |
+| [Next.js](https://nextjs.org), [React](https://react.dev), [TanStack Query](https://tanstack.com/query), [Zustand](https://github.com/pmndrs/zustand) | Web app | MIT |
+| [assistant-ui](https://github.com/assistant-ui/assistant-ui), [React Flow](https://reactflow.dev), [Tiptap](https://tiptap.dev), [shadcn/ui](https://ui.shadcn.com) | Chat composer, workflow canvas, rich input, components | MIT |
+| [Playwright](https://playwright.dev) · optional [Stagehand](https://github.com/browserbase/stagehand) and [browser-use](https://github.com/browser-use/browser-use) adapters | Browser automation for sites without APIs | Apache-2.0 · MIT |
+| [PostgreSQL](https://www.postgresql.org), [Valkey](https://valkey.io), [MinIO](https://min.io), [Caddy](https://caddyserver.com) | Data, queue/cache, object storage and gateway (run as separate services) | PostgreSQL · BSD-3 · AGPL-3.0 · Apache-2.0 |
+
+License summaries are informational; each project's own license applies. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
 ## Status
 
 RepKate is in active development and runs at [repkate.com](https://repkate.com). Known gaps are tracked honestly in each component's README. For example, the agent spend cap's default value is a placeholder, and only some of the 45 prebuilt agent definitions have production prompts.
@@ -167,4 +199,4 @@ RepKate is in active development and runs at [repkate.com](https://repkate.com).
 
 Built by **Shivam Kumar**, Senior Backend & Agentic AI Engineer · [LinkedIn](https://linkedin.com/in/shivam-kumar-124858153) · [GitHub](https://github.com/yadavshivam8091)
 
-<sub>© Shivam Kumar. Source is published for reference and evaluation; all rights reserved unless a component states otherwise.</sub>
+<sub>© Shivam Kumar. RepKate's own source is published for reference and evaluation; all rights reserved. Third-party components remain under their own licenses (see [Built on open source](#built-on-open-source)).</sub>
