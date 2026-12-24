@@ -21,7 +21,7 @@
 
 [![RepKate demo: describe an app, review the plan, and your team gets one place to work](docs/demo/repkate-demo.gif)](https://yadavshivam8091.github.io/repkate/demo/)
 
-<div align="center"><sub>Describe an app → review the plan → your team's app. <b><a href="https://yadavshivam8091.github.io/repkate/demo/">Watch the 2-minute demo</a></b>. Recorded from a local build with a simulated engine and sample data.</sub></div>
+<div align="center"><sub>Describe an app → review the plan → your team's app. <b><a href="https://yadavshivam8091.github.io/repkate/demo/">Watch the 2-minute demo</a></b>.</sub></div>
 
 ---
 
